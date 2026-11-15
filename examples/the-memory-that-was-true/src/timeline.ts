@@ -1,122 +1,96 @@
-// The Memory That Was True — explainer video (EN). Narration from the approved script v1.0
-// (script.md). One memory is a note pinned over the repository it describes (PinnedNote): the note
-// never changes, the tree under it does. The audit is a wall of 35 notes (MemoryWall): green,
-// red or grey, as in the article's table.
-import type { Cuts } from './types.ts';
-import { anim, outro, say, videos } from './narrate.ts';
+// Reel 23 rewrite (2026-11-15): "The note that was true". Narration from the approved script v3
+// (~/Desktop/AGILabs-redes/guiones-reconversion-2026-11-14.md). Every scene is a Codex illustration
+// with the words, faces and motion drawn in code (NoteTrue), the method chosen for reel 20. The v1
+// article video (PinnedNote, MemoryWall, MemoryStory) is in git history; its components stay registered.
+import type { Cuts, Scene } from './types.ts';
+import { WORDS } from './audio.generated.ts';
+import { anim, outro, say, videos, voice } from './narrate.ts';
+
+/**
+ * Scene second where `word` (its nth occurrence) is spoken in line `line`: from the TTS word timings
+ * (Cartesia), or, with none (Kokoro), from the word's position in the spoken text.
+ */
+const at = (scene: Scene, line: number, word: string, nth = 0): number => {
+  const l = scene.lines[line];
+  if (!l) return NaN;
+  const norm = (w: string) => w.toLowerCase().replace(/[^a-z']/g, '');
+  const words = WORDS[voice()]?.[l.key];
+  if (words) {
+    const w = words.filter((x) => norm(x[0]) === norm(word))[nth];
+    return w ? +(l.start + w[1]).toFixed(3) : NaN;
+  }
+  const text = (l.spoken?.[l.voice] ?? l.text[l.voice] ?? '').toLowerCase();
+  let i = -1;
+  for (let k = 0; k <= nth; k++) i = text.indexOf(word.toLowerCase(), i + 1);
+  return i < 0 || !text.length ? NaN : +(l.start + (l.dur * i) / text.length).toFixed(3);
+};
+const start = (scene: Scene, line: number): number => scene.lines[line]?.start ?? NaN;
+const cued = (scene: Scene, cues: (s: Scene) => number[]): Scene => {
+  if (scene.anim) scene.anim.props = { ...scene.anim.props, cues: cues(scene) };
+  return scene;
+};
 
 const build = (): Cuts => ({
   main: [
-    // 1-2. Cold open: the memory, true in July.
-    anim(
-      'hook',
-      'PinnedNote',
-      { mode: 'hook' },
-      [say(0.25, 'My agent handed me a memory.', ''), say(0, 'It was true in July.', ''), say(0, 'It said: one workflow per article.', '', { en: 'It said. One workflow per article.' })],
-      { min: 4 },
+    cued(
+      anim('hook', 'NoteTrue', { mode: 'hook' }, [
+        say(0.1, 'My AI keeps notes about my work. One was pointing at a door that no longer exists.', ''),
+      ]),
+      (s) => [at(s, 0, 'door')],
     ),
-    // Story (added 2026-10-21): where the memory comes from and what nearly happened.
-    anim(
-      'story',
-      'MemoryStory',
-      {},
-      [
-        say(0.25, 'A memory is a note my coding agent writes about my blog after each session.', ''),
-        say(0, 'I was preparing an article, and that note told me how to schedule it.', ''),
-        say(0, 'I very nearly acted on it.', ''),
-      ],
-      { min: 4 },
+    cued(
+      anim('july', 'NoteTrue', { mode: 'july' }, [say(0.15, 'It was true when it wrote it, in July. Then things changed, and the note stayed put.', '')]),
+      (s) => [at(s, 0, 'july'), at(s, 0, 'changed'), at(s, 0, 'stayed')],
     ),
-    // 3. The world moves under the note.
-    anim('drift', 'PinnedNote', { mode: 'drift', blend: true }, [say(0.2, 'Since then, a single queue file replaced them all.', '')], { min: 4.4 }),
-    // 4-5. True when written, stale now.
-    anim(
-      'stale',
-      'PinnedNote',
-      { mode: 'stamp', blend: true },
-      [say(0.2, 'The memory was not wrong.', ''), say(0, 'It stopped being true while nobody was looking.', '')],
-      { min: 4 },
+    cued(
+      anim('wall', 'NoteTrue', { mode: 'wall' }, [
+        say(0.15, 'I checked its notes.', ''),
+        say(0, 'Three had gone bad, and not one was a mistake.', ''),
+      ]),
+      (s) => [start(s, 1), at(s, 1, 'mistake')],
     ),
-    // 6. The audit: 35 notes.
-    anim(
-      'audit',
-      'MemoryWall',
-      { mode: 'fill' },
-      [say(0.3, 'So I audited the 35 memories my agent keeps.', '', { en: 'So I audited the thirty-five memories my agent keeps.' })],
-      { min: 3.6 },
+    cued(
+      anim('pref', 'NoteTrue', { mode: 'pref' }, [
+        say(0.15, "Not every note rots. 'Likes short emails' only changes when I change my mind.", ''),
+      ]),
+      (s) => [at(s, 0, 'likes'), at(s, 0, 'mind')],
     ),
-    // 7-8. The test, before any result: a check against the repo.
-    anim(
-      'check',
-      'MemoryWall',
-      { mode: 'thread', blend: true },
-      [
-        say(0.25, 'The idea: tie each memory to a check against the repository.', '', { en: 'The idea. Tie each memory to a check against the repository.' }),
-        say(0, 'It claims those workflows exist? If none is left, it turns red.', ''),
-      ],
-      { min: 5 },
+    cued(
+      anim('rot', 'NoteTrue', { mode: 'rot' }, [
+        say(0.15, "The ones that rot say 'right now': 'this is pending', 'for now it works like this'.", '', {
+          en: "The ones that rot say: right now. This is pending. For now, it works like this.",
+        }),
+      ]),
+      (s) => [at(s, 0, 'pending'), at(s, 0, 'for')],
     ),
-    // 9-11. What makes this different: what expires on its own.
-    anim(
-      'expires',
-      'MemoryWall',
-      { mode: 'split' },
-      [
-        say(0.4, 'A preference changes only when I change my mind.', ''),
-        say(0, 'A fact about the system expires on its own.', ''),
-        say(0, 'Only that kind can be checked.', ''),
-      ],
-      { min: 5 },
+    cued(
+      anim('pending', 'NoteTrue', { mode: 'pending' }, [
+        say(0.15, 'One still said an article was pending.', ''),
+        say(0, 'It was already published.', ''),
+      ]),
+      (s) => [start(s, 1)],
     ),
-    // 12. The tally.
-    anim('tally', 'MemoryWall', { mode: 'tally' }, [say(0.3, 'Three came out red.', '')], { min: 3.4 }),
-    // 13-14. The three reds, checked by hand.
-    anim(
-      'reds',
-      'MemoryWall',
-      { mode: 'reds', blend: true },
-      [
-        say(0.2, 'I checked each by hand.', ''),
-        say(0, 'None was wrong when written.', ''),
-        say(0, 'All three recorded a situation in progress,', ''),
-        say(0, 'born with an expiry date.', ''),
-      ],
-      { min: 5 },
+    cued(
+      anim('moving', 'NoteTrue', { mode: 'moving' }, [
+        say(0.15, "Nobody goes back, because the day things change, you're busy changing them.", ''),
+      ]),
+      (s) => [at(s, 0, 'busy')],
     ),
-    // 15-16. The greys.
-    anim(
-      'greys',
-      'MemoryWall',
-      { mode: 'greys' },
-      [
-        say(0.25, "And most, 25 of them, can't be checked at all.", '', { en: "And most, twenty-five of them, can't be checked at all." }),
-        say(0, "It's judgement and ways of working.", ''),
-        say(0, "That isn't a flaw.", ''),
-      ],
-      { min: 5 },
+    cued(
+      anim('fix', 'NoteTrue', { mode: 'fix' }, [
+        say(0.15, 'So the fix is one question when you finish something:', ''),
+        say(0, "'What did we write down that stopped being true today?'", '', { en: 'What did we write down... that stopped being true today?' }),
+      ]),
+      (s) => [start(s, 1), at(s, 1, 'today')],
     ),
-    // 17-18. The green that was stale too.
-    anim(
-      'green',
-      'MemoryWall',
-      { mode: 'green', blend: true },
-      [
-        say(0.2, 'One green was stale too: its files existed, its expiry date had passed.', '', { en: 'One green was stale too. Its files existed, its expiry date had passed.' }),
-        say(0, 'A green certifies what was encoded, not the whole memory.', ''),
-      ],
-      { min: 5 },
-    ),
-    // 19. The hedge.
-    anim('folder', 'MemoryWall', { mode: 'folder' }, [say(0.25, "That's one folder, not a staleness rate.", '')], { min: 3.2 }),
-    // 20. The verdict on the tool.
-    anim('verdict', 'MemoryWall', { mode: 'verdict' }, [say(0.25, 'The verdict: the checker is clumsy.', '', { en: 'The verdict. The checker is clumsy.' })], { min: 4.8 }),
-    // 21-22. What actually fixes it.
-    anim(
-      'close',
-      'PinnedNote',
-      { mode: 'close' },
-      [say(0.25, 'What keeps a memory true is updating it when the work ends.', ''), say(0, 'And mark anything in progress as such: it will expire.', '', { en: 'And mark anything in progress as such. It will expire.' })],
-      { min: 5 },
+    cued(
+      anim('close', 'NoteTrue', { mode: 'close' }, [
+        say(0.15, "I only checked my own AI's notes.", ''),
+        say(0, 'But what is yours remembering about you that was only true for now?', '', {
+          en: 'But what is yours remembering about you... that was only true for now?',
+        }),
+      ], { min: 6.5 }),
+      (s) => [start(s, 1)],
     ),
     outro('outro', [say(0.15, 'More at javieraguilar.ai', '', { en: 'More at javier aguilar dot A I.' })]),
   ],

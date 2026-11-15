@@ -8,6 +8,7 @@ import * as grid from '../src/anim/StatGrid.state.ts';
 import * as pinned from '../src/anim/PinnedNote.state.ts';
 import * as wall from '../src/anim/MemoryWall.state.ts';
 import * as story from '../src/anim/MemoryStory.state.ts';
+import * as notetrue from '../src/anim/NoteTrue.state.ts';
 import { CHECKED, COUNT, KINDS, OLD_ROWS, QUEUE_ROW, REDS, STALE_GREEN } from '../src/anim/memory.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
@@ -66,6 +67,10 @@ const CASES: Case[] = [
     state: (t: number, b: number[], d: number) => wall.frameState({ mode }, t, b, d),
   })),
   { name: 'MemoryStory', state: (t, b, d) => story.frameState({}, t, b, d) },
+  ...(['hook', 'july', 'wall', 'pref', 'rot', 'pending', 'moving', 'fix', 'close'] as const).flatMap((mode) => [
+    { name: `NoteTrue ${mode}`, state: (t: number, b: number[], d: number) => notetrue.frameState({ mode }, t, b, d) },
+    { name: `NoteTrue ${mode} (cues)`, state: (t: number, b: number[], d: number) => notetrue.frameState({ mode, cues: [0.5, NaN, 2] }, t, b, d) },
+  ]),
 ];
 
 const SCENARIOS = [
@@ -287,4 +292,19 @@ test('MemoryStory: nothing before the first beat; session, note pulled, cursor s
   const end = story.frameState({}, 9, beats, 9);
   for (const v of [end.session.appear, end.session.typed, end.session.ends, end.stack.fly, end.article.ask, end.pull.draw, end.pull.underline, end.act.travel, end.act.almost])
     assert.equal(v, 1);
+});
+
+test('NoteTrue: frame 0 of the hook already shows the note and the bricked door; the door is walled up by the end of july', () => {
+  const h = notetrue.frameState({ mode: 'hook' }, 0, [0.1], 5);
+  assert.equal(h.view, 'hook');
+  const j = notetrue.frameState({ mode: 'july', cues: [1, 2, 3] }, 6, [0.1], 6);
+  assert.ok(j.view === 'july' && j.bricks === 1 && j.turn === 1);
+});
+
+test('NoteTrue: three notes go red and get stamped; the note flies to the new door and gets its tick', () => {
+  const w = notetrue.frameState({ mode: 'wall', cues: [2, 3] }, 5, [0.1, 2], 5);
+  assert.ok(w.view === 'wall' && w.red.every((x) => x === 1) && w.stamp.every((x) => x === 1));
+  assert.deepEqual([...notetrue.RED_NOTES].map((i) => notetrue.WALL_NOTES[i]), ['publish = one workflow', 'article: pending', '2 posts: in review']);
+  const f = notetrue.frameState({ mode: 'fix', cues: [2, 4] }, 6, [0.1, 2], 6);
+  assert.ok(f.view === 'fix' && f.fly === 1 && f.tick === 1 && f.faces[0].mood === 'happy');
 });
