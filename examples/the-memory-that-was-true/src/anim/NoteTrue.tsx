@@ -205,16 +205,28 @@ const NoteText: React.FC<{ box: readonly [number, number, number, number]; size:
 };
 
 const DOOR = { x0: 762, x1: 1071, y0: 155, y1: 1125 } as const;
-// The note's left edge sits under the robot's hand: text box starts right of it.
-const DOOR_NOTE = [300, 672, 630, 913] as const;
+// The green exit sign painted on the wall left of the bricked door (cover A): x0, x1, y0, y1.
+const SIGN = [646, 736, 170, 244] as const;
+const GREEN_SIGN = '#16a34a';
+/** A soft green halo around the painted sign, so the eye lands on it. */
+const SignGlow: React.FC<{ a: number }> = ({ a }) => (
+  <div style={{ position: 'absolute', left: SIGN[0], top: SIGN[2], width: SIGN[1] - SIGN[0], height: SIGN[3] - SIGN[2], borderRadius: 8, boxShadow: `0 0 ${30 + 30 * c01(a)}px ${alpha(GREEN_SIGN, c01(a))}` }} />
+);
+/** The same exit sign, drawn: white running figure and arrow on green (no letters). */
+const ExitSign: React.FC<{ w: number }> = ({ w }) => (
+  <svg viewBox="0 0 120 60" style={{ width: w, height: w / 2, display: 'block', filter: 'drop-shadow(0 8px 14px rgba(0,0,0,0.45))' }}>
+    <rect x="2" y="2" width="116" height="56" rx="5" fill={GREEN_SIGN} stroke="#e5e7eb" strokeWidth="3" />
+    <circle cx="30" cy="15" r="5" fill="#fff" />
+    <path d="M28 21 L22 34 L14 36 M26 27 L36 32 M24 34 L30 44 L26 52 M24 34 L16 44 L10 44" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M52 30 L96 30 M82 16 L100 30 L82 44" fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => (
   <>
     <Base name="door" />
     <RobotFace spec={FACES.door} f={s.faces[0]} />
-    <NoteText box={DOOR_NOTE} size={58}>
-      This way <span style={{ display: 'inline-block', transform: `translateX(${8 * s.bob}px)` }}>→</span>
-    </NoteText>
+    <SignGlow a={0.35 + 0.35 * s.bob} />
     {s.door > 0 && <div style={{ position: 'absolute', left: DOOR.x0, top: DOOR.y0, width: DOOR.x1 - DOOR.x0, height: DOOR.y1 - DOOR.y0, border: `8px solid ${alpha(RED, s.door)}`, borderRadius: 10, boxShadow: `0 0 ${40 * s.door}px ${alpha(RED, 0.8 * s.door)}` }} />}
   </>
 );
@@ -236,10 +248,7 @@ const JulyView: React.FC<{ s: S<'july'> }> = ({ s }) => {
         </div>
       )}
       <RobotFace spec={FACES.door} f={s.faces[0]} />
-      <NoteText box={DOOR_NOTE} size={58}>
-        This way →
-      </NoteText>
-      {s.stay > 0 && <div style={{ position: 'absolute', left: DOOR_NOTE[0] - 10, top: DOOR_NOTE[2] - 10, width: DOOR_NOTE[1] - DOOR_NOTE[0] + 20, height: DOOR_NOTE[3] - DOOR_NOTE[2] + 20, borderRadius: 14, border: `6px solid ${alpha(AMBER, s.stay)}` }} />}
+      {s.stay > 0 && <div style={{ position: 'absolute', left: SIGN[0] - 12, top: SIGN[2] - 12, width: SIGN[1] - SIGN[0] + 24, height: SIGN[3] - SIGN[2] + 24, borderRadius: 14, border: `6px solid ${alpha(AMBER, s.stay)}` }} />}
       {/* Calendar card, top left: July turns to September as things change. */}
       <div style={{ position: 'absolute', left: 60, top: 90, width: 210, height: 230, borderRadius: 18, background: '#fff', boxShadow: '0 12px 30px rgba(0,0,0,0.4)', opacity: c01(s.cal), overflow: 'hidden', fontFamily }}>
         <div style={{ height: 58, background: RED, color: '#fff', fontSize: 30, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>2026</div>
@@ -372,8 +381,8 @@ const FixView: React.FC<{ s: S<'fix'> }> = ({ s }) => {
       <NoteText box={[244, 344, 385, 492]} size={20}>
         today?
       </NoteText>
-      <div style={{ position: 'absolute', left: x - 95, top: y - 75, width: 190, height: 150, transform: `rotate(${-6 + 12 * k}deg)`, background: '#fde68a', boxShadow: '0 10px 20px rgba(0,0,0,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily, fontSize: 34, fontWeight: 800, color: INK }}>
-        This way →
+      <div style={{ position: 'absolute', left: x - 95, top: y - 48, transform: `rotate(${-6 + 12 * k}deg)` }}>
+        <ExitSign w={190} />
       </div>
       <Mark x={735} y={262} size={90} a={s.tick} kind="tick" />
       {c01(s.card) > 0 && (
