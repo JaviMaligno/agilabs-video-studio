@@ -39,7 +39,7 @@ const build = (): Cuts => ({
       (s) => [at(s, 0, 'door')],
     ),
     cued(
-      anim('july', 'NoteTrue', { mode: 'july' }, [say(0.15, 'It was true when it wrote it, in July. Then things changed, and the note stayed put.', '')]),
+      anim('july', 'NoteTrue', { mode: 'july', blend: true }, [say(0.15, 'It was true when it wrote it, in July. Then things changed, and the note stayed put.', '')]),
       (s) => [at(s, 0, 'july'), at(s, 0, 'changed'), at(s, 0, 'stayed')],
     ),
     cued(
@@ -50,13 +50,13 @@ const build = (): Cuts => ({
       (s) => [start(s, 1), at(s, 1, 'mistake')],
     ),
     cued(
-      anim('pref', 'NoteTrue', { mode: 'pref' }, [
+      anim('pref', 'NoteTrue', { mode: 'pref', blend: true }, [
         say(0.15, "Not every note rots. 'Likes short emails' only changes when I change my mind.", ''),
       ]),
       (s) => [at(s, 0, 'likes'), at(s, 0, 'mind')],
     ),
     cued(
-      anim('rot', 'NoteTrue', { mode: 'rot' }, [
+      anim('rot', 'NoteTrue', { mode: 'rot', blend: true }, [
         say(0.15, "The ones that rot say 'right now': 'this is pending', 'for now it works like this'.", '', {
           en: "The ones that rot say: right now. This is pending. For now, it works like this.",
         }),

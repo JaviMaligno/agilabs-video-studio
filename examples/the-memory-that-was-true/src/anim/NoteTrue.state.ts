@@ -6,7 +6,7 @@ import { beatAt, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
 export type NoteMode = 'hook' | 'july' | 'wall' | 'pref' | 'rot' | 'pending' | 'moving' | 'fix' | 'close';
 /** `cues`: scene seconds of the spoken words each mode keys off (TTS word timings, NaN before). */
-export type NoteTrueProps = { mode: NoteMode; cues?: number[] };
+export type NoteTrueProps = { mode: NoteMode; cues?: number[]; blend?: boolean };
 export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | 'focus';
 export type Face = { mood: Mood; blink: number; look: number };
 
@@ -53,13 +53,22 @@ export function frameState(p: NoteTrueProps, time: number, beats: number[], dur:
   const zoom = 1 + 0.05 * progress(t, 0, Math.max(dur, 0.001));
   const face = (mood: Mood, look = 0, phase = 0): Face => ({ mood, blink: blinkAt(tc, 3.1, phase), look });
   const bob = Math.sin(tc * 3);
+  // The wall, pref and rot scenes share one picture and blend into each other: one continuous push-in.
+  // Blended joins cross-fade two scenes for 0.6 s: both hold the SAME still face there, or the eyes double.
+  const JOIN = 0.75;
+  const inJoin = t < JOIN;
+  const outJoin = t > dur - JOIN;
+  const still = (mood: Mood, look = 0): Face => ({ mood, blink: 0, look });
+  const ease = (x: number) => Math.min(1, Math.max(0, x));
+  const wallZoom = (from: number) => from + 0.03 * progress(t, 0, Math.max(dur, 0.001));
 
   switch (p.mode) {
     case 'hook': {
       // Frame 0 = the cover: the note "This way →" and the bricked door are already there; the door
       // flashes as "door" is spoken; the robot stays proud.
       const door = cue(0, b0 + 3.2);
-      return { view: 'hook' as const, zoom, bob, door: Pu(door, 0.9), faces: [face('proud', 0.6 * bob)] };
+      const toJoin = ease((t - (dur - 2 * JOIN)) / JOIN);
+      return { view: 'hook' as const, zoom, bob, door: Pu(door, 0.9), faces: [outJoin ? still('proud') : face('proud', 0.6 * bob * (1 - toJoin))] };
     }
     case 'july': {
       // The open door, the calendar on July; on "changed" the month turns and the bricks go up row by
@@ -67,12 +76,13 @@ export function frameState(p: NoteTrueProps, time: number, beats: number[], dur:
       const changed = cue(1, b0 + 2.6);
       return {
         view: 'july' as const,
-        zoom,
+        // Same corridor as the hook: the push-in carries on from where the hook left it.
+        zoom: 1.05 + 0.03 * progress(t, 0, Math.max(dur, 0.001)),
         cal: E(b0, 0.35),
         turn: P(changed - 0.3, 0.6),
         bricks: P(changed, Math.max(0.6, cue(2, changed + 1.6) - changed + 0.6)),
         stay: Pu(cue(2, changed + 1.6), 0.9),
-        faces: [face('smile', -0.4, 0.8)],
+        faces: [inJoin ? still('proud') : face('smile', -0.4 * ease((t - JOIN) / 0.4), 0.8)],
       };
     }
     case 'wall': {
@@ -82,11 +92,11 @@ export function frameState(p: NoteTrueProps, time: number, beats: number[], dur:
       const mistake = cue(1, b1 + 1.6);
       return {
         view: 'wall' as const,
-        zoom,
+        zoom: wallZoom(1),
         notes: WALL_NOTES.map((_, i) => E(b0 + 0.08 * i, 0.3)),
         red: RED_NOTES.map((_, i) => E(three + 0.25 * i, 0.3)),
         stamp: RED_NOTES.map((_, i) => E(mistake - 0.2 + 0.2 * i, 0.3)),
-        faces: [face(t >= three ? 'puzzled' : 'smile', 0.5, 0.4)],
+        faces: [outJoin ? still('puzzled', 0.5) : face(t >= three ? 'puzzled' : 'smile', 0.5, 0.4)],
       };
     }
     case 'pref': {
@@ -94,10 +104,10 @@ export function frameState(p: NoteTrueProps, time: number, beats: number[], dur:
       const likes = cue(0, b0 + 1.4);
       return {
         view: 'pref' as const,
-        zoom,
+        zoom: wallZoom(1.03),
         hi: E(likes - 0.2, 0.4),
         mind: E(cue(1, b0 + 3.4) - 0.3, 0.35),
-        faces: [face('happy', 0, 0.4)],
+        faces: [inJoin ? still('puzzled', 0.5) : outJoin ? still('happy') : face('happy', 0, 0.4)],
       };
     }
     case 'rot': {
@@ -106,13 +116,15 @@ export function frameState(p: NoteTrueProps, time: number, beats: number[], dur:
       const now = cue(1, b0 + 3.2);
       return {
         view: 'rot' as const,
-        zoom,
+        zoom: wallZoom(1.06),
+        // What the pref scene left on the wall (reds, stamps, green box, pill) fades as the notes age.
+        was: 1 - E(b0, 0.9),
         age: P(b0, Math.max(1, dur - b0 - 0.4)),
         glass: E(b0 + 0.2, 0.35),
         sand: tc,
         q1: E(pend - 0.3, 0.3),
         q2: E(now - 0.2, 0.3),
-        faces: [face('puzzled', 0.5 * Math.sin(tc * 1.4), 0.4)],
+        faces: [inJoin ? still('happy') : face('puzzled', 0.5 * Math.sin((t - JOIN) * 1.4), 0.4)],
       };
     }
     case 'pending': {

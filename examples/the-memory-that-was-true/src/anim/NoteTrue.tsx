@@ -305,7 +305,7 @@ const PrefView: React.FC<{ s: S<'pref'> }> = ({ s }) => (
     <Base name="wall" />
     {WALL.map((_, i) => {
       const k = (RED_NOTES as readonly number[]).indexOf(i);
-      return <NoteOnWall key={i} i={i} red={k >= 0 ? 1 : 0} hi={i === PREF_NOTE ? s.hi : 0} />;
+      return <NoteOnWall key={i} i={i} red={k >= 0 ? 1 : 0} stamp={k >= 0 ? 1 : 0} hi={i === PREF_NOTE ? s.hi : 0} />;
     })}
     <RobotFace spec={FACES.wall} f={s.faces[0]} />
     <Pill x={700} y={68} a={s.mind} tone={GREEN} size={30}>
@@ -319,9 +319,12 @@ const RotView: React.FC<{ s: S<'rot'> }> = ({ s }) => (
     <Base name="wall" />
     {WALL.map((_, i) => {
       const k = (RED_NOTES as readonly number[]).indexOf(i);
-      return <NoteOnWall key={i} i={i} age={k >= 0 ? s.age : 0} glass={k >= 0 ? s.glass : 0} sand={s.sand} />;
+      return <NoteOnWall key={i} i={i} red={k >= 0 ? s.was : 0} stamp={k >= 0 ? s.was : 0} hi={i === PREF_NOTE ? s.was : 0} age={k >= 0 ? s.age : 0} glass={k >= 0 ? s.glass : 0} sand={s.sand} />;
     })}
     <RobotFace spec={FACES.wall} f={s.faces[0]} />
+    <Pill x={700} y={68} a={s.was} tone={GREEN} size={30}>
+      changes only when <Code tone={GREEN}>I</Code> change my mind
+    </Pill>
     <Pill x={790} y={960} a={s.q1} size={32}>
       “this is pending”
     </Pill>
