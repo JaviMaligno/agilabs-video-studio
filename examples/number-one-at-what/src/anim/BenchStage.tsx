@@ -1,0 +1,513 @@
+// BenchStage: reel 27 (2026-11-16), "Number one… at what?". Classic animation drawn entirely in code:
+// the robots, the podium, the exam desks, the flying practice sheets, the curtain on 27 versions, the
+// clock and the drafts are SVG; the author appears as his avatar cut-outs. 1080 x 1230 under the
+// badge, like the picture scenes of the other reels. State in BenchStage.state.ts.
+import React from 'react';
+import { Img, staticFile } from 'remotion';
+import { C, alpha } from '../brand.ts';
+import { fontFamily } from '../theme.ts';
+import type { AnimProps } from './types.ts';
+import { frameState, type BenchStageProps, type BenchStageState, type Face } from './BenchStage.state.ts';
+
+export { frameState };
+export type { BenchStageProps };
+
+type S<V extends BenchStageState['view']> = Extract<BenchStageState, { view: V }>;
+const c01 = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+const W = 1080;
+const H = 1230;
+const TEAL = '#2dd4bf';
+const TEAL_D = '#0f766e';
+const NAVY = '#0f1b3d';
+const GOLD = '#fbbf24';
+const GOLD_D = '#b45309';
+const RED = '#ef4444';
+const GREEN = '#22c55e';
+const PAPER = '#f8fafc';
+const INK = '#1e293b';
+const EYE = '#f2fbff';
+
+// ---- the robot --------------------------------------------------------------------------------
+
+type Arm = { a: number; hold?: React.ReactNode };
+/**
+ * A cartoon robot, feet at (x, y), `s` scale (1 = 300 px tall). Arms are angles in degrees from
+ * hanging down (positive = forward/up on that side); `hold` is drawn at the hand.
+ */
+const Robot: React.FC<{ x: number; y: number; s?: number; f: Face; l?: Arm; r?: Arm; tilt?: number; seated?: boolean; dim?: number }> = ({ x, y, s = 1, f, l = { a: 10 }, r = { a: 10 }, tilt = 0, seated = false, dim = 0 }) => {
+  const arm = (side: -1 | 1, A: Arm) => {
+    const sx = 100 + side * 42;
+    const sy = 150;
+    const len = 62;
+    const hx2 = sx + side * Math.sin((A.a * Math.PI) / 180) * len;
+    const hy = sy + Math.cos((A.a * Math.PI) / 180) * len;
+    return (
+      <g>
+        <path d={`M ${sx} ${sy} L ${hx2} ${hy}`} stroke={TEAL_D} strokeWidth="20" strokeLinecap="round" />
+        <path d={`M ${sx} ${sy} L ${hx2} ${hy}`} stroke={TEAL} strokeWidth="13" strokeLinecap="round" />
+        <circle cx={hx2} cy={hy} r="11" fill={TEAL} stroke={TEAL_D} strokeWidth="3" />
+        {A.hold && <g transform={`translate(${hx2} ${hy})`}>{A.hold}</g>}
+      </g>
+    );
+  };
+  // Face on the screen (screen 55..145 x 48..112, centre 100, 80).
+  const eyes = [72, 128].map((ex, i) => {
+    const x0 = ex + f.look * 8;
+    if (f.mood === 'happy' || f.mood === 'proud') return <path key={i} d={`M ${x0 - 11} 84 Q ${x0} 66 ${x0 + 11} 84`} stroke={EYE} strokeWidth="6" fill="none" strokeLinecap="round" />;
+    const lid = f.mood === 'smug' ? 0.55 : f.mood === 'puzzled' && i === 1 ? 0.65 : 1;
+    const hh = 26 * lid * (1 - 0.9 * c01(f.blink));
+    return <rect key={i} x={x0 - 7} y={90 - hh} width="14" height={hh} rx="7" fill={EYE} />;
+  });
+  const mouth =
+    f.mood === 'oops' ? (
+      <ellipse cx="100" cy="100" rx="6" ry="8" stroke={EYE} strokeWidth="4" fill="none" />
+    ) : f.mood === 'puzzled' ? (
+      <path d="M 86 101 q 7 -6 14 0 t 14 0" stroke={EYE} strokeWidth="4" fill="none" strokeLinecap="round" />
+    ) : f.mood === 'focus' ? (
+      <path d="M 90 101 L 110 101" stroke={EYE} strokeWidth="4" strokeLinecap="round" />
+    ) : f.mood === 'smug' ? (
+      <path d="M 86 99 Q 102 106 116 94" stroke={EYE} strokeWidth="4" fill="none" strokeLinecap="round" />
+    ) : (
+      <path d="M 84 97 Q 100 110 116 97" stroke={EYE} strokeWidth="4" fill="none" strokeLinecap="round" />
+    );
+  return (
+    <g transform={`translate(${x - 100 * s} ${y - 300 * s}) scale(${s}) rotate(${tilt} 100 300)`} opacity={1 - 0.65 * c01(dim)}>
+      {!seated && (
+        <>
+          <rect x="70" y="228" width="24" height="62" rx="11" fill={TEAL} stroke={TEAL_D} strokeWidth="4" />
+          <rect x="106" y="228" width="24" height="62" rx="11" fill={TEAL} stroke={TEAL_D} strokeWidth="4" />
+          <ellipse cx="80" cy="292" rx="22" ry="9" fill={TEAL_D} />
+          <ellipse cx="120" cy="292" rx="22" ry="9" fill={TEAL_D} />
+        </>
+      )}
+      <rect x="60" y="136" width="80" height="96" rx="26" fill={TEAL} stroke={TEAL_D} strokeWidth="5" />
+      <rect x="78" y="160" width="44" height="10" rx="5" fill={NAVY} opacity="0.5" />
+      {arm(-1, l)}
+      {arm(1, r)}
+      <path d="M 100 30 L 100 8" stroke={TEAL_D} strokeWidth="6" />
+      <circle cx="100" cy="8" r="9" fill={TEAL} stroke={TEAL_D} strokeWidth="3" />
+      <rect x="34" y="28" width="132" height="108" rx="38" fill={TEAL} stroke={TEAL_D} strokeWidth="5" />
+      <rect x="26" y="62" width="14" height="40" rx="7" fill={TEAL_D} />
+      <rect x="160" y="62" width="14" height="40" rx="7" fill={TEAL_D} />
+      <rect x="52" y="46" width="96" height="72" rx="24" fill={NAVY} />
+      <g style={{ filter: 'drop-shadow(0 0 3px rgba(150,220,255,0.9))' }}>
+        {eyes}
+        {mouth}
+      </g>
+    </g>
+  );
+};
+
+const Trophy: React.FC<{ s?: number }> = ({ s = 1 }) => (
+  <g transform={`scale(${s}) translate(-40 -110)`}>
+    <path d="M 14 10 L 66 10 L 62 52 Q 40 74 18 52 Z" fill={GOLD} stroke={GOLD_D} strokeWidth="4" />
+    <path d="M 14 16 Q -4 18 4 36 Q 10 46 20 44" fill="none" stroke={GOLD_D} strokeWidth="5" />
+    <path d="M 66 16 Q 84 18 76 36 Q 70 46 60 44" fill="none" stroke={GOLD_D} strokeWidth="5" />
+    <rect x="34" y="64" width="12" height="20" fill={GOLD} stroke={GOLD_D} strokeWidth="3" />
+    <rect x="20" y="84" width="40" height="14" rx="3" fill={GOLD_D} />
+    <path d="M 28 20 Q 30 40 38 48" stroke="#fff7d6" strokeWidth="4" fill="none" opacity="0.8" />
+  </g>
+);
+
+const Txt: React.FC<{ x: number; y: number; size: number; color?: string; weight?: number; anchor?: 'start' | 'middle' | 'end'; children: React.ReactNode; opacity?: number }> = ({ x, y, size, color = C.text, weight = 900, anchor = 'middle', children, opacity = 1 }) => (
+  <text x={x} y={y} fontFamily={fontFamily} fontSize={size} fontWeight={weight} fill={color} textAnchor={anchor} opacity={opacity}>
+    {children}
+  </text>
+);
+
+/** A dark stage: back wall, floor and a soft spotlight. */
+const Stage: React.FC<{ spot?: number; spotX?: number }> = ({ spot = 1, spotX = 540 }) => (
+  <>
+    <defs>
+      <radialGradient id="spot" cx="50%" cy="0%" r="100%">
+        <stop offset="0%" stopColor="#fff3c4" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#fff3c4" stopOpacity="0" />
+      </radialGradient>
+      <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#151a3a" />
+        <stop offset="100%" stopColor="#262b55" />
+      </linearGradient>
+      <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#7c3f12" />
+        <stop offset="100%" stopColor="#3b1d08" />
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width={W} height={H} fill="url(#wall)" />
+    <rect x="0" y="860" width={W} height={H - 860} fill="url(#floor)" />
+    {spot > 0 && <path d={`M ${spotX - 70} 0 L ${spotX + 70} 0 L ${spotX + 330} 1000 L ${spotX - 330} 1000 Z`} fill="url(#spot)" opacity={c01(spot)} />}
+  </>
+);
+
+const Confetti: React.FC<{ tc: number; n?: number }> = ({ tc, n = 40 }) => (
+  <>
+    {Array.from({ length: n }, (_, i) => {
+      const x = (i * 197) % W;
+      const sp = 120 + ((i * 53) % 90);
+      const y = ((((i * 311) % 900) + tc * sp) % 1000) - 40;
+      const col = ['#f472b6', '#60a5fa', GOLD, GREEN, '#a78bfa', '#fb923c'][i % 6];
+      return <rect key={i} x={x + 18 * Math.sin(tc * 2 + i)} y={y} width="14" height="7" fill={col} transform={`rotate(${(tc * 180 + i * 40) % 360} ${x} ${y})`} />;
+    })}
+  </>
+);
+
+// ---- the scenes --------------------------------------------------------------------------------
+
+const Podium: React.FC = () => (
+  <g>
+    <rect x="300" y="760" width="160" height="140" rx="8" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="4" />
+    <rect x="620" y="790" width="160" height="110" rx="8" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="4" />
+    <rect x="440" y="700" width="200" height="200" rx="8" fill="#f8fafc" stroke="#94a3b8" strokeWidth="4" />
+    <Txt x={540} y={830} size={90} color="#cbd5e1">1</Txt>
+  </g>
+);
+
+const Scoreboard: React.FC<{ value: number; badge: number }> = ({ value, badge }) => (
+  <g transform="translate(0 -70)">
+    <rect x="240" y="150" width="600" height="230" rx="22" fill="#0b1024" stroke="#6366f1" strokeWidth="6" />
+    <Txt x={540} y={215} size={40} color={C.muted}>TEST SCORE</Txt>
+    <Txt x={540} y={330} size={110} color={GOLD}>{`${Math.round(value)}%`}</Txt>
+    {badge > 0 && (
+      <g transform={`translate(800 170) scale(${0.4 + 0.6 * c01(badge) + 0.2 * Math.sin(Math.PI * c01(badge))})`} opacity={c01(badge * 2)}>
+        <circle r="70" fill={GOLD} stroke={GOLD_D} strokeWidth="6" />
+        <Txt x={0} y={22} size={64} color={INK}>#1</Txt>
+      </g>
+    )}
+  </g>
+);
+
+const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => (
+  <>
+    <Stage />
+    <Scoreboard value={lerp(62, 97, c01(s.count))} badge={s.badge} />
+    <Podium />
+    <Robot x={540} y={706} s={1.15} f={s.face} l={{ a: 25 }} r={{ a: 160 + 6 * Math.sin(s.tc * 3), hold: <Trophy s={1.1} /> }} />
+    <Confetti tc={s.tc} />
+  </>
+);
+
+const Desk: React.FC<{ x: number; y: number; w?: number }> = ({ x, y, w = 200 }) => (
+  <g>
+    <rect x={x - w / 2} y={y} width={w} height="24" rx="6" fill="#92400e" stroke="#451a03" strokeWidth="4" />
+    <rect x={x - w / 2 + 14} y={y + 24} width="14" height="110" fill="#451a03" />
+    <rect x={x + w / 2 - 28} y={y + 24} width="14" height="110" fill="#451a03" />
+  </g>
+);
+
+/** An exam sheet seen from the front: lines, ticks; `fill` 0..1 writes the answers. */
+const Sheet: React.FC<{ x: number; y: number; w?: number; fill?: number; rot?: number; q?: string; tick?: number }> = ({ x, y, w = 130, fill = 1, rot = 0, q, tick = 0 }) => {
+  const h = w * 1.25;
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="6" fill={PAPER} stroke="#94a3b8" strokeWidth="3" />
+      {q ? (
+        <Txt x={0} y={-h / 2 + w * 0.26} size={w * 0.16} color={INK}>{q}</Txt>
+      ) : (
+        <rect x={-w * 0.36} y={-h / 2 + 12} width={w * 0.5} height="8" rx="4" fill="#475569" />
+      )}
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={-w * 0.36} y={-h / 2 + w * 0.42 + i * w * 0.2} width={w * 0.72 * c01(fill * 4 - i)} height="6" rx="3" fill="#94a3b8" />
+      ))}
+      {tick > 0 && <path d={`M ${w * 0.1} ${h * 0.22} l ${w * 0.1} ${w * 0.1} l ${w * 0.2} -${w * 0.24}`} stroke={GREEN} strokeWidth="8" fill="none" strokeLinecap="round" opacity={c01(tick)} />}
+    </g>
+  );
+};
+
+const ExamView: React.FC<{ s: S<'exam'> }> = ({ s }) => {
+  const xs = [165, 415, 665, 915];
+  const scores = [91, 88, 95, 84];
+  return (
+    <>
+      <Stage spot={0} />
+      {s.same > 0 && (
+        <g opacity={c01(s.same)}>
+          <rect x="300" y="250" width="480" height="96" rx="48" fill="#0b1024" stroke="#6366f1" strokeWidth="5" />
+          <Txt x={540} y={314} size={50}>SAME EXAM</Txt>
+        </g>
+      )}
+      {xs.map((x, i) => (
+        <g key={i}>
+          <Robot x={x} y={930} s={0.78} seated f={{ mood: 'focus', blink: 0, look: 0.2 * Math.sin(s.tc * 2 + i) }} l={{ a: 60 }} r={{ a: 70 + 12 * Math.sin(s.tc * 9 + i * 1.7) }} />
+          <Desk x={x} y={930} w={220} />
+          <Sheet x={x} y={870} w={120} fill={c01(s.papers) * (0.3 + 0.7 * c01((s.tc - 0.5 - i * 0.2) / 3))} />
+          {s.scores[i] > 0 && (
+            <g transform={`translate(${x} 560) scale(${0.5 + 0.5 * c01(s.scores[i])})`} opacity={c01(s.scores[i] * 2)}>
+              <rect x="-80" y="-50" width="160" height="90" rx="20" fill={i === 2 ? GOLD : '#e2e8f0'} />
+              <Txt x={0} y={22} size={58} color={INK}>{scores[i]}</Txt>
+            </g>
+          )}
+        </g>
+      ))}
+    </>
+  );
+};
+
+/** A labelled bar 0..1 (horizontal). */
+const Bar: React.FC<{ x: number; y: number; w: number; v: number; label: string; color: string }> = ({ x, y, w, v, label, color }) => (
+  <g>
+    <Txt x={x} y={y - 18} size={40} anchor="start">{label}</Txt>
+    <rect x={x} y={y} width={w} height="56" rx="28" fill="#1e293b" />
+    <rect x={x} y={y} width={Math.max(56, w * c01(v))} height="56" rx="28" fill={color} />
+  </g>
+);
+
+const CatchView: React.FC<{ s: S<'catch'> }> = ({ s }) => (
+  <>
+    <Stage spot={0} />
+    <Bar x={110} y={300} w={860} v={0.2 + 0.75 * c01(s.exam)} label="Exam score" color={GOLD} />
+    <Bar x={110} y={470} w={860} v={0.3 + 0.04 * c01(s.job)} label="Doing the job" color={TEAL} />
+    {s.job > 0 && <Txt x={540} y={600} size={36} color={C.muted} opacity={c01(s.job)}>…barely moves</Txt>}
+    <Robot x={540} y={1060} s={1.05} seated f={s.face} l={{ a: 70 }} r={{ a: 75 + 10 * Math.sin(s.tc * 10) }} />
+    <Desk x={540} y={1060} w={420} />
+    <Sheet x={470} y={1000} w={130} fill={1} rot={-6} />
+    <Sheet x={610} y={1004} w={130} fill={1} rot={5} />
+    {s.word > 0 && (
+      <g transform={`translate(540 150) rotate(-4) scale(${1.6 - 0.6 * c01(s.word)})`} opacity={c01(s.word * 1.5)}>
+        <rect x="-430" y="-70" width="860" height="130" rx="20" fill="none" stroke="#a78bfa" strokeWidth="10" />
+        <Txt x={0} y={30} size={96} color="#c4b5fd">BENCHMAXING</Txt>
+      </g>
+    )}
+  </>
+);
+
+const QS = ['2 + 2 = ?', '2 + 2 =  ?', '2+2 = ?', '2 + 2 = ?!', '(2) + 2 = ?', '2 + 2 = ??'];
+const PracticeView: React.FC<{ s: S<'practice'> }> = ({ s }) => {
+  // Sheets stream right to left past the robot, accelerating; the counter climbs.
+  const k = c01(s.flow);
+  const travel = k * k * 18; // sheets passed
+  return (
+    <>
+      <Stage spot={0} />
+      <Txt x={540} y={170} size={44} color={C.muted}>practice sheets</Txt>
+      <Txt x={540} y={265} size={110} color={GOLD}>{Math.round(travel * 7)}</Txt>
+      {Array.from({ length: 9 }, (_, i) => {
+        const pos = i - (travel % 9);
+        const x = 1180 - ((pos + 9) % 9) * 150;
+        return <Sheet key={i} x={x} y={560 + 30 * Math.sin(i)} w={170} q={QS[i % QS.length]} tick={x < 700 ? 1 : 0} rot={-4 + (i % 3) * 4} />;
+      })}
+      <Robot x={540} y={1100} s={1.05} seated f={s.face} l={{ a: 80 + 15 * Math.sin(s.tc * 12) }} r={{ a: 80 + 15 * Math.sin(s.tc * 12 + 2) }} />
+      <Desk x={540} y={1100} w={420} />
+    </>
+  );
+};
+
+const ShowView: React.FC<{ s: S<'show'> }> = ({ s }) => {
+  const cards = [62, 71, 95, 58, 66];
+  const h = c01(s.hide);
+  const r = c01(s.raise);
+  return (
+    <>
+      <Stage spotX={540} />
+      {cards.map((v, i) => {
+        const best = v === 95;
+        const fanX = 540 + (i - 2) * 120;
+        const fanY = 640 + Math.abs(i - 2) * 26;
+        const x = best ? fanX : lerp(fanX, 540 + (i - 2) * 30, h);
+        const y = best ? lerp(fanY, 300, r) : lerp(fanY, 840, h);
+        const rot = best ? 0 : lerp((i - 2) * 9, (i - 2) * 4, h);
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${rot}) scale(${best ? 1 + 0.4 * r : 1})`} opacity={best ? c01(s.fan * 2) : c01(s.fan * 2) * (1 - h)}>
+            <rect x="-70" y="-90" width="140" height="180" rx="14" fill={PAPER} stroke={best ? GOLD : '#94a3b8'} strokeWidth={best ? 8 : 4} />
+            <Txt x={0} y={22} size={64} color={best ? '#b45309' : INK}>{v}</Txt>
+          </g>
+        );
+      })}
+      <Robot x={540} y={1110} s={1.1} f={s.face} l={{ a: 30 + 30 * (1 - h) }} r={{ a: 40 + 100 * r }} />
+      {r > 0.6 && <Confetti tc={s.tc} n={18} />}
+    </>
+  );
+};
+
+const MetaView: React.FC<{ s: S<'meta'> }> = ({ s }) => {
+  const open = c01(s.open) * (1 - 0.86 * c01(s.close));
+  const lit = Math.round(c01(s.count) * 27);
+  return (
+    <>
+      <Stage spot={c01(s.close)} />
+      {/* The ranking where people vote: two anonymous answers, a tick on one. */}
+      <g opacity={c01(s.ranking)} transform={`translate(540 140) scale(${0.9 + 0.1 * c01(s.ranking)})`}>
+        <rect x="-330" y="-70" width="660" height="140" rx="22" fill="#0b1024" stroke="#6366f1" strokeWidth="5" />
+        <Txt x={0} y={-22} size={30} color={C.muted}>public ranking · people vote</Txt>
+        <rect x="-280" y="0" width="240" height="50" rx="12" fill="#1e293b" />
+        <Txt x={-160} y={36} size={30}>answer A</Txt>
+        <rect x="40" y="0" width="240" height="50" rx="12" fill="#1e293b" stroke={GREEN} strokeWidth="4" />
+        <Txt x={160} y={36} size={30}>answer B ✓</Txt>
+      </g>
+      {/* Backstage: 27 versions, lighting up as they are counted. */}
+      {Array.from({ length: 27 }, (_, i) => {
+        const col = i % 9;
+        const row = Math.floor(i / 9);
+        const x = 120 + col * 105;
+        const y = 560 + row * 170;
+        const chosen = i === 13;
+        return <Robot key={i} x={x} y={y} s={0.45} f={{ mood: chosen ? 'proud' : 'smile', blink: 0, look: 0 }} dim={i < lit ? 0 : 0.85} />;
+      })}
+      <Txt x={980} y={300} size={120} color={GOLD} anchor="end">{lit}</Txt>
+      <Txt x={980} y={350} size={30} color={C.muted} anchor="end">private versions</Txt>
+      {s.allowed > 0 && (
+        <g opacity={c01(s.allowed)}>
+          <rect x="70" y="250" width="290" height="70" rx="35" fill="#052e16" stroke={GREEN} strokeWidth="4" />
+          <Txt x={215} y={297} size={34} color="#86efac">rules: allowed ✓</Txt>
+        </g>
+      )}
+      {/* The curtain: two drapes that open, then close on all but the chosen one. */}
+      <rect x={0} y={380} width={W / 2 - open * 540} height={H - 380} fill="#9f1239" />
+      <rect x={W / 2 + open * 540} y={380} width={W / 2} height={H - 380} fill="#9f1239" />
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <g key={i} opacity="0.35">
+          <rect x={(W / 2 - open * 540) * (i / 6)} y={380} width="10" height={H - 380} fill="#4c0519" />
+          <rect x={W / 2 + open * 540 + (W / 2) * (i / 6)} y={380} width="10" height={H - 380} fill="#4c0519" />
+        </g>
+      ))}
+      <rect x="0" y="360" width={W} height="40" fill="#7f1d1d" />
+      {s.close > 0.5 && <Robot x={540} y={1150} s={0.9 + 0.2 * c01(s.close)} f={{ mood: 'proud', blink: 0, look: 0 }} r={{ a: 150, hold: <Trophy s={0.8} /> }} />}
+      {s.close > 0.7 && <Txt x={540} y={1210} size={40} opacity={c01((s.close - 0.7) * 3)}>the one you saw</Txt>}
+    </>
+  );
+};
+
+const Clock: React.FC<{ x: number; y: number; r: number; k: number }> = ({ x, y, r, k }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <circle r={r} fill={PAPER} stroke="#334155" strokeWidth="10" />
+    {Array.from({ length: 12 }, (_, i) => (
+      <rect key={i} x="-3" y={-r + 12} width="6" height="22" fill="#334155" transform={`rotate(${i * 30})`} />
+    ))}
+    <rect x="-5" y={-r * 0.75} width="10" height={r * 0.75} rx="5" fill={RED} transform={`rotate(${k * 360 * 1.19})`} />
+    <circle r="12" fill="#334155" />
+  </g>
+);
+
+const MetrView: React.FC<{ s: S<'metr'> }> = ({ s }) => {
+  const k = c01(s.clock);
+  return (
+    <>
+      <Stage spot={0} />
+      <Txt x={540} y={140} size={40} color={C.muted}>experienced programmers · with AI</Txt>
+      <g opacity={c01(s.desk)}>
+        <Clock x={800} y={420} r={150} k={k} />
+        <Bar x={110} y={800} w={860} v={0.7} label="Expected time" color="#64748b" />
+        <Bar x={110} y={960} w={860} v={0.7 * (1 + 0.19 * c01(s.over))} label="Real time" color={RED} />
+        {s.over > 0 && <Txt x={110 + 860 * 0.833 + 20} y={1002} size={44} color="#fecaca" anchor="start" opacity={c01(s.over)}>+19%</Txt>}
+      </g>
+      <foreignObject x="40" y="230" width="460" height="460">
+        <Img src={staticFile('avatar/avatar-laptop.png')} style={{ width: 460, height: 460 }} />
+      </foreignObject>
+      {s.felt > 0 && (
+        <g transform={`translate(330 230) scale(${0.6 + 0.4 * c01(s.felt)})`} opacity={c01(s.felt * 2)}>
+          <ellipse cx="0" cy="0" rx="150" ry="70" fill={PAPER} stroke="#334155" strokeWidth="5" />
+          <circle cx="-110" cy="80" r="16" fill={PAPER} stroke="#334155" strokeWidth="4" />
+          <Txt x={0} y={18} size={52} color={GREEN}>faster! ⚡</Txt>
+        </g>
+      )}
+    </>
+  );
+};
+
+const LieView: React.FC<{ s: S<'lie'> }> = ({ s }) => {
+  const sw = 10 * Math.sin(s.tc * 3) * (1 - c01(s.tag) * 0.6);
+  return (
+    <>
+      <Stage />
+      <g transform="translate(540 760)">
+        <Trophy s={5.2} />
+      </g>
+      {s.tick > 0 && (
+        <g transform={`translate(810 300) scale(${0.5 + 0.5 * c01(s.tick)})`} opacity={c01(s.tick * 2)}>
+          <circle r="70" fill={GREEN} stroke="#fff" strokeWidth="6" />
+          <path d="M -30 2 L -8 24 L 34 -24" stroke="#fff" strokeWidth="14" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {s.tag > 0 && (
+        <g transform={`translate(560 640) rotate(${sw})`} opacity={c01(s.tag * 2)}>
+          <path d="M 0 0 L 0 70" stroke="#e2e8f0" strokeWidth="4" />
+          <rect x="-170" y="70" width="340" height="110" rx="16" fill={PAPER} stroke={GOLD} strokeWidth="6" />
+          <Txt x={0} y={142} size={46} color={INK}>for THIS exam</Txt>
+        </g>
+      )}
+    </>
+  );
+};
+
+const Draft: React.FC<{ x: number; y: number; k: number; good: boolean; keep: number }> = ({ x, y, k, good, keep }) => (
+  <g transform={`translate(${x} ${y})`} opacity={good ? 1 : 1 - 0.6 * c01(keep)}>
+    <rect x="-130" y="-90" width="260" height="180" rx="14" fill={PAPER} stroke={good && keep > 0 ? GREEN : '#94a3b8'} strokeWidth={good && keep > 0 ? 8 : 4} />
+    <Txt x={-110} y={-52} size={26} color={INK} anchor="start">Email</Txt>
+    {[0, 1, 2, 3].map((i) => (
+      <rect key={i} x="-110" y={-30 + i * 28} width={200 * c01(k * 4 - i) * (good ? 1 : 0.85)} height="10" rx="5" fill="#94a3b8" />
+    ))}
+    {good && keep > 0 && (
+      <g transform={`translate(110 -90) scale(${0.5 + 0.5 * c01(keep)})`}>
+        <circle r="38" fill={GREEN} stroke="#fff" strokeWidth="5" />
+        <path d="M -16 1 L -4 13 L 18 -13" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    )}
+  </g>
+);
+
+const EmailView: React.FC<{ s: S<'email'> }> = ({ s }) => {
+  const g = c01(s.give);
+  return (
+    <>
+      <Stage spot={0} />
+      <Robot x={260} y={720} s={0.95} f={s.faces[0]} l={{ a: 40 }} r={{ a: 70 + 10 * Math.sin(s.tc * 9) }} />
+      <Robot x={820} y={720} s={0.95} f={s.faces[1]} l={{ a: 70 + 10 * Math.sin(s.tc * 9 + 1) }} r={{ a: 40 }} />
+      {/* The same email flies from the man to both robots. */}
+      {g < 1 &&
+        [260, 820].map((tx, i) => (
+          <g key={i} transform={`translate(${lerp(540, tx, g)} ${lerp(980, 520, g)}) rotate(${(i ? 1 : -1) * 20 * g}) scale(${0.6})`}>
+            <rect x="-60" y="-40" width="120" height="80" rx="8" fill={PAPER} stroke="#94a3b8" strokeWidth="4" />
+            <path d="M -60 -40 L 0 6 L 60 -40" stroke="#94a3b8" strokeWidth="4" fill="none" />
+          </g>
+        ))}
+      {g >= 1 && (
+        <>
+          <Draft x={260} y={300} k={s.write} good={false} keep={s.keep} />
+          <Draft x={820} y={300} k={s.write} good keep={s.keep} />
+        </>
+      )}
+      <foreignObject x="320" y="790" width="440" height="440">
+        <Img src={staticFile('avatar/avatar-pointing.png')} style={{ width: 440, height: 440, transform: `scaleX(1)` }} />
+      </foreignObject>
+    </>
+  );
+};
+
+const CloseView: React.FC<{ s: S<'close'> }> = ({ s }) => {
+  const a = c01(s.ask);
+  return (
+    <>
+      <Stage />
+      <Podium />
+      <Robot x={540} y={706} s={1.15} f={s.face} tilt={-6 * c01(s.look)} l={{ a: 25 }} r={{ a: lerp(160, 120, c01(s.look)), hold: <Trophy s={1.1} /> }} />
+      {a > 0 && (
+        <g transform={`translate(800 250) scale(${0.4 + 0.6 * a + 0.2 * Math.sin(Math.PI * a)})`} opacity={c01(a * 2)}>
+          <circle r="110" fill={GOLD} stroke={GOLD_D} strokeWidth="8" />
+          <Txt x={0} y={58} size={170} color={INK}>?</Txt>
+        </g>
+      )}
+    </>
+  );
+};
+
+export const BenchStage: React.FC<AnimProps & BenchStageProps> = ({ t, beats, dur, vertical, mode, cues }) => {
+  const s = frameState({ mode, cues }, t, beats, dur);
+  const scale = vertical ? 1 : 1080 / 1230;
+  return (
+    <div style={{ position: 'absolute', left: vertical ? 0 : (1920 - W * scale) / 2, top: vertical ? 200 : 0, width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left', overflow: 'hidden' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0, width: W, height: H }}>
+        {s.view === 'hook' && <HookView s={s} />}
+        {s.view === 'exam' && <ExamView s={s} />}
+        {s.view === 'catch' && <CatchView s={s} />}
+        {s.view === 'practice' && <PracticeView s={s} />}
+        {s.view === 'show' && <ShowView s={s} />}
+        {s.view === 'meta' && <MetaView s={s} />}
+        {s.view === 'metr' && <MetrView s={s} />}
+        {s.view === 'lie' && <LieView s={s} />}
+        {s.view === 'email' && <EmailView s={s} />}
+        {s.view === 'close' && <CloseView s={s} />}
+      </svg>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 70, background: `linear-gradient(${C.bg0}, transparent)` }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110, background: `linear-gradient(transparent, ${alpha(C.bg0, 1)})` }} />
+    </div>
+  );
+};

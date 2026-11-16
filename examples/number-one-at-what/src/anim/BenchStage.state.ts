@@ -1,0 +1,94 @@
+// Pure state of the BenchStage scenes (reel 27, script v6, 2026-11-16: "Number one… at what?").
+// Classic animation: every character and prop is drawn in code (BenchStage.tsx); this file only says
+// where things are and how far each motion has got, keyed to the spoken words. No React here.
+import { beatAt, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
+
+export type BenchMode = 'hook' | 'exam' | 'catch' | 'practice' | 'show' | 'meta' | 'metr' | 'lie' | 'email' | 'close';
+/** `cues`: scene seconds of the spoken words each mode keys off (TTS word timings, NaN before). */
+export type BenchStageProps = { mode: BenchMode; cues?: number[]; blend?: boolean };
+export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | 'focus';
+export type Face = { mood: Mood; blink: number; look: number };
+
+export const blinkAt = (t: number, every = 3.2, phase = 0) => {
+  if (!Number.isFinite(t)) return 0;
+  const k = (((t + phase) % every) + every) % every;
+  return k < 0.16 ? Math.sin((Math.PI * k) / 0.16) : 0;
+};
+
+export function frameState(p: BenchStageProps, time: number, beats: number[], dur: number) {
+  const t = sceneTime(time, dur);
+  const tc = Math.min(Number.isFinite(time) ? Math.max(time, 0) : 0, Number.isFinite(dur) ? Math.max(dur, 0) : 0);
+  const b0 = beatAt(beats, 0);
+  const b1 = beats.length > 1 && Number.isFinite(beats[1]) ? beats[1] : b0 + dur * 0.5;
+  const cue = (i: number, fallback: number) => {
+    const c = p.cues?.[i];
+    return c !== undefined && Number.isFinite(c) ? c : fallback;
+  };
+  const P = (s: number, l: number) => progress(t, fit(s, l, dur), l);
+  const E = (s: number, l: number) => easeOutCubic(P(s, l));
+  const face = (mood: Mood, look = 0, phase = 0): Face => ({ mood, blink: blinkAt(tc, 3.1, phase), look });
+  const base = { tc, span: Math.max(dur, 0.001), t };
+
+  switch (p.mode) {
+    case 'hook': {
+      // Frame 0 = the cover: the robot on the podium with the trophy. The score counts up on
+      // "score"; the "#1" badge lands on "number".
+      const sc = cue(0, b0 + 1);
+      return { ...base, view: 'hook' as const, count: E(sc - 0.3, 1.2), badge: E(cue(1, sc + 0.8) - 0.1, 0.35), face: face('proud', 0.2 * Math.sin(tc * 2), 0.3) };
+    }
+    case 'exam': {
+      // Four robots at desks, the same paper on each; they write; on "compared" the scores pop.
+      const same = cue(1, b0 + 1.6);
+      return { ...base, view: 'exam' as const, papers: E(cue(0, b0 + 0.6) - 0.2, 0.4), same: E(same - 0.1, 0.4), scores: [0, 1, 2, 3].map((i) => E(cue(2, same + 1.2) - 0.1 + 0.15 * i, 0.3)) };
+    }
+    case 'catch': {
+      // The exam bar climbs, the job bar stays put (on "exam" / "job"); the word lands on line 2.
+      const ex = cue(0, b0 + 1.4);
+      return { ...base, view: 'catch' as const, exam: E(ex - 0.3, 1.2), job: E(cue(1, ex + 1.6) - 0.3, 0.6), word: E(cue(2, b1) - 0.05, 0.35), face: face(t > ex ? 'proud' : 'focus', 0.3, 0.5) };
+    }
+    case 'practice': {
+      // Near-identical practice sheets fly past the robot, faster and faster, each ticked.
+      return { ...base, view: 'practice' as const, flow: P(b0 - 0.2, Math.max(1, dur - b0)), face: face('focus', 0.5, 0.2) };
+    }
+    case 'show': {
+      // The robot holds a fan of result cards; the low ones slide behind its back; one high card up.
+      const sh = cue(0, b0 + 0.5);
+      return { ...base, view: 'show' as const, fan: E(b0 - 0.2, 0.4), hide: E(sh, 0.8), raise: E(cue(1, sh + 1) - 0.2, 0.4), face: face('smug', -0.3, 0.4) };
+    }
+    case 'meta': {
+      // The curtain opens on 27 robots ("twenty-seven"), the voting ranking lights ("ranking"), a
+      // small "allowed" tick ("allowed"); line 2: the curtain closes on all but one, in the spotlight.
+      const n = cue(0, b0 + 1.2);
+      return {
+        ...base,
+        view: 'meta' as const,
+        open: E(b0 - 0.1, 0.7),
+        count: P(n - 0.2, 1.4),
+        ranking: E(cue(1, n + 1.4) - 0.2, 0.4),
+        allowed: E(cue(2, n + 3) - 0.1, 0.35),
+        close: E(cue(3, b1) - 0.1, 0.8),
+      };
+    }
+    case 'metr': {
+      // A programmer at a laptop: line 1 sets the job; on "nineteen" the real clock overruns by 19 %;
+      // on "felt" his thought bubble says "faster!".
+      const ln2 = cue(0, b1);
+      return { ...base, view: 'metr' as const, desk: E(b0 - 0.1, 0.4), clock: P(ln2 - 0.2, Math.max(1, cue(1, ln2 + 2) - ln2 + 0.8)), over: E(cue(1, ln2 + 2) - 0.1, 0.5), felt: E(cue(2, ln2 + 3.4) - 0.15, 0.35) };
+    }
+    case 'lie': {
+      // The trophy, close: on "lie" a tick (not a lie); on "exam" a tag "for THIS exam" swings on it.
+      return { ...base, view: 'lie' as const, tick: E(cue(0, b0 + 1) - 0.1, 0.35), tag: E(cue(1, b0 + 2.4) - 0.1, 0.5), face: face('happy', 0, 0.3) };
+    }
+    case 'email': {
+      // The man hands the same email to two robots; both write; on "keep" one draft gets the tick.
+      const em = cue(0, b0 + 1.6);
+      return { ...base, view: 'email' as const, give: E(em - 0.3, 0.6), write: P(cue(1, em + 0.8), 1.6), keep: E(cue(2, em + 2.6) - 0.1, 0.4), faces: [face('focus', 0.3, 0.1), face('focus', -0.3, 0.7)] };
+    }
+    default: {
+      // Back on the podium: the robot looks at its trophy; "at what?" — a big question mark.
+      return { ...base, view: 'close' as const, look: E(b0, 0.6), ask: E(cue(0, b0 + 1) - 0.15, 0.35), face: face('puzzled', -0.6, 0.2) };
+    }
+  }
+}
+
+export type BenchStageState = ReturnType<typeof frameState>;
