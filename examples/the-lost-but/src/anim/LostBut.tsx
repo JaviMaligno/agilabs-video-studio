@@ -155,9 +155,9 @@ const Chat: React.FC<{ box: { x0: number; x1: number; y0: number; y1: number }; 
 /** Measured on the Codex pictures. */
 const NOTE = { x0: 589, x1: 833, y0: 385, y1: 639 } as const;
 const BIN = { x: 742, y: 860 } as const;
-const MONITOR = { x0: 209, x1: 870, y0: 475, y1: 810 } as const;
-const FOLDER_A = { x0: 62, x1: 507, y0: 1012, y1: 1166 } as const;
-const FOLDER_B = { x0: 567, x1: 1010, y0: 1013, y1: 1164 } as const;
+const MONITOR = { x0: 298, x1: 932, y0: 373, y1: 734 } as const;
+const FOLDER_A = { x0: 615, x1: 827, y0: 905, y1: 1043 } as const;
+const FOLDER_B = { x0: 858, x1: 1066, y0: 905, y1: 1043 } as const;
 const CARD = { x0: 222, x1: 854, y0: 576, y1: 974 } as const;
 
 /** The yellow sticky note in the robot's hand, its 'but' lit; `bin` peels the 'but' off into the bin. */
@@ -191,11 +191,11 @@ const NoteView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
 /** A label written on a desk folder. */
 const FolderLabel: React.FC<{ box: { x0: number; x1: number; y0: number; y1: number }; a: number; letter: string; text: string; sub?: string }> = ({ box, a, letter, text, sub }) =>
   c01(a) > 0 ? (
-    <div style={{ position: 'absolute', left: box.x0, top: box.y0 + 20, width: box.x1 - box.x0, height: box.y1 - box.y0 - 30, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, fontFamily, color: '#fff', opacity: c01(a), transform: `scale(${0.85 + 0.15 * c01(a)})` }}>
-      <span style={{ fontSize: 64, fontWeight: 900 }}>{letter}</span>
-      <span style={{ fontSize: 30, fontWeight: 800, lineHeight: 1.1 }}>
+    <div style={{ position: 'absolute', left: box.x0, top: box.y0 + 20, width: box.x1 - box.x0, height: box.y1 - box.y0 - 30, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, fontFamily, color: '#fff', opacity: c01(a), transform: `scale(${0.85 + 0.15 * c01(a)})` }}>
+      <span style={{ fontSize: 54, fontWeight: 900 }}>{letter}</span>
+      <span style={{ fontSize: 24, fontWeight: 800, lineHeight: 1.1 }}>
         {text}
-        {sub && <div style={{ fontSize: 26, opacity: 0.9 }}>{sub}</div>}
+        {sub && <div style={{ fontSize: 21, opacity: 0.9 }}>{sub}</div>}
       </span>
     </div>
   ) : null;
