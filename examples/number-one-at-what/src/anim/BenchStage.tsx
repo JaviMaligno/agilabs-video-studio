@@ -213,16 +213,35 @@ const Sheet: React.FC<{ x: number; y: number; w?: number; fill?: number; rot?: n
   );
 };
 
+const SUBJECTS = [
+  ['</>', 'CODING'],
+  ['∑', 'MATHS'],
+  ['✎', 'WRITING'],
+  ['▣', 'IMAGES'],
+] as const;
+
 const ExamView: React.FC<{ s: S<'exam'> }> = ({ s }) => {
   const xs = [165, 415, 665, 915];
-  const scores = [91, 88, 95, 84];
+  // The subject being said: the last one that has started (-1 before line 2).
+  const subj = s.kinds.reduce((acc, k, i) => (k > 0 ? i : acc), -1);
+  const subjK = subj >= 0 ? s.kinds[subj] : 0;
+  // Each subject has its own ranking: a different robot comes first each time.
+  const TABLE = [
+    [91, 88, 95, 84],
+    [86, 94, 80, 90],
+    [79, 85, 88, 93],
+    [96, 72, 84, 87],
+  ];
+  const scores = TABLE[Math.max(0, subj)];
+  const best = scores.indexOf(Math.max(...scores));
+
   return (
     <>
       <Stage spot={0} />
       {s.same > 0 && (
-        <g opacity={c01(s.same)}>
-          <rect x="300" y="250" width="480" height="96" rx="48" fill="#0b1024" stroke="#6366f1" strokeWidth="5" />
-          <Txt x={540} y={314} size={50}>SAME EXAM</Txt>
+        <g opacity={c01(s.same)} transform={`translate(540 298) scale(${1 + 0.08 * Math.sin(Math.PI * c01(subjK))})`}>
+          <rect x="-280" y="-48" width="560" height="96" rx="48" fill="#0b1024" stroke={subj >= 0 ? '#a78bfa' : '#6366f1'} strokeWidth="5" />
+          <Txt x={0} y={16} size={50} color={subj >= 0 ? '#c4b5fd' : C.text}>{subj >= 0 ? `${SUBJECTS[subj][0]}  ${SUBJECTS[subj][1]} EXAM` : 'SAME EXAM'}</Txt>
         </g>
       )}
       {xs.map((x, i) => (
@@ -230,9 +249,10 @@ const ExamView: React.FC<{ s: S<'exam'> }> = ({ s }) => {
           <Robot x={x} y={930} s={0.78} seated f={{ mood: 'focus', blink: 0, look: 0.2 * Math.sin(s.tc * 2 + i) }} l={{ a: 60 }} r={{ a: 70 + 12 * Math.sin(s.tc * 9 + i * 1.7) }} />
           <Desk x={x} y={930} w={220} />
           <Sheet x={x} y={870} w={120} fill={c01(s.papers) * (0.3 + 0.7 * c01((s.tc - 0.5 - i * 0.2) / 3))} />
+          {subj >= 0 && <Txt x={x} y={835} size={30} color="#6d28d9">{SUBJECTS[subj][0]}</Txt>}
           {s.scores[i] > 0 && (
-            <g transform={`translate(${x} 560) scale(${0.5 + 0.5 * c01(s.scores[i])})`} opacity={c01(s.scores[i] * 2)}>
-              <rect x="-80" y="-50" width="160" height="90" rx="20" fill={i === 2 ? GOLD : '#e2e8f0'} />
+            <g transform={`translate(${x} 600) scale(${0.5 + 0.5 * c01(s.scores[i])})`} opacity={c01(s.scores[i] * 2)}>
+              <rect x="-80" y="-50" width="160" height="90" rx="20" fill={i === best ? GOLD : '#e2e8f0'} />
               <Txt x={0} y={22} size={58} color={INK}>{scores[i]}</Txt>
             </g>
           )}

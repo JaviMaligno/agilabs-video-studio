@@ -39,8 +39,11 @@ const build = (): Cuts => ({
       (s) => [at(s, 0, 'score'), at(s, 0, 'number')],
     ),
     cued(
-      anim('exam', 'BenchStage', { mode: 'exam' }, [say(0.15, 'That test is a benchmark: the same exam for every AI, so they can be compared.', '')]),
-      (s) => [at(s, 0, 'benchmark'), at(s, 0, 'same'), at(s, 0, 'compared')],
+      anim('exam', 'BenchStage', { mode: 'exam' }, [
+        say(0.15, 'That test is a benchmark: the same exam for every AI, so they can be compared.', ''),
+        say(0, 'There are exams for coding, for maths, for writing, even for describing images.', ''),
+      ]),
+      (s) => [at(s, 0, 'benchmark'), at(s, 0, 'same'), at(s, 0, 'compared'), at(s, 1, 'coding'), at(s, 1, 'maths'), at(s, 1, 'writing'), at(s, 1, 'images')],
     ),
     cued(
       anim('catch', 'BenchStage', { mode: 'catch' }, [
