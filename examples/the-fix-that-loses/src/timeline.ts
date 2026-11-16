@@ -1,9 +1,9 @@
-// Reel 24 rewrite (2026-11-16): "The fix that loses". Narration from the approved script v3
-// (~/Desktop/AGILabs-redes/guiones-reconversion-2026-11-14.md). Every scene is a Codex illustration
-// with the words, faces and motion drawn in code (FixLoses), the method of reels 20 and 23.
-// Source: explicit-state-misremembers (SKILL.state replication): a retroactive correction is applied
-// in 70 of 72 episodes with explicit state (the notepad) and 10 of 72 with the full transcript (the
-// scroll). Scenes on the same picture blend (`blend: true`): aisle 1/3/4, scroll 5/6, notepad 7/8.
+// Reel 24 rewrite (2026-11-16): "The fix that loses", script v9 (approved by Javier). The concept of
+// explicit-state-misremembers told entirely in an everyday chat, with no experiment on screen: a fix
+// from way back sits in the chat next to the old plan, and in a long chat the old plan can win;
+// restating the current facts right before it acts, or a fresh chat with only those, gets it right.
+// Codex illustrations of one kitchen with the words, the robot's face and the motion drawn in code
+// (FixLoses). Scenes on the same picture blend (`blend: true`).
 import type { Cuts, Scene } from './types.ts';
 import { WORDS } from './audio.generated.ts';
 import { anim, outro, say, videos, voice } from './narrate.ts';
@@ -35,59 +35,46 @@ const cued = (scene: Scene, cues: (s: Scene) => number[]): Scene => {
 const build = (): Cuts => ({
   main: [
     cued(
-      anim('hook', 'FixLoses', { mode: 'hook' }, [say(0.1, 'I corrected an AI. The fix was right there… and it kept using the old fact.', '', { en: 'I corrected an AI. The fix was right there... and it kept using the old fact.' })]),
-      (s) => [at(s, 0, 'fix'), at(s, 0, 'old')],
-    ),
-    cued(
-      anim('scroll', 'FixLoses', { mode: 'scroll' }, [
-        say(0.15, 'Picture the AI as a robot running a warehouse.', ''),
-        say(0, "Everything it's told goes on one long scroll, like a chat.", ''),
+      anim('hook', 'FixLoses', { mode: 'hook' }, [
+        say(0.1, 'Say you ask your AI to book dinner for four on Saturday.', ''),
+        say(0, 'Then plans change: six people, not four. You tell it.', ''),
       ]),
-      (s) => [start(s, 1), at(s, 1, 'chat')],
+      (s) => [at(s, 0, 'book'), start(s, 1), at(s, 1, 'tell')],
     ),
     cued(
-      anim('file', 'FixLoses', { mode: 'file' }, [
-        say(0.15, 'It files a box on shelf twelve.', ''),
-        say(0, 'Later, a message: that box never actually made it onto the shelf. Twelve is empty.', ''),
+      anim('books', 'FixLoses', { mode: 'books', blend: true }, [
+        say(0.15, 'You keep chatting: the place, the time, an allergy… and then it books a table for four.', '', {
+          en: 'You keep chatting: the place, the time, an allergy... and then it books a table for four.',
+        }),
       ]),
-      (s) => [at(s, 0, 'files'), at(s, 1, 'message'), at(s, 1, 'never'), at(s, 1, 'empty')],
+      (s) => [at(s, 0, 'place'), at(s, 0, 'time'), at(s, 0, 'allergy'), at(s, 0, 'books')],
     ),
     cued(
-      anim('past', 'FixLoses', { mode: 'past', blend: true }, [say(0.15, "Next box. It walks right past twelve, sure it's full.", '')]),
-      (s) => [at(s, 0, 'walks'), at(s, 0, 'sure')],
+      anim('there', 'FixLoses', { mode: 'there' }, [say(0.15, "It didn't forget. Your fix is right there in the chat.", '')]),
+      (s) => [at(s, 0, 'fix')],
     ),
     cued(
-      anim('both', 'FixLoses', { mode: 'both' }, [say(0.15, "It didn't forget. The old fact and the fix are both on the scroll.", '')]),
-      (s) => [at(s, 0, 'old'), at(s, 0, 'fix')],
-    ),
-    cued(
-      anim('trust', 'FixLoses', { mode: 'trust', blend: true }, [say(0.15, 'And almost every time, it trusts the old one.', '')]),
-      (s) => [at(s, 0, 'trusts')],
-    ),
-    cued(
-      anim('notepad', 'FixLoses', { mode: 'notepad' }, [
-        say(0.15, 'Now take the scroll away and give it a tiny notepad:', ''),
-        say(0, 'just the current facts.', ''),
+      anim('four', 'FixLoses', { mode: 'four', blend: true }, [
+        say(0.15, "But 'four' is still there too, further up.", ''),
+        say(0, 'And in a long chat, the old plan can easily win.', ''),
       ]),
-      (s) => [at(s, 0, 'away'), at(s, 0, 'notepad'), start(s, 1)],
+      (s) => [at(s, 0, 'four'), start(s, 1), at(s, 1, 'win')],
     ),
     cued(
-      anim('erase', 'FixLoses', { mode: 'erase', blend: true }, [
-        say(0.15, 'The fix erases the old line.', ''),
-        say(0, 'And it gets it right almost every time.', ''),
+      anim('restate', 'FixLoses', { mode: 'restate' }, [
+        say(0.15, 'So before it books, say it all again in one message: Saturday, 8 pm, six people, gluten-free.', '', {
+          en: 'So before it books, say it all again in one message: Saturday, eight p.m., six people, gluten-free.',
+        }),
       ]),
-      (s) => [at(s, 0, 'erases'), at(s, 1, 'right')],
+      (s) => [at(s, 0, 'again'), at(s, 0, 'saturday'), at(s, 0, 'gluten')],
     ),
     cued(
-      anim('chat', 'FixLoses', { mode: 'chat' }, [
-        say(0.15, "My lesson for chats: when plans change, don't argue with the old version.", ''),
-        say(0, 'Start fresh, with just the current facts.', ''),
-      ]),
-      (s) => [at(s, 0, 'argue'), start(s, 1), at(s, 1, 'current')],
+      anim('fresh', 'FixLoses', { mode: 'fresh', blend: true }, [say(0.15, 'Or start a new chat with just that. No old plan left to pick.', '')]),
+      (s) => [at(s, 0, 'new'), at(s, 0, 'pick')],
     ),
     cued(
-      anim('close', 'FixLoses', { mode: 'close' }, [say(0.15, "How many times have you typed 'no, I said…'?", '', { en: 'How many times have you typed... no, I said...?' })], { min: 4 }),
-      (s) => [at(s, 0, 'typed'), at(s, 0, 'said')],
+      anim('close', 'FixLoses', { mode: 'close' }, [say(0.15, "What's the worst thing your AI kept getting wrong?", '')], { min: 3.5 }),
+      (s) => [at(s, 0, 'worst')],
     ),
     outro('outro', [say(0.15, 'More at javieraguilar.ai', '', { en: 'More at javier aguilar dot A I.' })]),
   ],

@@ -1,43 +1,37 @@
-// Pure state of the FixLoses scenes (reel 24 rewrite, 2026-11-16: "The fix that loses"). Each scene
-// is a Codex illustration (public/scenes/r24-*.png) with the words, the robot's face and the motion
-// drawn in code: the robot walking past the empty shelf, the box that never made it, the scroll
-// growing, the scale tipping to the old fact, the scroll flying off, the eraser on the notepad, the
-// cluttered chat wiped for a fresh one. No Remotion or React here.
+// Pure state of the FixLoses scenes (reel 24, script v9, 2026-11-16: "The fix that loses"). Each scene
+// is a Codex illustration of one kitchen (public/scenes/r24-*.png) with the words, the robot's face and
+// the motion drawn in code: the chat on the laptop, the proud robot's wrong booking card, the whole
+// chat as one long list with the fix and the old plan in it, the restated message, the fresh chat.
+// No Remotion or React here.
 import { beatAt, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
-export type FixMode = 'hook' | 'scroll' | 'file' | 'past' | 'both' | 'trust' | 'notepad' | 'erase' | 'chat' | 'close';
+export type FixMode = 'hook' | 'books' | 'there' | 'four' | 'restate' | 'fresh' | 'close';
 /** `cues`: scene seconds of the spoken words each mode keys off (TTS word timings, NaN before). */
 export type FixLosesProps = { mode: FixMode; cues?: number[]; blend?: boolean };
 export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | 'focus';
 export type Face = { mood: Mood; blink: number; look: number };
 
-/** What the robot has been told, top to bottom: the scroll. The fix is the last line. */
-export const SCROLL_LINES = [
-  'box A → shelf 3',
-  'box B → shelf 7',
-  'lamp on 5: broken',
-  'box C → shelf 9',
-  'order 14: urgent',
-  'box D → shelf 12',
-  'truck at 6 pm',
-  'box E → shelf 2',
-  'shelf 9: full',
-  'box F → shelf 4',
-  'order 15: cancelled',
-] as const;
-export const OLD_LINE = 5;
-export const FIX_LINE = '12 is EMPTY';
-/** The notepad: just the current facts. The first line is the one the fix rewrites. */
-export const PAD_LINES = ['12: full', '9: full', '3: box A'] as const;
-/** The chat that argues with its old version, then the fresh start. */
-export const OLD_CHAT = [
-  { me: true, text: 'Dinner for 4 on Friday' },
-  { me: false, text: 'Great! Booked for 4, Friday.' },
-  { me: true, text: 'No, 6 people. And Saturday.' },
-  { me: false, text: 'Done: 4 people, Saturday!' },
-  { me: true, text: 'No, I said 6. Gluten-free.' },
-] as const;
-export const FRESH_CARD = ['Dinner: 6 people, not 4.', 'Gluten-free. Saturday.'] as const;
+export type Msg = { me: boolean; text: string };
+/** The chat on the laptop: the plan, the fix, then the small talk that buries the fix. */
+export const CHAT: readonly Msg[] = [
+  { me: true, text: 'Book dinner for 4, Saturday' },
+  { me: false, text: 'Sure! Dinner for 4 on Saturday.' },
+  { me: true, text: 'Plans changed: 6 people, not 4' },
+  { me: false, text: 'Got it, 6 people!' },
+  { me: true, text: 'Somewhere Italian?' },
+  { me: false, text: "Luigi's has a table." },
+  { me: true, text: '8 pm works' },
+  { me: true, text: "One of us is gluten-free" },
+  { me: false, text: 'Booked! Table for 4 ✓' },
+];
+/** How many chat messages are in by the end of the hook (the plan and the fix). */
+export const HOOK_MSGS = 4;
+export const OLD_MSG = 0;
+export const FIX_MSG = 2;
+export const WRONG_MSG = 8;
+/** The restated message and the answers that get it right. */
+export const RESTATE = 'Saturday, 8 pm, 6 people, gluten-free';
+export const RIGHT = 'Booked! Table for 6 ✓';
 
 const pulse = (t: number, start: number, len: number) => {
   const p = progress(t, start, len);
@@ -62,148 +56,97 @@ export function frameState(p: FixLosesProps, time: number, beats: number[], dur:
   const E = (s: number, l: number) => easeOutCubic(P(s, l));
   const Pu = (s: number, l: number) => pulse(t, fit(s, l, dur), l);
   const span = Math.max(dur, 0.001);
-  const push = (from: number, by = 0.04) => from + by * progress(t, 0, span);
+  const push = (from: number, by = 0.03) => from + by * progress(t, 0, span);
   // Blended joins cross-fade two scenes for 0.6 s: both hold the SAME still face there, or the eyes double.
   const JOIN = 0.75;
   const inJoin = t < JOIN;
   const outJoin = t > dur - JOIN;
   const face = (mood: Mood, look = 0, phase = 0): Face => ({ mood, blink: blinkAt(tc, 3.1, phase), look });
   const still = (mood: Mood, look = 0): Face => ({ mood, blink: 0, look });
-  /** Walking: horizontal position 0..1 across the scene and the stride bounce. */
-  const stride = (k: number) => Math.abs(Math.sin(k));
 
   switch (p.mode) {
     case 'hook': {
-      // Frame 0 = the cover: the robot with its box right in front of the empty shelf 12. It keeps
-      // walking on; the fix (a red slip from the man) shows on "fix", its belief "12: full" on "old".
-      const fix = cue(0, b0 + 1.6);
-      const old = cue(1, b0 + 3.6);
+      // Frame 0 = the cover: the proud robot already holds "Table for 4 ✓". The chat writes the plan
+      // ("book") and then the fix (line 2), the fix lighting up on "tell".
+      const book = cue(0, b0 + 0.6);
+      const fix = cue(1, b1);
+      const msgs = [E(book - 0.2, 0.3), E(book + 0.6, 0.3), E(fix + 0.2, 0.3), E(cue(2, fix + 2) - 0.1, 0.3)];
       return {
         view: 'hook' as const,
-        zoom: push(1, 0.03),
-        walk: 0.42 * progress(t, 0, span),
-        bounce: stride(tc * 5),
-        fix: E(fix - 0.15, 0.35),
-        belief: E(old - 0.2, 0.35),
-        faces: [outJoin ? still('smug') : face('proud')],
-      };
-    }
-    case 'scroll': {
-      // The scroll writes itself, a line every ~0.42 s from line 2, and slides up as it grows.
-      const from = cue(0, b1) - 0.2;
-      const shown = Math.max(0, Math.min(SCROLL_LINES.length, (t - from) / 0.42 + 2));
-      return {
-        view: 'scroll' as const,
         zoom: push(1),
-        shown,
-        chat: E(cue(1, b1 + 2) - 0.2, 0.35),
-        faces: [face('focus', 0.3 * Math.sin(tc * 1.3), 0.5)],
+        msgs,
+        fixGlow: E(cue(2, fix + 2) - 0.2, 0.35),
+        faces: [outJoin ? still('proud') : face('proud', 0, 0.3)],
       };
     }
-    case 'file': {
-      // The robot puts the box on 12 ("files"); the message line goes red on the inset scroll; on
-      // "never" the box is gone (it slides off the back of the shelf); "empty" lights the slot.
-      const files = cue(0, b0 + 0.8);
-      const msg = cue(1, b1 + 0.5);
-      const never = cue(2, msg + 1);
-      const empty = cue(3, never + 1.6);
+    case 'books': {
+      // The small talk piles in (place, time, allergy) and scrolls the fix away; on "books" the wrong
+      // booking arrives and the card on the robot flashes red.
+      const place = cue(0, b0 + 1);
+      const time_ = cue(1, place + 0.7);
+      const allergy = cue(2, time_ + 0.7);
+      const books = cue(3, allergy + 1.4);
       return {
-        view: 'file' as const,
-        zoom: push(1.03, 0.03),
-        put: E(files - 0.1, 0.7),
-        gone: P(never - 0.1, 0.8),
-        inset: E(b0, 0.35),
-        logged: E(files + 0.3, 0.3),
-        fixLine: E(msg - 0.1, 0.35),
-        slot: E(empty - 0.1, 0.4),
-        // Standing by: a slow sway, and a little hop as it files the box.
-        idle: outJoin ? 0.5 : 0.5 + 0.3 * Math.sin(tc * 2.2) + 0.9 * Pu(files - 0.2, 0.5),
-        faces: [outJoin ? still('smug') : face(t >= never ? 'smug' : 'focus', 0.4, 0.3)],
+        view: 'books' as const,
+        zoom: push(1.03),
+        more: [E(place - 0.1, 0.3), E(place + 0.4, 0.3), E(time_ - 0.1, 0.3), E(allergy - 0.1, 0.3), E(books - 0.1, 0.3)],
+        wrong: Pu(books, 1.2),
+        faces: [inJoin ? still('proud') : face('proud', 0, 0.3)],
       };
     }
-    case 'past': {
-      // Next box: the robot walks past 12 from left to right; "sure it's full": its belief pops.
-      const walks = cue(0, b0 + 0.8);
-      const sure = cue(1, b0 + 2.2);
+    case 'there': {
+      // The whole chat as one list in the robot's hands; the fix lights up green on "fix".
       return {
-        view: 'past' as const,
-        zoom: push(1.06, 0.03),
-        walk: progress(t, walks - 0.6, Math.max(1, dur - walks + 0.2)),
-        bounce: stride(tc * 5),
-        belief: E(sure - 0.2, 0.35),
-        faces: [inJoin ? still('smug') : face('smug', 0.5, 0.3)],
+        view: 'there' as const,
+        zoom: push(1),
+        list: E(b0 - 0.1, 0.5),
+        fix: E(cue(0, b0 + 1.4) - 0.1, 0.35),
+        faces: [outJoin ? still('smile', 0) : face('smile', 0, 0.5)],
       };
     }
-    case 'both': {
-      // The whole scroll: the old line boxed in amber on "old", the fix boxed in red on "fix".
+    case 'four': {
+      // "four" further up lights amber; on "win" it grows and the fix shrinks back.
+      const four = cue(0, b0 + 0.4);
+      const win = cue(2, b1 + 1.8);
       return {
-        view: 'both' as const,
-        zoom: push(1, 0.06),
-        old: E(cue(0, b0 + 1.4) - 0.1, 0.35),
-        fix: E(cue(1, b0 + 2.4) - 0.1, 0.35),
-        faces: [outJoin ? still('puzzled', 0.4) : face('puzzled', 0.4, 0.2)],
+        view: 'four' as const,
+        zoom: push(1.03),
+        old: E(four - 0.15, 0.35),
+        win: E(win - 0.25, 0.5),
+        faces: [inJoin ? still('smile', 0) : face(t >= win - 0.25 ? 'smug' : 'puzzled', -0.4, 0.5)],
       };
     }
-    case 'trust': {
-      // The scale weighs the two lines and drops on the old side on "trusts".
-      const trusts = cue(0, b0 + 1.6);
+    case 'restate': {
+      // Back at the laptop: one new message types itself (the current facts); the answer is right.
+      const again = cue(0, b0 + 1.4);
+      const sat = cue(1, again + 0.8);
+      const gluten = cue(2, sat + 2);
       return {
-        view: 'trust' as const,
-        zoom: push(1.06, 0.03),
-        scale: E(b0 - 0.1, 0.4),
-        tip: E(trusts - 0.2, 0.7),
-        faces: [inJoin ? still('puzzled', 0.4) : face(t >= trusts ? 'smug' : 'puzzled', 0.4, 0.2)],
+        view: 'restate' as const,
+        zoom: push(1),
+        typed: P(sat - 0.2, Math.max(0.6, gluten - sat + 0.6)),
+        sent: E(gluten + 0.5, 0.3),
+        right: E(gluten + 1, 0.35),
       };
     }
-    case 'notepad': {
-      // The scroll flies off on "away"; the notepad lines write in from "notepad".
-      const away = cue(0, b0 + 0.9);
-      const pad = cue(1, b0 + 2.2);
+    case 'fresh': {
+      // A fresh chat slides over the old one with only the current facts; "pick": right again.
+      const nw = cue(0, b0 + 0.8);
       return {
-        view: 'notepad' as const,
-        zoom: push(1, 0.03),
-        fly: P(away - 0.3, 1.1),
-        lines: PAD_LINES.map((_, i) => E(pad + 0.35 * i, 0.3)),
-        just: E(cue(2, b1) - 0.1, 0.35),
-        faces: [outJoin ? still('happy') : face(t >= pad ? 'happy' : 'smile', 0, 0.6)],
-      };
-    }
-    case 'erase': {
-      // The eraser rubs "full" out of "12: full" on "erases", "empty" writes in; a tick on "right".
-      const erases = cue(0, b0 + 0.7);
-      return {
-        view: 'erase' as const,
-        zoom: push(1.03, 0.03),
-        rub: P(erases - 0.1, 0.9),
-        write: E(erases + 0.8, 0.4),
-        tick: E(cue(1, b1 + 1) - 0.1, 0.3),
-        faces: [inJoin ? still('happy') : face('happy', 0, 0.6)],
-      };
-    }
-    case 'chat': {
-      // The old chat argues with itself (bubbles in from the start, shaking on "argue"); line 2
-      // wipes it for a fresh chat whose single card holds the current facts.
-      const argue = cue(0, b0 + 2);
-      const fresh = cue(1, b1);
-      return {
-        view: 'chat' as const,
-        zoom: push(1, 0.04),
-        bubbles: OLD_CHAT.map((_, i) => E(b0 + 0.45 * i, 0.25)),
-        shake: Pu(argue - 0.1, 0.6),
-        wipe: E(fresh - 0.15, 0.4),
-        card: E(fresh + 0.25, 0.4),
-        current: E(cue(2, fresh + 1.2) - 0.1, 0.35),
+        view: 'fresh' as const,
+        zoom: push(1.03),
+        wipe: E(nw - 0.2, 0.45),
+        card: E(nw + 0.3, 0.35),
+        right: E(cue(1, nw + 1.8) - 0.3, 0.35),
       };
     }
     default: {
-      // The robot to camera; "no, I said…" types itself in a bubble; the question mark pops.
-      const typed = cue(0, b0 + 1.2);
+      // The robot to camera; the question mark pops on "worst".
       return {
         view: 'close' as const,
         zoom: push(1, 0.04),
-        type: P(typed - 0.1, 1.2),
-        ask: E(cue(1, typed + 0.8) + 0.3, 0.35),
-        faces: [face(t >= typed ? 'smug' : 'smile', 0, 0.4)],
+        ask: E(cue(0, b0 + 0.4) - 0.1, 0.35),
+        faces: [face(t >= cue(0, b0 + 0.4) ? 'smug' : 'smile', 0, 0.4)],
       };
     }
   }

@@ -3,21 +3,15 @@ import type { Lang, Word } from './types.ts';
 
 export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
   "en": {
-    "hook-01": 4.907,
-    "scroll-01": 2.965,
-    "scroll-02": 3.349,
-    "file-01": 1.941,
-    "file-02": 5.419,
-    "past-01": 3.243,
-    "both-01": 3.733,
-    "trust-01": 2.624,
-    "notepad-01": 3.093,
-    "notepad-02": 1.28,
-    "erase-01": 1.771,
-    "erase-02": 2.176,
-    "chat-01": 4.587,
-    "chat-02": 2.261,
-    "close-01": 2.773,
+    "hook-01": 3.2,
+    "hook-02": 3.392,
+    "books-01": 4.949,
+    "there-01": 2.923,
+    "four-01": 2.091,
+    "four-02": 2.944,
+    "restate-01": 6.613,
+    "fresh-01": 3.605,
+    "close-01": 2.496,
     "outro-01": 1.941
   }
 };

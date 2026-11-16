@@ -80,7 +80,7 @@ test("settings and this video's timeline", () => {
   assert.deepEqual(SETTINGS.music, { src: 'music/bed.wav', volume: 0.2, duck: 0.3 });
   assert.ok(TIMELINE.some((s) => s.id === SETTINGS.poster?.scene));
   assert.ok(TIMELINE.filter((s) => s.kind === 'anim').every((s) => s.anim?.name === 'FixLoses'));
-  assert.equal(TIMELINE.length, 11);
+  assert.equal(TIMELINE.length, 8);
   assert.equal(TIMELINE.at(-1)?.kind, 'outro');
   assert.equal(VIDEOS.en.main, TIMELINE);
 });

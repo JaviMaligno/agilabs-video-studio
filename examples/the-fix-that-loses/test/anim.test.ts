@@ -54,7 +54,7 @@ const CASES: Case[] = [
     name: 'StatGrid',
     state: (t, b, d) => grid.frameState({ stats: [{ value: '14/20', label: 'with context' }, { value: '4/20', label: 'without' }, { value: '0.0018', label: 'p' }] }, t, b, d),
   },
-  ...(['hook', 'scroll', 'file', 'past', 'both', 'trust', 'notepad', 'erase', 'chat', 'close'] as const).flatMap((mode) => [
+  ...(['hook', 'books', 'there', 'four', 'restate', 'fresh', 'close'] as const).flatMap((mode) => [
     { name: `FixLoses ${mode}`, state: (t: number, b: number[], d: number) => fix.frameState({ mode }, t, b, d) },
     { name: `FixLoses ${mode} (cues)`, state: (t: number, b: number[], d: number) => fix.frameState({ mode, cues: [0.5, NaN, 2, 3] }, t, b, d) },
   ]),
@@ -196,22 +196,30 @@ test('StatGrid: tiles pop in per beat and lay out in a grid', () => {
   assert.deepEqual(grid.gridShape(3, false), { cols: 3, rows: 1 });
 });
 
-test('FixLoses: the fix lands on the inset scroll and the box is gone by the end of "file"', () => {
-  const f = fix.frameState({ mode: 'file', cues: [0.5, 1.5, 2, 3] }, 5, [0.1, 1.2], 5);
-  assert.ok(f.view === 'file' && f.put === 1 && f.gone === 1 && f.fixLine === 1);
+test('FixLoses: the plan and the fix are in by the end of the hook; the wrong booking is the last message', () => {
+  const h = fix.frameState({ mode: 'hook', cues: [0.5, 2, 3] }, 5, [0.1, 2], 5);
+  assert.ok(h.view === 'hook' && h.msgs.every((x) => x === 1) && h.msgs.length === fix.HOOK_MSGS);
+  assert.equal(fix.CHAT[fix.OLD_MSG].text, 'Book dinner for 4, Saturday');
+  assert.equal(fix.CHAT[fix.FIX_MSG].text, 'Plans changed: 6 people, not 4');
+  assert.equal(fix.WRONG_MSG, fix.CHAT.length - 1);
+  const b = fix.frameState({ mode: 'books', cues: [0.5, 1, 1.5, 3] }, 5, [0.1], 5);
+  assert.ok(b.view === 'books' && b.more.every((x) => x === 1) && b.more.length === fix.CHAT.length - fix.HOOK_MSGS);
 });
 
-test('FixLoses: the scale tips to the old fact; the eraser rewrites the line and gets its tick', () => {
-  const t = fix.frameState({ mode: 'trust', cues: [1] }, 3, [0.1], 3);
-  assert.ok(t.view === 'trust' && t.tip === 1);
-  const e = fix.frameState({ mode: 'erase', cues: [0.5, 2] }, 4, [0.1, 1.5], 4);
-  assert.ok(e.view === 'erase' && e.rub === 1 && e.write === 1 && e.tick === 1);
-  assert.equal(fix.PAD_LINES[0], '12: full');
+test('FixLoses: the restated message and the fresh chat both end right', () => {
+  const r = fix.frameState({ mode: 'restate', cues: [0.5, 1, 2.5] }, 6, [0.1], 6);
+  assert.ok(r.view === 'restate' && r.typed === 1 && r.sent === 1 && r.right === 1);
+  const f = fix.frameState({ mode: 'fresh', cues: [0.5, 2] }, 4, [0.1], 4);
+  assert.ok(f.view === 'fresh' && f.wipe === 1 && f.card === 1 && f.right === 1);
 });
 
 test('FixLoses: blended joins hold one still face (no blink) on both sides', () => {
-  const end = fix.frameState({ mode: 'file' }, 4.9, [0.1, 1.2], 5);
-  const startPast = fix.frameState({ mode: 'past' }, 0.1, [0.1], 4);
-  assert.ok(end.view === 'file' && startPast.view === 'past');
-  assert.deepEqual(end.faces[0], startPast.faces[0]);
+  const end = fix.frameState({ mode: 'hook' }, 4.9, [0.1, 2], 5);
+  const next = fix.frameState({ mode: 'books' }, 0.1, [0.1], 4);
+  assert.ok(end.view === 'hook' && next.view === 'books');
+  assert.deepEqual(end.faces[0], next.faces[0]);
+  const e2 = fix.frameState({ mode: 'there' }, 3.9, [0.1], 4);
+  const n2 = fix.frameState({ mode: 'four' }, 0.1, [0.1], 4);
+  assert.ok(e2.view === 'there' && n2.view === 'four');
+  assert.deepEqual(e2.faces[0], n2.faces[0]);
 });
