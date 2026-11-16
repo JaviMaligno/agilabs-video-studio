@@ -238,6 +238,12 @@ const ExamView: React.FC<{ s: S<'exam'> }> = ({ s }) => {
   return (
     <>
       <Stage spot={0} />
+      {s.word > 0 && (
+        <g transform={`translate(540 150) rotate(-3) scale(${1.6 - 0.6 * c01(s.word)})`} opacity={c01(s.word * 1.5)}>
+          <rect x="-380" y="-70" width="760" height="130" rx="20" fill="#1e1b4b" stroke="#a78bfa" strokeWidth="10" />
+          <Txt x={0} y={30} size={96} color="#c4b5fd">BENCHMARK</Txt>
+        </g>
+      )}
       {s.same > 0 && (
         <g opacity={c01(s.same)} transform={`translate(540 298) scale(${1 + 0.08 * Math.sin(Math.PI * c01(subjK))})`}>
           <rect x="-280" y="-48" width="560" height="96" rx="48" fill="#0b1024" stroke={subj >= 0 ? '#a78bfa' : '#6366f1'} strokeWidth="5" />
@@ -362,6 +368,15 @@ const MetaView: React.FC<{ s: S<'meta'> }> = ({ s }) => {
         const chosen = i === 13;
         return <Robot key={i} x={x} y={y} s={0.45} f={{ mood: chosen ? 'proud' : 'smile', blink: 0, look: 0 }} dim={i < lit ? 0 : 0.85} />;
       })}
+      {s.logo > 0 && (
+        <g transform={`translate(560 300) scale(${0.6 + 0.4 * c01(s.logo) + 0.12 * Math.sin(Math.PI * c01(s.logo))})`} opacity={c01(s.logo * 2)}>
+          <rect x="-130" y="-62" width="260" height="124" rx="24" fill="#ffffff" />
+          <foreignObject x="-125" y="-58" width="116" height="116">
+            <Img src={staticFile('logos/meta.png')} style={{ width: 116, height: 116 }} />
+          </foreignObject>
+          <Txt x={50} y={18} size={52} color="#1c2b33">Meta</Txt>
+        </g>
+      )}
       <Txt x={980} y={300} size={120} color={GOLD} anchor="end">{lit}</Txt>
       <Txt x={980} y={350} size={30} color={C.muted} anchor="end">private versions</Txt>
       {s.allowed > 0 && (

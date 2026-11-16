@@ -41,7 +41,7 @@ export function frameState(p: BenchStageProps, time: number, beats: number[], du
       const same = cue(1, b0 + 1.6);
       // Line 2: each desk gets its subject as it is said (coding, maths, writing, images).
       const kinds = [3, 4, 5, 6].map((k, i) => E(cue(k, b1 + 0.3 + 0.8 * i) - 0.1, 0.35));
-      return { ...base, view: 'exam' as const, papers: E(cue(0, b0 + 0.6) - 0.2, 0.4), same: E(same - 0.1, 0.4), scores: [0, 1, 2, 3].map((i) => E(cue(2, same + 1.2) - 0.1 + 0.15 * i, 0.3)), kinds };
+      return { ...base, view: 'exam' as const, word: E(cue(0, b0 + 0.6) - 0.05, 0.35), papers: E(cue(0, b0 + 0.6) - 0.2, 0.4), same: E(same - 0.1, 0.4), scores: [0, 1, 2, 3].map((i) => E(cue(2, same + 1.2) - 0.1 + 0.15 * i, 0.3)), kinds };
     }
     case 'catch': {
       // The exam bar climbs, the job bar stays put (on "exam" / "job"); the word lands on line 2.
@@ -65,6 +65,7 @@ export function frameState(p: BenchStageProps, time: number, beats: number[], du
         ...base,
         view: 'meta' as const,
         open: E(b0 - 0.1, 0.7),
+        logo: E(cue(4, n - 0.6) - 0.1, 0.4),
         count: P(n - 0.2, 1.4),
         ranking: E(cue(1, n + 1.4) - 0.2, 0.4),
         allowed: E(cue(2, n + 3) - 0.1, 0.35),

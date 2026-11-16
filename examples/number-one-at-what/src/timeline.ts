@@ -65,7 +65,7 @@ const build = (): Cuts => ({
         say(0.15, 'Before one launch, Meta tried twenty-seven private versions on a ranking where people vote, as the rules allowed.', ''),
         say(0, 'You saw one.', ''),
       ]),
-      (s) => [at(s, 0, 'twenty'), at(s, 0, 'ranking'), at(s, 0, 'allowed'), start(s, 1)],
+      (s) => [at(s, 0, 'twenty'), at(s, 0, 'ranking'), at(s, 0, 'allowed'), start(s, 1), at(s, 0, 'meta')],
     ),
     cued(
       anim('metr', 'BenchStage', { mode: 'metr' }, [
