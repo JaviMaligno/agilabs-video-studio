@@ -258,20 +258,43 @@ const InstrCard: React.FC<{ x: number; y: number; k: number; s?: number; stat?: 
     </g>
   ) : null;
 
-const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => (
-  <>
-    <Room />
-    <InstrCard x={50} y={140} k={s.card} stat={`followed: ${IFEVAL.before}% → ${IFEVAL.rewrite}%`} statK={s.drop} />
-    <g transform="translate(640 160)" opacity={c01(s.pass * 2)}>
-      <rect x="0" y="0" width="390" height="330" rx="20" fill="#f0fdf4" stroke={GREEN} strokeWidth="6" />
-      <Txt x={195} y={60} size={34} color="#166534">GENERAL QUIZ</Txt>
-      <path d="M 120 170 L 175 225 L 280 110" stroke="#16a34a" strokeWidth="28" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Txt x={195} y={300} size={38} color="#166534">passed</Txt>
-    </g>
-    <Robot x={540} y={1170} s={1.2} f={s.bot} l={{ a: 20 }} r={{ a: 20 }} />
-    <Tag x={540} y={1170} s={1.2} text="NEW SKILL" color="#1e3a8a" />
-  </>
-);
+/** Frame 0: the question, not the answer. A proud robot with its new skill and a passed exam, while blank
+ *  pages slip out of its head: something is being lost, and the picture doesn't say what. */
+const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
+  const head = { x: 540, y: 1180 - 300 * 1.7 + 60 };
+  const pages = Array.from({ length: 7 }, (_, i) => {
+    const u = (s.tc * 0.22 + i / 7) % 1;
+    const a = -1.35 + 0.5 * Math.sin(i * 2.1);
+    return { x: head.x + Math.cos(a) * 520 * u + 40 * Math.sin(u * 6 + i), y: head.y + Math.sin(a) * 620 * u, r: -20 + 50 * u + i * 9, o: u < 0.08 ? u / 0.08 : 1 - Math.max(0, (u - 0.75) / 0.25), sc: 0.7 + 0.5 * u };
+  });
+  return (
+    <>
+      <Room />
+      <circle cx={540} cy={560} r={430} fill="rgba(45,212,191,0.07)" />
+      {pages.map((p, i) => (
+        <g key={i} transform={`translate(${p.x} ${p.y}) rotate(${p.r}) scale(${p.sc})`} opacity={c01(p.o)}>
+          <rect x="-55" y="-70" width="110" height="140" rx="8" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="4" />
+          {[0, 1, 2, 3].map((j) => <rect key={j} x="-38" y={-45 + j * 26} width={j === 3 ? 50 : 76} height="9" rx="4" fill={GREY} />)}
+        </g>
+      ))}
+      <Txt x={790} y={330} size={210} color={AMB} opacity={0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5))}>?</Txt>
+      <Robot x={540} y={1180} s={1.7} f={s.bot} l={{ a: 115 }} r={{ a: 115 }} />
+      {/* The new skill, glowing in one hand. */}
+      <g transform="translate(300 760) rotate(-8)" style={{ filter: 'drop-shadow(0 0 18px rgba(74,222,128,0.8))' }}>
+        <rect x="-110" y="-75" width="220" height="150" rx="16" fill="#0b1020" stroke={GREEN} strokeWidth="6" />
+        <Txt x={-80} y={-5} size={40} anchor="start" family={MONO} weight={700} color={GREEN}>$ _</Txt>
+        <Txt x={0} y={52} size={26} color={GREEN}>NEW SKILL</Txt>
+      </g>
+      {/* The exam it keeps passing, in the other. */}
+      <g transform="translate(790 770) rotate(8)">
+        <rect x="-110" y="-90" width="220" height="180" rx="14" fill="#f0fdf4" stroke={GREEN} strokeWidth="6" />
+        <Txt x={0} y={-40} size={28} color="#166534">EXAM</Txt>
+        <path d="M -50 10 L -10 50 L 60 -25" stroke="#16a34a" strokeWidth="20" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <Txt x={0} y={78} size={26} color="#166534">PASSED</Txt>
+      </g>
+    </>
+  );
+};
 
 const Meter: React.FC<{ x: number; y: number; w: number; from: number; to: number; k: number; label: string; color?: string }> = ({ x, y, w, from, to, k, label, color = GREEN }) => {
   const v = lerp(from, to, ease(k));
