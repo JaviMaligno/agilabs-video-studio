@@ -57,9 +57,9 @@ export function frameState(p: ExamStoryProps, time: number, beats: number[], dur
       return { ...base, view: 'quiz' as const, card: E(b0, 0.5), answer: E(cue(0, b0 + 3.4) - 0.1, 0.4), bill: E(cue(1, b0 + 6) - 0.4, 0.5), bot: face('focus', -0.3, 0.2) };
     }
     case 'rewrite':
-      return { ...base, view: 'books' as const, left: 1, scribble: P(b0 + 0.6, 2.2), right: 0, notes: 0, nameL: E(cue(0, b0 + 4) - 0.1, 0.4), nameR: 0 };
+      return { ...base, view: 'books' as const, left: E(b0, 0.5), scribble: P(cue(1, b0) + 0.2, 2.2), right: E(b0 + 0.3, 0.5), notes: 0, nameL: E(cue(0, b0 + 4) - 0.1, 0.4), nameR: 0 };
     case 'notebook':
-      return { ...base, view: 'books' as const, left: 1, scribble: 1, right: E(b0, 0.5), notes: P(b0 + 1.2, 1.8), nameL: 1, nameR: E(cue(0, b0 + 4) - 0.1, 0.4) };
+      return { ...base, view: 'books' as const, left: 1, scribble: 1, right: 1, notes: P(b0 + 1.2, 1.8), nameL: 1, nameR: E(cue(0, b0 + 4) - 0.1, 0.4) };
     case 'both':
       // Both hit 90% on the skill; on "quiz" the rewrite's quiz bar dips, the notebook's stays.
       return { ...base, view: 'pair' as const, ...pair, skill: E(b0, 0.6), quiz: E(cue(0, b0 + 2.4) - 0.1, 0.8), bot: face('happy', 0, 0.2) };
