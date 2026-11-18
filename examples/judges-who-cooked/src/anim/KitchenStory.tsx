@@ -162,7 +162,7 @@ const SEATS = [240, 540, 840];
 
 /** The judging table: the three chefs behind it, their dishes on it, name cards (covered) in front. */
 const TableView: React.FC<{ s: S<'table'> }> = ({ s }) => {
-  const TY = 760;
+  const TY = 870;
   const walkIn = (i: number) => c01(0.35 + s.carry * 1.1 - i * 0.12);
   const ry = TY + 20;
   const paddle = (i: number) => (
@@ -200,8 +200,8 @@ const TableView: React.FC<{ s: S<'table'> }> = ({ s }) => {
           </g>
         </g>
       ))}
-      {s.seat > 0 && s.taste <= 0 && <Txt x={540} y={300} size={44} color="#e2e8f0" opacity={c01(s.seat * 2)}>now they judge</Txt>}
-      {s.q > 0 && <Txt x={540} y={400} size={190} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
+      {s.seat > 0 && s.taste <= 0 && <Txt x={540} y={170} size={48} color="#e2e8f0" opacity={c01(s.seat * 2)}>now they judge</Txt>}
+      {s.q > 0 && <Txt x={540} y={440} size={190} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
     </>
   );
 };
@@ -263,13 +263,13 @@ const KindView: React.FC<{ s: S<'kind'> }> = ({ s }) => {
       <Txt x={540} y={170} size={44} color="#e2e8f0">{s.kind === 0 ? 'a right answer' : 'a matter of taste'}</Txt>
       {s.kind === 0 ? (
         <g opacity={c01(s.thing * 2)}>
-          <path d="M 330 330 h 300 v 200 q 0 50 -50 50 h -200 q -50 0 -50 -50 z" fill="#64748b" stroke="#334155" strokeWidth="6" />
-          <rect x="310" y="318" width="340" height="24" rx="10" fill="#475569" />
+          <path d="M 230 330 h 300 v 200 q 0 50 -50 50 h -200 q -50 0 -50 -50 z" fill="#64748b" stroke="#334155" strokeWidth="6" />
+          <rect x="210" y="318" width="340" height="24" rx="10" fill="#475569" />
           {Array.from({ length: 7 }, (_, k) => {
             const u = ((s.tc * 1.3 + k / 7) % 1);
-            return <circle key={k} cx={360 + k * 40} cy={330 - 80 * u} r={8 + 6 * u} fill="none" stroke="#bfdbfe" strokeWidth="4" opacity={(1 - u) * c01(s.meter * 2)} />;
+            return <circle key={k} cx={260 + k * 40} cy={330 - 80 * u} r={8 + 6 * u} fill="none" stroke="#bfdbfe" strokeWidth="4" opacity={(1 - u) * c01(s.meter * 2)} />;
           })}
-          <g transform="translate(760 300)">
+          <g transform="translate(660 300)">
             <rect x="-22" y="0" width="44" height="260" rx="22" fill="#f8fafc" stroke="#94a3b8" strokeWidth="5" />
             <rect x="-12" y={250 - 230 * ease(s.meter)} width="24" height={230 * ease(s.meter)} rx="10" fill={RED} />
             <circle cx="0" cy="270" r="34" fill={RED} />
@@ -291,17 +291,17 @@ const KindView: React.FC<{ s: S<'kind'> }> = ({ s }) => {
         </g>
       )}
       <g transform="translate(0 0)">
-        <Txt x={540} y={760} size={32} color="#94a3b8" opacity={c01(s.bars * 2)}>how much each judge favoured its own</Txt>
+        <Txt x={540} y={740} size={34} color="#94a3b8" opacity={c01(s.bars * 2)}>how much each judge favoured its own</Txt>
         {SEATS.map((x, i) => {
-          const h = Math.max(4, (Math.max(0, vals[i]) / 50) * 300 * ease(s.bars));
+          const h = Math.max(4, (Math.max(0, vals[i]) / 50) * 240 * ease(s.bars));
           return (
             <g key={i} opacity={c01(s.bars * 2)}>
-              <rect x={x - 60} y={1100 - h} width="120" height={h} rx="10" fill={JUDGES[i].hat} />
-              <Txt x={x} y={1145} size={30} color={JUDGES[i].hat}>{JUDGES[i].name}</Txt>
+              <rect x={x - 60} y={1030 - h} width="120" height={h} rx="10" fill={JUDGES[i].hat} />
+              <Txt x={x} y={1075} size={32} color={JUDGES[i].hat}>{JUDGES[i].name}</Txt>
             </g>
           );
         })}
-        <path d="M 120 1100 H 960" stroke="#475569" strokeWidth="4" />
+        <path d="M 120 1030 H 960" stroke="#475569" strokeWidth="4" />
       </g>
     </>
   );
@@ -320,12 +320,12 @@ const OrderView: React.FC<{ s: S<'order'> }> = ({ s }) => {
   return (
     <>
       <Room />
-      <rect x="160" y="560" width="760" height="30" rx="8" fill="#7c2d12" />
-      <Dish x={xA} y={540} i={0} />
-      <Dish x={xB} y={540} i={2} />
-      <Txt x={380} y={660} size={30} color="#cbd5e1">tasted first</Txt>
-      <Txt x={700} y={660} size={30} color="#cbd5e1">tasted second</Txt>
-      <g transform={`translate(${forkX} 440) rotate(30)`}>
+      <rect x="120" y="650" width="840" height="34" rx="8" fill="#7c2d12" />
+      <Dish x={xA} y={630} i={0} s={1.3} />
+      <Dish x={xB} y={630} i={2} s={1.3} />
+      <Txt x={380} y={760} size={34} color="#cbd5e1">tasted first</Txt>
+      <Txt x={700} y={760} size={34} color="#cbd5e1">tasted second</Txt>
+      <g transform={`translate(${forkX} 520) rotate(30)`}>
         <rect x="-6" y="-120" width="12" height="120" rx="5" fill="#cbd5e1" />
         {[-14, -4, 6].map((d) => <rect key={d} x={d} y="-150" width="6" height="34" rx="3" fill="#cbd5e1" />)}
       </g>
@@ -333,9 +333,9 @@ const OrderView: React.FC<{ s: S<'order'> }> = ({ s }) => {
       <ChefHat x={540} y={1150} s={0.85} color={JUDGES[1].hat} />
       {s.counter > 0 && (
         <g opacity={c01(s.counter * 2)}>
-          <rect x="250" y="220" width="580" height="120" rx="24" fill="#0f172a" stroke={RED} strokeWidth="5" />
-          <Txt x={540} y={270} size={30} color="#cbd5e1">on taste, after a swap, changed its verdict</Txt>
-          <Txt x={540} y={326} size={50} color={RED_L}>{`${Math.round(FLIP * ease(s.counter))}% of the time`}</Txt>
+          <rect x="170" y="140" width="740" height="150" rx="24" fill="#0f172a" stroke={RED} strokeWidth="5" />
+          <Txt x={540} y={198} size={34} color="#cbd5e1">on taste, after a swap, changed its verdict</Txt>
+          <Txt x={540} y={262} size={56} color={RED_L}>{`${Math.round(FLIP * ease(s.counter))}% of the time`}</Txt>
         </g>
       )}
     </>
@@ -344,7 +344,7 @@ const OrderView: React.FC<{ s: S<'order'> }> = ({ s }) => {
 
 const CoinView: React.FC<{ s: S<'coin'> }> = ({ s }) => {
   const spin = s.land >= 1 ? 1 : Math.abs(Math.cos(s.flip * 9));
-  const cy = s.land >= 1 ? 400 : 400 - 120 * Math.abs(Math.sin(s.flip * 2.2));
+  const cy = s.land >= 1 ? 330 : 330 - 110 * Math.abs(Math.sin(s.flip * 2.2));
   return (
     <>
       <Room />
@@ -354,7 +354,7 @@ const CoinView: React.FC<{ s: S<'coin'> }> = ({ s }) => {
       </g>
       {SEATS.map((x, i) => (
         <g key={i}>
-          <g transform={`translate(${x} ${640 - 30 * ease(s.cards)})`} opacity={c01(s.cards * 2)}>
+          <g transform={`translate(${x} ${590 - 30 * ease(s.cards)})`} opacity={c01(s.cards * 2)}>
             <rect x="-70" y="-90" width="140" height="150" rx="14" fill="#f8fafc" stroke={JUDGES[i].hat} strokeWidth="6" />
             <Dish x={0} y={0} i={[2, 0, 1][i]} s={0.6} />
             <Txt x={0} y={46} size={24} color={INK}>best</Txt>
@@ -363,7 +363,7 @@ const CoinView: React.FC<{ s: S<'coin'> }> = ({ s }) => {
           <ChefHat x={x} y={1150} s={0.75} color={JUDGES[i].hat} />
         </g>
       ))}
-      <Txt x={540} y={860} size={38} color="#e2e8f0" opacity={c01(s.land * 2)}>on taste, they agreed like coin flips</Txt>
+      <Txt x={540} y={770} size={40} color="#e2e8f0" opacity={c01(s.land * 2)}>on taste, they agreed like coin flips</Txt>
     </>
   );
 };
@@ -388,7 +388,7 @@ const DinersView: React.FC<{ s: S<'diners'> }> = ({ s }) => (
     <g opacity={c01(s.diners * 2)} transform={`translate(${300 * (1 - ease(s.diners))} 0)`}>
       <Cut src="avatar/avatar-laughing.png" x={380} y={1160} h={460} />
       <Cut src="nadia/nadia-thumbs.png" x={760} y={1160} h={460} />
-      <Txt x={540} y={700} size={40} color={GREEN}>do they come back for seconds?</Txt>
+      <Txt x={540} y={620} size={44} color={GREEN}>do they come back for seconds?</Txt>
     </g>
   </>
 );
