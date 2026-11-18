@@ -54,7 +54,14 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
     case 'pair':
       // The halves meet at different heights and jam (spark); bars: alone 30 on "own", pair 7 on "pair".
       // Until "pair": ONE robot builds the whole bridge alone, bank to bank. From "pair": the two halves jam.
-      return { ...base, view: 'bridge' as const, ...bridge, solo: P(b0, Math.max(1, cue(1, b0 + 4) - b0 - 0.6)), soloOn: t < fit(cue(1, b0 + 4) - 0.2, 0, dur) ? 1 : 0, kl: 1, kr: 1, drift: 46, jam: E(cue(1, b0 + 4) - 0.1, 0.4), q: 0, bars: 1, alone: E(cue(0, b0 + 2) - 0.2, 0.8), pair: E(cue(1, b0 + 4) - 0.2, 0.8), a: face('oops', 0.5, 0.2), b: face('oops', -0.5, 1.2) };
+      return { ...base, ...bridge,
+      // The pair then builds its two halves (1.6 s), drifting apart; they jam, and only then the 7% bar.
+      ...(() => {
+        const ps = cue(1, b0 + 4) - 0.2;
+        const k = P(ps, 1.6);
+        return { solo: P(b0, Math.max(1, ps - b0 - 0.4)), soloOn: t < fit(ps, 0, dur) ? 1 : 0, kl: 0.15 + 0.85 * k, kr: 0.15 + 0.85 * k, drift: 46 * k, jam: E(ps + 1.6, 0.4), pair: E(ps + 1.8, 0.8) };
+      })(),
+      view: 'bridge' as const, q: 0, bars: 1, alone: E(cue(0, b0 + 2) - 0.2, 0.8), a: face('oops', 0.5, 0.2), b: face('oops', -0.5, 1.2) };
     case 'study':
       return { ...base, view: 'study' as const, card: E(b0 - 0.1, 0.5), chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
     case 'talk':
