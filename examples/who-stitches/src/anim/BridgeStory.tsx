@@ -207,6 +207,18 @@ const BridgeView: React.FC<{ s: S<'bridge'> }> = ({ s }) => {
     <>
       <Room />
       <Banks />
+      {s.soloOn > 0 ? (
+        <>
+          <Deck x0={LX} y0={BANK_Y} x1={RX} y1={BANK_Y} k={s.solo} color={BLUE} dark={BLUE_D} />
+          {(() => {
+            const tp = tip(LX, BANK_Y, RX, BANK_Y, s.solo);
+            const x = Math.min(tp.x - 60, RX - 40);
+            return <Robot x={x} y={BANK_Y} s={0.8} f={{ mood: s.solo >= 1 ? 'happy' : 'focus', blink: 0, look: 0.5 }} l={{ a: 20 }} r={{ a: s.solo >= 1 ? 150 : 70 + 20 * Math.sin(s.tc * 6) }} />;
+          })()}
+          {s.solo >= 1 && <Txt x={MID} y={BANK_Y + 140} size={40} color={GREEN}>one AI, the whole bridge ✓</Txt>}
+        </>
+      ) : (
+      <>
       <Deck x0={LX} y0={BANK_Y} x1={MID} y1={ly} k={s.kl} color={BLUE} dark={BLUE_D} />
       {s.ground <= 0 && <Deck x0={RX} y0={BANK_Y} x1={MID} y1={ry} k={s.kr} color="#a78bfa" dark="#4c1d95" />}
       {s.jam > 0 && (
@@ -246,6 +258,8 @@ const BridgeView: React.FC<{ s: S<'bridge'> }> = ({ s }) => {
         </g>
         {s.radio > 0 && <Radio x={bx - 44} y={by - 120} />}
       </g>
+      </>
+      )}
       {s.ground > 0 && (
         <g>
           <g transform={`translate(${RX + 10} ${BANK_Y - 24}) rotate(-4)`}>
@@ -365,6 +379,25 @@ const RelayView: React.FC<{ s: S<'relay'> }> = ({ s }) => {
   );
 };
 
+/** A chain of links from (x0, y0) to (x1, y1), with a hook at the bottom end. */
+const Chain: React.FC<{ x0: number; y0: number; x1: number; y1: number }> = ({ x0, y0, x1, y1 }) => {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  const n = Math.max(2, Math.round(len / 26));
+  const ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI - 90;
+  return (
+    <g>
+      {Array.from({ length: n }, (_, i) => {
+        const k = (i + 0.5) / n;
+        const cx = lerp(x0, x1, k);
+        const cy = lerp(y0, y1, k);
+        return <ellipse key={i} cx={cx} cy={cy} rx={i % 2 ? 5 : 8} ry="14" transform={`rotate(${ang} ${cx} ${cy})`} fill="none" stroke="#cbd5e1" strokeWidth="5" />;
+      })}
+      <path d={`M ${x1} ${y1 - 10} q 0 22 -16 18`} stroke="#94a3b8" strokeWidth="7" fill="none" strokeLinecap="round" />
+      <circle cx={x1} cy={y1 + 4} r="7" fill="#475569" />
+    </g>
+  );
+};
+
 /** A crane robot C lifts both spans into place and bolts the join. */
 const CraneView: React.FC<{ s: S<'crane'> }> = ({ s }) => {
   const k = ease(s.lift);
@@ -376,7 +409,8 @@ const CraneView: React.FC<{ s: S<'crane'> }> = ({ s }) => {
       <Room />
       <Banks />
       <path d={`M 540 120 V 300 M 300 140 H 780`} stroke={AMB} strokeWidth="18" strokeLinecap="round" />
-      <path d={`M 360 140 V ${ly - 40} M 720 140 V ${ly - 40}`} stroke="#cbd5e1" strokeWidth="5" strokeDasharray="8 6" />
+      <Chain x0={473} y0={180} x1={lx + HALF / 2} y1={ly - 6} />
+      <Chain x0={607} y0={180} x1={rx - HALF / 2} y1={ly - 6} />
       <Deck x0={lx} y0={ly} x1={lx + HALF} y1={ly} k={1} color={BLUE} dark={BLUE_D} />
       <Deck x0={rx} y0={ly} x1={rx - HALF} y1={ly} k={1} color="#a78bfa" dark="#4c1d95" />
       <Robot x={540} y={300} s={0.7} f={s.c} l={{ a: 120 }} r={{ a: 120 }} />
@@ -449,8 +483,23 @@ const VerdictView: React.FC<{ s: S<'verdict'> }> = ({ s }) => (
     <Deck x0={LX} y0={BANK_Y} x1={MID} y1={BANK_Y} k={1} color={BLUE} dark={BLUE_D} />
     <Deck x0={RX} y0={BANK_Y} x1={MID} y1={BANK_Y} k={1} color="#a78bfa" dark="#4c1d95" />
     <circle cx={MID} cy={BANK_Y + 15} r="18" fill={AMB} stroke="#92400e" strokeWidth="4" />
-    <Robot x={MID} y={BANK_Y} s={0.55} f={s.c} l={{ a: 30 }} r={{ a: 30 }} />
-    <g transform={`translate(${MID} ${BANK_Y - 175})`}><rect x="-36" y="-14" width="72" height="18" rx="8" fill={AMB} /></g>
+    {(() => {
+      const hop = Math.abs(Math.sin(s.hop * 5.5)) * 46;
+      const arms = 130 + 30 * Math.sin(s.hop * 11);
+      return (
+        <g>
+          <Robot x={MID} y={BANK_Y - hop} s={0.62} f={{ ...s.c, mood: 'happy' }} l={{ a: arms }} r={{ a: arms }} />
+          <g transform={`translate(${MID} ${BANK_Y - 196 - hop})`}><rect x="-40" y="-14" width="80" height="20" rx="9" fill={AMB} /></g>
+          {Array.from({ length: 6 }, (_, i) => {
+            const a = s.hop * 1.6 + (i / 6) * Math.PI * 2;
+            const r0 = 150 + 20 * Math.sin(s.hop * 3 + i);
+            return <path key={i} d="M 0 -14 L 4 -4 L 14 0 L 4 4 L 0 14 L -4 4 L -14 0 L -4 -4 Z" fill={AMB} transform={`translate(${MID + Math.cos(a) * r0} ${BANK_Y - 110 + Math.sin(a) * r0 * 0.6}) scale(${0.8 + 0.4 * Math.sin(s.hop * 6 + i)})`} />;
+          })}
+          <Robot x={LX - 80} y={BANK_Y} s={0.55} f={{ mood: 'happy', blink: 0, look: 0.5 }} l={{ a: 20 }} r={{ a: 150 + 15 * Math.sin(s.hop * 8) }} />
+          <Robot x={RX + 80} y={BANK_Y} s={0.55} f={{ mood: 'happy', blink: 0, look: -0.5 }} l={{ a: 150 + 15 * Math.sin(s.hop * 8 + 1) }} r={{ a: 20 }} />
+        </g>
+      );
+    })()}
     <g transform="translate(700 520) scale(0.8)" opacity={c01(s.staple * 2)}>
       <rect x="0" y="0" width="140" height="190" fill="#f8fafc" stroke="#94a3b8" strokeWidth="4" />
       <rect x="140" y="0" width="140" height="190" fill="#f8fafc" stroke="#94a3b8" strokeWidth="4" />

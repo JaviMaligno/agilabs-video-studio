@@ -42,7 +42,7 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
   const base = { tc, t, dur, span };
   // The bridge: how far each half has been laid (0..1), how far apart the halves end in height (px),
   // the jam spark, and who stands where.
-  const bridge = { kl: 0, kr: 0, drift: 0, jam: 0, radio: 0, bubble: 0, think: 0, walk: 0, crown: 0, ground: 0, stamp: 0, owner: 0, q: 0, bars: 0, alone: 0, pair: 0, cross: 0 };
+  const bridge = { kl: 0, kr: 0, drift: 0, jam: 0, radio: 0, bubble: 0, think: 0, walk: 0, crown: 0, ground: 0, stamp: 0, owner: 0, q: 0, bars: 0, alone: 0, pair: 0, cross: 0, solo: 0, soloOn: 0 };
 
   switch (p.mode) {
     case 'hook':
@@ -53,7 +53,8 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
       return { ...base, view: 'relate' as const, people: E(b0 - 0.1, 0.4), halves: E(b0 + 0.6, 0.5), push: E(cue(0, b0 + 4) - 0.2, 0.6), clash: E(cue(0, b0 + 4) + 0.4, 0.4) };
     case 'pair':
       // The halves meet at different heights and jam (spark); bars: alone 30 on "own", pair 7 on "pair".
-      return { ...base, view: 'bridge' as const, ...bridge, kl: 1, kr: 1, drift: 46, jam: E(b0 + 0.2, 0.4), q: 0, bars: 1, alone: E(cue(0, b0 + 2) - 0.2, 0.8), pair: E(cue(1, b0 + 4) - 0.2, 0.8), a: face('oops', 0.5, 0.2), b: face('oops', -0.5, 1.2) };
+      // Until "pair": ONE robot builds the whole bridge alone, bank to bank. From "pair": the two halves jam.
+      return { ...base, view: 'bridge' as const, ...bridge, solo: P(b0, Math.max(1, cue(1, b0 + 4) - b0 - 0.6)), soloOn: t < fit(cue(1, b0 + 4) - 0.2, 0, dur) ? 1 : 0, kl: 1, kr: 1, drift: 46, jam: E(cue(1, b0 + 4) - 0.1, 0.4), q: 0, bars: 1, alone: E(cue(0, b0 + 2) - 0.2, 0.8), pair: E(cue(1, b0 + 4) - 0.2, 0.8), a: face('oops', 0.5, 0.2), b: face('oops', -0.5, 1.2) };
     case 'study':
       return { ...base, view: 'study' as const, card: E(b0 - 0.1, 0.5), chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
     case 'talk':
@@ -81,7 +82,7 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
       return { ...base, view: 'weak' as const, alone: E(b0, 0.6), turns: E(cue(0, b0 + 1.6) - 0.1, 0.9), x2: E(cue(1, b0 + 2.6) - 0.1, 0.4), a: face('happy', 0.3, 0.2) };
     default:
       // The finished bridge, C on the join; the two people's report stapled into one.
-      return { ...base, view: 'verdict' as const, l1: E(cue(0, b0 + 2) - 0.2, 0.5), l2: E(cue(1, b0 + 4) - 0.2, 0.5), staple: E(cue(1, b0 + 4) + 0.3, 0.4), c: face('happy', 0, 0.2) };
+      return { ...base, view: 'verdict' as const, hop: tc, l1: E(cue(0, b0 + 2) - 0.2, 0.5), l2: E(cue(1, b0 + 4) - 0.2, 0.5), staple: E(cue(1, b0 + 4) + 0.3, 0.4), c: face('happy', 0, 0.2) };
   }
 }
 
