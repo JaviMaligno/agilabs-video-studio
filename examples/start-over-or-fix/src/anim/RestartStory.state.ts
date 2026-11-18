@@ -34,6 +34,9 @@ export const blinkAt = (t: number, every = 3.2, phase = 0) => {
   return k < 0.16 ? Math.sin((Math.PI * k) / 0.16) : 0;
 };
 
+/** The hook's tower: it starts with `from` blocks and the robot places the rest before "stuck". */
+export const HOOK_BLOCKS = { from: 6, to: 10 } as const;
+
 export function frameState(p: RestartStoryProps, time: number, beats: number[], dur: number) {
   const t = sceneTime(time, dur);
   const tc = Math.min(Number.isFinite(time) ? Math.max(time, 0) : 0, Number.isFinite(dur) ? Math.max(dur, 0) : 0);
@@ -47,6 +50,15 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
   const E = (s: number, l: number) => easeOutCubic(P(s, l));
   const face = (mood: Mood, look = 0, phase = 0): Face => ({ mood, blink: blinkAt(tc, 3.1, phase), look });
   const base = { tc, t, dur, span };
+  // Blocks placed so far (HOOK_BLOCKS.from..to) and the carried block's flight (0..1), evenly from 0 to
+  // just before `stuckAt`. At t = 0 a block is already in flight, so frame 0 shows the building.
+  const hookBuild = (stuckAt: number) => {
+    const n = HOOK_BLOCKS.to - HOOK_BLOCKS.from;
+    const each = Math.max(0.3, (Math.max(0.8, stuckAt - 0.2) + 0.35) / n);
+    const u = (Math.max(0, tc) + 0.35) / each;
+    const placed = Math.min(HOOK_BLOCKS.to, HOOK_BLOCKS.from + Math.floor(u));
+    return { placed, carry: placed >= HOOK_BLOCKS.to ? 0 : u % 1 };
+  };
   // The shared tower picture (fixing, button, rescue): tries done (0..4), a scalpel lift (0..1, which
   // block), the button and its dial, the result badge.
   const tower = { tries: 0, lift: 0, liftIdx: 0, btn: 0, dial: 0, needle: 0, note: 0, pass: 0, fail: 0, patch: 0, card: 1 };
@@ -54,10 +66,13 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
   switch (p.mode) {
     case 'hook':
       // Frame 0 = the cover: a half-built tower with three red blocks; a hand over a big RESTART; "?".
-      return { ...base, view: 'hook' as const, shake: 0, note: 0, shares: 0, bot: face('puzzled', 0.4, 0.2) };
+      // The narration acted out. From frame 0 the robot carries blocks onto a half-built tower (one
+      // already in its hand); on "stuck" it stops, three blocks turn red, it looks lost; on "tear" its hand
+      // goes to the RESTART button and the tower wobbles; on "over" the "?" pops.
+      return { ...base, view: 'hook' as const, ...hookBuild(cue(0, b0 + 2.6)), red: E(cue(0, b0 + 2.6) - 0.1, 0.35), reach: E(cue(1, b0 + 3.4) - 0.2, 0.6), q: E(cue(2, b0 + 4.4) - 0.2, 0.5), shake: 0, note: 0, shares: 0, bot: face(t < cue(0, b0 + 2.6) - 0.1 ? 'focus' : 'puzzled', 0.4, 0.2) };
     case 'rule':
       // The viral note writes itself; share counters climb; on "throw" the tower trembles.
-      return { ...base, view: 'hook' as const, note: P(b0 + 0.2, 1.4), shares: P(b0 + 0.6, Math.max(1, span - 1.2)), shake: E(cue(0, b0 + 2.4) - 0.1, 0.4), bot: face('oops', 0.4, 0.2) };
+      return { ...base, view: 'hook' as const, placed: HOOK_BLOCKS.to, carry: 0, red: 1, reach: 1, q: 0, note: P(b0 + 0.2, 1.4), shares: P(b0 + 0.6, Math.max(1, span - 1.2)), shake: E(cue(0, b0 + 2.4) - 0.1, 0.4), bot: face('oops', 0.4, 0.2) };
     case 'test':
       // Two robots; a wall of 29 job cards; on "three" each gets a ×3 stamp.
       return { ...base, view: 'test' as const, bots: E(b0, 0.5), wall: P(b0 + 1.2, 1.4), x3: E(cue(0, b0 + 4) - 0.1, 0.6), big: face('smile', 0.2, 0.2), small: face('smile', -0.2, 1.1) };

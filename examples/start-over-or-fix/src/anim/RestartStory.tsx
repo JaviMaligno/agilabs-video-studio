@@ -5,7 +5,7 @@ import React from 'react';
 import { C } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
-import { RATES, RESCUE, STRONG_TICKS, TASK, WEAK_PRESSES, WEAK_SOLVED, frameState, swingAt, type Face, type RestartStoryProps, type RestartStoryState } from './RestartStory.state.ts';
+import { HOOK_BLOCKS, RATES, RESCUE, STRONG_TICKS, TASK, WEAK_PRESSES, WEAK_SOLVED, frameState, swingAt, type Face, type RestartStoryProps, type RestartStoryState } from './RestartStory.state.ts';
 
 export { frameState };
 export type { RestartStoryProps };
@@ -254,23 +254,40 @@ const Checklist: React.FC<{ x: number; y: number; k: number; pass: number; fail:
 
 const HOOK_TOWER = { x: 680, y: 1080, n: 10, bad: [4, 6, 8] };
 
-/** Frames 0 and the rule: the half-built tower with three red blocks, the robot's hand over RESTART. */
+/** Frame 0 and the rule: the robot building the tower, getting stuck, reaching for RESTART. */
 const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
+  const wobble = s.reach > 0 && s.note <= 0 ? Math.sin(s.tc * 9) * 3 * c01(s.reach) : 0;
   const jitter = s.shake > 0 ? Math.sin(s.tc * 55) * 7 * c01(s.shake) : 0;
   const shares = Math.round(lerp(1200, 48300, ease(s.shares)));
   const likes = Math.round(lerp(3400, 126000, ease(s.shares)));
   const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
   const note = '“Let the loop restart.”';
+  const red = s.red > 0;
+  // The block in flight: from the robot's hand to its slot, on an arc.
+  const slot = blockAt(HOOK_TOWER.x, HOOK_TOWER.y, s.placed);
+  const hand = { x: 360, y: 760 };
+  const f = ease(s.carry);
+  const fx = lerp(hand.x, slot.bx, f);
+  const fy = lerp(hand.y, slot.by, f) - 170 * Math.sin(Math.PI * f);
+  const carrying = s.carry > 0 && s.placed < HOOK_BLOCKS.to;
+  // Arm: up holding the block while building, then down, then out to the button.
+  const armR = carrying ? 150 - 40 * f : red ? lerp(20, 75, ease(s.reach)) : 120;
   return (
     <>
       <Room />
-      <circle cx={600} cy={700} r={420} fill="rgba(239,68,68,0.06)" />
-      <g transform={`translate(${jitter} 0)`}>
-        <Tower x={HOOK_TOWER.x} y={HOOK_TOWER.y} n={HOOK_TOWER.n} look={(i) => (HOOK_TOWER.bad.includes(i) ? 'bad' : 'ok')} />
+      <circle cx={600} cy={700} r={420} fill={red ? `rgba(239,68,68,${0.06 * c01(s.red)})` : 'rgba(45,212,191,0.05)'} />
+      <g transform={`translate(${jitter} 0) rotate(${wobble} ${HOOK_TOWER.x} ${HOOK_TOWER.y})`}>
+        <Tower x={HOOK_TOWER.x} y={HOOK_TOWER.y} n={s.placed} look={(i) => (red && HOOK_TOWER.bad.includes(i) ? 'bad' : 'ok')} />
       </g>
-      <Robot x={230} y={1100} s={1.35} f={s.bot} l={{ a: 15 }} r={{ a: 75 }} />
+      {carrying && (
+        <g transform={`translate(${fx} ${fy}) rotate(${-12 * (1 - f)})`}>
+          <rect x="0" y="0" width="130" height="76" rx="10" fill={BLUE} stroke={BLUE_D} strokeWidth="5" />
+          <rect x="16" y="22" width="65" height="8" rx="4" fill="rgba(255,255,255,0.45)" />
+        </g>
+      )}
+      <Robot x={230} y={1100} s={1.35} f={s.bot} l={{ a: carrying ? 40 : 15 }} r={{ a: armR }} />
       <RestartButton x={420} y={985} s={0.9} />
-      {s.note <= 0 && <Txt x={850} y={420} size={230} color={AMB} opacity={0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5))}>?</Txt>}
+      {s.q > 0 && s.note <= 0 && <Txt x={850} y={420} size={230} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
       {s.note > 0 && (
         <g transform="translate(110 120)" opacity={c01(s.note * 3)}>
           <g transform="rotate(-2 430 150)">
