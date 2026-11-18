@@ -378,7 +378,7 @@ const QuizView: React.FC<{ s: S<'quiz'> }> = ({ s }) => (
 
 // ---- the two ways of teaching --------------------------------------------------------------------
 
-const Book: React.FC<{ x: number; y: number; k: number; scribble?: number; notes?: number; label: string; color: string }> = ({ x, y, k, scribble = 0, notes = 0, label, color }) =>
+const Book: React.FC<{ x: number; y: number; k: number; scribble?: number; notes?: number; label: string; color: string; name?: string; nameK?: number }> = ({ x, y, k, scribble = 0, notes = 0, label, color, name, nameK = 0 }) =>
   k > 0 ? (
     <g transform={`translate(${x} ${y})`} opacity={c01(k * 2)}>
       <path d="M -220 -200 Q -110 -230 0 -200 Q 110 -230 220 -200 V 220 Q 110 190 0 220 Q -110 190 -220 220 Z" fill="#f8fafc" stroke="#475569" strokeWidth="6" />
@@ -397,14 +397,15 @@ const Book: React.FC<{ x: number; y: number; k: number; scribble?: number; notes
           c01(notes * 4 - i) > 0 ? <rect key={i} x={nx} y={ny} width="110" height="90" rx="6" fill="#fde047" stroke="#ca8a04" strokeWidth="4" transform={`rotate(${r} ${nx + 55} ${ny + 45})`} opacity={c01(notes * 4 - i)} /> : null,
         )}
       <Txt x={0} y={300} size={38} color={color}>{label}</Txt>
+      {name && nameK > 0 && <Txt x={0} y={355} size={32} color="#cbd5e1" weight={600} opacity={c01(nameK * 2)}>“{name}”</Txt>}
     </g>
   ) : null;
 
 const BooksView: React.FC<{ s: S<'books'> }> = ({ s }) => (
   <>
     <Room />
-    <Book x={s.right > 0 ? 280 : 540} y={520} k={s.left} scribble={s.scribble} label="REWRITE EVERYTHING" color="#fca5a5" />
-    <Book x={800} y={520} k={s.right} notes={s.notes} label="FREEZE + NOTEBOOK" color={GREEN} />
+    <Book x={s.right > 0 ? 280 : 540} y={520} k={s.left} scribble={s.scribble} label="REWRITE EVERYTHING" color="#fca5a5" name="full fine-tuning" nameK={s.nameL} />
+    <Book x={800} y={520} k={s.right} notes={s.notes} label="FREEZE + NOTEBOOK" color={GREEN} name="LoRA" nameK={s.nameR} />
   </>
 );
 
@@ -452,9 +453,9 @@ const PairView: React.FC<{ s: S<'pair'> }> = ({ s }) => {
       {col(40, true)}
       {col(600, false)}
       <Robot x={260} y={1190} s={0.75} f={s.wrong > 0 ? { ...s.bot, mood: 'oops' } : s.bot} />
-      <Tag x={260} y={1190} s={0.75} text="REWRITE" color="#7f1d1d" />
+      <Tag x={260} y={1190} s={0.75} text="REWRITE · full FT" color="#7f1d1d" />
       <Robot x={820} y={1190} s={0.75} f={{ ...s.bot, mood: 'happy' }} />
-      <Tag x={820} y={1190} s={0.75} text="NOTEBOOK" color="#14532d" />
+      <Tag x={820} y={1190} s={0.75} text="NOTEBOOK · LoRA" color="#14532d" />
       <Stamp x={260} y={880} k={s.stamp} text="MEMORISED" size={64} rot={-10} />
     </>
   );
