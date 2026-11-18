@@ -6,7 +6,7 @@
 // (the request it never answered, and its own note). Keyed to the spoken words. No React here.
 import { beatAt, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
-export type BridgeMode = 'hook' | 'relate' | 'pair' | 'study' | 'talk' | 'boss' | 'worked' | 'turns' | 'third' | 'climb' | 'weak' | 'verdict';
+export type BridgeMode = 'hook' | 'relate' | 'solo' | 'pair' | 'study' | 'talk' | 'boss' | 'worked' | 'turns' | 'third' | 'climb' | 'weak' | 'verdict';
 /** `cues`: scene seconds of the spoken words each mode keys off (TTS word timings, NaN before). */
 export type BridgeStoryProps = { mode: BridgeMode; cues?: number[]; blend?: boolean };
 export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | 'focus';
@@ -51,17 +51,15 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
     case 'relate':
       // Two people with half a report each; on "stick" they push the halves together and they don't match.
       return { ...base, view: 'relate' as const, people: E(b0 - 0.1, 0.4), halves: E(b0 + 0.6, 0.5), push: E(cue(0, b0 + 4) - 0.2, 0.6), clash: E(cue(0, b0 + 4) + 0.4, 0.4) };
-    case 'pair':
-      // The halves meet at different heights and jam (spark); bars: alone 30 on "own", pair 7 on "pair".
-      // Until "pair": ONE robot builds the whole bridge alone, bank to bank. From "pair": the two halves jam.
-      return { ...base, ...bridge,
-      // The pair then builds its two halves (1.6 s), drifting apart; they jam, and only then the 7% bar.
-      ...(() => {
-        const ps = cue(1, b0 + 4) - 0.2;
-        const k = P(ps, 1.6);
-        return { solo: P(b0, Math.max(1, ps - b0 - 0.4)), soloOn: t < fit(ps, 0, dur) ? 1 : 0, kl: 0.15 + 0.85 * k, kr: 0.15 + 0.85 * k, drift: 46 * k, jam: E(ps + 1.6, 0.4), pair: E(ps + 1.8, 0.8) };
-      })(),
-      view: 'bridge' as const, q: 0, bars: 1, alone: E(cue(0, b0 + 2) - 0.2, 0.8), a: face('oops', 0.5, 0.2), b: face('oops', -0.5, 1.2) };
+    case 'solo':
+      // ONE robot builds the whole bridge alone, bank to bank, by "jobs"; the 30% bar on "own"; it celebrates.
+      return { ...base, view: 'bridge' as const, ...bridge, solo: P(b0, Math.max(1, cue(1, b0 + 4) - b0)), soloOn: 1, bars: 1, alone: E(cue(0, b0 + 2) - 0.2, 0.8), a: face('focus', 0.5, 0.2), b: face('focus', -0.5, 1.2) };
+    case 'pair': {
+      // New scene: the two robots start building their halves at once (1.6 s), drifting apart; they jam, and
+      // the 7% bar grows on "seven".
+      const k = P(0.1, 1.6);
+      return { ...base, view: 'bridge' as const, ...bridge, kl: 0.15 + 0.85 * k, kr: 0.15 + 0.85 * k, drift: 46 * k, jam: E(1.7, 0.4), bars: 1, alone: 1, pair: E(Math.max(1.8, cue(0, 2) - 0.2), 0.8), a: face(t < 1.7 ? 'focus' : 'oops', 0.5, 0.2), b: face(t < 1.7 ? 'focus' : 'oops', -0.5, 1.2) };
+    }
     case 'study':
       return { ...base, view: 'study' as const, card: E(b0 - 0.1, 0.5), chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
     case 'talk':
