@@ -161,9 +161,9 @@ const RestartButton: React.FC<{ x: number; y: number; s?: number; k?: number; pr
   k > 0 ? (
     <g transform={`translate(${x} ${y}) scale(${s * (0.6 + 0.4 * ease(k))})`} opacity={c01(k * 2)}>
       <rect x="-120" y="10" width="240" height="70" rx="20" fill="#475569" stroke="#1e293b" strokeWidth="6" />
-      <ellipse cx="0" cy={14 + 10 * press} rx="92" ry="30" fill="#7f1d1d" />
-      <path d={`M -92 ${14 + 10 * press} A 92 70 0 0 1 92 ${14 + 10 * press} Z`} fill={RED} stroke="#7f1d1d" strokeWidth="6" />
-      <ellipse cx="-30" cy={-26 + 10 * press} rx="26" ry="12" fill="rgba(255,255,255,0.45)" />
+      <ellipse cx="0" cy="14" rx="92" ry="30" fill="#7f1d1d" />
+      <path d={`M -92 14 A 92 ${70 - 46 * c01(press)} 0 0 1 92 14 Z`} fill={RED} stroke="#7f1d1d" strokeWidth="6" />
+      <ellipse cx="-30" cy={-26 + 30 * c01(press)} rx="26" ry={12 - 6 * c01(press)} fill="rgba(255,255,255,0.45)" />
       <Txt x={0} y={60} size={34} color="#f8fafc">RESTART</Txt>
     </g>
   ) : null;
@@ -256,7 +256,7 @@ const Checklist: React.FC<{ x: number; y: number; k: number; pass: number; fail:
 const HOOK_TOWER = { x: 720, y: 1080, n: 10, bad: [4, 6, 8] };
 /** How the badly placed blocks sit: shifted and tilted, so the mistake shows without colour. */
 const CROOKED: Record<number, Off> = { 4: { dx: 18, dy: -4, rot: 9, o: 1 }, 6: { dx: -20, dy: -6, rot: -8, o: 1 }, 8: { dx: 28, dy: -10, rot: 13, o: 1 } };
-const HOOK_BTN = { x: 105, y: 1035, s: 0.55 };
+const HOOK_BTN = { x: 209, y: 1004, s: 0.55 };
 
 /** Frame 0 and the rule: the robot building, getting stuck, then the rule applied with the ball. */
 const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
@@ -271,7 +271,7 @@ const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
   const gone = ballIn && sw.smash >= 1;
   // The block in flight: from the robot's hand to its slot, on an arc.
   const slot = blockAt(HOOK_TOWER.x, HOOK_TOWER.y, s.placed);
-  const hand = { x: 400, y: 800 };
+  const hand = { x: 420, y: 800 };
   const f = ease(s.carry);
   const fx = lerp(hand.x, slot.bx, f);
   const fy = lerp(hand.y, slot.by, f) - 170 * Math.sin(Math.PI * f);
@@ -293,7 +293,9 @@ const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
   };
   // Arms: right carries blocks; left goes to the button on "tear" and presses it on "throw".
   const armR = carrying ? 150 - 40 * f : trying ? 140 : 25;
-  const armL = s.press > 0 ? lerp(45, 70, ease(s.press)) : lerp(10, 40, ease(s.reach));
+  // Hook: the hand rises to hover just above the button. Rule: it slams down onto it.
+  const armL = s.press > 0 ? lerp(140, 40, ease(s.press)) : lerp(10, 140, ease(s.reach));
+  const click = s.press >= 1 && s.swingU < 0.9 ? 1 - c01(s.swingU / 0.9) : 0;
   return (
     <>
       <Room />
@@ -321,8 +323,19 @@ const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
         </g>
       )}
       {ballIn && <WreckingBall px={930} py={470} len={340} angle={sw.angle} r={84} opacity={c01(s.press * 3)} crane="right" />}
-      <RestartButton x={HOOK_BTN.x} y={HOOK_BTN.y} s={HOOK_BTN.s} press={ease(s.press)} />
-      <Robot x={300} y={1100} s={1.35} f={s.bot} l={{ a: armL }} r={{ a: armR }} />
+      <rect x={HOOK_BTN.x - 22} y={HOOK_BTN.y + 44} width="44" height={1100 - HOOK_BTN.y - 44} fill="#334155" stroke="#1e293b" strokeWidth="4" />
+      <RestartButton x={HOOK_BTN.x} y={HOOK_BTN.y} s={HOOK_BTN.s} press={c01((s.press - 0.75) / 0.25)} />
+      {click > 0 && (
+        <g opacity={click}>
+          {Array.from({ length: 10 }, (_, i) => {
+            const a = Math.PI + (i / 9) * Math.PI;
+            const r0 = 70 + 50 * (1 - click);
+            return <path key={i} d={`M ${HOOK_BTN.x + Math.cos(a) * r0} ${HOOK_BTN.y - 20 + Math.sin(a) * r0} l ${Math.cos(a) * 40} ${Math.sin(a) * 40}`} stroke={AMB} strokeWidth="8" strokeLinecap="round" />;
+          })}
+          <Txt x={HOOK_BTN.x - 70} y={HOOK_BTN.y - 130} size={50} color={AMB}>CLICK!</Txt>
+        </g>
+      )}
+      <Robot x={320} y={1100} s={1.35} f={s.bot} l={{ a: armL }} r={{ a: armR }} />
       {s.q > 0 && s.note <= 0 && <Txt x={850} y={420} size={230} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
       {s.note > 0 && (
         <g transform="translate(110 120)" opacity={c01(s.note * 3)}>
