@@ -7,18 +7,18 @@
 // experiment look like f12, K3, C5. Keyed to the spoken words. No React here.
 import { beatAt, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
-export type DrawerMode = 'hook' | 'sheet' | 'bet' | 'same' | 'small' | 'big' | 'search' | 'exam' | 'names' | 'verdict';
+export type DrawerMode = 'tidy' | 'reads' | 'wreck' | 'bet' | 'small' | 'big' | 'search' | 'exam' | 'names' | 'verdict';
 /** `cues`: scene seconds of the spoken words each mode keys off (TTS word timings, NaN before). */
 export type DrawerStoryProps = { mode: DrawerMode; cues?: number[]; blend?: boolean };
 export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | 'focus';
 export type Face = { mood: Mood; blink: number; look: number };
 
 /** Readable names (python-stdnum style) and the experiment's opaque replacements. */
-export const NAMES = ['validate', 'compact', 'format', 'checksum', 'is_valid', 'parse', 'calc_digit', 'split', 'clean', 'info', 'lookup', 'to_iban'] as const;
-export const OPAQUE = ['f2', 'f7', 'K3', 'f12', 'C5', 'f9', 'f4', 'K1', 'f15', 'f3', 'C2', 'f8'] as const;
+/** Index 0 is the real pair from the experiment's renaming of python-stdnum: calc_check_digit → f151. */
+export const NAMES = ['calc_check_digit', 'compact', 'format', 'checksum', 'is_valid', 'parse', 'get_cc', 'split', 'clean', 'info', 'lookup', 'to_iban'] as const;
+export const OPAQUE = ['f151', 'f7', 'K3', 'f170', 'C5', 'f9', 'f4', 'K1', 'f158', 'f3', 'C2', 'f8'] as const;
 export const SMALL = { clean: 83, wrecked: 81 } as const;
 export const BIG = { clean: 54, wrecked: 24 } as const;
-export const SHEET = { bad: ['col1', 'col2', 'col3', 'col4'], good: ['date', 'client', 'amount', 'paid?'] } as const;
 
 export const blinkAt = (t: number, every = 3.2, phase = 0) => {
   if (!Number.isFinite(t)) return 0;
@@ -41,18 +41,24 @@ export function frameState(p: DrawerStoryProps, time: number, beats: number[], d
   const base = { tc, t, dur, span };
 
   switch (p.mode) {
-    case 'hook':
-      // From frame 0 the robot walks along the drawers; behind it the labels turn to gibberish, the folder
-      // dividers drop, the notes fall; it stops, "?" on "care".
-      return { ...base, view: 'hook' as const, walk: P(0, Math.max(1, cue(0, b0 + 4) - 0.6)), q: E(cue(0, b0 + 4) - 0.2, 0.5), bot: face('puzzled', 0.5, 0.2) };
-    case 'sheet':
-      return { ...base, view: 'sheet' as const, person: E(b0 - 0.1, 0.4), sheet: E(b0 + 0.3, 0.5), cols: E(cue(0, b0 + 3) - 0.2, 0.8), fixed: 0 };
+    case 'tidy': {
+      // From frame 0 the person labels the drawers one by one, dividers slot in, notes stick; the robot waits;
+      // "?" on "that".
+      const q = cue(0, b0 + 4);
+      return { ...base, view: 'tidy' as const, labels: P(0, Math.max(1, q - 0.8)), q: E(q - 0.2, 0.5), mess: 0, ok: 0, bot: face('smile', 0.5, 0.2) };
+    }
+    case 'reads':
+      // The robot reads a crumpled, scribbled page and gets it ✓ on "gets".
+      return { ...base, view: 'tidy' as const, labels: 1, q: 0, mess: E(b0 - 0.1, 0.5), ok: E(cue(0, b0 + 3) - 0.1, 0.4), bot: face('happy', 0.3, 0.2) };
+    case 'wreck': {
+      // Bugs appear on "bugs"; from "wrecked" the robot walks the wall and the labels turn to gibberish
+      // behind it; "same behaviour ✓" on "same".
+      const w0 = cue(1, b0 + 3);
+      return { ...base, view: 'wreck' as const, bugs: E(cue(0, b0 + 1.5) - 0.2, 0.5), walk: P(w0 - 0.2, Math.max(1, cue(2, b0 + 7) - w0 - 0.3)), check: E(cue(2, b0 + 7) - 0.1, 0.5), bot: face('focus', 0.5, 0.2) };
+    }
     case 'bet':
       // The bet card; the robot among messy drawers looks around, lost; "?" marks.
       return { ...base, view: 'bet' as const, card: E(b0 - 0.1, 0.5), lost: E(cue(0, b0 + 2.5) - 0.2, 0.5), cross: 0, beam: 0, solved: 0, bot: face('puzzled', Math.sin(tc * 2.2) * 0.8, 0.2) };
-    case 'same':
-      // Clean and wrecked walls side by side; "same behaviour ✓" on "same"; bugs on "bugs"; the robot on "fix".
-      return { ...base, view: 'same' as const, walls: E(b0 - 0.1, 0.5), check: E(cue(0, b0 + 1.5) - 0.2, 0.5), bugs: E(cue(1, b0 + 3) - 0.2, 0.5), bot: E(cue(2, b0 + 4) - 0.3, 0.5), face: face('focus', 0, 0.2) };
     case 'small':
       // The small cabinet: the robot opens one drawer, finds the bug, fixes it ✓; 83% → 81%.
       return { ...base, view: 'small' as const, open: E(b0 + 0.3, 0.5), fix: E(b0 + 1.2, 0.4), label: E(b0 + 1.4, 0.5), backs: [0, 0, 0], names: 0, ok: E(b0 + 1.2, 0.4), bot: face('happy', 0.3, 0.2) };
@@ -74,8 +80,8 @@ export function frameState(p: DrawerStoryProps, time: number, beats: number[], d
       return { ...base, view: 'small' as const, open: 0, fix: 0, label: 0, backs: [0, 1, 2].map((i) => E(g + i * 0.7, 0.4)), names: E(cue(1, b0 + 4) - 0.1, 0.8), ok: E(cue(2, b0 + 5.5) + 0.2, 0.5), bot: face(t < cue(1, b0 + 4) ? 'puzzled' : 'happy', 0.3, 0.2) };
     }
     default:
-      // The spreadsheet again: the headers turn into real names on "name"; the person and the robot happy.
-      return { ...base, view: 'sheet' as const, person: 1, sheet: 1, cols: 1, fixed: E(cue(0, b0 + 3) - 0.2, 0.8) };
+      // The person relabels one drawer on "name"; the robot gives a thumbs up.
+      return { ...base, view: 'end' as const, relabel: E(cue(0, b0 + 4) - 0.4, 0.8), thumbs: E(cue(0, b0 + 4) + 0.3, 0.4), bot: face('happy', -0.3, 0.2) };
   }
 }
 

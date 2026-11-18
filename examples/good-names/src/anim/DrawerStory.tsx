@@ -7,7 +7,7 @@ import { staticFile } from 'remotion';
 import { C } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
-import { BIG, NAMES, OPAQUE, SHEET, SMALL, frameState, type Face, type DrawerStoryProps, type DrawerStoryState } from './DrawerStory.state.ts';
+import { BIG, NAMES, OPAQUE, SMALL, frameState, type Face, type DrawerStoryProps, type DrawerStoryState } from './DrawerStory.state.ts';
 
 export { frameState };
 export type { DrawerStoryProps };
@@ -130,18 +130,18 @@ const WOOD_L = '#b45309';
 const LABEL = '#fef3c7';
 
 /** One drawer at (x, y), w×h, with a label that is `glitch` of the way to its opaque name. */
-const Drawer: React.FC<{ x: number; y: number; w: number; h: number; i: number; glitch: number; bug?: number; open?: number; glow?: number }> = ({ x, y, w, h, i, glitch, bug = 0, open = 0, glow = 0 }) => {
+const Drawer: React.FC<{ x: number; y: number; w: number; h: number; i: number; glitch: number; blank?: boolean; bug?: number; open?: number; glow?: number }> = ({ x, y, w, h, i, glitch, blank = false, bug = 0, open = 0, glow = 0 }) => {
   const g = c01(glitch);
   const name = g >= 0.5 ? OPAQUE[i % OPAQUE.length] : NAMES[i % NAMES.length];
   const flick = g > 0 && g < 1 ? Math.sin(i * 7 + g * 40) * 3 : 0;
   return (
     <g transform={`translate(${x} ${y + open * 18})`}>
       <rect x="0" y="0" width={w} height={h} rx="8" fill={WOOD_L} stroke={WOOD} strokeWidth="5" style={glow > 0 ? { filter: `drop-shadow(0 0 ${16 * c01(glow)}px rgba(74,222,128,0.95))` } : undefined} />
-      <rect x={w * 0.14} y={h * 0.2} width={w * 0.72} height={h * 0.38} rx="4" fill={LABEL} stroke="#a16207" strokeWidth="2" />
-      <Txt x={w / 2 + flick} y={h * 0.2 + h * 0.3} size={Math.min(26, h * 0.26, (w * 0.68) / (name.length * 0.62))} color={g >= 0.5 ? '#7f1d1d' : INK} family={MONO} weight={800}>{name}</Txt>
+      {!blank && <rect x={w * 0.14} y={h * 0.2} width={w * 0.72} height={h * 0.38} rx="4" fill={LABEL} stroke="#a16207" strokeWidth="2" />}
+      {!blank && <Txt x={w / 2 + flick} y={h * 0.2 + h * 0.3} size={Math.min(26, h * 0.26, (w * 0.68) / (name.length * 0.62))} color={g >= 0.5 ? '#7f1d1d' : INK} family={MONO} weight={800}>{name}</Txt>}
       <rect x={w / 2 - 18} y={h * 0.7} width="36" height="8" rx="4" fill="#78350f" />
       {bug > 0 && (
-        <g transform={`translate(${w - 18} 14) scale(${0.6 + 0.4 * c01(bug)})`} opacity={c01(bug * 2)}>
+        <g transform={`translate(${w - 14} 8) scale(${1.4 + 0.6 * c01(bug)})`} opacity={c01(bug * 2)}>
           <ellipse rx="10" ry="13" fill={RED} stroke="#7f1d1d" strokeWidth="3" />
           <path d="M -14 -4 h 28 M -14 6 h 28 M 0 -13 v -6" stroke="#7f1d1d" strokeWidth="3" />
         </g>
@@ -151,11 +151,11 @@ const Drawer: React.FC<{ x: number; y: number; w: number; h: number; i: number; 
 };
 
 /** A wall of drawers: cols×rows from (x, y); `glitchAt(i)` per drawer; folder dividers fade with `div`. */
-const Wall: React.FC<{ x: number; y: number; cols: number; rows: number; w: number; h: number; glitchAt: (i: number) => number; div?: number; bugs?: number[]; bugK?: number; openIdx?: number; open?: number; glowIdx?: number; glow?: number }> = ({ x, y, cols, rows, w, h, glitchAt, div = 1, bugs = [], bugK = 0, openIdx = -1, open = 0, glowIdx = -1, glow = 0 }) => (
+const Wall: React.FC<{ x: number; y: number; cols: number; rows: number; w: number; h: number; glitchAt: (i: number) => number; hidden?: (i: number) => boolean; div?: number; bugs?: number[]; bugK?: number; openIdx?: number; open?: number; glowIdx?: number; glow?: number }> = ({ x, y, cols, rows, w, h, glitchAt, hidden = () => false, div = 1, bugs = [], bugK = 0, openIdx = -1, open = 0, glowIdx = -1, glow = 0 }) => (
   <g>
     <rect x={x - 16} y={y - 16} width={cols * (w + 10) + 22} height={rows * (h + 10) + 22} rx="12" fill="#451a03" />
     {Array.from({ length: cols * rows }, (_, i) => (
-      <Drawer key={i} x={x + (i % cols) * (w + 10)} y={y + Math.floor(i / cols) * (h + 10)} w={w} h={h} i={i} glitch={glitchAt(i)} bug={bugs.includes(i) ? bugK : 0} open={i === openIdx ? open : 0} glow={i === glowIdx ? glow : 0} />
+      <Drawer key={i} x={x + (i % cols) * (w + 10)} y={y + Math.floor(i / cols) * (h + 10)} w={w} h={h} i={i} glitch={glitchAt(i)} blank={hidden(i)} bug={bugs.includes(i) ? bugK : 0} open={i === openIdx ? open : 0} glow={i === glowIdx ? glow : 0} />
     ))}
     {div > 0 && Array.from({ length: Math.floor((cols - 1) / 2) }, (_, k) => (
       <g key={k} opacity={c01(div)}>
@@ -166,7 +166,44 @@ const Wall: React.FC<{ x: number; y: number; cols: number; rows: number; w: numb
   </g>
 );
 
-const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
+const TidyView: React.FC<{ s: S<'tidy'> }> = ({ s }) => {
+  const cols = 6;
+  const W0 = 130;
+  const x0 = 70;
+  const n = cols * 5;
+  const shown = s.labels * n;
+  const cur = Math.min(n - 1, Math.floor(shown));
+  const hx = x0 + (cur % cols) * (W0 + 10) + W0 / 2;
+  const hy = 250 + Math.floor(cur / cols) * 120 + 50;
+  return (
+    <>
+      <Room />
+      <g opacity={s.mess > 0 ? 1 - 0.75 * c01(s.mess * 2) : 1}>
+        <Wall x={x0} y={250} cols={cols} rows={5} w={W0} h={110} glitchAt={() => 0} div={c01((s.labels - 0.3) * 3)} hidden={(i) => i >= shown} />
+        {[0, 1, 2, 3, 4].map((k) => {
+          const f = c01(s.labels * 5 - k - 0.5);
+          return f > 0 ? <rect key={k} x={x0 + 40 + k * 170} y={290 + (k % 3) * 120} width="70" height="60" rx="4" fill="#fde047" stroke="#ca8a04" strokeWidth="3" transform={`rotate(${-6 + k * 4} ${x0 + 75 + k * 170} ${320 + (k % 3) * 120})`} opacity={f} /> : null;
+        })}
+        {s.labels < 1 && <circle cx={hx} cy={hy} r="56" fill="none" stroke={AMB} strokeWidth="5" strokeDasharray="10 8" />}
+      </g>
+      {s.mess > 0 && (
+        <g transform={`translate(560 230) rotate(${4 - 4 * ease(s.mess)})`} opacity={c01(s.mess * 2)}>
+          <path d="M 0 10 L 420 0 L 440 520 L 10 540 Z" fill="#fffbeb" stroke="#a16207" strokeWidth="5" />
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d={`M 30 ${60 + i * 66} q 60 ${-20 + (i % 3) * 14} 120 0 t 120 ${i % 2 ? 10 : -10} t 120 0`} stroke="#475569" strokeWidth="6" fill="none" />)}
+          <path d="M 60 120 L 320 300 M 340 80 C 400 200 200 380 380 470" stroke={RED} strokeWidth="6" fill="none" />
+          <path d="M 300 420 l 60 -30 l -10 50 z" fill={RED} />
+          <circle cx="120" cy="420" r="50" fill="none" stroke="#2563eb" strokeWidth="6" />
+          {s.ok > 0 && <Txt x={400} y={80} size={110} color={GREEN} opacity={c01(s.ok * 2)}>✓</Txt>}
+        </g>
+      )}
+      <Cut src="avatar/avatar-pointing.png" x={s.mess > 0 ? -400 : 230} y={1180} h={420} k={1 - c01(s.mess * 2)} />
+      <Robot x={s.mess > 0 ? 330 : 860} y={1120} s={0.95} f={s.bot} l={{ a: 20 }} r={{ a: s.mess > 0 ? 120 : 60, hold: s.mess > 0 ? undefined : <rect x="-6" y="-4" width="12" height="60" rx="5" fill="#94a3b8" transform="rotate(-30)" /> }} />
+      {s.q > 0 && <Txt x={860} y={760} size={170} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
+    </>
+  );
+};
+
+const WreckView: React.FC<{ s: S<'wreck'> }> = ({ s }) => {
   const cols = 6;
   const W0 = 130;
   const x0 = 70;
@@ -175,48 +212,30 @@ const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
   return (
     <>
       <Room />
-      <Wall x={x0} y={250} cols={cols} rows={5} w={W0} h={110} glitchAt={(i) => (rx - col(i)) / 120} div={1 - s.walk * 1.4} />
+      <Wall x={x0} y={250} cols={cols} rows={5} w={W0} h={110} glitchAt={(i) => (s.walk > 0 ? (rx - col(i)) / 120 : 0)} div={1 - s.walk * 1.4} bugs={[3, 14, 22]} bugK={s.bugs} />
       {Array.from({ length: 5 }, (_, k) => {
         const nx = x0 + (k + 0.5) * (cols * (W0 + 10)) / 5;
-        const fall = c01((rx - nx) / 200);
+        const fall = s.walk > 0 ? c01((rx - nx) / 200) : 0;
         return <rect key={k} x={nx - 40} y={300 + k * 60 + fall * 600} width="80" height="70" rx="4" fill="#fde047" stroke="#ca8a04" strokeWidth="3" transform={`rotate(${-8 + 30 * fall} ${nx} ${330 + k * 60 + fall * 600})`} opacity={1 - c01((fall - 0.8) * 5)} />;
       })}
       <Robot x={rx} y={1110} s={1.0} f={s.bot} l={{ a: 20 }} r={{ a: 60, hold: <rect x="-6" y="-4" width="12" height="60" rx="5" fill="#94a3b8" transform="rotate(-30)" /> }} />
-      {s.q > 0 && <Txt x={rx + 150} y={880} size={180} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
+      {s.check > 0 && (
+        <g transform="translate(540 930)" opacity={c01(s.check * 2)}>
+          <rect x="-190" y="-50" width="380" height="100" rx="20" fill="#14532d" stroke={GREEN} strokeWidth="5" />
+          <Txt x={0} y={14} size={36} color="#dcfce7">same program ✓</Txt>
+        </g>
+      )}
     </>
   );
 };
 
-const Sheet: React.FC<{ x: number; y: number; k: number; cols: number; fixed: number }> = ({ x, y, k, cols, fixed }) => (
-  <g transform={`translate(${x} ${y})`} opacity={c01(k * 2)}>
-    <rect x="0" y="0" width="880" height="470" rx="14" fill="#ffffff" stroke="#94a3b8" strokeWidth="5" />
-    <rect x="0" y="0" width="880" height="44" rx="14" fill="#16a34a" />
-    <Txt x={24} y={32} size={24} anchor="start" color="#ffffff" weight={800}>sheet.xlsx</Txt>
-    {[0, 1, 2, 3].map((c) => {
-      const hx = 20 + c * 212;
-      const good = c01(fixed * 4 - c);
-      return (
-        <g key={c}>
-          <rect x={hx} y="60" width="200" height="60" fill={good > 0.5 ? '#dcfce7' : '#e2e8f0'} stroke="#94a3b8" strokeWidth="2" opacity={c01(cols * 4 - c)} />
-          <Txt x={hx + 100} y={102} size={32} color={good > 0.5 ? '#166534' : '#475569'} family={MONO} weight={800} opacity={c01(cols * 4 - c)}>{good > 0.5 ? SHEET.good[c] : SHEET.bad[c]}</Txt>
-          {[0, 1, 2, 3, 4].map((r) => (
-            <g key={r}>
-              <rect x={hx} y={130 + r * 64} width="200" height="58" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
-              <Txt x={hx + 100} y={168 + r * 64} size={26} color="#334155" family={MONO} weight={600}>{[['12/03', 'Rivas', '480', 'yes'], ['14/03', 'Okafor', '1,200', 'no'], ['15/03', 'Lind', '95', 'yes'], ['19/03', 'Moreau', '310', 'no'], ['22/03', 'Sato', '760', 'yes']][r][c]}</Txt>
-            </g>
-          ))}
-        </g>
-      );
-    })}
-  </g>
-);
-
-const SheetView: React.FC<{ s: S<'sheet'> }> = ({ s }) => (
+const EndView: React.FC<{ s: S<'end'> }> = ({ s }) => (
   <>
     <Room />
-    <Sheet x={100} y={150} k={s.sheet} cols={s.cols} fixed={s.fixed} />
-    <Cut src={s.fixed > 0.5 ? 'avatar/avatar-laughing.png' : 'avatar/avatar-sceptical.png'} x={330} y={1150} h={500} k={s.person} />
-    {s.fixed > 0 && <g opacity={c01(s.fixed * 2)}><Robot x={800} y={1130} s={0.8} f={{ mood: 'happy', blink: 0, look: -0.4 }} l={{ a: 20 }} r={{ a: 150 }} /></g>}
+    <Wall x={70} y={250} cols={6} rows={5} w={130} h={110} glitchAt={(i) => (i === 7 ? 1 - c01(s.relabel) : 1)} div={0} glowIdx={7} glow={s.relabel} />
+    <Cut src="avatar/avatar-pointing.png" x={250} y={1180} h={420} />
+    <Robot x={820} y={1120} s={0.95} f={s.bot} l={{ a: 20 }} r={{ a: 60 + 90 * ease(s.thumbs) }} />
+    {s.thumbs > 0 && <Txt x={560} y={1000} size={44} opacity={c01(s.thumbs * 2)} color={GREEN}>a good name</Txt>}
   </>
 );
 
@@ -236,31 +255,11 @@ const BetView: React.FC<{ s: S<'bet'> }> = ({ s }) => (
         <path d={`M 300 940 L ${lerp(300, 120 + 4 * 140 + 65, ease(s.beam))} ${lerp(940, 450 + 110 + 50, ease(s.beam))}`} stroke={TEAL} strokeWidth="10" strokeLinecap="round" strokeDasharray="20 12" />
         <circle cx="300" cy="960" r="44" fill="none" stroke="#e2e8f0" strokeWidth="10" />
         <path d="M 330 990 l 40 40" stroke="#e2e8f0" strokeWidth="14" strokeLinecap="round" />
-        <Txt x={420} y={970} size={30} anchor="start" color={TEAL}>search: "check digit"</Txt>
+        <Txt x={420} y={970} size={30} anchor="start" color={TEAL}>Ctrl+F: "check digit"</Txt>
       </g>
     )}
     {s.solved > 0 && <Txt x={540} y={1060} size={40} color={GREEN} opacity={c01(s.solved * 2)}>finding wasn't the problem</Txt>}
     <Robot x={150} y={1150} s={0.7} f={s.bot} l={{ a: 20 }} r={{ a: s.beam > 0 ? 100 : 40 }} />
-  </>
-);
-
-const SameView: React.FC<{ s: S<'same'> }> = ({ s }) => (
-  <>
-    <Room />
-    <g opacity={c01(s.walls * 2)}>
-      <Txt x={270} y={200} size={40} color={GREEN}>CLEAN</Txt>
-      <Wall x={80} y={250} cols={3} rows={4} w={115} h={90} glitchAt={() => 0} div={0} bugs={[4, 9]} bugK={s.bugs} />
-      <Txt x={810} y={200} size={40} color={RED_L}>WRECKED</Txt>
-      <Wall x={620} y={250} cols={3} rows={4} w={115} h={90} glitchAt={() => 1} div={0} bugs={[4, 9]} bugK={s.bugs} />
-    </g>
-    {s.check > 0 && (
-      <g transform="translate(540 760)" opacity={c01(s.check * 2)}>
-        <rect x="-150" y="-60" width="300" height="120" rx="20" fill="#14532d" stroke={GREEN} strokeWidth="5" />
-        <Txt x={0} y={-6} size={28} color="#dcfce7">same behaviour</Txt>
-        <Txt x={0} y={40} size={40} color={GREEN}>✓</Txt>
-      </g>
-    )}
-    {s.bot > 0 && <g opacity={c01(s.bot * 2)}><Robot x={540} y={1150} s={0.85} f={s.face} l={{ a: 20 }} r={{ a: 60 }} /></g>}
   </>
 );
 
@@ -271,7 +270,7 @@ const SmallView: React.FC<{ s: S<'small'> }> = ({ s }) => {
     <>
       <Room />
       <Txt x={540} y={170} size={40} color="#e2e8f0">a small project</Txt>
-      <Wall x={300} y={250} cols={3} rows={2} w={150} h={120} glitchAt={() => 1 - named} div={0} bugs={[4]} bugK={1} openIdx={4} open={s.open} glowIdx={4} glow={s.ok} />
+      <Wall x={300} y={250} cols={3} rows={2} w={150} h={120} glitchAt={() => 1 - named} div={0} bugs={[0]} bugK={1} openIdx={0} open={s.open} glowIdx={0} glow={s.ok} />
       {s.label > 0 && <Txt x={540} y={620} size={40} color="#cbd5e1" opacity={c01(s.label * 2)}>bugs fixed: {SMALL.clean}% clean → {SMALL.wrecked}% wrecked</Txt>}
       {backs.map((b, i) => (
         s.backs[i] > 0 ? (
@@ -286,9 +285,9 @@ const SmallView: React.FC<{ s: S<'small'> }> = ({ s }) => {
         <g opacity={c01(s.names * 2)}>
           <g transform="translate(540 840)">
             <rect x="-330" y="-60" width="660" height="110" rx="24" fill="#14532d" stroke={GREEN} strokeWidth="5" />
-            <Txt x={-150} y={14} size={46} color="#fca5a5" family={MONO}>f2</Txt>
-            <Txt x={-40} y={14} size={46} color="#e2e8f0">→</Txt>
-            <Txt x={120} y={14} size={46} color={GREEN} family={MONO}>validate</Txt>
+            <Txt x={-220} y={14} size={44} color="#fca5a5" family={MONO}>f151</Txt>
+            <Txt x={-120} y={14} size={44} color="#e2e8f0">→</Txt>
+            <Txt x={90} y={14} size={44} color={GREEN} family={MONO}>calc_check_digit</Txt>
           </g>
           <Txt x={540} y={950} size={36} color={GREEN}>+ names: the one that made a difference</Txt>
         </g>
@@ -365,10 +364,10 @@ export const DrawerStory: React.FC<AnimProps & DrawerStoryProps> = ({ t, beats, 
   return (
     <div style={{ position: 'absolute', left: vertical ? 0 : (1920 - W * scale) / 2, top: vertical ? 200 : 0, width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left', overflow: 'hidden' }}>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0, width: W, height: H }}>
-        {s.view === 'hook' && <HookView s={s} />}
-        {s.view === 'sheet' && <SheetView s={s} />}
+        {s.view === 'tidy' && <TidyView s={s} />}
+        {s.view === 'wreck' && <WreckView s={s} />}
+        {s.view === 'end' && <EndView s={s} />}
         {s.view === 'bet' && <BetView s={s} />}
-        {s.view === 'same' && <SameView s={s} />}
         {s.view === 'small' && <SmallView s={s} />}
         {s.view === 'big' && <BigView s={s} />}
         {s.view === 'exam' && <ExamView s={s} />}
