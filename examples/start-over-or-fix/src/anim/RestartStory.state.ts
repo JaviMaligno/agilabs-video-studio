@@ -8,7 +8,7 @@
 // strong jobs that iterating lost; it saved 3. Keyed to the spoken words. No React here.
 import { beatAt, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
-export type RestartMode = 'hook' | 'rule' | 'test' | 'bars' | 'job' | 'fixing' | 'button' | 'rescue' | 'presses' | 'weak' | 'overall' | 'verdict';
+export type RestartMode = 'hook' | 'relate' | 'rule' | 'test' | 'bars' | 'job' | 'fixing' | 'button' | 'duo' | 'rescue' | 'presses' | 'weak' | 'lost' | 'overall' | 'verdict';
 /** `cues`: scene seconds of the spoken words each mode keys off (TTS word timings, NaN before). */
 export type RestartStoryProps = { mode: RestartMode; cues?: number[]; blend?: boolean };
 export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | 'focus';
@@ -61,7 +61,7 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
   };
   // The shared tower picture (fixing, button, rescue): tries done (0..4), a scalpel lift (0..1, which
   // block), the button and its dial, the result badge.
-  const tower = { tries: 0, lift: 0, liftIdx: 0, btn: 0, dial: 0, needle: 0, note: 0, pass: 0, fail: 0, patch: 0, card: 1 };
+  const tower = { tries: 0, lift: 0, liftIdx: 0, btn: 0, dial: 0, needle: 0, note: 0, pass: 0, fail: 0, patch: 0, card: 1, task: 0 };
 
   switch (p.mode) {
     case 'hook': {
@@ -73,6 +73,13 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
       const build = hookBuild(stuck - 0.7);
       return { ...base, view: 'hook' as const, ...build, attempt: P(stuck - 0.7, 0.6), bumpT: tc - (stuck - 0.1), red: E(stuck - 0.1, 0.35), reach: E(cue(1, b0 + 3.4) - 0.2, 0.6), q: E(cue(2, b0 + 4.4) - 0.2, 0.5), press: 0, swingU: -1, fresh: 0, note: 0, shares: 0, shake: 0, bot: face(t < stuck - 0.1 ? 'focus' : 'puzzled', t < cue(1, b0 + 3.4) - 0.2 ? 0.4 : -0.7, 0.2) };
     }
+    case 'relate':
+      // The viewer's version: the author patching a slide for hours. Sticky patches keep landing on it,
+      // crumpled pages arc into the bin; on "start" (again) the slide shudders.
+      return { ...base, view: 'relate' as const, avatar: E(b0 - 0.1, 0.4), patches: Math.min(6, Math.floor(Math.max(0, tc) / 0.6) + 1), toss: ((Math.max(0, tc) + 0.4) % 1.9) / 1.9, shudder: E(cue(0, b0 + 4) - 0.1, 0.3) };
+    case 'duo':
+      // The score meter barely moves (86 → 91); on "used" the two robots with their buttons appear.
+      return { ...base, view: 'duo' as const, meter: E(b0, 1.2), bots: E(cue(0, b0 + 2.4) - 0.3, 0.5), big: face('smile', 0.2, 0.2), small: face('smile', -0.2, 1.1) };
     case 'rule': {
       // The rule applied: the viral note writes itself, counters climb; on "throw" the robot presses
       // RESTART and the wrecking ball flattens the tower; on "fresh" it lays the first block again.
@@ -98,7 +105,7 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
       // The RESTART button pops in with a dial; the needle sweeps one file → a folder → everything.
       const n0 = cue(0, b0 + 2.4);
       const n2 = cue(1, b0 + 4.4);
-      return { ...base, view: 'tower' as const, ...tower, tries: 0, btn: E(b0, 0.5), dial: E(n0 - 0.4, 0.5), needle: P(n0, Math.max(0.3, n2 - n0)), note: E(n2 + 0.4, 0.5), bot: face('smile', 0.3, 0.2) };
+      return { ...base, view: 'tower' as const, ...tower, card: 0, tries: 0, btn: E(b0, 0.5), dial: E(n0 - 0.4, 0.5), needle: P(n0, Math.max(0.3, n2 - n0)), note: E(n2 + 0.4, 0.5), bot: face('smile', 0.3, 0.2) };
     }
     case 'rescue': {
       // Same job: two quick tries, then a scalpel lifts one block on "threw" and again on "once"; ✓ on "passed".
@@ -108,7 +115,7 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
       const l1 = P(s1, 1.3);
       const l2 = P(s2, 1.3);
       const second = t >= fit(s2, 0, dur);
-      return { ...base, view: 'tower' as const, ...tower, btn: 1, dial: 1, needle: 0, tries, lift: second ? l2 : l1, liftIdx: second ? 1 : 0, pass: E(cue(2, b0 + 5) - 0.1, 0.5), bot: face('focus', 0.3, 0.2) };
+      return { ...base, view: 'tower' as const, ...tower, task: E(b0 - 0.1, 0.4), btn: 1, dial: 1, needle: 0, tries, lift: second ? l2 : l1, liftIdx: second ? 1 : 0, pass: E(cue(2, b0 + 5) - 0.1, 0.5), bot: face('focus', 0.3, 0.2) };
     }
     case 'presses':
       // Seven ticks pop in; on "single" five of them turn into scalpels.
@@ -117,14 +124,17 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
       // The small robot; the wrecking ball swings through its tower again and again from "pressed"; the
       // counter climbs to 34; on "those" the 14 jobs; "lost either way" on "anyway".
       const sw = cue(0, b0 + 0.6);
-      return { ...base, view: 'weak' as const, swingT: tc - fit(sw, 0, dur), ball: E(sw - 0.4, 0.4), count: P(sw, Math.max(1, cue(1, b0 + 4) - sw)), chips: E(cue(2, b0 + 5) - 0.2, 0.6), stamp: E(cue(3, b0 + 7) - 0.1, 0.4), bot: face('oops', -0.2, 0.2) };
+      return { ...base, view: 'weak' as const, swingT: tc - fit(sw, 0, dur), ball: E(sw - 0.4, 0.4), count: P(sw, Math.max(1, cue(1, b0 + 4) - sw)), stamp: 0, bot: face('oops', -0.2, 0.2) };
     }
+    case 'lost':
+      // Back to the wrecking ball, still swinging, counter at 34; "LOST EITHER WAY" on "lost".
+      return { ...base, view: 'weak' as const, swingT: tc + 0.6, ball: 1, count: 1, stamp: E(cue(0, b0 + 2.5) - 0.1, 0.4), bot: face('oops', -0.2, 0.2) };
     case 'overall':
       // Small bars 86 vs 91 "within noise" on "barely"; four lost jobs on "four"; three turn green on "saved".
       return { ...base, view: 'overall' as const, bars: E(b0, 0.6), noise: E(cue(0, b0 + 1.2) - 0.1, 0.4), chips: E(cue(1, b0 + 3) - 0.2, 0.5), green: [0, 1, 2].map((i) => E(cue(2, b0 + 4.5) + i * 0.25, 0.3)), hint: E(cue(2, b0 + 4.5) + 1, 0.4) };
     default:
       // The verdict: the tower standing, the scalpel beside it, the wrecking ball parked; two lines.
-      return { ...base, view: 'verdict' as const, l1: E(b0, 0.5), l2: E(cue(0, b0 + 3) - 0.1, 0.5), small: E(cue(0, b0 + 3) + 0.8, 0.5), bot: face('happy', 0.3, 0.2) };
+      return { ...base, view: 'verdict' as const, l1: E(cue(0, b0 + 2) - 0.2, 0.5), l2: E(cue(1, b0 + 3) - 0.1, 0.5), small: 0, bot: face('happy', 0.3, 0.2) };
   }
 }
 

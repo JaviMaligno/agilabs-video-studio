@@ -2,10 +2,11 @@
 // all down and start over?" Classic animation drawn in code: a robot, its tower of blocks, a RESTART
 // button, a scalpel and a wrecking ball. The job on screen is the real one. State in RestartStory.state.ts.
 import React from 'react';
+import { staticFile } from 'remotion';
 import { C } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
-import { HOOK_BLOCKS, RATES, RESCUE, STRONG_TICKS, TASK, WEAK_PRESSES, WEAK_SOLVED, frameState, oneSwing, swingAt, type Face, type RestartStoryProps, type RestartStoryState } from './RestartStory.state.ts';
+import { HOOK_BLOCKS, RATES, RESCUE, STRONG_TICKS, TASK, WEAK_PRESSES, frameState, oneSwing, swingAt, type Face, type RestartStoryProps, type RestartStoryState } from './RestartStory.state.ts';
 
 export { frameState };
 export type { RestartStoryProps };
@@ -461,7 +462,14 @@ const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
   return (
     <>
       <Room />
-      <Pips x={590} y={110} n={s.tries} />
+      {(s.card > 0 || s.tries > 0 || s.task > 0) && <Pips x={590} y={110} n={s.tries} />}
+      {s.task > 0 && (
+        <g transform="translate(50 190)" opacity={c01(s.task * 2)}>
+          <rect x="0" y="0" width="610" height="130" rx="18" fill="#f8fafc" stroke="#94a3b8" strokeWidth="5" />
+          <Txt x={28} y={52} size={34} anchor="start" color={INK}>a real job: a small fix on a website</Txt>
+          <Txt x={28} y={100} size={24} anchor="start" color="#64748b" family={MONO} weight={700}>{TASK}</Txt>
+        </g>
+      )}
       <Tower x={T.x} y={T.y} n={10} look={lookL} off={off} />
       {patching && (
         <g transform={`translate(${blockAt(T.x, T.y, BAD[(Math.floor(s.tries) + 1) % 2]).bx + 30} ${blockAt(T.x, T.y, BAD[(Math.floor(s.tries) + 1) % 2]).by + 20}) rotate(${-30 + 40 * Math.sin(s.patch * Math.PI * 2)})`}>
@@ -545,15 +553,6 @@ const WeakView: React.FC<{ s: S<'weak'> }> = ({ s }) => {
     return { dx: vx * k * 1.6, dy: vy * k + 900 * k * k, rot: ((i * 71) % 120) * k * (i % 2 ? 1 : -1), o: 1 - c01((k - 0.7) / 0.3) };
   };
   const n = Math.round(WEAK_PRESSES * c01(s.count));
-  const chipRow = (y: number, label: string, solved: number) => (
-    <g transform={`translate(70 ${y})`} opacity={c01(s.chips * 2)}>
-      <Txt x={0} y={0} size={32} anchor="start" color="#cbd5e1">{label}</Txt>
-      <Txt x={940} y={0} size={40} anchor="end" color={solved ? GREEN : RED_L}>{`${solved}/${WEAK_SOLVED.of}`}</Txt>
-      {Array.from({ length: WEAK_SOLVED.of }, (_, i) => (
-        <rect key={i} x={i * 67} y="22" width="56" height="56" rx="10" fill={i < solved ? GREEN : RED} opacity={c01(s.chips * 14 - i)} />
-      ))}
-    </g>
-  );
   return (
     <>
       <Room />
@@ -629,16 +628,82 @@ const OverallView: React.FC<{ s: S<'overall'> }> = ({ s }) => {
   );
 };
 
+
+/** A cast cut-out (author avatar), bottom-centre at (x, y), `h` tall; `k` fades/slides it in. */
+const Cut: React.FC<{ src: string; x: number; y: number; h: number; k?: number }> = ({ src, x, y, h, k = 1 }) =>
+  k > 0 ? (
+    <g opacity={c01(k * 2)} transform={`translate(${x} ${y + (1 - c01(k)) * 40})`}>
+      <image href={staticFile(src)} x={-h / 2} y={-h} width={h} height={h} />
+    </g>
+  ) : null;
+
+const PATCHES: [number, number, number, string][] = [[40, 90, -6, '#fde047'], [250, 60, 5, '#fda4af'], [130, 210, 4, '#fde047'], [300, 230, -5, '#a5f3fc'], [60, 330, 7, '#fda4af'], [250, 340, -3, '#fde047']];
+
+/** The viewer's own version: the author patching a slide for hours, pages going in the bin. */
+const RelateView: React.FC<{ s: S<'relate'> }> = ({ s }) => {
+  const sh = s.shudder > 0 ? Math.sin(s.tc * 50) * 6 * c01(s.shudder) * (1 - c01((s.shudder - 0.6) / 0.4) * 0.5) : 0;
+  const u = s.toss;
+  const px = lerp(420, 900, u);
+  const py = lerp(760, 960, u) - 260 * Math.sin(Math.PI * u);
+  return (
+    <>
+      <Room />
+      <g transform={`translate(${560 + sh} 150) rotate(2)`}>
+        <rect x="0" y="0" width="460" height="460" rx="14" fill="#f8fafc" stroke="#94a3b8" strokeWidth="6" />
+        <rect x="0" y="0" width="460" height="56" rx="14" fill="#e2e8f0" />
+        <rect x="24" y="18" width="220" height="20" rx="8" fill="#94a3b8" />
+        {[0, 1, 2, 3].map((i) => <rect key={i} x="30" y={90 + i * 90} width={i % 2 ? 300 : 380} height="40" rx="8" fill="#cbd5e1" />)}
+        {[[40, 110, 360, 150], [50, 300, 330, 260], [60, 380, 300, 410]].map(([a, b, c, d], i) => <path key={i} d={`M ${a} ${b} L ${c} ${d}`} stroke={RED} strokeWidth="9" strokeLinecap="round" />)}
+        {PATCHES.slice(0, s.patches).map(([x, y, r, col], i) => <rect key={i} x={x} y={y} width="120" height="90" rx="6" fill={col} stroke="rgba(0,0,0,0.25)" strokeWidth="3" transform={`rotate(${r} ${x + 60} ${y + 45})`} />)}
+        <Txt x={230} y={500} size={30} color="#94a3b8">slide 7 · version 23</Txt>
+      </g>
+      <g transform="translate(900 1000)">
+        <path d="M -80 -90 L 80 -90 L 64 60 L -64 60 Z" fill="#475569" stroke="#1e293b" strokeWidth="6" />
+        {[-40, 0, 36].map((x, i) => <circle key={i} cx={x} cy={-96 - (i % 2) * 14} r="30" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="4" />)}
+      </g>
+      <circle cx={px} cy={py} r="26" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="4" />
+      <Cut src="avatar/avatar-laptop.png" x={300} y={1120} h={640} k={s.avatar} />
+    </>
+  );
+};
+
+/** The score barely moves; the two robots, each with its own button. */
+const DuoView: React.FC<{ s: S<'duo'> }> = ({ s }) => {
+  const v = lerp(RATES.fix, RATES.button, ease(s.meter));
+  const ang = (pct: number) => Math.PI * (1 - pct / 100);
+  return (
+    <>
+      <Room />
+      <g transform="translate(540 470)">
+        <path d="M -300 0 A 300 300 0 0 1 300 0" stroke="#334155" strokeWidth="40" fill="none" />
+        <path d={`M ${Math.cos(ang(RATES.fix)) * 300} ${-Math.sin(ang(RATES.fix)) * 300} A 300 300 0 0 1 ${Math.cos(ang(v)) * 300} ${-Math.sin(ang(v)) * 300}`} stroke={TEAL} strokeWidth="40" fill="none" />
+        <path d={`M 0 0 L ${Math.cos(ang(v)) * 250} ${-Math.sin(ang(v)) * 250}`} stroke="#f8fafc" strokeWidth="12" strokeLinecap="round" />
+        <circle r="22" fill="#f8fafc" />
+        <Txt x={0} y={90} size={44} color="#e2e8f0">score with the button</Txt>
+        <Txt x={0} y={150} size={34} color="#94a3b8">barely moved</Txt>
+      </g>
+      <g opacity={c01(s.bots * 2)}>
+        <Robot x={300} y={1120} s={1.0} f={s.big} l={{ a: 15 }} r={{ a: 50 }} />
+        <RestartButton x={440} y={1050} s={0.45} />
+        <Txt x={300} y={1180} size={30} color="#e2e8f0">STRONGER</Txt>
+        <Robot x={760} y={1120} s={0.72} f={s.small} l={{ a: 15 }} r={{ a: 50 }} />
+        <RestartButton x={870} y={1065} s={0.38} />
+        <Txt x={760} y={1180} size={30} color="#e2e8f0">WEAKER</Txt>
+        <Txt x={540} y={830} size={120} color={AMB}>?</Txt>
+      </g>
+    </>
+  );
+};
+
 const VerdictView: React.FC<{ s: S<'verdict'> }> = ({ s }) => (
   <>
     <Room />
     <g opacity={c01(s.l1 * 2)}>
-      <Txt x={540} y={150} size={52} color="#e2e8f0">On code that already exists:</Txt>
-      <Txt x={540} y={230} size={56} color={RED_L}>don't start over from scratch.</Txt>
+      <Txt x={540} y={190} size={72} color="#e2e8f0">Keep fixing.</Txt>
     </g>
     <g opacity={c01(s.l2 * 2)}>
-      <Txt x={540} y={340} size={48} color={TEAL}>Start over only if you know</Txt>
-      <Txt x={540} y={405} size={48} color={TEAL}>what to throw away.</Txt>
+      <Txt x={540} y={310} size={50} color={TEAL}>Stuck? Try the scalpel</Txt>
+      <Txt x={540} y={375} size={50} color={TEAL}>before the wrecking ball.</Txt>
     </g>
     <WreckingBall px={980} py={500} len={250} angle={4 * Math.sin(s.tc * 1.3)} r={58} opacity={0.45} crane={false} />
     <Tower x={560} y={1080} n={12} s={0.85} look={(i) => (i === 5 || i === 8 ? 'new' : 'ok')} />
@@ -654,6 +719,8 @@ export const RestartStory: React.FC<AnimProps & RestartStoryProps> = ({ t, beats
     <div style={{ position: 'absolute', left: vertical ? 0 : (1920 - W * scale) / 2, top: vertical ? 200 : 0, width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left', overflow: 'hidden' }}>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0, width: W, height: H }}>
         {s.view === 'hook' && <HookView s={s} />}
+        {s.view === 'relate' && <RelateView s={s} />}
+        {s.view === 'duo' && <DuoView s={s} />}
         {s.view === 'test' && <TestView s={s} />}
         {s.view === 'bars' && <BarsView s={s} />}
         {s.view === 'job' && <JobView s={s} />}

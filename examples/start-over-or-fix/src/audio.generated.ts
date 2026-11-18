@@ -4,16 +4,16 @@ import type { Lang, Word } from './types.ts';
 export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
   "en": {
     "hook-01": 5.291,
-    "rule-01": 6.293,
-    "test-01": 4.501,
+    "relate-01": 6.571,
+    "rule-01": 6.741,
     "bars-01": 8.661,
-    "job-01": 6.912,
-    "fixing-01": 2.155,
-    "button-01": 5.995,
-    "rescue-01": 6.827,
-    "presses-01": 8.512,
-    "weak-01": 9.259,
-    "verdict-01": 6.635,
+    "button-01": 6.08,
+    "duo-01": 3.883,
+    "presses-01": 4.096,
+    "weak-01": 3.797,
+    "rescue-01": 7.339,
+    "lost-01": 4.011,
+    "verdict-01": 6.933,
     "outro-01": 1.941
   }
 };
