@@ -5,7 +5,7 @@ import React from 'react';
 import { C } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
-import { HOOK_BLOCKS, RATES, RESCUE, STRONG_TICKS, TASK, WEAK_PRESSES, WEAK_SOLVED, frameState, swingAt, type Face, type RestartStoryProps, type RestartStoryState } from './RestartStory.state.ts';
+import { HOOK_BLOCKS, RATES, RESCUE, STRONG_TICKS, TASK, WEAK_PRESSES, WEAK_SOLVED, frameState, oneSwing, swingAt, type Face, type RestartStoryProps, type RestartStoryState } from './RestartStory.state.ts';
 
 export { frameState };
 export type { RestartStoryProps };
@@ -177,7 +177,8 @@ const Scalpel: React.FC<{ x: number; y: number; s?: number; rot?: number; glow?:
 );
 
 /** A wrecking ball on a chain from pivot (px, py), `len` long, at `angle` degrees (0 = straight down). */
-const WreckingBall: React.FC<{ px: number; py: number; len: number; angle: number; r?: number; opacity?: number; crane?: boolean }> = ({ px, py, len, angle, r = 74, opacity = 1, crane = true }) => {
+const WreckingBall: React.FC<{ px: number; py: number; len: number; angle: number; r?: number; opacity?: number; crane?: boolean | 'right' }> = ({ px, py, len, angle, r = 74, opacity = 1, crane = true }) => {
+  const sd = crane === 'right' ? 1 : -1;
   const a = (angle * Math.PI) / 180;
   const bx = px + Math.sin(a) * len;
   const by = py + Math.cos(a) * len;
@@ -186,8 +187,8 @@ const WreckingBall: React.FC<{ px: number; py: number; len: number; angle: numbe
     <g opacity={c01(opacity)}>
       {crane && (
         <g>
-          <path d={`M ${px - 520} ${py - 14} L ${px + 30} ${py - 14}`} stroke="#f59e0b" strokeWidth="26" strokeLinecap="round" />
-          {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${px - 500 + i * 60} ${py - 26} l 30 24`} stroke="#92400e" strokeWidth="5" />)}
+          <path d={`M ${px + sd * 520} ${py - 14} L ${px - sd * 30} ${py - 14}`} stroke="#f59e0b" strokeWidth="26" strokeLinecap="round" />
+          {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M ${px + sd * (20 + i * 60)} ${py - 26} l 30 24`} stroke="#92400e" strokeWidth="5" />)}
           <circle cx={px} cy={py} r="16" fill="#334155" stroke="#0f172a" strokeWidth="5" />
         </g>
       )}
@@ -252,41 +253,76 @@ const Checklist: React.FC<{ x: number; y: number; k: number; pass: number; fail:
 
 // ---- views ------------------------------------------------------------------------------------
 
-const HOOK_TOWER = { x: 680, y: 1080, n: 10, bad: [4, 6, 8] };
+const HOOK_TOWER = { x: 720, y: 1080, n: 10, bad: [4, 6, 8] };
+/** How the badly placed blocks sit: shifted and tilted, so the mistake shows without colour. */
+const CROOKED: Record<number, Off> = { 4: { dx: 18, dy: -4, rot: 9, o: 1 }, 6: { dx: -20, dy: -6, rot: -8, o: 1 }, 8: { dx: 28, dy: -10, rot: 13, o: 1 } };
+const HOOK_BTN = { x: 105, y: 1035, s: 0.55 };
 
-/** Frame 0 and the rule: the robot building the tower, getting stuck, reaching for RESTART. */
+/** Frame 0 and the rule: the robot building, getting stuck, then the rule applied with the ball. */
 const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
-  const wobble = s.reach > 0 && s.note <= 0 ? Math.sin(s.tc * 9) * 3 * c01(s.reach) : 0;
   const jitter = s.shake > 0 ? Math.sin(s.tc * 55) * 7 * c01(s.shake) : 0;
   const shares = Math.round(lerp(1200, 48300, ease(s.shares)));
   const likes = Math.round(lerp(3400, 126000, ease(s.shares)));
   const fmt = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
   const note = '“Let the loop restart.”';
   const red = s.red > 0;
+  const sw = oneSwing(s.swingU);
+  const ballIn = s.press > 0;
+  const gone = ballIn && sw.smash >= 1;
   // The block in flight: from the robot's hand to its slot, on an arc.
   const slot = blockAt(HOOK_TOWER.x, HOOK_TOWER.y, s.placed);
-  const hand = { x: 360, y: 760 };
+  const hand = { x: 400, y: 800 };
   const f = ease(s.carry);
   const fx = lerp(hand.x, slot.bx, f);
   const fy = lerp(hand.y, slot.by, f) - 170 * Math.sin(Math.PI * f);
   const carrying = s.carry > 0 && s.placed < HOOK_BLOCKS.to;
-  // Arm: up holding the block while building, then down, then out to the button.
-  const armR = carrying ? 150 - 40 * f : red ? lerp(20, 75, ease(s.reach)) : 120;
+  // The next block that won't sit: flies up, bounces off the crooked ones, stays tilted in the hand.
+  const top = blockAt(HOOK_TOWER.x, HOOK_TOWER.y, HOOK_BLOCKS.to);
+  const trying = s.placed >= HOOK_BLOCKS.to && s.attempt > 0 && s.note <= 0;
+  const a = ease(s.attempt);
+  const bump = s.bumpT > 0 ? Math.abs(Math.sin(s.bumpT * 9)) * 46 * Math.exp(-2.4 * s.bumpT) : 0;
+  const ax = lerp(hand.x, top.bx + 30, a);
+  const ay = lerp(hand.y, top.by - 40, a) - 140 * Math.sin(Math.PI * Math.min(1, a)) - bump;
+  const off = (i: number): Off | null => {
+    const c = CROOKED[i] ?? null;
+    if (!ballIn || sw.smash <= 0) return c;
+    const k = sw.smash;
+    const vx = -(180 + ((i * 53) % 240));
+    const vy = -240 - ((i * 37) % 220);
+    return { dx: (c?.dx ?? 0) + vx * k * 1.5, dy: (c?.dy ?? 0) + vy * k + 1000 * k * k, rot: (c?.rot ?? 0) + ((i * 71) % 140) * k * (i % 2 ? 1 : -1), o: 1 - c01((k - 0.6) / 0.4) };
+  };
+  // Arms: right carries blocks; left goes to the button on "tear" and presses it on "throw".
+  const armR = carrying ? 150 - 40 * f : trying ? 140 : 25;
+  const armL = s.press > 0 ? lerp(45, 70, ease(s.press)) : lerp(10, 40, ease(s.reach));
   return (
     <>
       <Room />
-      <circle cx={600} cy={700} r={420} fill={red ? `rgba(239,68,68,${0.06 * c01(s.red)})` : 'rgba(45,212,191,0.05)'} />
-      <g transform={`translate(${jitter} 0) rotate(${wobble} ${HOOK_TOWER.x} ${HOOK_TOWER.y})`}>
-        <Tower x={HOOK_TOWER.x} y={HOOK_TOWER.y} n={s.placed} look={(i) => (red && HOOK_TOWER.bad.includes(i) ? 'bad' : 'ok')} />
-      </g>
+      <circle cx={640} cy={700} r={420} fill={red && !gone ? `rgba(239,68,68,${0.06 * c01(s.red)})` : 'rgba(45,212,191,0.05)'} />
+      {!gone && (
+        <g transform={`translate(${jitter} 0)`}>
+          <Tower x={HOOK_TOWER.x} y={HOOK_TOWER.y} n={s.placed} look={(i) => (red && HOOK_TOWER.bad.includes(i) ? 'bad' : 'ok')} off={off} />
+        </g>
+      )}
+      {s.fresh > 0 && (
+        <g opacity={c01(s.fresh * 2)} transform={`translate(0 ${-180 * (1 - ease(s.fresh))})`}>
+          <Tower x={HOOK_TOWER.x} y={HOOK_TOWER.y} n={1} look={() => 'new'} />
+        </g>
+      )}
       {carrying && (
         <g transform={`translate(${fx} ${fy}) rotate(${-12 * (1 - f)})`}>
           <rect x="0" y="0" width="130" height="76" rx="10" fill={BLUE} stroke={BLUE_D} strokeWidth="5" />
           <rect x="16" y="22" width="65" height="8" rx="4" fill="rgba(255,255,255,0.45)" />
         </g>
       )}
-      <Robot x={230} y={1100} s={1.35} f={s.bot} l={{ a: carrying ? 40 : 15 }} r={{ a: armR }} />
-      <RestartButton x={420} y={985} s={0.9} />
+      {trying && (
+        <g transform={`translate(${ax} ${ay}) rotate(${-14 + 6 * Math.sin(s.tc * 7) * c01(s.bumpT)})`}>
+          <rect x="0" y="0" width="130" height="76" rx="10" fill={BLUE} stroke={BLUE_D} strokeWidth="5" />
+          <rect x="16" y="22" width="65" height="8" rx="4" fill="rgba(255,255,255,0.45)" />
+        </g>
+      )}
+      {ballIn && <WreckingBall px={930} py={470} len={340} angle={sw.angle} r={84} opacity={c01(s.press * 3)} crane="right" />}
+      <RestartButton x={HOOK_BTN.x} y={HOOK_BTN.y} s={HOOK_BTN.s} press={ease(s.press)} />
+      <Robot x={300} y={1100} s={1.35} f={s.bot} l={{ a: armL }} r={{ a: armR }} />
       {s.q > 0 && s.note <= 0 && <Txt x={850} y={420} size={230} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
       {s.note > 0 && (
         <g transform="translate(110 120)" opacity={c01(s.note * 3)}>

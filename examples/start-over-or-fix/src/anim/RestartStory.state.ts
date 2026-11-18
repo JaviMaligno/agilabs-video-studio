@@ -54,7 +54,7 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
   // just before `stuckAt`. At t = 0 a block is already in flight, so frame 0 shows the building.
   const hookBuild = (stuckAt: number) => {
     const n = HOOK_BLOCKS.to - HOOK_BLOCKS.from;
-    const each = Math.max(0.3, (Math.max(0.8, stuckAt - 0.2) + 0.35) / n);
+    const each = Math.max(0.3, (Math.max(0.8, stuckAt) + 0.35) / n);
     const u = (Math.max(0, tc) + 0.35) / each;
     const placed = Math.min(HOOK_BLOCKS.to, HOOK_BLOCKS.from + Math.floor(u));
     return { placed, carry: placed >= HOOK_BLOCKS.to ? 0 : u % 1 };
@@ -64,15 +64,21 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
   const tower = { tries: 0, lift: 0, liftIdx: 0, btn: 0, dial: 0, needle: 0, note: 0, pass: 0, fail: 0, patch: 0, card: 1 };
 
   switch (p.mode) {
-    case 'hook':
-      // Frame 0 = the cover: a half-built tower with three red blocks; a hand over a big RESTART; "?".
-      // The narration acted out. From frame 0 the robot carries blocks onto a half-built tower (one
-      // already in its hand); on "stuck" it stops, three blocks turn red, it looks lost; on "tear" its hand
-      // goes to the RESTART button and the tower wobbles; on "over" the "?" pops.
-      return { ...base, view: 'hook' as const, ...hookBuild(cue(0, b0 + 2.6)), red: E(cue(0, b0 + 2.6) - 0.1, 0.35), reach: E(cue(1, b0 + 3.4) - 0.2, 0.6), q: E(cue(2, b0 + 4.4) - 0.2, 0.5), shake: 0, note: 0, shares: 0, bot: face(t < cue(0, b0 + 2.6) - 0.1 ? 'focus' : 'puzzled', 0.4, 0.2) };
-    case 'rule':
-      // The viral note writes itself; share counters climb; on "throw" the tower trembles.
-      return { ...base, view: 'hook' as const, placed: HOOK_BLOCKS.to, carry: 0, red: 1, reach: 1, q: 0, note: P(b0 + 0.2, 1.4), shares: P(b0 + 0.6, Math.max(1, span - 1.2)), shake: E(cue(0, b0 + 2.4) - 0.1, 0.4), bot: face('oops', 0.4, 0.2) };
+    case 'hook': {
+      // Frame 0 = the cover. From frame 0 the robot carries blocks onto a half-built tower; some land
+      // crooked. Just before "stuck" it tries the next block: it won't sit on the crooked ones, bounces,
+      // and stays in its hand; the crooked blocks glow. On "tear" it glances at the RESTART button; on
+      // "over" the "?" pops.
+      const stuck = cue(0, b0 + 2.6);
+      const build = hookBuild(stuck - 0.7);
+      return { ...base, view: 'hook' as const, ...build, attempt: P(stuck - 0.7, 0.6), bumpT: tc - (stuck - 0.1), red: E(stuck - 0.1, 0.35), reach: E(cue(1, b0 + 3.4) - 0.2, 0.6), q: E(cue(2, b0 + 4.4) - 0.2, 0.5), press: 0, swingU: -1, fresh: 0, note: 0, shares: 0, shake: 0, bot: face(t < stuck - 0.1 ? 'focus' : 'puzzled', t < cue(1, b0 + 3.4) - 0.2 ? 0.4 : -0.7, 0.2) };
+    }
+    case 'rule': {
+      // The rule applied: the viral note writes itself, counters climb; on "throw" the robot presses
+      // RESTART and the wrecking ball flattens the tower; on "fresh" it lays the first block again.
+      const th = cue(0, b0 + 2.4);
+      return { ...base, view: 'hook' as const, placed: HOOK_BLOCKS.to, carry: 0, attempt: 0, bumpT: -1, red: 1, reach: 1, q: 0, press: E(th - 0.35, 0.25), swingU: tc - fit(th - 0.1, 0, dur), fresh: E(cue(1, b0 + 4) - 0.2, 0.5), note: P(b0 + 0.2, 1.4), shares: P(b0 + 0.6, Math.max(1, span - 1.2)), shake: 0, bot: face(t < th - 0.35 ? 'puzzled' : t < cue(1, b0 + 4) - 0.2 ? 'oops' : 'focus', -0.5, 0.2) };
+    }
     case 'test':
       // Two robots; a wall of 29 job cards; on "three" each gets a ×3 stamp.
       return { ...base, view: 'test' as const, bots: E(b0, 0.5), wall: P(b0 + 1.2, 1.4), x3: E(cue(0, b0 + 4) - 0.1, 0.6), big: face('smile', 0.2, 0.2), small: face('smile', -0.2, 1.1) };
@@ -137,4 +143,15 @@ export function swingAt(u: number): { angle: number; smash: number; restack: num
   const smash = k < 0.3 ? 0 : k < 0.75 ? (k - 0.3) / 0.45 : 1;
   const restack = k < 0.75 ? 0 : (k - 0.75) / 0.25;
   return { angle, smash, restack };
+}
+
+/**
+ * One swing of the hook's wrecking ball, `u` seconds after release (negative = still pulled back to the
+ * right): the chain angle in degrees, and the smash of the tower (0 standing → 1 gone).
+ */
+export function oneSwing(u: number): { angle: number; smash: number } {
+  if (!Number.isFinite(u) || u < 0) return { angle: 60, smash: 0 };
+  if (u < 0.35) return { angle: 60 - 70 * Math.sin((u / 0.35) * (Math.PI / 2)), smash: 0 };
+  const v = u - 0.35;
+  return { angle: -10 * Math.exp(-2.2 * v) * Math.cos(v * 5), smash: Math.min(1, v / 1.1) };
 }
