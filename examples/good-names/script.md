@@ -6,5 +6,5 @@
 6. "In a big one, it fell apart. Even with clean code, it fixed about half the bugs. With the wrecked code, a quarter."
 7. "And the folders? They barely mattered. My guess: it searched for a word, like Ctrl+F, and went straight to the right drawer. Finding things wasn't the problem."
 8. "Reading was. Like an exam against the clock where every question is badly written: in the big project, it ran out of time."
-9. "Back in the small project, I gave things back to the wrecked code one at a time. Only one made a real difference: the names. 'calc check digit' instead of 'f151'."
+9. "Back in the small project, I gave things back to the wrecked code one at a time. Only one made a real difference: the names. 'get birth date' instead of 'f183'."
 10. "My takeaway: an AI reads mess well, but not for free. And when nothing else is left, it needs what we need: a good name."

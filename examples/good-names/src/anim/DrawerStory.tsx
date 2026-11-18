@@ -255,7 +255,7 @@ const BetView: React.FC<{ s: S<'bet'> }> = ({ s }) => (
         <path d={`M 300 940 L ${lerp(300, 120 + 4 * 140 + 65, ease(s.beam))} ${lerp(940, 450 + 110 + 50, ease(s.beam))}`} stroke={TEAL} strokeWidth="10" strokeLinecap="round" strokeDasharray="20 12" />
         <circle cx="300" cy="960" r="44" fill="none" stroke="#e2e8f0" strokeWidth="10" />
         <path d="M 330 990 l 40 40" stroke="#e2e8f0" strokeWidth="14" strokeLinecap="round" />
-        <Txt x={420} y={970} size={30} anchor="start" color={TEAL}>Ctrl+F: "check digit"</Txt>
+        <Txt x={420} y={970} size={30} anchor="start" color={TEAL}>Ctrl+F: "birth date"</Txt>
       </g>
     )}
     {s.solved > 0 && <Txt x={540} y={1060} size={40} color={GREEN} opacity={c01(s.solved * 2)}>finding wasn't the problem</Txt>}
@@ -285,11 +285,11 @@ const SmallView: React.FC<{ s: S<'small'> }> = ({ s }) => {
         <g opacity={c01(s.names * 2)}>
           <g transform="translate(540 840)">
             <rect x="-330" y="-60" width="660" height="110" rx="24" fill="#14532d" stroke={GREEN} strokeWidth="5" />
-            <Txt x={-220} y={14} size={44} color="#fca5a5" family={MONO}>f151</Txt>
-            <Txt x={-120} y={14} size={44} color="#e2e8f0">→</Txt>
-            <Txt x={90} y={14} size={44} color={GREEN} family={MONO}>calc_check_digit</Txt>
+            <Txt x={-300} y={14} size={44} color="#fca5a5" family={MONO} anchor="start">f183</Txt>
+            <Txt x={-160} y={14} size={44} color="#e2e8f0">→</Txt>
+            <Txt x={-110} y={14} size={44} color={GREEN} family={MONO} anchor="start">get_birth_date</Txt>
           </g>
-          <Txt x={540} y={950} size={36} color={GREEN}>+ names: the one that made a difference</Txt>
+          <Txt x={620} y={950} size={32} color={GREEN}>+ names: the one that made a difference</Txt>
         </g>
       )}
       <Robot x={150} y={1150} s={0.8} f={s.bot} l={{ a: 20 }} r={{ a: s.ok > 0 ? 150 : 60 }} />

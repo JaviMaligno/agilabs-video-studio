@@ -14,9 +14,9 @@ export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | '
 export type Face = { mood: Mood; blink: number; look: number };
 
 /** Readable names (python-stdnum style) and the experiment's opaque replacements. */
-/** Index 0 is the real pair from the experiment's renaming of python-stdnum: calc_check_digit → f151. */
-export const NAMES = ['calc_check_digit', 'compact', 'format', 'checksum', 'is_valid', 'parse', 'get_cc', 'split', 'clean', 'info', 'lookup', 'to_iban'] as const;
-export const OPAQUE = ['f151', 'f7', 'K3', 'f170', 'C5', 'f9', 'f4', 'K1', 'f158', 'f3', 'C2', 'f8'] as const;
+/** Index 0 is the real pair from the experiment's renaming of python-stdnum: get_birth_date → f183. */
+export const NAMES = ['get_birth_date', 'compact', 'format', 'checksum', 'is_valid', 'parse', 'get_cc', 'split', 'clean', 'info', 'lookup', 'to_iban'] as const;
+export const OPAQUE = ['f183', 'f7', 'K3', 'f170', 'C5', 'f9', 'f4', 'K1', 'f158', 'f3', 'C2', 'f8'] as const;
 export const SMALL = { clean: 83, wrecked: 81 } as const;
 export const BIG = { clean: 54, wrecked: 24 } as const;
 
