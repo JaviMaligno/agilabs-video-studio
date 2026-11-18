@@ -367,21 +367,12 @@ const TestView: React.FC<{ s: S<'test'> }> = ({ s }) => (
           <rect x="16" y="22" width="80" height="9" rx="4" fill="#cbd5e1" />
           <rect x="16" y="44" width="98" height="9" rx="4" fill="#cbd5e1" />
           <rect x="16" y="66" width="60" height="9" rx="4" fill="#cbd5e1" />
-          {s.x3 > 0 && (
-            <g transform={`translate(104 72) rotate(-12) scale(${1.5 - 0.5 * c01(s.x3 * 1.5 - i / 40)})`} opacity={c01(s.x3 * 2 - i / 40)}>
-              <circle r="26" fill={AMB} stroke="#92400e" strokeWidth="4" />
-              <Txt x={0} y={11} size={28} color={INK}>×3</Txt>
-            </g>
-          )}
         </g>
       ) : null;
     })}
-    <Txt x={540} y={720} size={40} color="#e2e8f0" opacity={c01(s.wall * 2)}>29 real coding jobs</Txt>
+    <Txt x={540} y={720} size={44} color="#e2e8f0" opacity={c01(s.wall * 2)}>real coding jobs</Txt>
     <g opacity={c01(s.bots * 2)}>
-      <Robot x={300} y={1150} s={1.15} f={s.big} l={{ a: 20 }} r={{ a: 40 }} />
-      <Txt x={300} y={1210} size={32} color="#e2e8f0">STRONGER</Txt>
-      <Robot x={790} y={1150} s={0.72} f={s.small} l={{ a: 20 }} r={{ a: 40 }} />
-      <Txt x={790} y={1210} size={32} color="#e2e8f0">WEAKER</Txt>
+      <Robot x={540} y={1150} s={1.15} f={s.big} l={{ a: 20 }} r={{ a: 40 }} />
     </g>
   </>
 );
@@ -399,8 +390,7 @@ const BarsView: React.FC<{ s: S<'bars'> }> = ({ s }) => {
   return (
     <>
       <Room />
-      <Pips x={600} y={170} n={4} k={s.pips} label="SAME 4 TRIES" />
-      <Txt x={540} y={300} size={34} color="#94a3b8" opacity={c01(s.pips * 2)}>the stronger AI · jobs finished</Txt>
+      <Txt x={540} y={300} size={40} color="#cbd5e1" opacity={c01(s.pips * 2)}>jobs finished</Txt>
       {bar(470, 'START FRESH every try', RATES.fresh, s.fresh, RED)}
       {bar(770, 'KEEP FIXING its work', RATES.fix, s.fix, GREEN)}
       <Stamp x={400} y={560} k={s.stamp} text="RULE LOSES" size={70} rot={-7} />
@@ -426,8 +416,8 @@ const JobView: React.FC<{ s: S<'job'> }> = ({ s }) => (
         {[0, 1, 2].map((i) => <circle key={i} cx={36 + i * 30} cy="35" r="9" fill={['#f87171', '#fbbf24', '#4ade80'][i]} />)}
         <rect x="140" y="16" width="600" height="38" rx="19" fill="#ffffff" stroke="#cbd5e1" strokeWidth="3" />
         <Txt x={164} y={45} size={24} anchor="start" color="#64748b" family={MONO} weight={600}>DELETE /page</Txt>
-        <Txt x={400} y={230} size={96} color="#b91c1c">405</Txt>
-        <Txt x={400} y={320} size={62} color={INK}>Not allowed</Txt>
+        <g transform="translate(400 180)"><circle r="56" fill="none" stroke="#b91c1c" strokeWidth="14" /><path d="M -38 38 L 38 -38" stroke="#b91c1c" strokeWidth="14" strokeLinecap="round" /></g>
+        <Txt x={400} y={300} size={72} color={INK}>Not allowed</Txt>
         {s.allow > 0 && (
           <g opacity={c01(s.allow * 2)} transform={`translate(400 ${430 + (1 - ease(s.allow)) * 20})`}>
             <rect x="-330" y="-60" width="660" height="90" rx="20" fill="#dcfce7" stroke="#16a34a" strokeWidth="5" />
@@ -514,7 +504,7 @@ const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
 const PressesView: React.FC<{ s: S<'presses'> }> = ({ s }) => (
   <>
     <Room />
-    <Txt x={540} y={200} size={44} color="#e2e8f0">the stronger AI's presses</Txt>
+    <Txt x={540} y={200} size={44} color="#e2e8f0">its presses on the button</Txt>
     <Txt x={540} y={260} size={32} color="#94a3b8">over all its runs</Txt>
     {STRONG_TICKS.map((kind, i) => {
       const k = c01(s.ticks[i]);
@@ -543,9 +533,9 @@ const PressesView: React.FC<{ s: S<'presses'> }> = ({ s }) => (
 
 const WeakView: React.FC<{ s: S<'weak'> }> = ({ s }) => {
   const sw = swingAt(s.swingT);
-  const TX = 680;
-  const TY = 700;
-  const ts = 0.8;
+  const TX = 690;
+  const TY = 1000;
+  const ts = 1;
   const off = (i: number): Off | null => {
     if (sw.restack > 0) return { dx: 0, dy: -260 * (1 - ease(sw.restack)) * (1 + (i % 3) * 0.2), rot: 0, o: c01(sw.restack * 2) };
     if (sw.smash <= 0) return null;
@@ -569,30 +559,23 @@ const WeakView: React.FC<{ s: S<'weak'> }> = ({ s }) => {
       <Room />
       <rect x="0" y={TY} width={W} height="10" fill="#334155" />
       <Tower x={TX} y={TY} n={10} s={ts} off={off} look={(i) => (i === 4 || i === 7 ? 'bad' : 'ok')} />
-      <WreckingBall px={500} py={130} len={460} angle={s.ball > 0 ? sw.angle : -55} r={86} opacity={1} />
+      <WreckingBall px={500} py={330} len={500} angle={s.ball > 0 ? sw.angle : -55} r={96} opacity={1} />
       {sw.smash > 0 && sw.smash < 0.4 && (
         <g opacity={1 - sw.smash / 0.4}>
           {Array.from({ length: 8 }, (_, i) => {
             const a = (i / 8) * Math.PI * 2;
-            return <path key={i} d={`M ${560 + Math.cos(a) * 60} ${560 + Math.sin(a) * 60} l ${Math.cos(a) * 60} ${Math.sin(a) * 60}`} stroke={AMB} strokeWidth="9" strokeLinecap="round" />;
+            return <path key={i} d={`M ${560 + Math.cos(a) * 70} ${820 + Math.sin(a) * 70} l ${Math.cos(a) * 70} ${Math.sin(a) * 70}`} stroke={AMB} strokeWidth="9" strokeLinecap="round" />;
           })}
         </g>
       )}
-      <Robot x={150} y={TY} s={0.62} f={s.bot} l={{ a: 30 }} r={{ a: 150 }} />
+      <Robot x={150} y={TY} s={0.75} f={s.bot} l={{ a: 30 }} r={{ a: 150 }} />
       <Txt x={150} y={TY + 50} size={30} color="#e2e8f0">WEAKER</Txt>
-      <g transform="translate(930 230)">
+      <g transform="translate(930 200)">
         <Txt x={0} y={0} size={110} color={RED_L}>{n}</Txt>
         <Txt x={0} y={50} size={30} color="#cbd5e1">presses</Txt>
         <Txt x={0} y={90} size={26} color="#94a3b8">mostly everything</Txt>
       </g>
-      {s.chips > 0 && (
-        <g>
-          <Txt x={540} y={780} size={34} color="#e2e8f0" opacity={c01(s.chips * 2)}>on those 14 jobs</Txt>
-          {chipRow(840, 'with the button', WEAK_SOLVED.button)}
-          {chipRow(950, 'just fixing', WEAK_SOLVED.fix)}
-        </g>
-      )}
-      <Stamp x={540} y={1110} k={s.stamp} text="LOST EITHER WAY" size={56} rot={-4} />
+      <Stamp x={600} y={560} k={s.stamp} text="LOST EITHER WAY" size={56} rot={-4} />
     </>
   );
 };
@@ -661,7 +644,6 @@ const VerdictView: React.FC<{ s: S<'verdict'> }> = ({ s }) => (
     <Tower x={560} y={1080} n={12} s={0.85} look={(i) => (i === 5 || i === 8 ? 'new' : 'ok')} />
     <Scalpel x={330} y={720} s={1.5} rot={-30} glow={1} />
     <Robot x={150} y={1110} s={0.8} f={s.bot} l={{ a: 15 }} r={{ a: 40 }} />
-    <Txt x={540} y={1160} size={28} color="#94a3b8" opacity={c01(s.small * 2)}>existing code · 4 tries · checks visible</Txt>
   </>
 );
 

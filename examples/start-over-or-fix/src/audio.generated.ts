@@ -5,15 +5,14 @@ export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
   "en": {
     "hook-01": 5.291,
     "rule-01": 6.293,
-    "test-01": 7.957,
-    "bars-01": 11.115,
+    "test-01": 4.501,
+    "bars-01": 8.661,
     "job-01": 6.912,
-    "fixing-01": 7.36,
+    "fixing-01": 2.155,
     "button-01": 5.995,
     "rescue-01": 6.827,
-    "presses-01": 6.187,
-    "weak-01": 10.475,
-    "overall-01": 9.621,
+    "presses-01": 8.512,
+    "weak-01": 9.259,
     "verdict-01": 6.635,
     "outro-01": 1.941
   }
