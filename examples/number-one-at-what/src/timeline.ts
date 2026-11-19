@@ -84,10 +84,6 @@ const build = (): Cuts => ({
       anim('task', 'BenchStage', { mode: 'task' }, [say(0.15, 'So before you trust the ranking, try it on a real task of yours.', '')], { min: 6.4 }),
       (s) => [at(s, 0, 'ranking'), at(s, 0, 'real'), at(s, 0, 'yours')],
     ),
-    cued(
-      anim('close', 'BenchStage', { mode: 'close' }, [say(0.15, 'Number one… at what?', '', { en: 'Number one... at what?' })], { min: 2.8 }),
-      (s) => [at(s, 0, 'what')],
-    ),
     outro('outro', [say(0.15, 'More at javieraguilar.ai', '', { en: 'More at javier aguilar dot A I.' })]),
   ],
 });
