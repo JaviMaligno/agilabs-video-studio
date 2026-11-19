@@ -463,45 +463,52 @@ const LieView: React.FC<{ s: S<'lie'> }> = ({ s }) => {
   );
 };
 
-const Draft: React.FC<{ x: number; y: number; k: number; good: boolean; keep: number }> = ({ x, y, k, good, keep }) => (
-  <g transform={`translate(${x} ${y})`} opacity={good ? 1 : 1 - 0.6 * c01(keep)}>
-    <rect x="-130" y="-90" width="260" height="180" rx="14" fill={PAPER} stroke={good && keep > 0 ? GREEN : '#94a3b8'} strokeWidth={good && keep > 0 ? 8 : 4} />
-    <Txt x={-110} y={-52} size={26} color={INK} anchor="start">Email</Txt>
-    {[0, 1, 2, 3].map((i) => (
-      <rect key={i} x="-110" y={-30 + i * 28} width={200 * c01(k * 4 - i) * (good ? 1 : 0.85)} height="10" rx="5" fill="#94a3b8" />
-    ))}
-    {good && keep > 0 && (
-      <g transform={`translate(110 -90) scale(${0.5 + 0.5 * c01(keep)})`}>
-        <circle r="38" fill={GREEN} stroke="#fff" strokeWidth="5" />
-        <path d="M -16 1 L -4 13 L 18 -13" stroke="#fff" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    )}
-  </g>
-);
-
-const EmailView: React.FC<{ s: S<'email'> }> = ({ s }) => {
-  const g = c01(s.give);
+const TaskView: React.FC<{ s: S<'task'> }> = ({ s }) => {
+  const r = c01(s.rank);
+  const d = c01(s.dim);
+  const h = c01(s.hand);
+  const w = c01(s.work);
+  const k = c01(s.tick);
   return (
     <>
       <Stage spot={0} />
-      <Robot x={260} y={720} s={0.95} f={s.faces[0]} l={{ a: 40 }} r={{ a: 70 + 10 * Math.sin(s.tc * 9) }} />
-      <Robot x={820} y={720} s={0.95} f={s.faces[1]} l={{ a: 70 + 10 * Math.sin(s.tc * 9 + 1) }} r={{ a: 40 }} />
-      {/* The same email flies from the man to both robots. */}
-      {g < 1 &&
-        [260, 820].map((tx, i) => (
-          <g key={i} transform={`translate(${lerp(540, tx, g)} ${lerp(980, 520, g)}) rotate(${(i ? 1 : -1) * 20 * g}) scale(${0.6})`}>
-            <rect x="-60" y="-40" width="120" height="80" rx="8" fill={PAPER} stroke="#94a3b8" strokeWidth="4" />
-            <path d="M -60 -40 L 0 6 L 60 -40" stroke="#94a3b8" strokeWidth="4" fill="none" />
+      {/* The public ranking: bright on "ranking", dimmed once the real task arrives. */}
+      <g opacity={r * (1 - 0.75 * d)} transform={`translate(540 ${lerp(260, 230, d)}) scale(${lerp(1, 0.85, d)})`}>
+        <rect x="-300" y="-150" width="600" height="300" rx="22" fill="#0f172a" stroke={GOLD} strokeWidth="5" />
+        <Txt x={0} y={-98} size={34} color={C.muted}>RANKING</Txt>
+        {[0, 1, 2].map((i) => (
+          <g key={i}>
+            <Txt x={-240} y={-28 + i * 70} size={40} color={i === 0 ? GOLD : C.text} anchor="start">#{i + 1}</Txt>
+            <rect x="-150" y={-56 + i * 70} width={[380, 300, 240][i]} height="36" rx="18" fill={i === 0 ? GOLD : '#475569'} />
           </g>
         ))}
-      {g >= 1 && (
-        <>
-          <Draft x={260} y={300} k={s.write} good={false} keep={s.keep} />
-          <Draft x={820} y={300} k={s.write} good keep={s.keep} />
-        </>
+      </g>
+      <Robot x={780} y={1150} s={1.45} f={s.face} l={{ a: lerp(10, 75, h) }} r={{ a: lerp(10, 55, h) }} />
+      {/* The man's own work: a folder that travels from his laptop to the robot. */}
+      {h > 0 && (
+        <g transform={`translate(${lerp(330, 780, h)} ${lerp(1000, 1010, h)}) rotate(${lerp(-8, 0, h)})`}>
+          <path d="M -95 -60 L -30 -60 L -15 -78 L 95 -78 L 95 62 L -95 62 Z" fill="#f59e0b" stroke={GOLD_D} strokeWidth="5" />
+          <rect x="-82" y="-44" width="164" height="40" rx="8" fill={PAPER} />
+          <Txt x={0} y={-12} size={28} color={INK}>my work</Txt>
+        </g>
       )}
-      <foreignObject x="320" y="790" width="440" height="440">
-        <Img src={staticFile('avatar/avatar-pointing.png')} style={{ width: 440, height: 440, transform: `scaleX(1)` }} />
+      {/* What the robot makes of it, with the tick on "yours". */}
+      {w > 0 && (
+        <g transform="translate(780 545)" opacity={c01(w * 3)}>
+          <rect x="-200" y="-120" width="400" height="240" rx="18" fill={PAPER} stroke={k > 0 ? GREEN : '#94a3b8'} strokeWidth={k > 0 ? 9 : 4} />
+          {[0, 1, 2, 3].map((i) => (
+            <rect key={i} x="-160" y={-70 + i * 40} width={300 * c01(w * 4 - i) * (i === 3 ? 0.6 : 1)} height="14" rx="7" fill="#94a3b8" />
+          ))}
+          {k > 0 && (
+            <g transform={`translate(190 -120) scale(${0.5 + 0.5 * k})`}>
+              <circle r="52" fill={GREEN} stroke="#fff" strokeWidth="6" />
+              <path d="M -22 2 L -6 18 L 26 -18" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          )}
+        </g>
+      )}
+      <foreignObject x="20" y="720" width="480" height="480">
+        <Img src={staticFile('avatar/avatar-laptop.png')} style={{ width: 480, height: 480 }} />
       </foreignObject>
     </>
   );
@@ -538,7 +545,7 @@ export const BenchStage: React.FC<AnimProps & BenchStageProps> = ({ t, beats, du
         {s.view === 'meta' && <MetaView s={s} />}
         {s.view === 'metr' && <MetrView s={s} />}
         {s.view === 'lie' && <LieView s={s} />}
-        {s.view === 'email' && <EmailView s={s} />}
+        {s.view === 'task' && <TaskView s={s} />}
         {s.view === 'close' && <CloseView s={s} />}
       </svg>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 70, background: `linear-gradient(${C.bg0}, transparent)` }} />

@@ -81,8 +81,8 @@ const build = (): Cuts => ({
       (s) => [at(s, 0, 'lie'), at(s, 0, 'exam')],
     ),
     cued(
-      anim('email', 'BenchStage', { mode: 'email' }, [say(0.15, 'So before you choose, give the same email to two of them, and keep the one that helps.', '')]),
-      (s) => [at(s, 0, 'email'), at(s, 0, 'two'), at(s, 0, 'keep')],
+      anim('task', 'BenchStage', { mode: 'task' }, [say(0.15, 'So before you trust the ranking, try it on a real task of yours.', '')], { min: 6.4 }),
+      (s) => [at(s, 0, 'ranking'), at(s, 0, 'real'), at(s, 0, 'yours')],
     ),
     cued(
       anim('close', 'BenchStage', { mode: 'close' }, [say(0.15, 'Number one… at what?', '', { en: 'Number one... at what?' })], { min: 2.8 }),

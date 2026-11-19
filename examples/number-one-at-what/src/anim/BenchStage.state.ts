@@ -3,7 +3,7 @@
 // where things are and how far each motion has got, keyed to the spoken words. No React here.
 import { beatAt, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
-export type BenchMode = 'hook' | 'exam' | 'catch' | 'practice' | 'show' | 'meta' | 'metr' | 'lie' | 'email' | 'close';
+export type BenchMode = 'hook' | 'exam' | 'catch' | 'practice' | 'show' | 'meta' | 'metr' | 'lie' | 'task' | 'close';
 /** `cues`: scene seconds of the spoken words each mode keys off (TTS word timings, NaN before). */
 export type BenchStageProps = { mode: BenchMode; cues?: number[]; blend?: boolean };
 export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | 'focus';
@@ -82,10 +82,11 @@ export function frameState(p: BenchStageProps, time: number, beats: number[], du
       // The trophy, close: on "lie" a tick (not a lie); on "exam" a tag "for THIS exam" swings on it.
       return { ...base, view: 'lie' as const, tick: E(cue(0, b0 + 1) - 0.1, 0.35), tag: E(cue(1, b0 + 2.4) - 0.1, 0.5), face: face('happy', 0, 0.3) };
     }
-    case 'email': {
-      // The man hands the same email to two robots; both write; on "keep" one draft gets the tick.
-      const em = cue(0, b0 + 1.6);
-      return { ...base, view: 'email' as const, give: E(em - 0.3, 0.6), write: P(cue(1, em + 0.8), 1.6), keep: E(cue(2, em + 2.6) - 0.1, 0.4), faces: [face('focus', 0.3, 0.1), face('focus', -0.3, 0.7)] };
+    case 'task': {
+      // The ranking glows at the top; on "real task" it dims and the man hands the robot a folder of his own
+      // work; on "yours" the robot's result on that folder gets the tick.
+      const real = cue(1, b0 + 1.8);
+      return { ...base, view: 'task' as const, rank: E(b0 - 0.1, 0.5), dim: E(real - 0.2, 0.5), hand: E(real - 0.1, 0.7), work: P(real + 0.6, 1.0), tick: E(Math.max(cue(2, real + 1.4) - 0.1, real + 1.7), 0.4), face: face('focus', -0.3, 0.4) };
     }
     default: {
       // Back on the podium: the robot looks at its trophy; "at what?" — a big question mark.

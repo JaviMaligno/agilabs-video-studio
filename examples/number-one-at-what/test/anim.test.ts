@@ -54,7 +54,7 @@ const CASES: Case[] = [
     name: 'StatGrid',
     state: (t, b, d) => grid.frameState({ stats: [{ value: '14/20', label: 'with context' }, { value: '4/20', label: 'without' }, { value: '0.0018', label: 'p' }] }, t, b, d),
   },
-  ...(['hook', 'exam', 'catch', 'practice', 'show', 'meta', 'metr', 'lie', 'email', 'close'] as const).flatMap((mode) => [
+  ...(['hook', 'exam', 'catch', 'practice', 'show', 'meta', 'metr', 'lie', 'task', 'close'] as const).flatMap((mode) => [
     { name: `BenchStage ${mode}`, state: (t: number, b: number[], d: number) => bench.frameState({ mode }, t, b, d) },
     { name: `BenchStage ${mode} (cues)`, state: (t: number, b: number[], d: number) => bench.frameState({ mode, cues: [0.5, NaN, 2, 3] }, t, b, d) },
   ]),
