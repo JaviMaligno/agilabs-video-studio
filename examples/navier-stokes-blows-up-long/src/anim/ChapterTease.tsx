@@ -4,6 +4,7 @@ import type { AnimProps } from './types.ts';
 import { Canvas } from './Canvas.tsx';
 import { fitInto, stageBox } from './canvas.ts';
 import { TEASE_LINES, frameState, type ChapterTeaseProps } from './ChapterTease.state.ts';
+import { skaterArms } from './VortexCore.state.ts';
 
 export { frameState, TEASE_LINES };
 export type { ChapterTeaseProps };
@@ -33,12 +34,17 @@ const Swarm: React.FC<{ T: number }> = ({ T }) => (
   </g>
 );
 
-/** Stop 2: a line skater, arms pulling in and out, spin marks under the skate. */
+/**
+ * Stop 2: the same line skater as the vortex scenes, smaller. The arms keep their length
+ * (`skaterArms`: elbows bend, nothing shrinks); the spin shows in the marks on the ice ring.
+ */
 const Skater: React.FC<{ T: number }> = ({ T }) => {
   const span = 0.5 + 0.5 * Math.cos(T * 1.4);
-  const half = 22 + 70 * span;
-  const stroke = { stroke: C.text, strokeWidth: 7, strokeLinecap: 'round' as const, fill: 'none' };
-  const spin = T * (2.2 / Math.max(0.3, span));
+  // Turn faster with the arms in (∝ 1 / reach²); integrated in closed form is not needed for a
+  // looping tease, so the marks use the same law on a short window.
+  const spin = T * (1.3 / (0.3 + 0.7 * span) ** 2) * 0.6;
+  const K = 0.72;
+  const stroke = { stroke: C.text, strokeWidth: 7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   return (
     <g transform="translate(0 -20)">
       <ellipse cx={0} cy={118} rx={92} ry={16} stroke={alpha(C.muted, 0.4)} strokeWidth={3} fill="none" />
@@ -57,7 +63,9 @@ const Skater: React.FC<{ T: number }> = ({ T }) => {
       })}
       <circle cx={0} cy={-108} r={22} {...stroke} />
       <line x1={0} y1={-84} x2={0} y2={10} {...stroke} />
-      <polyline points={`${-half},${-52 + (1 - span) * 18} -12,-62 12,-62 ${half},${-52 + (1 - span) * 18}`} {...stroke} stroke={C.accentText} />
+      {skaterArms(span).map((a, i) => (
+        <polyline key={i} points={[a.shoulder, a.elbow, a.hand].map(([x, y]) => `${x * K},${-62 + y * K}`).join(' ')} {...stroke} stroke={C.accentText} />
+      ))}
       <polyline points={`-30,114 0,10 6,114`} {...stroke} />
       <line x1={-52} y1={116} x2={-10} y2={116} {...stroke} strokeWidth={5} />
     </g>
