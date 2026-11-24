@@ -241,7 +241,7 @@ export const SwarmMap: React.FC<AnimProps & SwarmMapProps> = (p) => {
                   no viscosity
                   <tspan fill={C.accentText}>{' (Euler)'}</tspan>
                 </text>
-                <text x={EULER.x} y={712} textAnchor="middle" fontSize={38} fontWeight={700} fill={C.text} opacity={s.euler.push}>
+                <text x={EULER.x} y={712} textAnchor="middle" fontSize={38} fontWeight={700} fill={C.text} opacity={s.euler.push * s.euler.viscosity}>
                   no viscosity, no push
                   <tspan fill={C.accentText}>{' (Euler)'}</tspan>
                 </text>

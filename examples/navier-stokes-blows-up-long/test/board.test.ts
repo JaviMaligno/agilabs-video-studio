@@ -63,17 +63,18 @@ test('fresh pictures show nothing before the first beat; carried ones start full
   }
 });
 
-test('prize lock: after the grid, the medal dissolves in and "2000" / the Institute come back after the cross-fade', () => {
+test('prize lock: after the grid, the medal, "2000" and the Institute come back only after the cross-fade', () => {
   const p: BoardProps = { mode: 'prize', lock: true };
   const beats = [0.2, 3.4];
   const dur = 7.1;
   for (const t of [0, REJOIN_AT / 2, REJOIN_AT]) {
     const s = frameState(p, t, beats, dur);
-    assert.equal(s.el.medal, 1);
+    assert.equal(s.el.medal, 0, `medal at ${t}`);
     assert.equal(s.el.year, 0, `year at ${t}`);
     assert.equal(s.el.clay, 0, `clay at ${t}`);
   }
   const back = frameState(p, REJOIN_AT + 0.6, beats, dur);
+  assert.equal(back.el.medal, 1);
   assert.equal(back.el.year, 1);
   assert.equal(back.el.clay, 1);
 });

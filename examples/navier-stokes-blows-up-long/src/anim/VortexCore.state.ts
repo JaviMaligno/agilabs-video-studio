@@ -421,11 +421,18 @@ export function frameState(props: VortexProps, t: number, beats: number[], dur: 
     const tighten = cue('tighten', b0);
     const clock = cue('clock', tighten + 7.5);
     const medal = cue('medal', clock + 7);
-    // The needle climbs with the tightening and flicks to ∞ as the line ends ("infinite").
+    // The needle already climbs on the first line ("the closer ..., the faster it goes", when
+    // the tightening waits for a later line), keeps climbing with the tightening and flicks to ∞
+    // as that line ends ("infinite").
     const flick = Math.max(tighten + 1.5, clock - 1.3);
+    const early = tighten > b0 + 0.5 ? 0.12 : 0;
     s.gauge = {
       opacity: 1,
-      needle: 0.5 + 0.3 * easeOutCubic(progress(st, tighten + 0.4, Math.max(0.5, flick - tighten - 0.4))) + 0.2 * easeOutCubic(progress(st, flick, 0.35)),
+      needle:
+        0.5 +
+        early * easeOutCubic(progress(st, b0, Math.max(0.5, tighten - b0))) +
+        (0.3 - early) * easeOutCubic(progress(st, tighten + 0.4, Math.max(0.5, flick - tighten - 0.4))) +
+        0.2 * easeOutCubic(progress(st, flick, 0.35)),
       leave: 0,
       inf: progress(st, flick + 0.25, 0.25),
     };

@@ -161,6 +161,17 @@ test('notes: clusters dim on line 2, notes glow on line 3', () => {
   assert.ok(m.dotAt(300, end).o <= 0.18 + 1e-9);
 });
 
+test('lean: the Euler label and figure are gone before "166 pages" comes in', () => {
+  const beats = [0.2, 3.8, 11.9];
+  const dur = 14.5;
+  assert.equal(at('lean', 0, beats, dur).euler.stat, 1);
+  const c = m.cueTimes('lean', beats);
+  const pagesIn = at('lean', c[1], beats, dur);
+  assert.equal(pagesIn.lean.pages, 0);
+  assert.equal(pagesIn.euler.viscosity, 0);
+  assert.equal(pagesIn.euler.stat, 0);
+});
+
 test('notes: holds the paper through the cross-fade, its labels leave before the map and the count come in', () => {
   const beats = [0.2, 3.1, 4.7];
   const dur = 9.8;

@@ -132,6 +132,18 @@ test('hook: needle flicks to ∞, the clock runs to t = 1, then the chalk medal 
   assert.equal(stateAt('hook', sc.beats[2] - 0.1).medal.opacity, 0);
 });
 
+test('hook with the tightening on line 2 (the long cut): the needle climbs on line 1, short of ∞', () => {
+  const props = { mode: 'hook', cues: { tighten: 1, clock: 2, medal: 3 } } as vortex.VortexProps;
+  const beats = [0.2, 3.8, 11.3, 20.1];
+  const at = (t: number) => vortex.frameState(props, t, beats, 26.1);
+  const start = at(beats[0]).gauge.needle;
+  const endOfLine1 = at(beats[1] - 0.05);
+  assert.ok(endOfLine1.gauge.needle > start + 0.08, `${start} -> ${endOfLine1.gauge.needle}`);
+  assert.ok(endOfLine1.gauge.needle < 0.8);
+  assert.equal(endOfLine1.gauge.inf, 0);
+  assert.equal(at(26.1).gauge.needle, 1);
+});
+
 test('chapter 3: the idea slots fill one by one, across scenes', () => {
   assert.equal(stateAt('ideas', 0).ideas.opacity, 0);
   assert.deepEqual(stateAt('ideas', durOf(byMode('ideas'))).ideas.fill, [0, 0, 0]);

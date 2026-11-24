@@ -253,6 +253,9 @@ export function frameState(props: SwarmMapProps, time: number, beats: number[], 
     }
     case 'lean': {
       const out = lin(t, c[0], 0.5, dur);
+      // The Euler label and its figure leave first, before the paper and "166 pages" come in.
+      S.euler.viscosity = 1 - out;
+      S.euler.stat = 1 - out;
       S.walls = 1 - out;
       S.courier = { appear: 1 - out, from: ROUTE[0], to: ROUTE[0], hop: 0, notes: CLUSTERS.map(() => 1 - out) };
       S.links = linksOn * (1 - out);

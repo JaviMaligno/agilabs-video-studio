@@ -311,7 +311,7 @@ const ContinuumLong: React.FC<AnimProps & { mode: NonNullable<ContinuumProps['mo
           {s.inside.opacity > 0 && (
             <g opacity={s.inside.opacity} transform={`translate(0 ${(1 - s.inside.opacity) * 14})`}>
               {/* Under the vortex, clear of the ring, of the blood-flow card and of the threads' ends. */}
-              <Pill x={EDGE_L.x} y={EDGE_L.y + 350} text="the edge is inside the equations" size={50} strong />
+              <Pill x={EDGE_L.x} y={EDGE_L.y + 310} text="the edge is inside the equations" size={50} strong />
             </g>
           )}
           {/* Row 43: the scale bar the core slips under. */}

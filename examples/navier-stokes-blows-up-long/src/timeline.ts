@@ -132,7 +132,7 @@ const scenesOf = (variant: Variant): Scene[] => [
     s(0.2, 'Nobody told the swarm which answer to look for.'),
     s(0, 'Some groups were asked to prove that fluids stay smooth.'),
     s(0, 'Others, that they break.'),
-  ]),
+  ], { blendIn: true }),
   anim('euler', 'SwarmMap', { mode: 'euler' }, [
     s(0.2, 'Other groups got a stepping stone, though it would have been big news on its own: the same question without viscosity, the stickiness that slows a fluid down, and with no push at all.'),
   ], { min: 12 }),

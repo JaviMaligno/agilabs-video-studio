@@ -208,6 +208,9 @@ const Newton: React.FC<{ s: BoardState }> = ({ s }) => {
   const blob = 'M -120 -10 C -125 -80 -40 -112 25 -100 C 95 -88 132 -30 118 30 C 104 92 30 112 -35 100 C -100 88 -116 40 -120 -10 Z';
   return (
     <g>
+      <Chalk x={590} y={300} p={e('name')} size={84} weight={800}>
+        Navier–Stokes
+      </Chalk>
       {e('fma') > 0 && (
         <g opacity={Math.min(1, e('fma') * 1.3)}>
           <clipPath id="bd-fma">

@@ -71,10 +71,11 @@ const GRID_RIGHT_CUES: Record<string, Cue> = {
 
 export const PLANS: Record<string, Plan> = {
   // Row 7: "The equations are called Navier–Stokes." / "They're Newton's second law, force equals
-  // mass times acceleration, applied to a fluid."
+  // mass times acceleration, applied to a fluid." The name is chalked as line 1 starts, so the
+  // board is never empty while it is spoken.
   newton: {
     lines: 2,
-    cues: { fma: [0, 0.55, 0.22], hiF: [1, 0.3, 0.55], hiM: [1, 0.45, 0.64], hiA: [1, 0.6, 0.73], parcel: [1, 0.78, 0.84], arrow: [1, 0.86, 0.9] },
+    cues: { name: [0, 0, 0], fma: [0, 0.55, 0.22], hiF: [1, 0.3, 0.55], hiM: [1, 0.45, 0.64], hiA: [1, 0.6, 0.73], parcel: [1, 0.78, 0.84], arrow: [1, 0.86, 0.9] },
     len: { fma: 1.1 },
   },
   // Row 8: one line. Arrows sweep in, a lens zooms (more arrows), a deeper lens (still arrows),
@@ -94,11 +95,11 @@ export const PLANS: Record<string, Plan> = {
   // Row 12: one line.
   prize: { lines: 1, cues: { year: [0, 0.03, 0.03], clay: [0, 0.18, 0.18], medal: [0, 0.45, 0.45] } },
   // Row 15: "So, does someone get the million dollars?" / "Not yet. Maybe never. Hold on to that."
-  // It follows the grid: the medal dissolves in over it, "2000" and the Institute come back after.
+  // It follows the grid: the grid leaves first (the cross-fade shows an empty board), then the
+  // medal, "2000" and the Institute come back.
   prizelock: {
     lines: 2,
-    carried: ['medal'],
-    rejoin: ['year', 'clay'],
+    rejoin: ['medal', 'year', 'clay'],
     cues: { glint: [0, 0.55, 0.25], glass: [1, 0.04, 0.45], padlock: [1, 0.3, 0.68] },
     len: { glint: 1.2, glass: 0.8 },
   },
