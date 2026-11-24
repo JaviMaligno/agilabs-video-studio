@@ -87,7 +87,7 @@ const scenesOf = (variant: Variant): Scene[] => [
     s(0.2, 'The closer it gets to the hole, the faster it goes.'),
     s(0.2, 'In September, a machine proved that a spin like this, pushed just right, can speed up until its speed is infinite.', AMAZED),
     s(0, 'Not after forever. In a finite time, starting from rest, with a smooth push: a force acting on the water, one you get to design.'),
-    s(0, 'It settles one of the million-dollar Millennium Prize problems, as it was written. Some call that a loophole.'),
+    s(0, 'It settles a million-dollar Millennium Prize problem, as it was written. Some call that a loophole.'),
   ]),
   anim('tease', 'ChapterTease', {}, [
     s(0.2, "Coming up: how ten thousand AIs got there, why it's a shape you already know, and the strangest part: where it breaks."),
@@ -183,7 +183,7 @@ const scenesOf = (variant: Variant): Scene[] => [
   ]),
   anim('energy', 'VortexCore', { mode: 'energy' }, [
     s(0.2, 'The top speed keeps climbing, with no ceiling.'),
-    s(0, "And here's what sounds like a contradiction: the energy in the core falls, all the way to zero, while the energy of the whole fluid stays finite. Less and less water, moving faster and faster.", AMAZED),
+    s(0, "Here's what sounds like a contradiction: the energy in the core falls, all the way to zero, while the energy of the whole fluid stays finite. Less and less water, moving faster and faster.", AMAZED),
   ]),
   anim('balance', 'VortexCore', { mode: 'balance' }, [
     s(0.2, 'Viscosity never gives up. It fights the inflow the whole way down, so the vortex keeps its shape, just smaller.'),
