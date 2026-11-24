@@ -1,6 +1,7 @@
 Pull the plug in a bathtub and the water spins faster near the hole. In September 2026, OpenAI published a machine-checked proof that a spin like this, pushed just right, can reach infinite speed in finite time: the 3D Navier–Stokes equations can blow up. What exactly broke, why the shape is one you already know, why nothing changes for wings or weather, where the route really started, and who (if anyone) gets the million dollars.
 
 📝 The article: https://javieraguilar.ai/en/blog/navier-stokes-blows-up
+🎬 The same Alpöge, and the Riemann hypothesis: https://youtu.be/tkiM-0nqFKY
 
 Chapters
 {{CHAPTERS}}
@@ -39,6 +40,8 @@ The result
 • Córdoba, Martínez-Zoroa and Zheng, hypo-dissipative blow-up (2024): https://arxiv.org/abs/2407.06776
 • Terence Tao on the Alpöge–Buckmaster results (Euler, Boussinesq, porous medium): https://terrytao.wordpress.com/2026/09/07/finite-time-blowup-with-smooth-forcing-term-for-the-incompressible-porous-medium-boussinesq-and-incompressible-euler-equations/
 • Porous medium equation: https://en.wikipedia.org/wiki/Porous_medium_equation
+• "Yes, the same Alpöge": our video on his Riemann hypothesis proof: https://youtu.be/tkiM-0nqFKY
+• Levent Alpöge's Riemann note: https://alpo.ge/remark.pdf
 • Tristan Buckmaster's statement: https://cims.nyu.edu/~tristanb/statement.pdf
 • Charles Fefferman: https://en.wikipedia.org/wiki/Charles_Fefferman
 • Quanta's report ("the heroes of the story"): https://www.quantamagazine.org/ai-has-solved-one-of-maths-1-million-millennium-prize-problems-20260908/
