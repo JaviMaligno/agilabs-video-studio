@@ -53,7 +53,9 @@ test('rumour: bubble and jump on line 1, figures and "personal collaboration" on
   const at = (t: number) => m.frameState({ mode: 'rumour' }, t, beats, dur);
   assert.equal(at(0).heads, 1, 'intro already done');
   assert.equal(at(0).bubble, 0);
-  assert.equal(at(1).bubble, 1);
+  // Not during the cross-fade from the intro (whose columns are still on screen).
+  assert.equal(at(m.BUBBLE_AFTER).bubble, 0);
+  assert.equal(at(1.1).bubble, 1);
   assert.equal(at(7.9).jump, 1);
   assert.equal(at(7.9).pair, 0);
   assert.equal(at(14).pair, 1);

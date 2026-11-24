@@ -87,7 +87,7 @@ export const VortexCore: React.FC<AnimProps & VortexProps> = ({ t, beats, dur, v
   const L = layout({ w, h, land });
   const cam0 = cameraOf(s, w, h);
   // Cold open: the drain sits a little lower while the title is up, so the title clears it.
-  const cam = land && s.title.opacity > 0 ? { ...cam0, cy: cam0.cy + 44 * s.title.opacity } : cam0;
+  const cam = land && s.title.opacity > 0 ? { ...cam0, cy: cam0.cy + 12 * s.title.opacity } : cam0;
   const p = s.params;
   return (
     <Stage vertical={vertical} fill>

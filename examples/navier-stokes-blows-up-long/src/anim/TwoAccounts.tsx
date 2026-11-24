@@ -69,8 +69,8 @@ export const TwoAccounts: React.FC<AnimProps & TwoAccountsProps> = (p) => {
   const rs = 1;
   const ry = RUM.cy;
   const rumourO = s.bubble * (1 - s.compact);
-  // The column frames sit back under the note, so it reads as pinned on top of them.
-  const under = 1 - 0.75 * rumourO;
+  // The columns (frames and headers) leave while the note is up, so it never sits on top of them.
+  const under = 1 - rumourO;
   // The title page with the crossed-off name: large in the gap between the columns while rows
   // 70-71 play, gone when the neutral card takes the gap.
   const pageO = s.right[2] * (1 - s.neutral);
@@ -122,9 +122,8 @@ export const TwoAccounts: React.FC<AnimProps & TwoAccountsProps> = (p) => {
           )}
           {s.heads > 0 &&
             COL.xs.map((x, k) => (
-              <g key={k} opacity={s.heads}>
+              <g key={k} opacity={s.heads * under}>
                 <rect
-                  opacity={under}
                   x={x}
                   y={COL.top}
                   width={COL.w}

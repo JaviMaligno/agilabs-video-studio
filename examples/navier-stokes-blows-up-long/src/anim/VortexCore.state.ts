@@ -79,19 +79,23 @@ export const CUES: Record<string, Record<string, number>> = {
  */
 export type KeySpec = { at?: number; beat?: number; cue?: string; off?: number; end?: boolean; v: Partial<Params> };
 
+/** Zoom of the cold open (drain): small enough that the drain clears the hook panel under it. */
+export const DRAIN_COLD_ZOOM = 0.78;
 const DRAIN_VIEW: Partial<Params> = { tau: 1, elev: 80, coil: 1, glow: 0.9, spin: 0.6, axial: 0.12, zoom: 0.92, dx: 0, dy: 0 };
 
 export const MODE_KEYS: Record<string, KeySpec[]> = {
   // Ch 0. Frame 0 is already spinning (never a still first frame).
   drain: [
-    { at: 0, v: { ...DRAIN_VIEW, spin: 0.55, dx: -140 } },
+    // Smaller than DRAIN_VIEW: the whole drain fits between the title and the hook panel.
+    { at: 0, v: { ...DRAIN_VIEW, spin: 0.55, dx: -140, zoom: DRAIN_COLD_ZOOM } },
     { cue: 'speed', v: { spin: 0.6 } },
     { cue: 'speed', off: 1.4, v: { spin: 1.05, glow: 1 } },
     { end: true, v: {} },
   ],
   hook: [
     { cue: 'tighten', off: 0.4, v: {} },
-    { cue: 'tighten', off: 3.6, v: { tau: 0.4, spin: 1.5, glow: 1, axial: 0.3 } },
+    // The drain grows back to its usual size as it tightens (the cold open drew it smaller).
+    { cue: 'tighten', off: 3.6, v: { tau: 0.4, spin: 1.5, glow: 1, axial: 0.3, zoom: DRAIN_VIEW.zoom } },
     { cue: 'medal', v: {} },
     { cue: 'medal', off: 0.8, v: { glow: 0.7, spin: 1.1 } },
     { end: true, v: {} },

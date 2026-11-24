@@ -310,8 +310,8 @@ const ContinuumLong: React.FC<AnimProps & { mode: NonNullable<ContinuumProps['mo
           )}
           {s.inside.opacity > 0 && (
             <g opacity={s.inside.opacity} transform={`translate(0 ${(1 - s.inside.opacity) * 14})`}>
-              {/* Under the vortex, clear of the ring and of the blood-flow card. */}
-              <Pill x={EDGE_L.x} y={EDGE_L.y + 330} text="the edge is inside the equations" size={50} strong />
+              {/* Under the vortex, clear of the ring, of the blood-flow card and of the threads' ends. */}
+              <Pill x={EDGE_L.x} y={EDGE_L.y + 350} text="the edge is inside the equations" size={50} strong />
             </g>
           )}
           {/* Row 43: the scale bar the core slips under. */}
@@ -338,7 +338,17 @@ const Pill: React.FC<{ x: number; y: number; text: string; size: number; strong?
   const wd = text.length * size * 0.54 + 56;
   return (
     <g>
-      <rect x={x - wd / 2} y={y - size * 1.05} width={wd} height={size * 1.6} rx={18} fill={alpha(C.bg0, 0.85)} stroke={alpha(strong ? C.accentText : C.accent, strong ? 0.8 : 0.5)} strokeWidth={strong ? 3 : 2} />
+      {/* The strong pill sits on the vortex threads: an opaque backing so none shows through it, and
+          a soft dark halo so the threads fade out before they reach its edge. */}
+      {strong && (
+        <>
+          <filter id="cbl-pill-halo" x="-20%" y="-60%" width="140%" height="220%">
+            <feGaussianBlur stdDeviation="16" />
+          </filter>
+          <rect x={x - wd / 2 - 24} y={y - size * 1.05 - 34} width={wd + 48} height={size * 1.6 + 58} rx={40} fill={C.bg0} opacity={0.95} filter="url(#cbl-pill-halo)" />
+        </>
+      )}
+      <rect x={x - wd / 2} y={y - size * 1.05} width={wd} height={size * 1.6} rx={18} fill={strong ? C.bg0 : alpha(C.bg0, 0.85)} stroke={alpha(strong ? C.accentText : C.accent, strong ? 0.8 : 0.5)} strokeWidth={strong ? 3 : 2} />
       <text x={x} y={y + size * 0.05} textAnchor="middle" fontSize={size} fontWeight={800} fill={C.text}>
         {text}
       </text>

@@ -11,6 +11,7 @@
 // the swarm, the labels carry the article's figures.
 import { beatAt, clamp01, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 import { cloudAt, rnd } from './SwarmToVortex.state.ts';
+import { FPS, SCENE_TRANSITION } from '../timing.ts';
 
 export const MODES = ['model', 'groups', 'euler', 'handoff', 'courier', 'lean', 'notes'] as const;
 export type SwarmMapMode = (typeof MODES)[number];
@@ -70,12 +71,12 @@ export const clusterOf = (i: number): number => i % CLUSTERS.length;
 // --- Cues: the moments of each mode, from its beats (one per narration line) plus offsets. ---
 export const CUE_NAMES: Record<SwarmMapMode, readonly string[]> = {
   model: ['astraTag', 'internalLit'],
-  groups: ['gather', 'count', 'smooth', 'breaks'],
+  groups: ['gather', 'smooth', 'breaks'],
   euler: ['form', 'viscosity', 'push'],
   handoff: ['light', 'stat', 'sheet', 'pull'],
   courier: ['walls', 'courier'],
   lean: ['condense', 'pages', 'checker', 'stamp', 'stat'],
-  notes: ['burst', 'dim', 'glow'],
+  notes: ['burst', 'dim', 'glow', 'count'],
 };
 
 /** Beats in order (a beat never before the previous one); missing beats fall back to the previous. */
@@ -102,7 +103,7 @@ export const cueTimes = (mode: SwarmMapMode, beats: number[], cues?: (number | n
     // "Not from GPT-6 Astra," ~+0.4; "but from an internal one" ~+3.4.
     model: [b[1] + 0.4, b[1] + 3.4],
     // Dots gather as line 0 starts; "stay smooth" ~+2.6 in line 1; "break" ~+1.0 in line 2.
-    groups: [b[0] + 0.1, b[0] + 1.4, b[1] + 2.4, b[2] + 0.9],
+    groups: [b[0] + 0.1, b[1] + 2.4, b[2] + 0.9],
     // "the same question without viscosity" ~+5.6; "with no push at all" ~+10.4.
     euler: [b[0] + 0.3, b[0] + 5.6, b[0] + 10.4],
     // "That one fell first" lights it; "about a hundred agents" ~+1.6; line 1: sheet, then the pull.
@@ -111,8 +112,9 @@ export const cueTimes = (mode: SwarmMapMode, beats: number[], cues?: (number | n
     courier: [b[0] + 0.3, b[1] + 0.7],
     // "166-page paper" ~+1.2; line 1: checker walks in, "a program checks every step" ~+4.0; line 2.
     lean: [b[0] + 0.1, b[0] + 1.2, b[1] + 0.2, b[1] + 4.0, b[2] + 0.2],
-    // Line 0: the messages burst; line 1: they dim; line 2: "summaries" ~+2.4, the notes glow.
-    notes: [b[0] + 0.1, b[1] + 0.2, b[2] + 1.6],
+    // Line 0: the messages burst, "2.7 million" ~+0.5 shows the count; line 1: they dim; line 2:
+    // "summaries" ~+2.4, the notes glow.
+    notes: [b[0] + 0.1, b[1] + 0.2, b[2] + 1.6, b[0] + 0.5],
   };
   return raw[mode].map((v, k) => {
     const o = cues?.[k];
@@ -149,6 +151,10 @@ export type SwarmMapState = {
   dim: number;
   glow: number;
 };
+
+/** notes: seconds it holds the lean scene's last picture (the cross-fade into it), then its labels' exit. */
+export const NOTES_HOLD = SCENE_TRANSITION / FPS;
+export const NOTES_LABELS_OUT = 0.4;
 
 const fin = (x: number, d = 0) => (Number.isFinite(x) ? x : d);
 
@@ -215,14 +221,12 @@ export function frameState(props: SwarmMapProps, time: number, beats: number[], 
     case 'groups': {
       S.gather = lin(t, c[0], 2.4, dur);
       S.links = linksOn;
-      S.count = ease(t, c[1], 0.5, dur);
-      S.smoothTag = ease(t, c[2], 0.5, dur);
-      S.breaksTag = ease(t, c[3], 0.5, dur);
+      S.smoothTag = ease(t, c[1], 0.5, dur);
+      S.breaksTag = ease(t, c[2], 0.5, dur);
       break;
     }
     case 'euler': {
       S.links = linksOn;
-      S.count = 1 - lin(t, 0, 0.6, dur);
       S.euler.form = lin(t, c[0], 1.8, dur);
       S.euler.viscosity = ease(t, c[1], 0.5, dur);
       S.euler.push = ease(t, c[2], 0.5, dur);
@@ -266,9 +270,17 @@ export function frameState(props: SwarmMapProps, time: number, beats: number[], 
       S.links = linksOn;
       S.walls = 1;
       S.courier = { appear: 1, from: ROUTE[0], to: ROUTE[0], hop: 0, notes: CLUSTERS.map(() => 1) };
-      // The paper of the previous scene leaves as the clusters come back.
-      const back = lin(t, 0, 0.8, dur);
-      S.lean = { condense: 1 - back, stack: 1 - back, pages: 1 - back, checker: 0, stamp: 1 - back, stat: 1 - back };
+      // Through the cross-fade the scene holds the previous one's last picture (the paper and its
+      // labels), so nothing is drawn twice. Then the paper's labels leave, and only after them the
+      // clusters come back with the map's labels, so the two sets of labels never overlap.
+      const out = lin(t, NOTES_HOLD, NOTES_LABELS_OUT, dur);
+      const back = lin(t, NOTES_HOLD + NOTES_LABELS_OUT, 0.8, dur);
+      S.lean = { condense: 1 - back, stack: 1 - back, pages: 1 - out, checker: 0, stamp: 1 - out, stat: 1 - out };
+      // The count takes the place of the Euler label under the map, on "2.7 million".
+      S.euler.viscosity = 0;
+      S.euler.push = 0;
+      S.euler.stat = 0;
+      S.count = ease(t, Math.max(c[3], NOTES_HOLD + NOTES_LABELS_OUT), 0.5, dur);
       S.burst = ease(t, c[0], 0.5, dur) * (1 - lin(t, c[1], 0.8, dur));
       S.dim = lin(t, c[1], 0.8, dur);
       S.glow = ease(t, c[2], 0.6, dur);

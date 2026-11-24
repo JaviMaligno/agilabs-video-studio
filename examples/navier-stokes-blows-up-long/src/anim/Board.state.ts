@@ -12,6 +12,7 @@
 // At `t >= dur` every element is 1 (the finished picture). Elements carried over from an earlier
 // scene of the same picture (prize lock, grid right/done) are 1 from frame 0.
 import { clamp01, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
+import { FPS, SCENE_TRANSITION } from '../timing.ts';
 
 export type BoardMode = 'newton' | 'continuum' | 'uses' | 'leray' | 'smooth' | 'prize' | 'grid' | 'griddone' | 'residual' | 'bubbles';
 
@@ -26,7 +27,23 @@ export type BoardProps = {
 };
 
 type Cue = [line: number, f: number, u: number];
-type Plan = { lines: number; cues: Record<string, Cue>; /** Elements already on the board at frame 0. */ carried?: string[]; /** Seconds each element takes to draw in. */ len?: Record<string, number> };
+type Plan = {
+  lines: number;
+  cues: Record<string, Cue>;
+  /** Elements already on the board at frame 0. */
+  carried?: string[];
+  /**
+   * Elements of an earlier picture that the scene just before did not show: they chalk back in once
+   * the cross-fade from that scene is over (REJOIN_AT), so they never sit on its labels.
+   */
+  rejoin?: string[];
+  /** Seconds each element takes to draw in. */
+  len?: Record<string, number>;
+};
+
+/** Scene second the `rejoin` elements start: the end of the cross-fade into the scene. */
+export const REJOIN_AT = SCENE_TRANSITION / FPS;
+const REJOIN_LEN = 0.5;
 
 /** Grid elements, by the part of the grid they belong to. */
 const GRID_LEFT = ['frame', 'hLeft', 'rowOpen', 'rowBox'];
@@ -77,9 +94,11 @@ export const PLANS: Record<string, Plan> = {
   // Row 12: one line.
   prize: { lines: 1, cues: { year: [0, 0.03, 0.03], clay: [0, 0.18, 0.18], medal: [0, 0.45, 0.45] } },
   // Row 15: "So, does someone get the million dollars?" / "Not yet. Maybe never. Hold on to that."
+  // It follows the grid: the medal dissolves in over it, "2000" and the Institute come back after.
   prizelock: {
     lines: 2,
-    carried: ['year', 'clay', 'medal'],
+    carried: ['medal'],
+    rejoin: ['year', 'clay'],
     cues: { glint: [0, 0.55, 0.25], glass: [1, 0.04, 0.45], padlock: [1, 0.3, 0.68] },
     len: { glint: 1.2, glass: 0.8 },
   },
@@ -121,7 +140,7 @@ export const linesFor = (p: BoardProps): number => PLANS[planKey(p)].lines;
 /** Every element a plan can show (carried ones included), in a stable order. */
 export const elementsOf = (key: string): string[] => {
   const pl = PLANS[key];
-  return [...(pl.carried ?? []), ...Object.keys(pl.cues)];
+  return [...(pl.carried ?? []), ...(pl.rejoin ?? []), ...Object.keys(pl.cues)];
 };
 
 const DEFAULT_LEN = 0.6;
@@ -160,6 +179,7 @@ export function frameState(p: BoardProps, time: number, beats: number[], dur: nu
   const t = sceneTime(Number.isFinite(time) ? time : 0, dur);
   const el: Record<string, number> = {};
   for (const k of pl.carried ?? []) el[k] = 1;
+  for (const k of pl.rejoin ?? []) el[k] = easeOutCubic(progress(t, fit(REJOIN_AT, REJOIN_LEN, d), REJOIN_LEN));
   for (const [k, cue] of Object.entries(pl.cues)) {
     const len = pl.len?.[k] ?? DEFAULT_LEN;
     el[k] = easeOutCubic(progress(t, fit(cueTime(cue, pl.lines, beats, d), len, d), len));

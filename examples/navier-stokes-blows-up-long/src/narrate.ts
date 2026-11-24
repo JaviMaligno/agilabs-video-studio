@@ -101,7 +101,7 @@ export const anim = (
   name: string,
   props: Record<string, unknown>,
   specs: Spec[],
-  opts: { chapter?: Label; min?: number; card?: boolean } = {},
+  opts: { chapter?: Label; min?: number; card?: boolean; blendIn?: boolean } = {},
 ): Scene => {
   // `card: false`: a YouTube chapter with no card (and so no lead), for a scene that draws its own title.
   const chaptered = opts.chapter !== undefined && opts.card !== false;
@@ -111,6 +111,7 @@ export const anim = (
     anim: { name, props },
     ...(opts.chapter !== undefined ? { chapter: opts.chapter } : {}),
     ...(opts.chapter !== undefined && opts.card === false ? { noCard: true } : {}),
+    ...(opts.blendIn ? { blendIn: true } : {}),
   });
 };
 

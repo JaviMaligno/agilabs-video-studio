@@ -16,7 +16,7 @@ import { ChapterCard, HookOverlay, Intro, Outro, PosterTitle } from './component
 import { Captions } from './components/Captions.tsx';
 import { Cameo, type CameoSpec } from './components/Cameo.tsx';
 import { Badge } from './components/Brand.tsx';
-import { dip, fade } from './components/Dip.tsx';
+import { blend, dip, fade } from './components/Dip.tsx';
 import type { Lang, Scene } from './types.ts';
 import type { Variant } from './variant.ts';
 
@@ -88,7 +88,7 @@ const SceneView: React.FC<{ scene: Scene; p: ArticleVideoProps; chapterNo?: numb
             <Badge size={p.vertical ? 1.1 : 0.9} />
           </div>
           {/* noSubs is the poster render (deliver.mjs): the short title instead of the spoken hook */}
-          {p.noSubs ? <PosterTitle lang={p.subs} vertical={p.vertical} /> : <HookOverlay hook={scene.lines[0]} lang={p.subs} vertical={p.vertical} />}
+          {p.noSubs ? <PosterTitle lang={p.subs} vertical={p.vertical} /> : <HookOverlay hook={scene.lines[0]} lang={p.subs} vertical={p.vertical} until={handOverAt(scene)} />}
         </>
       )}
       {scene.kind === 'outro' && <Outro lang={p.subs} vertical={p.vertical} />}
@@ -148,7 +148,7 @@ export const ArticleVideo: React.FC<ArticleVideoProps> = (p) => {
               <SceneView scene={scene} p={p} chapterNo={chapters[i]} />
             </TransitionSeries.Sequence>
             {i < scenes.length - 1 && (
-              <TransitionSeries.Transition presentation={sameWorld(scene, scenes[i + 1]) ? fade() : dip()} timing={linearTiming({ durationInFrames: SCENE_TRANSITION })} />
+              <TransitionSeries.Transition presentation={sameWorld(scene, scenes[i + 1]) ? fade() : scenes[i + 1].blendIn ? blend() : dip()} timing={linearTiming({ durationInFrames: SCENE_TRANSITION })} />
             )}
           </React.Fragment>
         ))}

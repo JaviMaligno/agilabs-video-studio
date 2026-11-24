@@ -43,6 +43,11 @@ export type Scene = {
   minSeconds?: number;
   /** A chapter without a card (no number, no scrim): still a YouTube chapter. Used by 7b. */
   noCard?: boolean;
+  /**
+   * Enter with a cross-dissolve instead of a dip: for a scene of another component that opens on the
+   * same picture the previous one ends on (the robot of `model` dissolving into the swarm of `cloud`).
+   */
+  blendIn?: boolean;
 };
 
 /**

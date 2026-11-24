@@ -67,7 +67,7 @@ test('model: Astra tag on line 2, then it dims while the internal model lights',
   assert.equal(m.dotAt(5, at('model', dur, beats, dur)).o, 0);
 });
 
-test('groups: gather, then "stays smooth" on line 2 and "breaks" on line 3, count shown', () => {
+test('groups: gather, then "stays smooth" on line 2 and "breaks" on line 3, no count yet', () => {
   const beats = [0.2, 3.0, 6.5];
   const dur = 9;
   assert.equal(at('groups', 0, beats, dur).gather, 0);
@@ -77,7 +77,8 @@ test('groups: gather, then "stays smooth" on line 2 and "breaks" on line 3, coun
   const end = at('groups', dur, beats, dur);
   assert.equal(end.gather, 1);
   assert.equal(end.breaksTag, 1);
-  assert.equal(end.count, 1);
+  // The count is spoken in notes ("And the 2.7 million messages?"), so it shows there, not here.
+  assert.equal(end.count, 0);
   assert.equal(end.euler.form, 0);
 });
 
@@ -158,6 +159,35 @@ test('notes: clusters dim on line 2, notes glow on line 3', () => {
   assert.equal(end.glow, 1);
   assert.ok(end.courier.notes.every((n) => n === 1));
   assert.ok(m.dotAt(300, end).o <= 0.18 + 1e-9);
+});
+
+test('notes: holds the paper through the cross-fade, its labels leave before the map and the count come in', () => {
+  const beats = [0.2, 3.1, 4.7];
+  const dur = 9.8;
+  const lean = at('lean', dur, beats, dur);
+  // Through the cross-fade the incoming scene draws the outgoing scene's last picture.
+  for (const t of [0, m.NOTES_HOLD / 2, m.NOTES_HOLD]) {
+    const s = at('notes', t, beats, dur);
+    assert.equal(s.lean.pages, lean.lean.pages);
+    assert.equal(s.lean.stamp, lean.lean.stamp);
+    assert.equal(s.lean.stat, lean.lean.stat);
+    assert.equal(s.lean.condense, 1, 'the map (and its labels) stays hidden');
+    assert.equal(s.count, 0);
+  }
+  // The paper's labels are gone before the map starts to come back.
+  const gone = at('notes', m.NOTES_HOLD + m.NOTES_LABELS_OUT, beats, dur);
+  assert.equal(gone.lean.pages, 0);
+  assert.equal(gone.lean.stamp, 0);
+  assert.equal(gone.lean.stat, 0);
+  assert.equal(gone.lean.condense, 1);
+  assert.equal(gone.count, 0);
+  // The count is up while line 1 ("And the 2.7 million messages?") is still being said, and the
+  // Euler label it replaces is not drawn.
+  const said = at('notes', 2.2, beats, dur);
+  assert.equal(said.count, 1);
+  assert.equal(said.euler.viscosity, 0);
+  assert.equal(said.euler.stat, 0);
+  assert.equal(at('notes', dur, beats, dur).count, 1);
 });
 
 test('labels are written as the script and the article write them', () => {

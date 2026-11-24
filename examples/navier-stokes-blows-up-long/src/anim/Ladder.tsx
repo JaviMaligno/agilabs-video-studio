@@ -352,9 +352,12 @@ const Rungs: React.FC<{ s: LadderState }> = ({ s }) => {
       {s.focusOn > 0 && <rect x={LAD.x - 12} y={fy - 10} width={LAD.w + 24} height={LAD.h + 20} rx={20} fill="none" stroke={alpha(CHALK, 0.5 * s.focusOn)} strokeWidth={3} strokeDasharray="12 9" />}
       {RUNGS.map((r, i) => {
         const y = rungY(i);
-        const a = s.rung[i];
+        // The aside card covers the rungs above Alpöge's, and their ends would peek out at its
+        // sides: they leave while it is up.
+        const hide = i > 2 ? 1 - s.aside : 1;
+        const a = s.rung[i] * hide;
         const empty = i === 4;
-        const slot = (i === 2 || i === 3) ? s.gaps * (1 - a) : 0;
+        const slot = (i === 2 || i === 3) ? s.gaps * (1 - s.rung[i]) * hide : 0;
         const col = TEAM[r.team];
         return (
           <g key={i}>

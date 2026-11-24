@@ -11,6 +11,7 @@
 // a scene starts, and nothing from later rows shows. Pure numbers and strings (no Remotion or
 // React), so `node --test` can check it. Format-free: progress values only, no pixels.
 import { beatAt, clamp01, easeOutCubic, progress, sceneTime } from './steps.ts';
+import { FPS, SCENE_TRANSITION } from '../timing.ts';
 
 export type TwoAccountsMode = 'intro' | 'rumour' | 'openai' | 'buckmaster' | 'neutral' | 'both' | 'all';
 
@@ -104,6 +105,12 @@ const ordered = (beats: number[], n: number): number[] => {
 const DONE = -1e9;
 
 /**
+ * The rumour note never starts before the cross-fade into its scene is over: the outgoing scene
+ * still shows both columns, and the note must not sit on top of them.
+ */
+export const BUBBLE_AFTER = SCENE_TRANSITION / FPS;
+
+/**
  * When each event starts in this scene: DONE for rows before the scene's first row, null for rows
  * after its last (never shown), else line start + frac x line length. A row between listed rows
  * that the scene does not narrate plays at the start of the next listed line.
@@ -137,6 +144,8 @@ export function frameState(p: TwoAccountsProps, time: number, beats: number[], d
     return y * y * (3 - 2 * y);
   };
   const even = pr(EV.even, 1.2);
+  const bubbleAt = at(EV.bubble);
+  const bubble = bubbleAt === null ? 0 : easeOutCubic(progress(t, bubbleAt === DONE ? DONE : Math.max(bubbleAt, BUBBLE_AFTER), 0.45));
   return {
     T,
     /** "Two accounts": appears big in the middle, then rises to the top of the board. */
@@ -144,7 +153,7 @@ export function frameState(p: TwoAccountsProps, time: number, beats: number[], d
     titleUp: smooth(pr(EV.titleUp, 0.8)),
     /** Both column frames and headers, drawn together (same weight). */
     heads: ease(EV.heads, 0.6),
-    bubble: ease(EV.bubble, 0.45),
+    bubble,
     chart: ease(EV.chart, 0.45),
     /** The market line jumping up. */
     jump: smooth(pr(EV.jump, 0.7)),

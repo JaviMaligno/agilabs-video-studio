@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLANS, cueTime, elementsOf, frameState, linesFor, planKey, type BoardProps } from '../src/anim/Board.state.ts';
+import { PLANS, REJOIN_AT, cueTime, elementsOf, frameState, linesFor, planKey, type BoardProps } from '../src/anim/Board.state.ts';
 
 const VARIANTS: BoardProps[] = [
   { mode: 'newton' },
@@ -61,6 +61,21 @@ test('fresh pictures show nothing before the first beat; carried ones start full
     for (const k of Object.keys(PLANS[key].cues)) assert.equal(s.el[k], 0, `${key}.${k} before its beat`);
     for (const k of PLANS[key].carried ?? []) assert.equal(s.el[k], 1, `${key}.${k} carried`);
   }
+});
+
+test('prize lock: after the grid, the medal dissolves in and "2000" / the Institute come back after the cross-fade', () => {
+  const p: BoardProps = { mode: 'prize', lock: true };
+  const beats = [0.2, 3.4];
+  const dur = 7.1;
+  for (const t of [0, REJOIN_AT / 2, REJOIN_AT]) {
+    const s = frameState(p, t, beats, dur);
+    assert.equal(s.el.medal, 1);
+    assert.equal(s.el.year, 0, `year at ${t}`);
+    assert.equal(s.el.clay, 0, `clay at ${t}`);
+  }
+  const back = frameState(p, REJOIN_AT + 0.6, beats, dur);
+  assert.equal(back.el.year, 1);
+  assert.equal(back.el.clay, 1);
 });
 
 test('with the designed number of lines, each element starts inside its own line', () => {

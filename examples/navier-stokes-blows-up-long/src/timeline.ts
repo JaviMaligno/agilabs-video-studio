@@ -127,7 +127,7 @@ const scenesOf = (variant: Variant): Scene[] => [
   ], { chapter: 'Ten thousand AIs' }),
   anim('cloud', 'SwarmToVortex', { mode: 'cloud' }, [
     s(0.2, 'On top of it ran a swarm: about ten thousand AI agents, working for about 88 hours, with a cached copy of the internet and code they could run.'),
-  ], { min: 11.4 }),
+  ], { min: 11.4, blendIn: true }),
   anim('groups', 'SwarmMap', { mode: 'groups' }, [
     s(0.2, 'Nobody told the swarm which answer to look for.'),
     s(0, 'Some groups were asked to prove that fluids stay smooth.'),

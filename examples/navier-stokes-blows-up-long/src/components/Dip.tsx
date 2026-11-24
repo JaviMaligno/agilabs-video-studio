@@ -25,3 +25,12 @@ const FadeView: React.FC<TransitionPresentationComponentProps<DipProps>> = ({ ch
 };
 
 export const fade = (): TransitionPresentation<DipProps> => ({ component: FadeView, props: {} });
+
+// Two components that share a picture at the cut (Scene.blendIn): a plain cross-dissolve, so what
+// they share never leaves the frame and what only the outgoing scene drew fades away.
+const BlendView: React.FC<TransitionPresentationComponentProps<DipProps>> = ({ children, presentationDirection, presentationProgress }) => {
+  const p = interpolate(presentationProgress, [0, 1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return <AbsoluteFill style={{ opacity: presentationDirection === 'exiting' ? 1 - p : p }}>{children}</AbsoluteFill>;
+};
+
+export const blend = (): TransitionPresentation<DipProps> => ({ component: BlendView, props: {} });

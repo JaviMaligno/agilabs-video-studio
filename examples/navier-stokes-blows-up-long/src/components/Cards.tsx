@@ -73,10 +73,15 @@ export const Intro: React.FC<{ hook?: Line; lang: Lang; vertical: boolean }> = (
  * Cold-open hook: the whole hook is on screen from the first frame, in a dark panel over the
  * scene's animation, and each word turns to the accent while it is spoken.
  */
-export const HookOverlay: React.FC<{ hook?: Line; lang: Lang; vertical: boolean }> = ({ hook, lang, vertical }) => {
+/** Seconds the cold-open hook panel takes to leave, ending at `until` (the hand-over to the next scene). */
+export const HOOK_LEAVE = 0.3;
+
+export const HookOverlay: React.FC<{ hook?: Line; lang: Lang; vertical: boolean; until?: number }> = ({ hook, lang, vertical, until }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
+  // Gone by the hand-over, so it never sits over the next scene's captions during the transition.
+  const opacity = until === undefined ? 1 : interpolate(t, [until - HOOK_LEAVE, until], [1, 0], clamp);
   const tokens = useMemo(() => (hook ? tokensOf(hook, lang) : []), [hook, lang]);
   const text = hook?.text[lang] ?? '';
   const size = hookSize(text.length, vertical) - 8;
@@ -93,6 +98,7 @@ export const HookOverlay: React.FC<{ hook?: Line; lang: Lang; vertical: boolean 
         borderRadius: 28,
         background: 'rgba(8, 8, 18, 0.96)',
         boxShadow: '0 12px 40px rgba(0,0,0,0.5)',
+        opacity,
         fontFamily,
         fontSize: size,
         fontWeight: 800,
