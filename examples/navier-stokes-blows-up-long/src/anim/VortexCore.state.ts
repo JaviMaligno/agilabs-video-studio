@@ -9,7 +9,7 @@
 // Beats: each narration line of the scene is a beat. A mode reads its beats through named cues
 // (CUES, below); a scene can remap them with `cues: { name: beatIndex }` in its props, e.g. when
 // an extra line is inserted.
-import { FPS, handOverAt, sceneStarts } from '../timing.ts';
+import { FPS, SCENE_TRANSITION, handOverAt, sceneStarts } from '../timing.ts';
 import type { Scene } from '../types.ts';
 import { beatAt, clamp01, easeOutCubic, progress, sceneTime } from './steps.ts';
 import { REST, VORTEX_FAMILY, angleAt, paramsAt, radiusScale, type Knot, type Params } from './vortex.ts';
@@ -240,9 +240,17 @@ export const withClock = (scenes: Scene[]): Scene[] => {
       knots.push({ T: +(t0 + Math.max(0, sec)).toFixed(3), ...cur });
     }
   });
+  // Each scene gets only the knots it can see: every knot up to its last frame (the spin angle
+  // integrates from second 0) plus the first one after it (interpolation). A knot later in the
+  // video never reaches the scene's props, so a change near the end, or a chapter inserted in one
+  // cut, leaves the earlier scenes' props, and their cached render chunks, untouched.
+  const { total } = sceneStarts(scenes);
   return scenes.map((s, i) => {
     if (!isVortex(s)) return s;
-    return { ...s, anim: { ...s.anim!, props: { ...s.anim!.props, clock: +(starts[i] / FPS).toFixed(3), knots } } };
+    const endT = (i + 1 < scenes.length ? starts[i + 1] + SCENE_TRANSITION : total) / FPS;
+    const after = knots.findIndex((k) => k.T > endT);
+    const own = after === -1 ? knots : knots.slice(0, after + 1);
+    return { ...s, anim: { ...s.anim!, props: { ...s.anim!.props, clock: +(starts[i] / FPS).toFixed(3), knots: own } } };
   });
 };
 

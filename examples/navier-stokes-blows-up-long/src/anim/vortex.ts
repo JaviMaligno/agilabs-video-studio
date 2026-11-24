@@ -100,7 +100,8 @@ const angleCache = new WeakMap<Knot[], number[]>();
  * the core shrinks and the angle is the same function of T in every scene (no jump between them).
  */
 export function angleAt(knots: Knot[] | undefined, T: number): number {
-  const t = Math.max(0, Math.min(600, fin(T)));
+  // No upper cap tied to one video's length: a 600 s cap froze the spin in an 11-minute cut.
+  const t = Math.max(0, Math.min(7200, fin(T)));
   const omega = (x: number) => {
     const p = paramsAt(knots, x);
     return (p.spin * OMEGA) / radiusScale(p.tau);

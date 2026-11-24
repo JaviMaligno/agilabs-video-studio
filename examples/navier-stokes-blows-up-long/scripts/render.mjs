@@ -23,6 +23,8 @@ const args = process.argv.slice(2);
 const voice = args.includes('--es') ? 'es' : 'en';
 const format = args.includes('--landscape') ? 'landscape' : 'vertical';
 const fresh = args.includes('--fresh');
+// --plan: print which chunks would be reused and which rendered, with the time it would take, and exit.
+const plan = args.includes('--plan');
 const variant = pickVariant(args);
 const vprops = `--props=${JSON.stringify({ variant })}`;
 const { SETTINGS } = await import('../src/settings.ts');
@@ -56,12 +58,14 @@ if (ranges.length === 1) {
   remotion(['render', 'src/index.ts', id, raw, '--crf=18', `--concurrency=${concurrency}`, vprops]);
 } else {
   raw = at('out', `_raw-${name}.mkv`);
-  const partsDir = at('out', '_parts', name);
+  // One folder per voice and format, shared by every cut: a chunk is found by what it shows (its
+  // key), never by which cut asked for it, so two cuts that share their first minutes share chunks.
+  const partsDir = at('out', '_parts', `main-${voice}-${format}`);
   fs.mkdirSync(partsDir, { recursive: true });
   const { starts } = sceneStarts(VIDEOS[voice].main);
   const keys = chunkKeys({
     root: at(),
-    id: `${id}-${variant}`,
+    id, // never the cut's name: the key is what the chunk shows
     voice,
     scenes: VIDEOS[voice].main,
     starts,
@@ -70,6 +74,17 @@ if (ranges.length === 1) {
     ranges,
     margin: 2 * FPS,
   });
+  // Planned work: which chunks are cached, how many frames to render, roughly how long (~9 fps).
+  const todo = ranges.filter((r, k) => fresh || !fs.existsSync(partPaths(partsDir, k, keys[k]).file));
+  const todoFrames = todo.reduce((n, [a, b]) => n + b - a + 1, 0);
+  console.log(`plan (${variant}): ${ranges.length - todo.length}/${ranges.length} chunks reused, ${todo.length} to render (${todoFrames} frames, ~${Math.ceil(todoFrames / 9 / 60)} min at 9 fps)`);
+  ranges.forEach((r, k) => console.log(`  chunk ${k + 1}: ${(r[0] / FPS).toFixed(0)}-${((r[1] + 1) / FPS).toFixed(0)} s ${todo.includes(r) ? 'RENDER' : 'reuse'} ${keys[k]}`));
+  if (plan) process.exit(0);
+  // Parts another cut still uses must survive this cut's clean-up: each cut lists its keys.
+  fs.writeFileSync(at('out', '_parts', `main-${voice}-${format}`, `used-${variant}.json`), JSON.stringify(keys));
+  const usedElsewhere = new Set(
+    fs.readdirSync(partsDir).filter((f) => /^used-.*\.json$/.test(f) && f !== `used-${variant}.json`).flatMap((f) => JSON.parse(fs.readFileSync(`${partsDir}/${f}`, 'utf8'))),
+  );
   const parts = ranges.map(([a, b], k) => {
     const label = `chunk ${k + 1}/${ranges.length}: frames ${a}-${b} (${(a / FPS).toFixed(0)}-${((b + 1) / FPS).toFixed(0)} s)`;
     const { file, stale } = partPaths(partsDir, k, keys[k]);
@@ -84,7 +99,7 @@ if (ranges.length === 1) {
     const tmp = file.replace(/\.mkv$/, '.partial.mkv');
     remotion(['render', 'src/index.ts', id, tmp, '--codec=h264-mkv', `--frames=${a}-${b}`, '--crf=18', `--concurrency=${concurrency}`, vprops]);
     fs.renameSync(tmp, file);
-    for (const f of stale) fs.rmSync(f, { force: true });
+    for (const f of stale) if (![...usedElsewhere].some((key) => f.includes(key))) fs.rmSync(f, { force: true });
     return file;
   });
   concatParts(parts, raw);

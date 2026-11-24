@@ -51,7 +51,8 @@ const SCENES: Scene[] = vortex.withClock(
       : anim(mode, 'VortexCore', { mode }, (LINES[mode] ?? [60]).map(line)),
   ),
 );
-const KNOTS = SCENES[0].anim!.props.knots as Knot[];
+/** Every knot of the video: the last vortex scene sees them all. */
+const KNOTS = [...SCENES].reverse().find((s) => s.anim?.props.knots)!.anim!.props.knots as Knot[];
 const byMode = (mode: string) => SCENES.find((s) => s.anim?.props.mode === mode)!;
 const durOf = (s: Scene) => s.minSeconds ?? 1;
 const stateAt = (mode: string, t: number) => {
@@ -95,7 +96,9 @@ test('withClock: one shared, ordered set of knots; the cold open gets the clock 
   assert.equal(vs.length, vortex.VORTEX_MODES.length);
   const { starts } = sceneStarts(SCENES);
   vs.forEach((s) => {
-    assert.equal(s.anim!.props.knots, KNOTS);
+    // Each scene sees the shared knots up to its end (plus the next one): a prefix of the full list.
+    const own = s.anim!.props.knots as Knot[];
+    assert.deepEqual(own, KNOTS.slice(0, own.length));
     assert.equal(s.anim!.props.clock, +(starts[SCENES.indexOf(s)] / FPS).toFixed(3));
   });
   assert.equal(SCENES[0].kind, 'intro');
@@ -259,4 +262,12 @@ test('ContinuumBreak long: split scenes continue each other, and the whole runs 
   assert.equal(end.grid.move, 0);
   assert.equal(end.ring.label, 0);
   assert.equal(end.icons[0].opacity, 1);
+});
+
+test('withClock: a scene added later leaves the earlier scenes\' props untouched (render chunks stay cached)', () => {
+  const base = vortex.VORTEX_MODES.map((mode) => anim(`k-${mode}`, 'VortexCore', { mode }, [say(0.2, `Line for ${mode}.`, '')]));
+  const a = vortex.withClock(base);
+  const b = vortex.withClock([...base, anim('k-extra', 'VortexCore', { mode: 'drain' }, [say(0.2, 'One more scene at the end.', '')])]);
+  // Every scene but the last two (whose knots reach the new one) keeps byte-identical props.
+  for (let i = 0; i < base.length - 2; i++) assert.equal(JSON.stringify(b[i]), JSON.stringify(a[i]), `scene ${i} changed`);
 });
