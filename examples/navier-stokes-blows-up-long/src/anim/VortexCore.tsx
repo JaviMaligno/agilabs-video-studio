@@ -3,7 +3,7 @@ import { staticFile } from 'remotion';
 import { C, GRADIENT, alpha } from '../brand.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import type { AnimProps } from './types.ts';
-import { ERROR_RINGS, HALVINGS, IDEAS, READOUTS, frameState, type LabelId, type VortexProps, type VortexState } from './VortexCore.state.ts';
+import { ERROR_RINGS, HALVINGS, IDEAS, READOUTS, frameState, skaterArms, type LabelId, type VortexProps, type VortexState } from './VortexCore.state.ts';
 import { heightScale, project, radiusScale, type Camera } from './vortex.ts';
 import { Pulses, VortexThreads } from './vortexDraw.tsx';
 import { Formula } from './labels.tsx';
@@ -725,9 +725,10 @@ const Errors: React.FC<{ s: VortexState; cam: Camera }> = ({ s, cam }) => {
 };
 
 /**
- * Line skater turning on the spot. The arms have a fixed length (upper arm + forearm): pulling
- * them in bends the elbows and brings the hands to the chest, it never shortens them. The figure
- * turns about its vertical axis at `phase`, which runs faster as the arms come in.
+ * Line skater spinning on the spot, drawn flat: the arms keep their length in every frame
+ * (`skaterArms`: pulling them in bends the elbows, it never shortens them) and the figure is
+ * never squashed to show the turn. The spin shows in the marks on the ice ring and the arcs that
+ * circle her, both driven by `phase`, which runs faster as the arms come in.
  */
 const Skater: React.FC<{ s: VortexState; L: Layout }> = ({ s, L }) => {
   const k = s.skater;
@@ -735,50 +736,44 @@ const Skater: React.FC<{ s: VortexState; L: Layout }> = ({ s, L }) => {
   const pos = k.inset > 0.5 ? L.inset : L.skater;
   const cx = pos.x;
   const top = pos.top;
-  const shoulderY = top + 92;
-  const UP = 72;
-  const FORE = 70;
-  const span = clamp01(k.span);
-  // Upper arm: horizontal when out, angled down when in. Forearm: straight when out, folded back
-  // across the chest when in.
-  const a1 = (1 - span) * 1.05;
-  const bend = (1 - span) * 2.55;
-  const c = Math.cos(k.phase);
-  const d = Math.sin(k.phase);
-  const arm = (side: 1 | -1) => {
-    const sx = 18 * side;
-    const ex = sx + side * UP * Math.cos(a1);
-    const ey = UP * Math.sin(a1);
-    const hx = ex + side * FORE * Math.cos(a1 + bend);
-    const hy = ey + FORE * Math.sin(a1 + bend);
-    // Turn about the vertical axis: x shrinks with cos, depth decides what is drawn behind.
-    const P = (x: number, y: number) => `${cx + x * c},${shoulderY + y}`;
-    return { pts: `${P(sx, 0)} ${P(ex, ey)} ${P(hx, hy)}`, depth: side * d };
-  };
-  const arms = [arm(-1), arm(1)].sort((a, b) => a.depth - b.depth);
+  const neckY = top + 92;
   const stroke = { stroke: C.text, strokeWidth: 9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
-  const rings = [0, 1, 2].map((i) => k.phase + (i * 2 * Math.PI) / 3);
-  return (
-    <g opacity={k.opacity} transform={`translate(${cx} ${top}) scale(${pos.k}) translate(${-cx} ${-top})`}>
-      <ellipse cx={cx} cy={top + 400} rx={120} ry={20} stroke={alpha(C.muted, 0.4)} strokeWidth={3} fill="none" />
-      {rings.map((a, i) => (
+  const arcs = (cy: number, rx: number, ry: number, n: number, w: number, col: string) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = k.phase + (i * 2 * Math.PI) / n;
+      const b = a + 0.9;
+      return (
         <path
-          key={i}
-          d={`M${cx + 140 * Math.cos(a)} ${top + 400 + 22 * Math.sin(a)} A140 22 0 0 1 ${cx + 140 * Math.cos(a + 0.9)} ${top + 400 + 22 * Math.sin(a + 0.9)}`}
-          stroke={C.accentText}
-          strokeWidth={5}
+          key={`${cy}-${i}`}
+          d={`M${cx + rx * Math.cos(a)} ${cy + ry * Math.sin(a)} A${rx} ${ry} 0 0 1 ${cx + rx * Math.cos(b)} ${cy + ry * Math.sin(b)}`}
+          stroke={col}
+          strokeWidth={w}
           fill="none"
           strokeLinecap="round"
+          // the half of each arc behind her is fainter, so the arcs read as going round her
+          opacity={Math.sin(a + 0.45) > 0 ? 1 : 0.35}
         />
-      ))}
-      <polyline points={arms[0].pts} {...stroke} stroke={alpha(C.accentText, 0.55)} />
+      );
+    });
+  return (
+    <g opacity={k.opacity} transform={`translate(${cx} ${top}) scale(${pos.k}) translate(${-cx} ${-top})`}>
+      <ellipse cx={cx} cy={top + 400} rx={130} ry={22} stroke={alpha(C.muted, 0.4)} strokeWidth={3} fill="none" />
+      {arcs(top + 400, 130, 22, 3, 7, C.accentText)}
+      {arcs(top + 175, 165, 34, 2, 5, alpha(C.accentText, 0.8))}
       <circle cx={cx} cy={top + 40} r={30} {...stroke} />
-      {/* a ponytail marks which way she faces, so the turn reads */}
-      <line x1={cx + 26 * d} y1={top + 30} x2={cx + 50 * d} y2={top + 58} {...stroke} strokeWidth={7} />
       <line x1={cx} y1={top + 72} x2={cx} y2={top + 230} {...stroke} />
-      <polyline points={arms[1].pts} {...stroke} stroke={C.accentText} />
-      <polyline points={`${cx - 46 * c},${top + 395} ${cx},${top + 230} ${cx + 10 * c},${top + 395}`} {...stroke} />
-      <line x1={cx - 76 * c} y1={top + 398} x2={cx - 16 * c} y2={top + 398} {...stroke} strokeWidth={6} />
+      {skaterArms(k.span).map((a, i) => (
+        <g key={i}>
+          <polyline
+            points={[a.shoulder, a.elbow, a.hand].map(([x, y]) => `${cx + x},${neckY + y}`).join(' ')}
+            {...stroke}
+            stroke={C.accentText}
+          />
+          <circle cx={cx + a.elbow[0]} cy={neckY + a.elbow[1]} r={6} fill={C.accentText} />
+        </g>
+      ))}
+      <polyline points={`${cx - 46},${top + 395} ${cx},${top + 230} ${cx + 10},${top + 395}`} {...stroke} />
+      <line x1={cx - 76} y1={top + 398} x2={cx - 16} y2={top + 398} {...stroke} strokeWidth={6} />
     </g>
   );
 };

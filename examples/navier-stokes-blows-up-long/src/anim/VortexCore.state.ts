@@ -230,6 +230,26 @@ export const spinPhase = (spanAt: (x: number) => number, rate: (x: number) => nu
   for (let x = 0; x < upTo; x += dt) ph += ((1.3 * rate(x)) / (0.3 + 0.7 * spanAt(x)) ** 2) * Math.min(dt, upTo - x);
   return ph;
 };
+/** Upper arm and forearm lengths of the skater (stage px before her scale). */
+export const ARM = { upper: 74, fore: 70, shoulder: 18 } as const;
+/**
+ * The skater's arms in the drawing plane, never foreshortened: span 1 = straight out to the
+ * sides, span 0 = elbows bent and hands at the chest. Only angles change, so both segments keep
+ * their length in every frame (tested). Points are relative to the neck, y down.
+ */
+export const skaterArms = (span: number) => {
+  const q = clamp01(Number.isFinite(span) ? span : 1);
+  const a1 = (1 - q) * 0.6; // upper arm: from horizontal to ~34° down
+  const bend = (1 - q) * 2.45; // elbow: from straight to folded back across the chest
+  return ([-1, 1] as const).map((side) => {
+    const sx = ARM.shoulder * side;
+    const ex = sx + side * ARM.upper * Math.cos(a1);
+    const ey = ARM.upper * Math.sin(a1);
+    const hx = ex + side * ARM.fore * Math.cos(a1 + bend);
+    const hy = ey + ARM.fore * Math.sin(a1 + bend);
+    return { shoulder: [sx, 0], elbow: [ex, ey], hand: [hx, hy] } as const;
+  });
+};
 export const PARCEL_R0 = 0.88;
 export const PARCEL_R1 = 0.26;
 /** The drop's path: angle integrated with ω ∝ 1 / r² (r · v kept), last ~0.5 s as a trail. */

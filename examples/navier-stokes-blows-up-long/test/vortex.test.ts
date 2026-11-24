@@ -271,3 +271,17 @@ test('withClock: a scene added later leaves the earlier scenes\' props untouched
   // Every scene but the last two (whose knots reach the new one) keeps byte-identical props.
   for (let i = 0; i < base.length - 2; i++) assert.equal(JSON.stringify(b[i]), JSON.stringify(a[i]), `scene ${i} changed`);
 });
+
+test('skater: the arms keep their length at every span (pulling in bends the elbows, nothing shrinks)', () => {
+  const len = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  for (let i = 0; i <= 50; i++) {
+    for (const arm of vortex.skaterArms(i / 50)) {
+      assert.ok(Math.abs(len(arm.shoulder, arm.elbow) - vortex.ARM.upper) < 1e-9);
+      assert.ok(Math.abs(len(arm.elbow, arm.hand) - vortex.ARM.fore) < 1e-9);
+    }
+  }
+  // Out: hands far to the sides. In: hands back near the chest.
+  const [, out] = vortex.skaterArms(1);
+  const [, inn] = vortex.skaterArms(0);
+  assert.ok(out.hand[0] > 150 && Math.abs(inn.hand[0]) < 60);
+});
