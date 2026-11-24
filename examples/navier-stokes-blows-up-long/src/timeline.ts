@@ -25,6 +25,8 @@ import { envVariant, type Variant } from './variant.ts';
 const CONFIDENT: Tone = { emotion: 'confident' };
 const CURIOUS: Tone = { emotion: 'curious' };
 const AMAZED: Tone = { emotion: 'amazed' };
+/** The energy scene keeps the length it had when row 36 was longer (461 frames), so no later scene moves. */
+const ENERGY_SECONDS = 461 / 30;
 
 /**
  * What the TTS reads where the caption keeps digits or symbols. Applied to every line; a line
@@ -183,8 +185,8 @@ const scenesOf = (variant: Variant): Scene[] => [
   ]),
   anim('energy', 'VortexCore', { mode: 'energy' }, [
     s(0.2, 'The top speed keeps climbing, with no ceiling.'),
-    s(0, "Here's what sounds like a contradiction: the energy in the core falls, all the way to zero, while the energy of the whole fluid stays finite. Less and less water, moving faster and faster.", AMAZED),
-  ]),
+    s(0, "Here's what sounds like a contradiction: the speed has no ceiling, but the energy in the core falls to zero. Less and less water, moving faster and faster.", AMAZED),
+  ], { min: ENERGY_SECONDS }),
   anim('balance', 'VortexCore', { mode: 'balance' }, [
     s(0.2, 'Viscosity never gives up. It fights the inflow the whole way down, so the vortex keeps its shape, just smaller.'),
     s(0, "Near the end, every piece of the equation runs off to infinity. They have to cancel almost exactly, so the push that's left stays smooth."),
