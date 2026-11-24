@@ -24,6 +24,7 @@ import {
   frameState,
   type LadderProps,
   type LadderState,
+  ASIDE,
 } from './Ladder.state.ts';
 
 export { frameState };
@@ -389,6 +390,15 @@ const Rungs: React.FC<{ s: LadderState }> = ({ s }) => {
           </g>
         );
       })}
+      {/* The aside on rung 3 (row 61b): it sits in rung 4's empty slot until OpenAI's rung arrives. */}
+      {s.aside > 0 && (
+        <g opacity={s.aside}>
+          <rect x={LAD.x + 60} y={rungY(3) + 8} width={LAD.w - 120} height={LAD.h - 16} rx={LAD.h / 2} fill={alpha(C.card, 0.96)} stroke={alpha(TEAM.ab, 0.9)} strokeWidth={3} />
+          <text x={LAD.x + LAD.w / 2} y={rungY(3) + LAD.h / 2 + 14} textAnchor="middle" fontSize={38} fontWeight={800} fill={TEAM.ab}>
+            {ASIDE}
+          </text>
+        </g>
+      )}
       {/* Bracket tying rungs 1-2 to the Madrid pair, so "with Zheng" reads as theirs too. */}
       {s.rung[1] > 0 && (
         <g opacity={s.rung[1]}>

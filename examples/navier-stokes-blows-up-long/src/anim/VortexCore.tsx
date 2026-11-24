@@ -4,9 +4,10 @@ import { C, GRADIENT, alpha } from '../brand.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import type { AnimProps } from './types.ts';
 import { ERROR_RINGS, HALVINGS, IDEAS, READOUTS, frameState, type LabelId, type VortexProps, type VortexState } from './VortexCore.state.ts';
-import { heightScale, radiusScale, type Camera } from './vortex.ts';
+import { heightScale, project, radiusScale, type Camera } from './vortex.ts';
 import { Pulses, VortexThreads } from './vortexDraw.tsx';
 import { Formula } from './labels.tsx';
+import { clamp01 } from './steps.ts';
 
 export { frameState };
 
@@ -118,6 +119,7 @@ export const VortexCore: React.FC<AnimProps & VortexProps> = ({ t, beats, dur, v
         <Energy s={s} L={L} />
         <Snapshots s={s} L={L} />
         <Weight s={s} L={L} />
+        <Parcel s={s} cam={cam} />
         <Skater s={s} L={L} />
         <Clock s={s} L={L} />
         <Gauge s={s} L={L} />
@@ -722,40 +724,77 @@ const Errors: React.FC<{ s: VortexState; cam: Camera }> = ({ s, cam }) => {
   );
 };
 
-/** Line skater pulling in their arms; the arm span follows the core radius, the spin the vortex. */
+/**
+ * Line skater turning on the spot. The arms have a fixed length (upper arm + forearm): pulling
+ * them in bends the elbows and brings the hands to the chest, it never shortens them. The figure
+ * turns about its vertical axis at `phase`, which runs faster as the arms come in.
+ */
 const Skater: React.FC<{ s: VortexState; L: Layout }> = ({ s, L }) => {
   const k = s.skater;
   if (k.opacity <= 0) return null;
   const pos = k.inset > 0.5 ? L.inset : L.skater;
   const cx = pos.x;
   const top = pos.top;
-  const half = 26 + 120 * k.span;
   const shoulderY = top + 92;
-  const armY = shoulderY + 10 + (1 - k.span) * 28;
-  const stroke = { stroke: C.text, strokeWidth: 9, strokeLinecap: 'round' as const, fill: 'none' };
-  // Spin marks turn with the vortex itself: they speed up with it and stop when it stops.
-  const spin = s.angle * 1.4;
+  const UP = 72;
+  const FORE = 70;
+  const span = clamp01(k.span);
+  // Upper arm: horizontal when out, angled down when in. Forearm: straight when out, folded back
+  // across the chest when in.
+  const a1 = (1 - span) * 1.05;
+  const bend = (1 - span) * 2.55;
+  const c = Math.cos(k.phase);
+  const d = Math.sin(k.phase);
+  const arm = (side: 1 | -1) => {
+    const sx = 18 * side;
+    const ex = sx + side * UP * Math.cos(a1);
+    const ey = UP * Math.sin(a1);
+    const hx = ex + side * FORE * Math.cos(a1 + bend);
+    const hy = ey + FORE * Math.sin(a1 + bend);
+    // Turn about the vertical axis: x shrinks with cos, depth decides what is drawn behind.
+    const P = (x: number, y: number) => `${cx + x * c},${shoulderY + y}`;
+    return { pts: `${P(sx, 0)} ${P(ex, ey)} ${P(hx, hy)}`, depth: side * d };
+  };
+  const arms = [arm(-1), arm(1)].sort((a, b) => a.depth - b.depth);
+  const stroke = { stroke: C.text, strokeWidth: 9, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
+  const rings = [0, 1, 2].map((i) => k.phase + (i * 2 * Math.PI) / 3);
   return (
     <g opacity={k.opacity} transform={`translate(${cx} ${top}) scale(${pos.k}) translate(${-cx} ${-top})`}>
       <ellipse cx={cx} cy={top + 400} rx={120} ry={20} stroke={alpha(C.muted, 0.4)} strokeWidth={3} fill="none" />
-      {[0, 1, 2].map((i) => {
-        const a = spin + (i * 2 * Math.PI) / 3;
-        return (
-          <path
-            key={i}
-            d={`M${cx + 140 * Math.cos(a)} ${top + 400 + 22 * Math.sin(a)} A140 22 0 0 1 ${cx + 140 * Math.cos(a + 0.9)} ${top + 400 + 22 * Math.sin(a + 0.9)}`}
-            stroke={C.accentText}
-            strokeWidth={5}
-            fill="none"
-            strokeLinecap="round"
-          />
-        );
-      })}
+      {rings.map((a, i) => (
+        <path
+          key={i}
+          d={`M${cx + 140 * Math.cos(a)} ${top + 400 + 22 * Math.sin(a)} A140 22 0 0 1 ${cx + 140 * Math.cos(a + 0.9)} ${top + 400 + 22 * Math.sin(a + 0.9)}`}
+          stroke={C.accentText}
+          strokeWidth={5}
+          fill="none"
+          strokeLinecap="round"
+        />
+      ))}
+      <polyline points={arms[0].pts} {...stroke} stroke={alpha(C.accentText, 0.55)} />
       <circle cx={cx} cy={top + 40} r={30} {...stroke} />
+      {/* a ponytail marks which way she faces, so the turn reads */}
+      <line x1={cx + 26 * d} y1={top + 30} x2={cx + 50 * d} y2={top + 58} {...stroke} strokeWidth={7} />
       <line x1={cx} y1={top + 72} x2={cx} y2={top + 230} {...stroke} />
-      <polyline points={`${cx - half},${armY} ${cx - 18},${shoulderY} ${cx + 18},${shoulderY} ${cx + half},${armY}`} {...stroke} stroke={C.accentText} />
-      <polyline points={`${cx - 46},${top + 395} ${cx},${top + 230} ${cx + 10},${top + 395}`} {...stroke} />
-      <line x1={cx - 76} y1={top + 398} x2={cx - 16} y2={top + 398} {...stroke} strokeWidth={6} />
+      <polyline points={arms[1].pts} {...stroke} stroke={C.accentText} />
+      <polyline points={`${cx - 46 * c},${top + 395} ${cx},${top + 230} ${cx + 10 * c},${top + 395}`} {...stroke} />
+      <line x1={cx - 76 * c} y1={top + 398} x2={cx - 16 * c} y2={top + 398} {...stroke} strokeWidth={6} />
+    </g>
+  );
+};
+
+/** The marked drop of row 27: a bright dot with a short trail, on the vortex plane. */
+const Parcel: React.FC<{ s: VortexState; cam: Camera }> = ({ s, cam }) => {
+  const q = s.parcel;
+  if (q.opacity <= 0 || q.pts.length === 0) return null;
+  const flat = { ...cam, angle: 0 };
+  const xy = q.pts.map(([r, th]) => project([r * Math.cos(th), r * Math.sin(th), 0], flat));
+  return (
+    <g opacity={q.opacity}>
+      {xy.slice(1).map((p, i) => (
+        <line key={i} x1={xy[i].x} y1={xy[i].y} x2={p.x} y2={p.y} stroke="#fbbf24" strokeOpacity={0.9 * (1 - i / xy.length)} strokeWidth={10 * (1 - i / xy.length) + 2} strokeLinecap="round" />
+      ))}
+      <circle cx={xy[0].x} cy={xy[0].y} r={14} fill="#fde68a" stroke="#f59e0b" strokeWidth={4} />
     </g>
   );
 };

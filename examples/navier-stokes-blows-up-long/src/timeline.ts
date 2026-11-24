@@ -109,12 +109,12 @@ const scenesOf = (variant: Variant): Scene[] => [
   anim('prize', 'Board', { mode: 'prize' }, [s(0.2, 'In 2000 it became a Millennium Prize problem, with a million dollars for an answer.')]),
   anim('grid-left', 'Board', { mode: 'grid', part: 'left' }, [
     s(0.2, 'There are four ways to win.'),
-    s(0, 'Two of them: prove that a smooth flow left alone always stays smooth, in open space or in a box.'),
+    s(0, 'Two of them share one claim: a smooth flow left alone always stays smooth, in open space or in a box.'),
   ]),
   anim('grid-right', 'Board', { mode: 'grid', part: 'right' }, [
-    s(0.2, 'The other two: show one that breaks under a smooth push, again in open space or in a box.'),
+    s(0.2, 'The other two flip it, with a push allowed: some flow breaks under a smooth push, again in open space or in a box.'),
     s(0, 'Most people expected that even a smooth push could never break it.'),
-  ], { min: 11.2 }),
+  ], { min: 13 }),
   anim('prize-lock', 'Board', { mode: 'prize', lock: true }, [
     s(0.2, 'So, does someone get the million dollars?', CURIOUS),
     s(0.1, 'Not yet. Maybe never. Hold on to that.', CONFIDENT),
@@ -205,7 +205,7 @@ const scenesOf = (variant: Variant): Scene[] => [
     s(0, "It's moving faster than sound, and the idea that the fluid can't be squeezed is already false."),
     s(0.2, "At that point the smooth picture has nothing left to say. You'd have to follow the molecules one by one."),
     s(0.2, "The equations don't predict an infinitely fast fluid. They predict their own boundary.", CONFIDENT),
-    s(0.2, 'So does anything change for wings, weather or blood flow? My reading: no.'),
+    s(0.2, "So does anything change for wings, weather or blood flow? I'd be surprised if it did."),
     s(0, 'Nothing in a wing, a hurricane or an artery supplies that push. And simulations already smooth over anything that small.'),
     s(0.2, "What changes is what we know about the model. It doesn't just get used out of range sometimes. It contains its own exit, and a smooth push can drive it there."),
   ], { chapter: 'Where the fluid stops being a fluid' }),
@@ -242,10 +242,11 @@ const scenesOf = (variant: Variant): Scene[] => [
     s(0.2, 'Their idea: a chain of small flows, each harmless on its own, at smaller and smaller scales, each one pumping up the next.'),
     s(0, 'An infinite cascade.'),
   ]),
-  anim('rungs', 'Ladder', { mode: 'rungs' }, [
+  anim('rungs', 'Ladder', { mode: 'rungs', aside: true }, [
     s(0.2, 'In 2024, with Fan Zheng, they made a version with weakened viscosity blow up, under a rough push.'),
     s(0, 'Two gaps were left: the real viscosity, and a smooth push.'),
     s(0.2, 'The day before OpenAI, Levent Alpöge and Tristan Buckmaster published smooth-push blow-ups for three related equations, also checked in Lean.'),
+    s(0.2, 'Yes, the same Alpöge who, in November, posted a computer-checked proof of the Riemann hypothesis.'),
   ], { min: 4 }),
   anim('quotes', 'Ladder', { mode: 'quotes' }, [
     s(0.2, 'Buckmaster credits the basic idea to Córdoba and Martínez-Zoroa.'),

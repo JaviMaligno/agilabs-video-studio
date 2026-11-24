@@ -24,7 +24,9 @@
 import { beatAt, clamp01, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
 export type LadderMode = 'madrid' | 'cascade' | 'rungs' | 'quotes' | 'slop' | 'refs';
-export type LadderProps = { mode: LadderMode; marks?: Record<string, number> };
+/** aside: line 4 of `rungs` is an aside about rung 3 (the same Alpöge, Riemann); rung 4 waits for the scene's end. */
+export type LadderProps = { mode: LadderMode; marks?: Record<string, number>; aside?: boolean };
+export const ASIDE = 'the same Alpöge · Riemann hypothesis proof · Nov 2026';
 
 /** Names set in code under the two generic figures. */
 export const NAMES = ['Diego Córdoba', 'Luis Martínez-Zoroa'] as const;
@@ -117,6 +119,7 @@ const blank = (T: number) => ({
   lit: zeros(CASCADE_RINGS),
   label: 0,
   // rungs
+  aside: 0,
   rung: zeros(RUNGS.length),
   gaps: 0,
   gapNote: 0,
@@ -218,7 +221,8 @@ export function frameState(p: LadderProps, time: number, beats: number[], dur: n
     const r2 = m('rung2', b0 + 1.2);
     const gaps = m('gaps', b1 + 0.2);
     const r3 = m('rung3', b2 + 3.2);
-    const r4 = m('rung4', beats.length > 3 ? b3 + 0.3 : b3);
+    const r4 = m('rung4', p.aside && beats.length > 3 ? Math.max(b3 + 3.5, d - 2.4) : beats.length > 3 ? b3 + 0.3 : b3);
+    out.aside = p.aside && beats.length > 3 ? at(b3 + 0.3, 0.5) * (1 - at(r4 - 0.5, 0.4)) : 0;
     out.rung = [at(b0, 0.6), at(r2, 0.6), at(r3, 0.6), at(r4, 0.6), at(gaps + 0.5, 0.6)];
     out.gaps = at(gaps, 0.5);
     out.gapNote = at(gaps + 0.9, 0.5) * (1 - at(r3, 0.5));

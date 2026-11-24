@@ -219,6 +219,33 @@ export const keySecond = (k: KeySpec, s: Pick<Scene, 'beats' | 'lines' | 'minSec
 
 const isVortex = (s: Scene): boolean => !!s.anim && VORTEX_FAMILY.includes(s.anim.name);
 
+const spanOfTau = (tau: number) => clamp01((radiusScale(tau) - 0.775) / 0.225);
+const smoothstep = (q: number) => q * q * (3 - 2 * q);
+/** The skater's turn up to scene second `upTo`: angular speed ∝ 1 / reach², reach 0.3..1 (≈11x). */
+export const spinPhase = (spanAt: (x: number) => number, rate: (x: number) => number, upTo: number): number => {
+  let ph = 0;
+  const dt = 1 / 60;
+  // A scene is seconds long: a NaN or infinite time (the totality tests) must not loop forever.
+  upTo = Number.isFinite(upTo) ? Math.min(Math.max(0, upTo), 120) : 0;
+  for (let x = 0; x < upTo; x += dt) ph += ((1.3 * rate(x)) / (0.3 + 0.7 * spanAt(x)) ** 2) * Math.min(dt, upTo - x);
+  return ph;
+};
+export const PARCEL_R0 = 0.88;
+export const PARCEL_R1 = 0.26;
+/** The drop's path: angle integrated with ω ∝ 1 / r² (r · v kept), last ~0.5 s as a trail. */
+export const parcelTrail = (rAt: (x: number) => number, upTo: number): [number, number][] => {
+  const dt = 1 / 60;
+  let th = 0;
+  upTo = Number.isFinite(upTo) ? Math.min(Math.max(0, upTo), 120) : 0;
+  const all: [number, number][] = [];
+  for (let x = 0; x <= upTo; x += dt) {
+    const r = rAt(x);
+    all.push([r, th]);
+    th += 0.9 * (PARCEL_R0 / r) ** 2 * dt;
+  }
+  return all.slice(-30).reverse();
+};
+
 /**
  * Gives every vortex scene (anim, or an intro with a vortex cold open) one shared clock: the video
  * second it starts at (`clock`) and the same keyframes (`knots`, MODE_KEYS placed on the real
@@ -288,7 +315,10 @@ export type VortexState = {
   gauge: { opacity: number; needle: number; leave: number; inf: number };
   medal: { opacity: number; underline: number };
   ideas: { opacity: number; fill: number[] };
-  skater: { opacity: number; span: number; inset: number };
+  /** span 1 = arms out, 0 = pulled in; phase = the figure's own turn (radians), faster as span falls. */
+  skater: { opacity: number; span: number; inset: number; phase: number };
+  /** One marked drop spiralling in (row 27): [radius 0..1, angle] samples, head first. */
+  parcel: { opacity: number; pts: [number, number][] };
   fork: { opacity: number };
   flat: { opacity: number; tug: number; cross: number; label: number };
   ghosts: { label: string; tau: number; opacity: number }[];
@@ -331,7 +361,8 @@ export function frameState(props: VortexProps, t: number, beats: number[], dur: 
     gauge: { opacity: 0, needle: 0, leave: 0, inf: 0 },
     medal: { opacity: 0, underline: 0 },
     ideas: { opacity: 0, fill: [0, 0, 0] },
-    skater: { opacity: 0, span: clamp01((radiusScale(p.tau) - 0.775) / 0.225), inset: 0 },
+    skater: { opacity: 0, span: spanOfTau(p.tau), inset: 0, phase: 0 },
+    parcel: { opacity: 0, pts: [] },
     fork: { opacity: 0 },
     flat: { opacity: 0, tug: 0, cross: 0, label: 0 },
     ghosts: HALVINGS.map((g) => ({ ...g, opacity: 0 })),
@@ -387,6 +418,13 @@ export function frameState(props: VortexProps, t: number, beats: number[], dur: 
     ideasOn(0);
     s.ideas.fill[0] = progress(st, one + 1.6, 0.5);
     s.skater.opacity = progress(st, one + 0.2, 0.5);
+    // The figure turns faster as its arms come in (span follows the core radius on the shared clock).
+    const clk = fin(props.clock ?? 0);
+    const spanAt = (x: number) => spanOfTau(paramsAt(props.knots, clk + x).tau);
+    s.skater.phase = spinPhase(spanAt, () => 1, st);
+    // A marked drop spirals in; with its angular momentum kept, it turns ~11x faster near the hole.
+    const rIn = (x: number) => PARCEL_R0 - (PARCEL_R0 - PARCEL_R1) * smoothstep(progress(x, one + 0.8, Math.max(2, dur - one - 1.6)));
+    s.parcel = { opacity: progress(st, one + 0.6, 0.4), pts: parcelTrail(rIn, st) };
   }
   if (mode === 'stretch') {
     const two = cue('two', b0);
@@ -485,7 +523,12 @@ export function frameState(props: VortexProps, t: number, beats: number[], dur: 
     s.labels = [{ id: 'alone', opacity: progress(st, off + 2.4, 0.4) }];
   }
   if (mode === 'closer') {
-    s.skater = { opacity: progress(st, cue('skater', b0) + 0.4, 0.8), span: 0.25, inset: 1 };
+    // The skater comes back, pulls the arms in again and spins up; on "explain" the spin settles.
+    const sk = cue('skater', b0);
+    const still = cue('still', dur);
+    const spanAt = (x: number) => 1 - 0.85 * easeOutCubic(progress(x, sk + 1.6, 3.0));
+    const rate = (x: number) => 1 - progress(x, still, 1.2);
+    s.skater = { opacity: progress(st, sk + 0.4, 0.8), span: spanAt(st), inset: 1, phase: spinPhase(spanAt, rate, st) };
   }
   return s;
 }
