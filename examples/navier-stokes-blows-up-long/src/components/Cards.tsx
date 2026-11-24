@@ -192,6 +192,24 @@ export const Outro: React.FC<{ lang: Lang; vertical: boolean }> = ({ lang, verti
       >
         {tx(SETTINGS.articleTitle, lang)}
       </div>
+      {SETTINGS.credit && (
+        <div style={{ ...item(14), maxWidth: vertical ? 980 : 1500, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: vertical ? 14 : 10, textAlign: 'center', lineHeight: 1.3 }}>
+          {tx(SETTINGS.credit, lang)
+            .split(' · ')
+            .map((part, i) =>
+              // The first part is the lead credit (the Madrid route): bright and larger; the rest small and muted.
+              i === 0 ? (
+                <div key={i} style={{ fontSize: vertical ? 44 : 34, fontWeight: 700, color: C.text, marginBottom: vertical ? 10 : 6, whiteSpace: 'nowrap' }}>
+                  {part}
+                </div>
+              ) : (
+                <div key={i} style={{ whiteSpace: 'nowrap', fontSize: vertical ? 30 : 26, fontWeight: 500, color: C.muted, opacity: 0.85, ...item(20 + 4 * i) }}>
+                  {part}
+                </div>
+              ),
+            )}
+        </div>
+      )}
     </div>
   );
 };

@@ -41,6 +41,12 @@ export type Scene = {
   /** Scene seconds at which each line starts; animations key off these. */
   beats: number[];
   minSeconds?: number;
+  /** A chapter without a card (no number, no scrim): still a YouTube chapter. Used by 7b. */
+  noCard?: boolean;
 };
 
-export type Cuts = { main: Scene[] };
+/**
+ * `main` is the cut the scripts work on (src/variant.ts); `with` / `without` are both cuts, always
+ * built, so the TTS voices every line of both.
+ */
+export type Cuts = { main: Scene[]; with?: Scene[]; without?: Scene[] };

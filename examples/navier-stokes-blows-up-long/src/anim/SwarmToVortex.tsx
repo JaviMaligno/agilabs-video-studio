@@ -1,4 +1,5 @@
 import React from 'react';
+import { staticFile } from 'remotion';
 import { C, alpha } from '../brand.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import type { AnimProps } from './types.ts';
@@ -10,15 +11,25 @@ import { SWARM_LABEL } from './labels.tsx';
 
 const ALL = [...THREADS.swirl, ...THREADS.axial];
 
-export const SwarmToVortex: React.FC<AnimProps & VortexProps> = ({ t, beats, dur, vertical, clock, knots }) => {
-  const s = frameState({ mode: 'swarm', clock, knots }, t, beats, dur);
+/** Row 17: where the internal-model robot stood in SwarmMap's `model` scene, in landscape stage pixels. */
+const ROBOT = { x: 900, y: 122, w: 440, h: 486 };
+
+export const SwarmToVortex: React.FC<AnimProps & VortexProps> = ({ t, beats, dur, vertical, clock, knots, mode }) => {
+  const s = frameState({ mode, clock, knots }, t, beats, dur);
   const { w, h } = stageOf(vertical);
   const v = s.vortex;
   const cam = cameraOf(v, w, h);
   const p = v.params;
   const projected = ALL.map((th) => projectThread(th, cam, p.coil));
+  const robot = vertical ? { x: w / 2 - 220, y: h / 2 - 243, w: 440, h: 486 } : ROBOT;
+  const rc = { x: robot.x + robot.w / 2 + (rnd(0, 7) - 0.5) * 10, y: robot.y + robot.h * 0.45 };
   const dots = Array.from({ length: DOTS }, (_, i) => {
-    const c = cloudAt(i, s.drift, w, h);
+    const c0 = cloudAt(i, s.drift, w, h);
+    // Row 17: each dot starts inside the robot's body and flies out to its place in the cloud.
+    const e = s.emerge >= 1 ? 1 : Math.min(1, Math.max(0, (s.emerge - rnd(i, 6) * 0.35) / 0.65));
+    const sx = rc.x + (rnd(i, 8) - 0.5) * robot.w * 0.7;
+    const sy = rc.y + (rnd(i, 9) - 0.5) * robot.h * 0.8;
+    const c = e >= 1 ? c0 : { x: sx + (c0.x - sx) * e, y: sy + (c0.y - sy) * e };
     const k = dotSettle(i, s.settle);
     const pts = projected[i % projected.length];
     if (k <= 0 || pts.length < 2) return { ...c, k: 0 };
@@ -38,6 +49,7 @@ export const SwarmToVortex: React.FC<AnimProps & VortexProps> = ({ t, beats, dur
   return (
     <Stage vertical={vertical} fill>
       <svg width={w} height={h} style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+        {s.robot.opacity > 0 && <image href={staticFile('cast/swarm-internal.png')} x={robot.x} y={robot.y} width={robot.w} height={robot.h} opacity={s.robot.opacity} />}
         <VortexThreads cam={cam} coil={p.coil} glow={p.glow} axial={p.axial} flow={null} opacity={s.threads.opacity} guides={s.threads.opacity} idPrefix="sw" />
         <g stroke={C.accentText} strokeWidth={2} strokeOpacity={0.55 * s.links.opacity}>
           {links.map(([i, j]) => (

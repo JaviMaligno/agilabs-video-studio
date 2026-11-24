@@ -12,14 +12,15 @@
 // Scene and line times come from src/timeline.ts. When the video does not match the timeline
 // (another cut, an older render), or with --detect, scene changes come from ffmpeg's scene
 // detection instead and there are no line frames.
-// Usage: npm run review-frames [-- --es] [-- --landscape] [-- --video path.mp4] [-- --detect]
+// Usage: npm run review-frames [-- --es] [-- --landscape] [-- --video path.mp4] [-- --detect] [-- --with]
+// Two cuts (src/variant.ts): --with reads out/main-<voice>-<format>-with.mp4 and the `with` timeline.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { FPS, SCENE_TRANSITION, linesInVideo, sceneStarts } from '../src/timing.ts';
 import type { Lang, Scene } from '../src/types.ts';
-import { at, ffmpegReport, findFfmpeg, probe } from './lib.mjs';
+import { at, ffmpegReport, findFfmpeg, pickVariant, probe } from './lib.mjs';
 
 /** Seconds of opening strip, and its step. */
 export const OPENING_SECONDS = 8;
@@ -153,7 +154,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const voice: Lang = args.includes('--es') ? 'es' : 'en';
   const format = args.includes('--landscape') ? 'landscape' : 'vertical';
-  const name = `main-${voice}-${format}`;
+  const name = `main-${voice}-${format}-${pickVariant(args)}`;
   const vi = args.indexOf('--video');
   const video = path.resolve(vi >= 0 ? args[vi + 1] : at('out', `${name}.mp4`));
   if (!fs.existsSync(video)) throw new Error(`${video} not found: run \`npm run render\` first (or pass --video)`);

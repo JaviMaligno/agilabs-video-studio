@@ -6,10 +6,15 @@
 // (from the chapter scenes) and out/thumbnail-<voice>.png, 1280x720, from the landscape
 // composition at SETTINGS.thumbnail (else the poster frame), without captions.
 // Run after `npm run render`. Lint issues are printed as a reminder; they do not stop delivery.
-// Usage: npm run deliver
+// Usage: npm run deliver [-- --with]
+// Two cuts (src/variant.ts): the cut is picked as in render.mjs and goes into the names of its
+// files: main-<voice>-<format>-<variant>.{mp4,srt}, youtube-chapters-<voice>-<variant>.txt,
+// manifest-<variant>.json. Poster and thumbnail come from the intro, the same in both cuts.
 import fs from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { at, ffmpegReport, loudness, probe, remotion } from './lib.mjs';
+import { at, ffmpegReport, loudness, pickVariant, probe, remotion } from './lib.mjs';
+
+const variant = pickVariant();
 
 const { SETTINGS } = await import('../src/settings.ts');
 const { VIDEOS } = await import('../src/timeline.ts');
@@ -18,7 +23,7 @@ const { tx } = await import('../src/types.ts');
 const { youtubeChapters } = await import('../src/chapters.ts');
 const { writeSrt } = await import('./srt.ts');
 
-spawnSync('node', [at('scripts', 'lint.ts')], { stdio: 'inherit', cwd: at() });
+spawnSync('node', [at('scripts', 'lint.ts')], { stdio: 'inherit', cwd: at(), env: { ...process.env, VARIANT: variant } });
 fs.mkdirSync(at('out'), { recursive: true });
 
 /** Poster frame: the scene and second chosen (`chosen`, default SETTINGS.poster), else a frame with the visual idea on it. */
@@ -39,6 +44,7 @@ const posterFrame = (scenes, chosen = SETTINGS.poster) => {
 
 const manifest = {
   generated: new Date().toISOString(),
+  variant,
   article: SETTINGS.articleTitle,
   targetSeconds: SETTINGS.targetSeconds,
   videos: [],
@@ -54,12 +60,12 @@ for (const voice of SETTINGS.voices) {
 
   const poster = posterFrame(scenes);
   const posterFile = `poster-${voice}.png`;
-  const props = JSON.stringify({ voice, subs, vertical: true, noSubs: true });
+  const props = JSON.stringify({ voice, subs, vertical: true, noSubs: true, variant });
   remotion(['still', 'src/index.ts', `Main-${voice.toUpperCase()}-vertical`, `out/${posterFile}`, `--frame=${poster.frame}`, `--props=${props}`]);
   manifest.posters.push({ file: posterFile, voice, ...poster });
 
   for (const format of ['vertical', 'landscape']) {
-    const name = `main-${voice}-${format}`;
+    const name = `main-${voice}-${format}-${variant}`;
     const video = at('out', `${name}.mp4`);
     if (!fs.existsSync(video)) continue;
     writeSrt(at('out', `${name}.srt`), scenes, subs);
@@ -83,7 +89,7 @@ for (const voice of SETTINGS.voices) {
     if (format !== 'landscape') continue;
     // YouTube: the chapter list for the description, from the real scene starts.
     const yt = youtubeChapters(scenes, voice);
-    const chaptersFile = `youtube-chapters-${voice}.txt`;
+    const chaptersFile = `youtube-chapters-${voice}-${variant}.txt`;
     fs.writeFileSync(at('out', chaptersFile), yt.text);
     for (const w of yt.warnings) console.warn(`${chaptersFile}: ${w}`);
     const timelineSeconds = sceneStarts(scenes).total / FPS;
@@ -103,7 +109,7 @@ for (const voice of SETTINGS.voices) {
     } else {
       const thumb = posterFrame(scenes, SETTINGS.thumbnail ?? SETTINGS.poster);
       const full = at('out', `_thumbnail-${voice}-full.png`);
-      const lprops = JSON.stringify({ voice, subs, vertical: false, noSubs: true });
+      const lprops = JSON.stringify({ voice, subs, vertical: false, noSubs: true, variant });
       remotion(['still', 'src/index.ts', `Main-${voice.toUpperCase()}-landscape`, full, `--frame=${thumb.frame}`, `--props=${lprops}`]);
       ffmpegReport(['-y', '-i', full, '-vf', 'scale=1280:720:flags=lanczos', at('out', thumbFile)]);
       fs.rmSync(full);
@@ -113,8 +119,8 @@ for (const voice of SETTINGS.voices) {
 }
 
 if (!manifest.videos.length) console.warn('No render in out/ yet: run `npm run render` first for the video entries.');
-fs.writeFileSync(at('out', 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+fs.writeFileSync(at('out', `manifest-${variant}.json`), JSON.stringify(manifest, null, 2) + '\n');
 console.log(
-  `out/manifest.json: ${manifest.videos.length} video(s), ${manifest.posters.length} poster(s), ${manifest.captions.length} caption file(s), ` +
+  `out/manifest-${variant}.json: ${manifest.videos.length} video(s), ${manifest.posters.length} poster(s), ${manifest.captions.length} caption file(s), ` +
     `${manifest.thumbnails.length} thumbnail(s), ${manifest.youtubeChapters.length} YouTube chapter list(s)`,
 );

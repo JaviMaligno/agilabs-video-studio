@@ -13,7 +13,7 @@ export type P3 = [number, number, number];
 export type Threads = { swirl: P3[][]; axial: P3[][] };
 
 /** Animation components that draw this vortex and share its clock (see timeline.ts). */
-export const VORTEX_FAMILY = ['VortexCore', 'SwarmToVortex'];
+export const VORTEX_FAMILY = ['VortexCore', 'SwarmToVortex', 'VortexPush'];
 
 /** Exaggerated stretching exponent, the article figure's value (on purpose; see the factcheck). */
 export const H_EXAG = 0.26;

@@ -51,5 +51,6 @@ export const chapterCardOpacity = (t: number): number => {
 /** Chapter number of each scene that shows a card (anim scenes with `chapter`), 1-based in order. */
 export const chapterNumbers = (scenes: Scene[]): (number | undefined)[] => {
   let n = 0;
-  return scenes.map((s) => (s.kind === 'anim' && s.chapter !== undefined ? ++n : undefined));
+  // A chapter without a card (noCard) takes no number, so the numbered chapters around it keep theirs.
+  return scenes.map((s) => (s.kind === 'anim' && s.chapter !== undefined && !s.noCard ? ++n : undefined));
 };

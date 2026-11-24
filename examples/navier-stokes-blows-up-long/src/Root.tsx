@@ -5,6 +5,7 @@ import { GALLERY, GALLERY_SECONDS, Gallery } from './Gallery.tsx';
 import { SETTINGS } from './settings.ts';
 import { FPS, sceneStarts } from './timing.ts';
 import { LANDSCAPE, VERTICAL } from './theme.ts';
+import { DEFAULT_VARIANT } from './variant.ts';
 
 // One composition per narration voice and format: Main-EN-vertical, Main-EN-landscape, and the
 // ES ones when SETTINGS.voices includes 'es'. Captions follow the voice unless overridden.
@@ -15,7 +16,7 @@ export const Root: React.FC = () => (
       const subs = SETTINGS.subtitles.includes(voice) ? voice : SETTINGS.subtitles[0] ?? voice;
       return (['vertical', 'landscape'] as const).map((format) => {
         const size = format === 'vertical' ? VERTICAL : LANDSCAPE;
-        const props: ArticleVideoProps = { voice, subs, vertical: format === 'vertical' };
+        const props: ArticleVideoProps = { voice, subs, vertical: format === 'vertical', variant: DEFAULT_VARIANT };
         return (
           <Composition
             key={`${voice}-${format}`}
@@ -26,6 +27,8 @@ export const Root: React.FC = () => (
             width={size.w}
             height={size.h}
             defaultProps={props}
+            // The cut comes from the input prop `variant` (--props), so its length does too.
+            calculateMetadata={({ props: q }) => ({ durationInFrames: Math.max(1, sceneStarts(scenesFor(q.voice, q.variant)).total) })}
           />
         );
       });

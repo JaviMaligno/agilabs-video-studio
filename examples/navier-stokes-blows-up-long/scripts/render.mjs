@@ -1,13 +1,17 @@
 // Renders the main cut and normalises its loudness: out/main-{en|es}-{vertical|landscape}.mp4
 // (+ the matching .srt). Two-pass loudnorm to -16 LUFS integrated, true peak -1.5 dBTP.
-// Usage: npm run render [-- --es] [-- --landscape] [-- --fresh]
+// Usage: npm run render [-- --es] [-- --landscape] [-- --fresh] [-- --with]
+// Two cuts (src/variant.ts): `without` by default, `--with` (or VARIANT=with) for chapter 7b.
+// The cut goes to Remotion as the input prop `variant` and into every output name:
+// out/main-en-landscape-without.mp4 / -with.mp4 (+ .srt).
+
 // Env: CONCURRENCY=n Chrome tabs rendering at once (default 1, see below);
 //      CHUNK_SECONDS=s chunk length for long videos (default 180: longer videos render in chunks).
 // Long videos keep each chunk in out/_parts/<name>/ under a key of what it shows (chunk-cache.mjs):
 // change one scene and only the chunks it touches render again. --fresh renders every chunk.
 // Every render ends with the flicker check (flicker.mjs) over the final file.
 import fs from 'node:fs';
-import { at, chunkRanges, concatParts, ffmpegReport, loudness, probe, LOUDNESS, remotion } from './lib.mjs';
+import { at, chunkRanges, concatParts, ffmpegReport, loudness, pickVariant, probe, LOUDNESS, remotion } from './lib.mjs';
 import { ensureMusicBed } from './music.mjs';
 import { chunkKeys, partPaths } from './chunk-cache.mjs';
 import { flickerReport } from './flicker.mjs';
@@ -19,6 +23,8 @@ const args = process.argv.slice(2);
 const voice = args.includes('--es') ? 'es' : 'en';
 const format = args.includes('--landscape') ? 'landscape' : 'vertical';
 const fresh = args.includes('--fresh');
+const variant = pickVariant(args);
+const vprops = `--props=${JSON.stringify({ variant })}`;
 const { SETTINGS } = await import('../src/settings.ts');
 const { VIDEOS } = await import('../src/timeline.ts');
 const { FPS, SCENE_TRANSITION, sceneStarts } = await import('../src/timing.ts');
@@ -30,7 +36,7 @@ const frames = Math.max(1, sceneStarts(VIDEOS[voice].main).total);
 if (SETTINGS.music) ensureMusicBed(frames / FPS, at('public', SETTINGS.music.src));
 
 const id = `Main-${voice.toUpperCase()}-${format}`;
-const name = `main-${voice}-${format}`;
+const name = `main-${voice}-${format}-${variant}`;
 const final = at('out', `${name}.mp4`);
 fs.mkdirSync(at('out'), { recursive: true });
 
@@ -47,7 +53,7 @@ const ranges = chunkRanges(frames, chunkFrames);
 let raw;
 if (ranges.length === 1) {
   raw = at('out', `_raw-${name}.mp4`);
-  remotion(['render', 'src/index.ts', id, raw, '--crf=18', `--concurrency=${concurrency}`]);
+  remotion(['render', 'src/index.ts', id, raw, '--crf=18', `--concurrency=${concurrency}`, vprops]);
 } else {
   raw = at('out', `_raw-${name}.mkv`);
   const partsDir = at('out', '_parts', name);
@@ -55,7 +61,7 @@ if (ranges.length === 1) {
   const { starts } = sceneStarts(VIDEOS[voice].main);
   const keys = chunkKeys({
     root: at(),
-    id,
+    id: `${id}-${variant}`,
     voice,
     scenes: VIDEOS[voice].main,
     starts,
@@ -76,7 +82,7 @@ if (ranges.length === 1) {
     }
     console.log(label);
     const tmp = file.replace(/\.mkv$/, '.partial.mkv');
-    remotion(['render', 'src/index.ts', id, tmp, '--codec=h264-mkv', `--frames=${a}-${b}`, '--crf=18', `--concurrency=${concurrency}`]);
+    remotion(['render', 'src/index.ts', id, tmp, '--codec=h264-mkv', `--frames=${a}-${b}`, '--crf=18', `--concurrency=${concurrency}`, vprops]);
     fs.renameSync(tmp, file);
     for (const f of stale) fs.rmSync(f, { force: true });
     return file;

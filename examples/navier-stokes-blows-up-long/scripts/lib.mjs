@@ -105,6 +105,17 @@ export const cartesiaHeaders = (key, json = true) => ({
  * Run the Remotion CLI through node itself: `npx` is `npx.cmd` on Windows, which execFileSync
  * cannot spawn without a shell, and a shell would mangle JSON arguments such as --props.
  */
+/**
+ * The cut to work on (src/variant.ts), for this video's two cuts: `--with` on the command line
+ * sets VARIANT=with before the timeline is imported (scripts import it dynamically after this);
+ * otherwise env VARIANT, default `without`. Outputs carry the cut in their name.
+ */
+export const pickVariant = (args = process.argv.slice(2)) => {
+  if (args.includes('--with')) process.env.VARIANT = 'with';
+  else if (args.includes('--without')) process.env.VARIANT = 'without';
+  return process.env.VARIANT === 'with' ? 'with' : 'without';
+};
+
 export const remotion = (args) =>
   execFileSync(process.execPath, [at('node_modules', '@remotion', 'cli', 'remotion-cli.js'), ...args], { stdio: 'inherit', cwd: at() });
 

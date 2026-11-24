@@ -7,7 +7,14 @@
 // Illustrative: sizes, spacing and the zoom are not to scale. No Remotion or React here.
 import { beatAt, clamp01, easeOutCubic, progress, sceneTime } from './steps.ts';
 
-export type ContinuumProps = Record<string, never>;
+/**
+ * No mode: the short's four-beat scene. The long cut (chapter 5, rows 41-49) is one nine-beat
+ * sequence, played whole (`all`) or split into scenes that continue each other: `zoom` (rows
+ * 41-44, 4 beats), `dissolve` (row 45, 1 beat), `edge` (rows 46-49, 4 beats).
+ */
+export type ContinuumMode = 'zoom' | 'dissolve' | 'edge' | 'all';
+export const CONTINUUM_MODES: ContinuumMode[] = ['zoom', 'dissolve', 'edge', 'all'];
+export type ContinuumProps = { mode?: ContinuumMode };
 
 /** Scale bar length (px) and the core's start / end width before the zoom. */
 export const BAR = 210;
@@ -46,7 +53,7 @@ export type ContinuumState = {
   time: number;
 };
 
-export function frameState(_props: ContinuumProps, t: number, beats: number[], dur: number): ContinuumState {
+export function frameState(_props: Pick<ContinuumProps, never>, t: number, beats: number[], dur: number): ContinuumState {
   const st = sceneTime(fin(t), dur);
   const b0 = beatAt(beats, 0);
   const d = Number.isFinite(dur) && dur > 0 ? dur : 12;
@@ -106,4 +113,92 @@ export function particleAt(i: number, tm: number, hw: number, hh: number, wd: nu
   const du = u * Math.sqrt(Math.max(0, 1 - (v * v) / 2));
   const dv = v * Math.sqrt(Math.max(0, 1 - (u * u) / 2));
   return { x: (u + (du - u) * disc) * hw, y: (v + (dv - v) * disc) * hh };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Long cut (chapter 5), nine steps on rows 41-49:
+//  0 the vortex, seen from the side       5 pull back: the ring, "the edge"
+//  1 the camera dives into its core       6 wing, cloud, artery outside the ring
+//  2 scale bar; the core slips under it   7 a simulation grid over the wing, cells >> the ring
+//  3 "faster than sound", "can't be squeezed ✗"   8 the ring glows: "the edge is inside the equations"
+//  4 zoom in: threads break into bouncing particles
+
+/** First row-step of each split scene and how many steps (beats) it plays. */
+export const LONG_SPLIT: Record<ContinuumMode, { from: number; count: number }> = {
+  zoom: { from: 0, count: 4 },
+  dissolve: { from: 4, count: 1 },
+  edge: { from: 5, count: 4 },
+  all: { from: 0, count: 9 },
+};
+export const LONG_STEPS = 9;
+/** Spacing for steps whose beat is missing, s. */
+const LONG_GAP = 2.6;
+
+export type ContinuumLongState = {
+  /** Side-view vortex before the dive (opacity) and the dive itself (0..1). */
+  vortex: { opacity: number };
+  dive: number;
+  /** Core width before the zoom, in units of the bar (from 2.7 bars to 1/3 of a bar). */
+  width: number;
+  zoom: number;
+  bar: { opacity: number; under: number };
+  strands: { opacity: number };
+  sound: { opacity: number; needle: number; tick: number };
+  squeeze: { opacity: number; cross: number };
+  particles: { opacity: number; bounce: number };
+  pull: number;
+  ring: { opacity: number; label: number; glow: number; shrink: number };
+  outer: { opacity: number };
+  icons: { opacity: number }[];
+  /** The wing moves to the centre and grows; the grid draws over it. */
+  grid: { opacity: number; move: number };
+  inside: { opacity: number };
+  time: number;
+};
+
+/** Scene second of every row-step: the scene's own beats on its steps, the others done or not yet. */
+export const longSteps = (mode: ContinuumMode, beats: number[]): number[] => {
+  const { from, count } = LONG_SPLIT[mode] ?? LONG_SPLIT.all;
+  const out: number[] = [];
+  let prev = 0;
+  for (let i = 0; i < LONG_STEPS; i++) {
+    if (i < from) out.push(-1e4);
+    else if (i >= from + count) out.push(Number.POSITIVE_INFINITY);
+    else {
+      const b = beats[i - from];
+      const v = b !== undefined && Number.isFinite(b) ? b : i === from ? 0 : prev + LONG_GAP;
+      prev = v;
+      out.push(v);
+    }
+  }
+  return out;
+};
+
+export function frameStateLong(props: ContinuumProps, t: number, beats: number[], dur: number): ContinuumLongState {
+  const st = sceneTime(fin(t), dur);
+  const b = longSteps(props.mode ?? 'all', beats);
+  const P = (i: number, off: number, len: number) => progress(st, b[i] + off, len);
+  const dive = inOut(P(1, 0.2, 1.4));
+  const narrow = inOut(P(2, 0.8, 2.6));
+  const zoomP = inOut(P(4, 0.1, 1.0));
+  const pull = inOut(P(5, 0.2, 1.1));
+  const move = inOut(P(7, 0.3, 1.0)) * (1 - inOut(P(8, 0, 0.9)));
+  return {
+    vortex: { opacity: 1 - dive },
+    dive,
+    width: 2.7 + (1 / 3 - 2.7) * narrow,
+    zoom: 1 + (ZOOM - 1) * zoomP,
+    bar: { opacity: clamp01(Math.min(P(2, 0, 0.5), 1 - zoomP * 1.4)), under: P(2, 3.0, 0.4) },
+    strands: { opacity: clamp01(Math.min(P(1, 0.6, 0.8), 1 - P(4, 0.3, 0.8))) },
+    sound: { opacity: clamp01(Math.min(P(3, 0, 0.4), 1 - zoomP)), needle: 0.35 + 0.55 * easeOutCubic(P(3, 0.3, 1.2)), tick: P(3, 0.2, 0.4) },
+    squeeze: { opacity: clamp01(Math.min(P(3, 1.6, 0.4), 1 - zoomP)), cross: easeOutCubic(P(3, 2.4, 0.4)) },
+    particles: { opacity: P(4, 0.2, 0.6), bounce: easeOutCubic(P(4, 0.8, 1.2)) },
+    pull,
+    ring: { opacity: P(5, 0.7, 0.5), label: P(5, 1.2, 0.4) * (1 - P(8, 0, 0.4)), glow: easeOutCubic(P(8, 0.2, 0.8)), shrink: move },
+    outer: { opacity: P(5, 0.4, 0.9) * (1 - 0.75 * move) },
+    icons: [0, 1, 2].map((i) => P(6, 0.3 + i * 0.5, 0.5) * (i === 0 ? 1 : 1 - 0.75 * move)).map((o) => ({ opacity: o })),
+    grid: { opacity: P(7, 0.9, 0.6) * (1 - P(8, 0, 0.6)), move },
+    inside: { opacity: P(8, 0.6, 0.5) },
+    time: Math.max(0, Math.min(fin(t), Number.isFinite(dur) && dur > 0 ? dur : 60)),
+  };
 }

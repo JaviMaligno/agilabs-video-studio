@@ -88,11 +88,17 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { SETTINGS } = await import('../src/settings.ts');
   let count = 0;
   for (const voice of SETTINGS.voices) {
-    const scenes = VIDEOS[voice]?.main ?? [];
     const subs = SETTINGS.subtitles.includes(voice) ? voice : SETTINGS.subtitles[0] ?? voice;
-    for (const issue of lintTimeline(scenes, SETTINGS.targetSeconds, { subs })) {
-      console.log(`[${voice}] ${issue}`);
-      count++;
+    // Two cuts (src/variant.ts): lint each one; a line shared by both is reported once.
+    const cuts = VIDEOS[voice];
+    const seen = new Set<string>();
+    for (const [cut, scenes] of [['without', cuts?.without ?? cuts?.main ?? []], ['with', cuts?.with ?? []]] as const) {
+      for (const issue of lintTimeline(scenes, SETTINGS.targetSeconds, { subs })) {
+        if (seen.has(issue)) continue;
+        seen.add(issue);
+        console.log(`[${voice}/${cut}] ${issue}`);
+        count++;
+      }
     }
   }
   console.log(count ? `${count} issue(s)` : 'lint: clean');

@@ -7,6 +7,16 @@ import { Counter } from './Counter.tsx';
 import { FlowDiagram } from './FlowDiagram.tsx';
 import { KeyQuote } from './KeyQuote.tsx';
 import { StatGrid } from './StatGrid.tsx';
+import { VortexCore } from './VortexCore.tsx';
+import { SwarmToVortex } from './SwarmToVortex.tsx';
+import { ContinuumBreak } from './ContinuumBreak.tsx';
+import { VortexPush } from './VortexPush.tsx';
+import { Board } from './Board.tsx';
+import { ChapterTease } from './ChapterTease.tsx';
+import { SwarmMap } from './SwarmMap.tsx';
+import { Ladder } from './Ladder.tsx';
+import { TwoAccounts } from './TwoAccounts.tsx';
+import { PrizeBoard } from './PrizeBoard.tsx';
 
 export type { AnimProps };
 
@@ -17,4 +27,14 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   FlowDiagram,
   KeyQuote,
   StatGrid,
+  VortexCore,
+  SwarmToVortex,
+  ContinuumBreak,
+  VortexPush,
+  Board,
+  ChapterTease,
+  SwarmMap,
+  Ladder,
+  TwoAccounts,
+  PrizeBoard,
 };

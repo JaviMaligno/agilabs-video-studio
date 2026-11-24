@@ -73,15 +73,25 @@ test('sceneStarts overlaps scenes by the transition', () => {
   assert.equal(total, sceneFrames(a) + sceneFrames(b) - SCENE_TRANSITION);
 });
 
-test('settings defaults and placeholder timeline', () => {
+test('settings and this video\'s two cuts (with / without chapter 7b)', () => {
   assert.deepEqual(SETTINGS.voices, ['en']);
   assert.deepEqual(SETTINGS.subtitles, ['en']);
-  assert.equal(SETTINGS.targetSeconds, 45);
   assert.deepEqual(SETTINGS.music, { src: 'music/bed.wav', volume: 0.2, duck: 0.3 });
-  assert.equal(SETTINGS.poster, null);
-  assert.deepEqual(TIMELINE.map((s) => s.kind), ['intro', 'anim', 'outro']);
-  assert.equal(TIMELINE[1].anim?.name, 'KeyQuote');
+  assert.equal(SETTINGS.avatar, null);
+  assert.equal(TIMELINE[0].kind, 'intro');
+  assert.equal(TIMELINE.at(-1)?.kind, 'outro');
   assert.equal(VIDEOS.en.main, TIMELINE);
+  // Default cut: without 7b. The `with` cut adds only the TwoAccounts scenes.
+  const without = VIDEOS.en.without!;
+  const withCut = VIDEOS.en.with!;
+  assert.equal(TIMELINE, without);
+  assert.ok(!without.some((s) => s.anim?.name === 'TwoAccounts'));
+  const extra = withCut.filter((s) => !without.some((w) => w.id === s.id));
+  assert.ok(extra.length > 0 && extra.every((s) => s.anim?.name === 'TwoAccounts'));
+  // 7b is a YouTube chapter without a numbered card: the chapter numbers on screen match.
+  const numbered = (cut: typeof without) => cut.filter((s) => s.chapter !== undefined && !s.noCard).map((s) => s.id);
+  assert.deepEqual(numbered(withCut), numbered(without));
+  assert.ok(extra[0].chapter !== undefined && extra[0].noCard);
 });
 
 test('a spoken form drives the TTS length estimate and is kept on the line', () => {

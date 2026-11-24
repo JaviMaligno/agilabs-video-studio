@@ -19,6 +19,12 @@ export type SwarmState = {
   threads: { opacity: number };
   /** Drift time for the random walk. */
   drift: number;
+  /**
+   * Long cut, row 17 (`cloud`): the internal-model robot dissolves into the dots. `robot` is its
+   * opacity and `emerge` how far the dots have flown out of it into the cloud (1 = cloud).
+   */
+  robot: { opacity: number };
+  emerge: number;
 };
 
 const fin = (x: number, d = 0) => (Number.isFinite(x) ? x : d);
@@ -38,17 +44,27 @@ export const settleWindow = (beats: number[], dur: number): [number, number] => 
   return [start, end];
 };
 
+/**
+ * Modes: `swarm` (the short: cloud, label, settle onto the vortex), `cloud` (long cut row 17: the
+ * robot dissolves into the cloud, label, no settle) and `settle` (row 24: the cloud settles onto
+ * the vortex, no label).
+ */
 export function frameState(props: VortexProps, t: number, beats: number[], dur: number): SwarmState {
   const st = sceneTime(fin(t), dur);
+  const mode = props.mode === 'cloud' || props.mode === 'settle' ? props.mode : 'swarm';
   const [a, b] = settleWindow(beats, dur);
-  const settle = progress(st, a, b - a);
+  const settle = mode === 'cloud' ? 0 : progress(st, a, b - a);
+  const emerge = mode === 'cloud' ? easeOutCubic(progress(st, 0.3, 2.2)) : 1;
   return {
     vortex: vortexState({ ...props, mode: 'swarm' }, t, beats, dur),
-    label: { opacity: progress(st, beatAt(beats, 0) + 0.5, 0.35) }, // after the 0.6 s hand-off, so it never ghosts over the fading title
-    links: { opacity: clamp01(Math.min(progress(st, 0, 0.3), 1 - settle * 1.6)) },
+    // after the 0.6 s hand-off, so it never ghosts over the fading title
+    label: { opacity: mode === 'settle' ? 0 : progress(st, beatAt(beats, 0) + (mode === 'cloud' ? 1.6 : 0.5), 0.35) },
+    links: { opacity: clamp01(Math.min(progress(st, mode === 'cloud' ? 1.2 : 0, 0.3), 1 - settle * 1.6)) },
     settle,
-    threads: { opacity: easeOutCubic(progress(st, a + (b - a) * 0.45, (b - a) * 0.55)) },
+    threads: { opacity: mode === 'cloud' ? 0 : easeOutCubic(progress(st, a + (b - a) * 0.45, (b - a) * 0.55)) },
     drift: Math.max(0, Math.min(fin(t), Number.isFinite(dur) ? dur : fin(t))),
+    robot: { opacity: mode === 'cloud' ? 1 - progress(st, 0.2, 1.6) : 0 },
+    emerge,
   };
 }
 

@@ -101,14 +101,16 @@ export const anim = (
   name: string,
   props: Record<string, unknown>,
   specs: Spec[],
-  opts: { chapter?: Label; min?: number } = {},
+  opts: { chapter?: Label; min?: number; card?: boolean } = {},
 ): Scene => {
-  const chaptered = opts.chapter !== undefined;
+  // `card: false`: a YouTube chapter with no card (and so no lead), for a scene that draws its own title.
+  const chaptered = opts.chapter !== undefined && opts.card !== false;
   const lead = chaptered ? CHAPTER_LEAD : 0;
   const min = chaptered ? Math.max(CHAPTER_CARD, (opts.min ?? 0) + lead) : (opts.min ?? 0);
   return scene(id, 'anim', specs.map((s) => ({ ...s, at: s.at + lead })), min, {
     anim: { name, props },
-    ...(chaptered ? { chapter: opts.chapter } : {}),
+    ...(opts.chapter !== undefined ? { chapter: opts.chapter } : {}),
+    ...(opts.chapter !== undefined && opts.card === false ? { noCard: true } : {}),
   });
 };
 

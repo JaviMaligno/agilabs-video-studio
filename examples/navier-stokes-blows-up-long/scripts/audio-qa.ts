@@ -53,8 +53,13 @@ for (const lang of langs) {
   const doneFile = path.join(dir, 'normalised.json');
   const done: Record<string, string> = fs.existsSync(doneFile) ? JSON.parse(fs.readFileSync(doneFile, 'utf8')) : {};
   report.push(`## Narration ${lang.toUpperCase()}`, '', '| Line | Seconds | Issues |', '|---|---|---|');
-  for (const scene of VIDEOS[lang]?.main ?? []) {
+  // Every line of every cut (both variants, src/variant.ts), each once.
+  const seenKeys = new Set<string>();
+  const cuts = VIDEOS[lang];
+  for (const scene of [...(cuts?.main ?? []), ...(cuts?.without ?? []), ...(cuts?.with ?? [])]) {
     for (const line of scene.lines) {
+      if (seenKeys.has(line.key)) continue;
+      seenKeys.add(line.key);
       const file = path.join(dir, `${line.key}.wav`);
       const issues: string[] = [];
       if (!fs.existsSync(file)) {

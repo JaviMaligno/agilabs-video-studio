@@ -18,14 +18,15 @@ import { Cameo, type CameoSpec } from './components/Cameo.tsx';
 import { Badge } from './components/Brand.tsx';
 import { dip, fade } from './components/Dip.tsx';
 import type { Lang, Scene } from './types.ts';
+import type { Variant } from './variant.ts';
 
-/** noSubs: no captions (poster frames and thumbnails). */
-export type ArticleVideoProps = { voice: Lang; subs: Lang; vertical: boolean; noSubs?: boolean };
+/** noSubs: no captions (poster frames and thumbnails). variant: which cut (src/variant.ts). */
+export type ArticleVideoProps = { voice: Lang; subs: Lang; vertical: boolean; noSubs?: boolean; variant?: Variant };
 
-export const scenesFor = (voice: Lang): Scene[] => {
+export const scenesFor = (voice: Lang, variant?: Variant): Scene[] => {
   const cuts = VIDEOS[voice];
   if (!cuts) throw new Error(`No timeline for voice "${voice}": add it to SETTINGS.voices.`);
-  return cuts.main;
+  return (variant ? cuts[variant] : undefined) ?? cuts.main;
 };
 
 /** An anim scene: the registered component, given scene time and the narration beats. */
@@ -134,7 +135,7 @@ const Music: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
 const sameWorld = (a: Scene, b: Scene | undefined): boolean => !!b && !!a.anim && !!b.anim && a.anim.name === b.anim.name;
 
 export const ArticleVideo: React.FC<ArticleVideoProps> = (p) => {
-  const scenes = scenesFor(p.voice);
+  const scenes = scenesFor(p.voice, p.variant);
   const chapters = chapterNumbers(scenes);
   return (
     <AbsoluteFill style={{ background: C.bg0 }}>

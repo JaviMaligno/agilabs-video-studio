@@ -107,14 +107,14 @@ export const VortexThreads: React.FC<Opts> = (o) => {
 };
 
 /** Concentric oscillating pulses converging on the core: the smooth push. */
-export const Pulses: React.FC<{ cam: Camera; opacity: number; phase: number; id: string }> = ({ cam, opacity, phase, id }) => {
+export const Pulses: React.FC<{ cam: Camera; opacity: number; phase: number; id: string; amp?: number }> = ({ cam, opacity, phase, id, amp = 0.05 }) => {
   if (opacity <= 0.003) return null;
   const rings = [0, 0.25, 0.5, 0.75].map((k) => {
     const f = (phase * 0.45 + k) % 1;
     const r = 1.42 - 0.95 * f;
     const pts = Array.from({ length: 97 }, (_, i) => {
       const a = (i / 96) * 2 * Math.PI;
-      const rr = r * (1 + 0.05 * Math.sin(8 * a + phase * 5));
+      const rr = r * (1 + amp * Math.sin(8 * a + phase * 5));
       return project([rr * Math.cos(a), rr * Math.sin(a), 0], { ...cam, angle: 0, tau: 1 });
     });
     const o = opacity * Math.sin(Math.PI * f) * 0.6;

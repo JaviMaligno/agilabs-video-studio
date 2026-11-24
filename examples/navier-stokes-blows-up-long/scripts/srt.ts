@@ -35,11 +35,14 @@ export function writeSrt(file: string, scenes: Scene[], subs: Lang): void {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  // Two cuts (src/variant.ts): --with / VARIANT=with picks the cut; it goes into the file name.
+  if (process.argv.includes('--with')) process.env.VARIANT = 'with';
+  const variant = process.env.VARIANT === 'with' ? 'with' : 'without';
   const { VIDEOS } = await import('../src/timeline.ts');
   const { SETTINGS } = await import('../src/settings.ts');
   for (const voice of SETTINGS.voices) {
     const subs = SETTINGS.subtitles.includes(voice) ? voice : SETTINGS.subtitles[0] ?? voice;
-    const file = `out/main-${voice}-vertical.srt`;
+    const file = `out/main-${voice}-vertical-${variant}.srt`;
     writeSrt(file, VIDEOS[voice].main, subs);
     console.log(file);
   }
