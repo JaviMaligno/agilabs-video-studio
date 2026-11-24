@@ -24,7 +24,9 @@ import {
   frameState,
   type LadderProps,
   type LadderState,
-  ASIDE,
+  ASIDE_TITLE,
+  ASIDE_WHAT,
+  ASIDE_WHEN,
 } from './Ladder.state.ts';
 
 export { frameState };
@@ -390,15 +392,44 @@ const Rungs: React.FC<{ s: LadderState }> = ({ s }) => {
           </g>
         );
       })}
-      {/* The aside on rung 3 (row 61b): it sits in rung 4's empty slot until OpenAI's rung arrives. */}
-      {s.aside > 0 && (
-        <g opacity={s.aside}>
-          <rect x={LAD.x + 60} y={rungY(3) + 8} width={LAD.w - 120} height={LAD.h - 16} rx={LAD.h / 2} fill={alpha(C.card, 0.96)} stroke={alpha(TEAM.ab, 0.9)} strokeWidth={3} />
-          <text x={LAD.x + LAD.w / 2} y={rungY(3) + LAD.h / 2 + 14} textAnchor="middle" fontSize={38} fontWeight={800} fill={TEAM.ab}>
-            {ASIDE}
-          </text>
-        </g>
-      )}
+      {/* The aside on rung 3 (row 61b), drawn so it reads without the words: the rest of the
+          ladder dims, Alpöge's name on rung 3 lights up, and a line ties it to a card with the
+          Riemann video's own picture (the walker at the paper mountain, the robot with the
+          lantern). OpenAI's rung arrives after it, at the end of the line. */}
+      {s.aside > 0 && (() => {
+        const r3 = rungY(2);
+        const nameX = LAD.x + LAD.w - 36 - 412; // "Alpöge" starts here in "Alpöge & Buckmaster"
+        const card = { x: 470, y: 112, w: 980, h: 290 };
+        const img = { w: 390, h: 260 };
+        return (
+          <g opacity={s.aside}>
+            {/* Whole-frame dim with a hole around rung 3, so only Alpöge's rung stays lit. */}
+            <path
+              d={`M0 0 H1920 V1080 H0 Z M${LAD.x - 10} ${r3 - 10} V${r3 + LAD.h + 10} H${LAD.x + LAD.w + 10} V${r3 - 10} Z`}
+              fillRule="evenodd"
+              fill={C.bg0}
+              opacity={0.62}
+            />
+            <rect x={LAD.x - 8} y={r3 - 8} width={LAD.w + 16} height={LAD.h + 16} rx={16} fill="none" stroke={TEAM.ab} strokeWidth={4} />
+            <line x1={nameX} y1={r3 + 82} x2={nameX + 128} y2={r3 + 82} stroke={TEAM.ab} strokeWidth={5} strokeLinecap="round" />
+            <path d={`M${nameX + 64} ${r3 - 10} L${nameX + 64} ${card.y + card.h}`} stroke={TEAM.ab} strokeWidth={4} strokeDasharray="10 8" fill="none" />
+            <rect x={card.x} y={card.y} width={card.w} height={card.h} rx={22} fill={alpha(C.card, 0.97)} stroke={alpha(TEAM.ab, 0.9)} strokeWidth={3} />
+            <clipPath id="ladder-riemann-art">
+              <rect x={card.x + 15} y={card.y + 15} width={img.w} height={img.h} rx={14} />
+            </clipPath>
+            <image href={staticFile('cast/riemann-art.jpg')} x={card.x + 15} y={card.y + 15} width={img.w} height={img.h} preserveAspectRatio="xMidYMid slice" clipPath="url(#ladder-riemann-art)" />
+            <text x={card.x + img.w + 50} y={card.y + 92} fontSize={50} fontWeight={800} fill={TEAM.ab}>
+              {ASIDE_TITLE}
+            </text>
+            <text x={card.x + img.w + 50} y={card.y + 162} fontSize={38} fontWeight={700} fill={C.text}>
+              {ASIDE_WHAT}
+            </text>
+            <text x={card.x + img.w + 50} y={card.y + 218} fontSize={32} fontWeight={600} fill={CHALK_SOFT}>
+              {ASIDE_WHEN}
+            </text>
+          </g>
+        );
+      })()}
       {/* Bracket tying rungs 1-2 to the Madrid pair, so "with Zheng" reads as theirs too. */}
       {s.rung[1] > 0 && (
         <g opacity={s.rung[1]}>

@@ -27,6 +27,10 @@ export type LadderMode = 'madrid' | 'cascade' | 'rungs' | 'quotes' | 'slop' | 'r
 /** aside: line 4 of `rungs` is an aside about rung 3 (the same Alpöge, Riemann); rung 4 waits for the scene's end. */
 export type LadderProps = { mode: LadderMode; marks?: Record<string, number>; aside?: boolean };
 export const ASIDE = 'the same Alpöge · Riemann hypothesis proof · Nov 2026';
+/** The aside card's three lines (row 61b). */
+export const ASIDE_TITLE = 'the same Alpöge';
+export const ASIDE_WHAT = 'Riemann hypothesis proof';
+export const ASIDE_WHEN = 'Nov 2026 · computer-checked';
 
 /** Names set in code under the two generic figures. */
 export const NAMES = ['Diego Córdoba', 'Luis Martínez-Zoroa'] as const;
