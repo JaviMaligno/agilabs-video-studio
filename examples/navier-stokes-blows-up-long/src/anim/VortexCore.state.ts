@@ -32,6 +32,7 @@ export const VORTEX_MODES = [
   'push',
   'unforced',
   'closer',
+  'endtail',
 ] as const;
 export type VortexMode = (typeof VORTEX_MODES)[number];
 
@@ -69,6 +70,7 @@ export const CUES: Record<string, Record<string, number>> = {
   push: { pulses: 0, smooth: 1, ripple: 2 }, // rows 50, 52, 53
   unforced: { off: 0 }, // row 55
   closer: { skater: 0, still: 1 }, // rows 85, 86
+  endtail: {}, // YouTube end-screen tail, no narration
 };
 
 /**
@@ -194,6 +196,12 @@ export const MODE_KEYS: Record<string, KeySpec[]> = {
     { at: 0, v: { ...DRAIN_VIEW, spin: 0.35, dx: -170 } },
     { cue: 'still', off: 4.6, v: { spin: 0.35 } },
     { cue: 'still', off: 5.4, v: { spin: 0 } },
+    { end: true, v: {} },
+  ],
+  // YouTube end screen (no narration): the calm drain slides left, out of the next-video box.
+  endtail: [
+    { at: 0, v: {} },
+    { at: 1.6, v: { dx: -430 } },
     { end: true, v: {} },
   ],
 };
@@ -343,6 +351,8 @@ export type VortexState = {
   skater: { opacity: number; span: number; inset: number; phase: number };
   /** One marked drop spiralling in (row 27): [radius 0..1, angle] samples, head first. */
   parcel: { opacity: number; pts: [number, number][] };
+  /** YouTube end-screen tail: avatar pointing at the free upper right, site and credits in a low band. */
+  endtail: { opacity: number };
   fork: { opacity: number };
   flat: { opacity: number; tug: number; cross: number; label: number };
   ghosts: { label: string; tau: number; opacity: number }[];
@@ -387,6 +397,7 @@ export function frameState(props: VortexProps, t: number, beats: number[], dur: 
     ideas: { opacity: 0, fill: [0, 0, 0] },
     skater: { opacity: 0, span: spanOfTau(p.tau), inset: 0, phase: 0 },
     parcel: { opacity: 0, pts: [] },
+    endtail: { opacity: 0 },
     fork: { opacity: 0 },
     flat: { opacity: 0, tug: 0, cross: 0, label: 0 },
     ghosts: HALVINGS.map((g) => ({ ...g, opacity: 0 })),
@@ -552,6 +563,14 @@ export function frameState(props: VortexProps, t: number, beats: number[], dur: 
     s.dashed = easeOutCubic(progress(st, off + 1.4, 0.8));
     s.question = { opacity: progress(st, off + 2.0, 0.4), pulse: 0.5 + 0.5 * Math.sin(tm * 3.2) };
     s.labels = [{ id: 'alone', opacity: progress(st, off + 2.4, 0.4) }];
+  }
+  if (mode === 'endtail') {
+    // The closer's skater leaves (her area is YouTube's next-video box), the drain dims and
+    // slides left, then the avatar and the low band come in. The upper right (x 1000-1720,
+    // y 120-525) and a circle at (1360, 690) stay free for the end-screen elements.
+    s.skater = { opacity: 1 - progress(st, 0, 0.8), span: 0.15, inset: 1, phase: 0 };
+    s.dim = 0.5 * progress(st, 0.2, 1.2);
+    s.endtail = { opacity: progress(st, 0.9, 0.8) };
   }
   if (mode === 'closer') {
     // The skater comes back, pulls the arms in again and spins up; on "explain" the spin settles.

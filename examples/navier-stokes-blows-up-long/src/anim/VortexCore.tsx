@@ -7,6 +7,7 @@ import { ERROR_RINGS, HALVINGS, IDEAS, READOUTS, frameState, skaterArms, type La
 import { heightScale, project, radiusScale, type Camera } from './vortex.ts';
 import { Pulses, VortexThreads } from './vortexDraw.tsx';
 import { Formula } from './labels.tsx';
+import { SETTINGS } from '../settings.ts';
 import { clamp01 } from './steps.ts';
 
 export { frameState };
@@ -125,6 +126,7 @@ export const VortexCore: React.FC<AnimProps & VortexProps> = ({ t, beats, dur, v
         <Gauge s={s} L={L} />
         <WidthLaw s={s} cam={cam} L={L} />
         <Stamp s={s} w={w} h={h} />
+        <EndTail s={s} w={w} h={h} />
       </svg>
       {s.question.opacity > 0 && (
         <div
@@ -790,6 +792,38 @@ const Parcel: React.FC<{ s: VortexState; cam: Camera }> = ({ s, cam }) => {
         <line key={i} x1={xy[i].x} y1={xy[i].y} x2={p.x} y2={p.y} stroke="#fbbf24" strokeOpacity={0.9 * (1 - i / xy.length)} strokeWidth={10 * (1 - i / xy.length) + 2} strokeLinecap="round" />
       ))}
       <circle cx={xy[0].x} cy={xy[0].y} r={14} fill="#fde68a" stroke="#f59e0b" strokeWidth={4} />
+    </g>
+  );
+};
+
+/**
+ * YouTube end-screen tail (layout B). Drawn in frame pixels (1920x1080): this SVG sits in the
+ * landscape stage, which starts at (160, 140), so frame coordinates are shifted by that offset.
+ * Free for YouTube: the next-video box (x 1000-1720, y 120-525) and the subscribe circle
+ * (centre 1360, 690, r 85).
+ */
+const FRAME_OFF = { x: -160, y: -140 };
+const END_BAND_Y = 845;
+const EndTail: React.FC<{ s: VortexState; w: number; h: number }> = ({ s, w, h }) => {
+  const o = s.endtail.opacity;
+  if (o <= 0 || h > w) return null;
+  const credit = typeof SETTINGS.credit === 'string' ? SETTINGS.credit : SETTINGS.credit?.en ?? '';
+  const parts = credit.split(' · ');
+  const half = Math.ceil(parts.length / 2);
+  const rows = [parts.slice(0, half).join(' · '), parts.slice(half).join(' · ')].filter(Boolean);
+  const AV = 560;
+  return (
+    <g opacity={o} transform={`translate(${FRAME_OFF.x} ${FRAME_OFF.y})`}>
+      <image href={staticFile('cast/avatar-pointing.png')} x={300} y={END_BAND_Y - AV + 22 + (1 - o) * 30} width={AV} height={AV} />
+      <rect x={0} y={END_BAND_Y} width={1920} height={1080 - END_BAND_Y} fill={C.bg0} opacity={0.96} />
+      <text x={120} y={END_BAND_Y + 78} fontSize={56} fontWeight={800} fill={C.accentText}>
+        javieraguilar.ai
+      </text>
+      {rows.map((r, i) => (
+        <text key={i} x={120} y={END_BAND_Y + 132 + i * 40} fontSize={28} fontWeight={500} fill={C.muted}>
+          {r}
+        </text>
+      ))}
     </g>
   );
 };

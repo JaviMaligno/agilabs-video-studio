@@ -79,7 +79,9 @@ test('settings and this video\'s two cuts (with / without chapter 7b)', () => {
   assert.deepEqual(SETTINGS.music, { src: 'music/bed.wav', volume: 0.2, duck: 0.3 });
   assert.equal(SETTINGS.avatar, null);
   assert.equal(TIMELINE[0].kind, 'intro');
-  assert.equal(TIMELINE.at(-1)?.kind, 'outro');
+  // Long cut: no centred outro card; a narration-free end-screen tail closes it (YouTube end screen).
+  assert.equal(TIMELINE.at(-1)?.id, 'endscreen');
+  assert.equal(TIMELINE.at(-1)?.lines.length, 0);
   assert.equal(VIDEOS.en.main, TIMELINE);
   // Default cut: without 7b. The `with` cut adds only the TwoAccounts scenes.
   const without = VIDEOS.en.without!;

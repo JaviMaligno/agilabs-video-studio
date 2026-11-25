@@ -294,7 +294,9 @@ const scenesOf = (variant: Variant): Scene[] => [
     s(0.2, 'It took ninety years and a machine to write it down, and about a minute to explain.'),
   ], { min: 4 }),
   // Silent card: badge, address, title and the credit line (SETTINGS.credit); room for the end screen.
-  outro('outro', [], 6),
+  // YouTube end screen: 18 s without narration after the last line (plugin rule, PR #32), in
+  // place of the centred credits card the end-screen boxes would cover.
+  anim('endscreen', 'VortexCore', { mode: 'endtail' }, [], { min: 18 }),
 ];
 
 const build = (): Cuts => {
