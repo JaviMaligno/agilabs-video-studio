@@ -13,6 +13,7 @@ import { ExpanderCut } from './ExpanderCut.tsx';
 import { Subtraction } from './Subtraction.tsx';
 import { CrossingRewrite } from './CrossingRewrite.tsx';
 import { Interpolate } from './Interpolate.tsx';
+import { Translate } from './Translate.tsx';
 
 export type { AnimProps };
 
@@ -29,4 +30,5 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   Subtraction,
   CrossingRewrite,
   Interpolate,
+  Translate,
 };

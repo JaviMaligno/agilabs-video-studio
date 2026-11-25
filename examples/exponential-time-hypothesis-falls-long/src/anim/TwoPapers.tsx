@@ -86,18 +86,19 @@ export const TwoPapers: React.FC<AnimProps & TwoPapersProps> = (p) => {
         −
       </div>
       <div style={{ position: 'absolute', left: 690, width: 220, top: 430, textAlign: 'center', fontSize: 40, fontWeight: 800, color: C.text, opacity: s.tag }}>1818</div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 580, display: 'flex', justifyContent: 'center', gap: 22 }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 580, display: 'flex', justifyContent: 'center', gap: 16 }}>
         {CHIPS.map((c, i) => (
           <div
             key={i}
             style={{
               opacity: s.chips[i],
               transform: `translateY(${(1 - s.chips[i]) * 20}px)`,
-              padding: '14px 30px',
+              padding: '12px 24px',
+              whiteSpace: 'nowrap',
               borderRadius: 40,
               border: `3px solid ${i === CHIPS.length - 1 ? C.accent2 : alpha(C.accentText, 0.7)}`,
               background: alpha(C.bg0, 0.8),
-              fontSize: 38,
+              fontSize: 34,
               fontWeight: 700,
               color: i === CHIPS.length - 1 ? C.accent2 : C.text,
             }}

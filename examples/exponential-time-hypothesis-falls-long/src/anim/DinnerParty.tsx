@@ -6,6 +6,7 @@ import type { AnimProps } from './types.ts';
 import { CONDITIONS, FRIENDS, LIST, frameState, type DinnerPartyProps } from './DinnerParty.state.ts';
 import { LandStage } from './land.tsx';
 import { gradientText } from './Stage.tsx';
+import { fontFamily } from '../theme.ts';
 
 export { frameState };
 export type { DinnerPartyProps };
@@ -91,7 +92,7 @@ export const DinnerParty: React.FC<AnimProps & DinnerPartyProps> = (p) => {
             <div style={{ fontSize: 76, fontWeight: 900, ...gradientText }}>{es ? 'empieza a contar' : 'start counting'}</div>
           </div>
         </div>
-        <div style={{ position: 'absolute', left: 840, top: 20, width: 760, display: 'flex', flexDirection: 'column', gap: 40 }}>
+        <div style={{ position: 'absolute', left: 840, top: 20, width: 760, display: 'flex', flexDirection: 'column', gap: 40, opacity: 1 - s.end }}>
           {CONDITIONS.map((c, i) => {
             const k = s.cards[i];
             return (
@@ -123,8 +124,8 @@ export const DinnerParty: React.FC<AnimProps & DinnerPartyProps> = (p) => {
       </LandStage>
       {s.end > 0 && !p.vertical ? (
         // YouTube end screen: the upper right (next-video box) and the circle under it stay free.
-        <div style={{ position: 'absolute', inset: 0, opacity: s.end }}>
-          <Img src={staticFile('avatar/avatar-pointing.png')} style={{ position: 'absolute', left: 300, top: 860 - 540 + 22 + (1 - s.end) * 30, width: 540, height: 540, objectFit: 'contain' }} />
+        <div style={{ position: 'absolute', inset: 0, opacity: s.end, fontFamily }}>
+          <Img src={staticFile('avatar/avatar-pointing.png')} style={{ position: 'absolute', left: 760, top: 860 - 540 + 22 + (1 - s.end) * 30, width: 540, height: 540, objectFit: 'contain' }} />
           <div style={{ position: 'absolute', left: 0, top: 860, width: 1920, height: 220, background: alpha(C.bg0, 0.96) }} />
           <div style={{ position: 'absolute', left: 120, top: 890, fontSize: 56, fontWeight: 800, color: C.accentText }}>javieraguilar.ai</div>
           <div style={{ position: 'absolute', left: 120, top: 970, width: 1700, fontSize: 28, fontWeight: 500, color: C.muted, lineHeight: 1.4 }}>{credit}</div>

@@ -73,10 +73,10 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
     );
   }
   const r = s.rect;
-  const h = 110;
-  const P1 = corners(260, 300, h);
-  const P2 = corners(800, 300, h);
-  const P3 = corners(1340, 300, h);
+  const h = 140;
+  const P1 = corners(260, 330, h);
+  const P2 = corners(800, 330, h);
+  const P3 = corners(1340, 330, h);
   const panel2 = r.split;
   return (
     <LandStage vertical={p.vertical} opacity={r.appear}>
@@ -84,11 +84,11 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
         {/* Panel 1: the crossing, two diagonal checks x = v and y = u. */}
         <line x1={P1[0].x} y1={P1[0].y} x2={P1[3].x} y2={P1[3].y} stroke={r.cut > 0.5 ? AMBER : C.text} strokeWidth={7} />
         <line x1={P1[1].x} y1={P1[1].y} x2={P1[2].x} y2={P1[2].y} stroke={r.cut > 0.5 ? AMBER : C.text} strokeWidth={7} />
-        <line x1={100} y1={300} x2={420} y2={300} stroke={C.text} strokeWidth={4} strokeDasharray="18 12" opacity={r.cut} />
+        <line x1={70} y1={330} x2={450} y2={330} stroke={C.text} strokeWidth={4} strokeDasharray="18 12" opacity={r.cut} />
         <Nodes P={P1} />
         <g opacity={panel2}>
-          <text x={530} y={318} textAnchor="middle" fontSize={64} fill={C.muted}>=</text>
-          <text x={1070} y={318} textAnchor="middle" fontSize={72} fontWeight={900} fill={r.plus > 0.5 ? C.accent2 : C.muted}>+</text>
+          <text x={530} y={350} textAnchor="middle" fontSize={64} fill={C.muted}>=</text>
+          <text x={1070} y={352} textAnchor="middle" fontSize={72} fontWeight={900} fill={r.plus > 0.5 ? C.accent2 : C.muted}>+</text>
           {/* Panel 2: row choice, links along the rows. */}
           <line x1={P2[0].x} y1={P2[0].y} x2={P2[1].x} y2={P2[1].y} stroke={TEAL} strokeWidth={4 + 5 * r.row} />
           <line x1={P2[2].x} y1={P2[2].y} x2={P2[3].x} y2={P2[3].y} stroke={TEAL} strokeWidth={4 + 5 * r.row} />
@@ -99,16 +99,16 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
           <Nodes P={P3} />
         </g>
       </svg>
-      <div style={{ position: 'absolute', left: 60, width: 400, top: 40, textAlign: 'center', fontSize: 40, fontWeight: 700, color: C.text }}>{es ? '2 × el cruce' : '2 × crossing'}</div>
-      <div style={{ position: 'absolute', left: 600, width: 400, top: 40, textAlign: 'center', fontSize: 40, fontWeight: 700, color: TEAL, opacity: panel2 }}>{es ? 'elección por filas' : 'row choice'}</div>
-      <div style={{ position: 'absolute', left: 1140, width: 400, top: 40, textAlign: 'center', fontSize: 40, fontWeight: 700, color: AMBER, opacity: panel2 }}>{es ? 'elección por columnas' : 'column choice'}</div>
-      <div style={{ position: 'absolute', left: 60, width: 400, top: 470, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.bits }}>6 bits</div>
-      <div style={{ position: 'absolute', left: 600, width: 400, top: 470, textAlign: 'center', fontSize: 54, fontWeight: 800, color: TEAL, opacity: r.row }}>3 bits</div>
-      <div style={{ position: 'absolute', left: 1100, width: 480, top: 470, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.col, lineHeight: 1.1 }}>
+      <div style={{ position: 'absolute', left: 60, width: 400, top: 70, textAlign: 'center', fontSize: 40, fontWeight: 700, color: C.text }}>{es ? '2 × el cruce' : '2 × crossing'}</div>
+      <div style={{ position: 'absolute', left: 600, width: 400, top: 70, textAlign: 'center', fontSize: 40, fontWeight: 700, color: TEAL, opacity: panel2 }}>{es ? 'elección por filas' : 'row choice'}</div>
+      <div style={{ position: 'absolute', left: 1140, width: 400, top: 70, textAlign: 'center', fontSize: 40, fontWeight: 700, color: AMBER, opacity: panel2 }}>{es ? 'elección por columnas' : 'column choice'}</div>
+      <div style={{ position: 'absolute', left: 60, width: 400, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.bits }}>6 bits</div>
+      <div style={{ position: 'absolute', left: 600, width: 400, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: TEAL, opacity: r.row }}>3 bits</div>
+      <div style={{ position: 'absolute', left: 1100, width: 480, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.col, lineHeight: 1.1 }}>
         3 bits
         <div style={{ fontSize: 32, fontWeight: 600, color: C.muted }}>{es ? 'cortando por columnas' : 'cut by columns'}</div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 610, textAlign: 'center', fontSize: 44, fontWeight: 800, opacity: r.note, ...gradientText }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 630, textAlign: 'center', fontSize: 44, fontWeight: 800, opacity: r.note, ...gradientText }}>
         {es ? 'pueden ser negativas · solo la suma es una cuenta' : 'they can be negative · only the sum is a count'}
       </div>
     </LandStage>

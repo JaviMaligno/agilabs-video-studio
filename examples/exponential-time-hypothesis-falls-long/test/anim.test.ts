@@ -11,6 +11,7 @@ import * as expander from '../src/anim/ExpanderCut.state.ts';
 import * as sub from '../src/anim/Subtraction.state.ts';
 import * as crossing from '../src/anim/CrossingRewrite.state.ts';
 import * as interp from '../src/anim/Interpolate.state.ts';
+import * as translate from '../src/anim/Translate.state.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
 const PROGRESS = new Set(['progress', 'appear', 'grow', 'fill', 'draw', 'pop', 'opacity', 'emphasis']);
@@ -76,6 +77,7 @@ const CASES: Case[] = [
   { name: 'Subtraction expand', state: (t, b, d) => sub.frameState({ mode: 'expand' }, t, b, d) },
   { name: 'CrossingRewrite grid', state: (t, b, d) => crossing.frameState({ mode: 'grid' }, t, b, d) },
   { name: 'CrossingRewrite rect', state: (t, b, d) => crossing.frameState({ mode: 'rect' }, t, b, d) },
+  { name: 'Translate', state: (t, b, d) => translate.frameState({}, t, b, d) },
   { name: 'Interpolate curve', state: (t, b, d) => interp.frameState({ mode: 'curve' }, t, b, d) },
   { name: 'Interpolate swaps', state: (t, b, d) => interp.frameState({ mode: 'swaps' }, t, b, d) },
 ];

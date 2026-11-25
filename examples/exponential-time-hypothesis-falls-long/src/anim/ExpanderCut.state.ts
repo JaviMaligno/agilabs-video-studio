@@ -48,8 +48,8 @@ export const RING_EDGES: [number, number][] = dedupe(
 /** Inside each group: neighbours 1 and 2 steps round; plus two links between the groups. */
 export const CLUSTER_EDGES: [number, number][] = dedupe([
   ...[0, 7].flatMap((o) => Array.from({ length: 7 }, (_, k) => [[o + k, o + ((k + 1) % 7)], [o + k, o + ((k + 2) % 7)]] as [number, number][]).flat()),
-  [0, 10],
-  [3, 7],
+  [0, 7],
+  [1, 13],
 ]);
 
 /** The dinner's three conditions and the friends they share (build mode). */

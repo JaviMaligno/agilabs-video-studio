@@ -58,7 +58,7 @@ const scenes = (): Scene[] => [
     name: 'DinnerParty',
     props: { mode: 'cold' },
   }),
-  anim('hook', 'DinnerParty', { mode: 'stamp' }, [
+  anim('bethook', 'DinnerParty', { mode: 'stamp' }, [
     s(0.2, 'That little puzzle is the reference hard problem of computer science. For twenty-seven years, a famous bet said that however clever you got, its cost would always explode exponentially.'),
   ], {}),
   anim('papers', 'TwoPapers', { mode: 'papers', cameos: [{ pose: 'laptop', at: [2, 'read'], dur: 2.6 }] }, [
@@ -78,22 +78,7 @@ const scenes = (): Scene[] => [
   anim('sat', 'DinnerParty', { mode: 'stamp' }, [
     s(0.2, "Is there a guest list that meets every condition at once? That's 3-SAT: can all the conditions be satisfied together?"),
   ], { min: 7 }),
-  anim('cook', 'FlowDiagram', {
-    layout: 'horizontal',
-    nodes: [
-      { id: 'tt', label: 'Timetables' },
-      { id: 'dr', label: 'Delivery routes' },
-      { id: 'chip', label: 'Chip bugs' },
-      { id: 'sudoku', label: 'Sudoku' },
-      { id: 'sat', label: '3-SAT' },
-    ],
-    edges: [
-      { from: 'tt', to: 'dr' },
-      { from: 'dr', to: 'chip' },
-      { from: 'chip', to: 'sudoku' },
-      { from: 'sudoku', to: 'sat', label: 'translate' },
-    ],
-  }, [
+  anim('cook', 'Translate', {}, [
     s(0.2, 'It looks like a parlour puzzle, and it is the puzzle. In 1971 Stephen Cook showed that a huge family of problems can be translated into it: timetables, delivery routes, checking a chip for bugs, Sudoku.'),
     s(0, "Solve 3-SAT fast, and you'd solve all of them fast."),
   ]),
@@ -104,8 +89,7 @@ const scenes = (): Scene[] => [
     stats: [
       { value: '1,024', label: 'lists with 10 friends' },
       { value: '≈ 1 billion', label: 'with 30 friends' },
-      { value: '≈ 40 million years', label: 'with 100: a million computers' },
-      { value: '?', label: 'better than trying them all' },
+      { value: '≈ 40M years', label: 'with 100: a million computers, a billion lists a second each' },
     ],
     cameos: [{ pose: 'thinking', at: [0, 'another'], dur: 2.4 }],
   }, [
@@ -216,7 +200,7 @@ const scenes = (): Scene[] => [
   ]),
   anim('degen', 'StatGrid', {
     stats: [
-      { value: '1818', label: 'Degen: two sums of 8 squares, multiplied, give a sum of 8 squares' },
+      { value: '1818', label: 'Degen: the eight-square identity' },
       { value: '1843', label: 'Graves: the octonions' },
       { value: '1898', label: 'Hurwitz: only 1, 2, 4 and 8 squares' },
     ],
