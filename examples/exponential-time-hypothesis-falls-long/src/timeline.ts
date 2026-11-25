@@ -101,10 +101,12 @@ const scenes = (): Scene[] => [
   ]),
 
   // ── 2 · The bet
-  anim('prune', 'KeyQuote', { text: 'Each extra friend multiplies the work by a fixed factor: the base.', emphasis: ['the base'] }, [
+  anim('prune', 'DinnerParty', { mode: 'cold' }, [
     s(0.2, "The best algorithms don't try everything. They prune, guess cleverly, and backtrack."),
-    s(0, 'But each extra friend still multiplies the work by a fixed factor, the base.'),
   ], { chapter: 'The bet' }),
+  anim('factor', 'KeyQuote', { text: 'Each extra friend multiplies the work by a fixed factor: the base.', emphasis: ['the base'] }, [
+    s(0.2, 'But each extra friend still multiplies the work by a fixed factor, the base.'),
+  ]),
   anim('bases', 'BarCompare', {
     bars: [
       { label: 'Try every list', value: 2, display: '2ⁿ' },
@@ -179,7 +181,7 @@ const scenes = (): Scene[] => [
     s(0.2, 'Do that for every condition and multiply out, and the count becomes a long sum of pieces with plus and minus signs. No single piece counts anything. Only the total does.'),
     s(0, 'But each piece splits easily. The whole work is choosing the pieces so that the ones tying far corners of the drawing together cancel out.'),
   ], { min: 4 }),
-  anim('doors', 'TwoPapers', { mode: 'doors' }, [s(0.2, "That's the move both labs share. Then each one made it in its own way.")], { min: 6 }),
+  anim('doors', 'TwoPapers', { mode: 'doors' }, [s(0.2, "That's the move both labs share. Then each one made it in its own way.")], { min: 7 }),
 
   // ── 5 · An identity from 1818 (Claude's route)
   anim('grid', 'CrossingRewrite', { mode: 'grid' }, [

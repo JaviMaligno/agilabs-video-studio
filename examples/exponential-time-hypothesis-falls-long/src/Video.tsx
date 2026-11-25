@@ -136,7 +136,11 @@ const Music: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
 };
 
 /** Consecutive scenes drawn by the same animation continue one picture: no dip between them. */
-const sameWorld = (a: Scene, b: Scene | undefined): boolean => !!b && !!a.anim && !!b.anim && a.anim.name === b.anim.name;
+// Crossfade only where the picture carries on (the dinner, the clause drawing); text-only components
+// (StatGrid, Counter, KeyQuote, …) dip, or their texts would cross mid-transition.
+const CONTINUOUS = new Set(['DinnerParty', 'ExpanderCut']);
+const sameWorld = (a: Scene, b: Scene | undefined): boolean =>
+  !!b && !!a.anim && !!b.anim && a.anim.name === b.anim.name && CONTINUOUS.has(a.anim.name);
 
 export const ArticleVideo: React.FC<ArticleVideoProps> = (p) => {
   const scenes = scenesFor(p.voice);

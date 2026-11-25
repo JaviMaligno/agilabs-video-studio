@@ -45,7 +45,8 @@ export function frameState(props: InterpolateProps, t: number, beats: number[], 
     draw: clamp01(progress(st, b[0], 1.4)),
     h0: pop(st, b[1] + 1.2, 0.5),
     easy: Array.from({ length: EASY }, (_, i) => pop(st, b[2] + 0.8 + i * 0.35, 0.35)),
-    back: clamp01(progress(st, b[3] + (d - b[3]) * 0.6, 1.0)),
+    // "…Exactly, not approximately." closes the line: the label lands with it.
+    back: clamp01(progress(st, Math.max(b[3] + 1, d - 2.8), 1.0)),
     swap: idle,
     bell: { appear: 0, window: 0, tails: 0 },
   };

@@ -126,7 +126,7 @@ export const DinnerParty: React.FC<AnimProps & DinnerPartyProps> = (p) => {
         // YouTube end screen: the upper right (next-video box) and the circle under it stay free.
         <div style={{ position: 'absolute', inset: 0, opacity: s.end, fontFamily }}>
           <Img src={staticFile('avatar/avatar-pointing.png')} style={{ position: 'absolute', left: 820, top: 860 - 540 + 52 + (1 - s.end) * 30, width: 540, height: 540, objectFit: 'contain' }} />
-          <div style={{ position: 'absolute', left: 0, top: 860, width: 1920, height: 220, background: alpha(C.bg0, 0.96) }} />
+          <div style={{ position: 'absolute', left: 0, top: 860, width: 1920, height: 220, background: C.bg0 }} />
           <div style={{ position: 'absolute', left: 120, top: 890, fontSize: 56, fontWeight: 800, color: C.accentText }}>javieraguilar.ai</div>
           <div style={{ position: 'absolute', left: 120, top: 970, width: 1700, fontSize: 28, fontWeight: 500, color: C.muted, lineHeight: 1.4 }}>{credit}</div>
         </div>
