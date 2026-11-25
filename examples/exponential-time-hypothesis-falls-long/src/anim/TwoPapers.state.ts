@@ -36,8 +36,9 @@ export function frameState(props: TwoPapersProps, t: number, beats: number[], du
   const chipStep = Math.max(0.35, (d - b[2] - 1) / CHIPS.length);
   return {
     cards: [pop(st, b[0] - 0.1, 0.6), pop(st, b[0] + 0.5, 0.6)],
-    minus: pop(st, b[1] + 0.3, 0.5),
-    tag: pop(st, b[1] + 2.2, 0.5),
+    // "…the same way: with a minus sign. One of them borrowed it from 1818."
+    minus: pop(st, b[1] + (b[2] - b[1]) * 0.5, 0.5),
+    tag: pop(st, b[1] + (b[2] - b[1]) * 0.85, 0.5),
     chips: CHIPS.map((_, i) => pop(st, b[2] + 1.0 + i * chipStep, 0.4)),
     doors: 0,
   };

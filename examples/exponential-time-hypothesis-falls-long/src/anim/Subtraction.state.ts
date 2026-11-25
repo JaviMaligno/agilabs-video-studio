@@ -65,7 +65,7 @@ export function frameState(props: SubtractionProps, t: number, beats: number[], 
       broken: 0,
       result: 0,
       pieces: PIECES.map((_, i) => pop(st, b[0] + 0.2 + i * step, 0.35)),
-      cancel: clamp01(progress(st, b[1] + 1.2, 1.4)),
+      cancel: clamp01(progress(st, b[1] + (d - b[1]) * 0.7, 1.2)),
       note: pop(st, b[0] + d * 0.3, 0.5),
     };
   }

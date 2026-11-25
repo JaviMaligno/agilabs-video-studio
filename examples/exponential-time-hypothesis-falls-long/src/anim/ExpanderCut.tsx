@@ -56,7 +56,7 @@ export const ExpanderCut: React.FC<AnimProps & ExpanderCutProps> = (p) => {
   const ringEdges = s.morph >= 0.5;
   const edges = ringEdges ? RING_EDGES : CLUSTER_EDGES;
   const edgeOpacity = ringEdges ? (s.morph - 0.5) * 2 : 1 - s.morph * 2;
-  const L = 420;
+  const L = s.mode === 'clustered' ? 250 : 420;
   const dx = Math.cos(s.cut.angle) * L;
   const dy = Math.sin(s.cut.angle) * L;
   const tokenCount = Math.round(s.tokens * 18);

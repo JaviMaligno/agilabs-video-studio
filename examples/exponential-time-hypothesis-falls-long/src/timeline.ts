@@ -58,8 +58,8 @@ const scenes = (): Scene[] => [
     name: 'DinnerParty',
     props: { mode: 'cold' },
   }),
-  anim('bethook', 'DinnerParty', { mode: 'stamp' }, [
-    s(0.2, 'That little puzzle is the reference hard problem of computer science. For twenty-seven years, a famous bet said that however clever you got, its cost would always explode exponentially.'),
+  anim('bethook', 'DinnerParty', { mode: 'cold' }, [
+    s(0.8, 'That little puzzle is the reference hard problem of computer science. For twenty-seven years, a famous bet said that however clever you got, its cost would always explode exponentially.'),
   ], {}),
   anim('papers', 'TwoPapers', { mode: 'papers', cameos: [{ pose: 'laptop', at: [2, 'read'], dur: 2.6 }] }, [
     s(0.2, "On 26 October, OpenAI and Anthropic each published a proof that the bet is wrong, within hours of each other. Both were found by AI models the labs haven't released.", AMAZED),
@@ -89,17 +89,22 @@ const scenes = (): Scene[] => [
     stats: [
       { value: '1,024', label: 'lists with 10 friends' },
       { value: '≈ 1 billion', label: 'with 30 friends' },
-      { value: '≈ 40M years', label: 'with 100: a million computers, a billion lists a second each' },
+      { value: '100 friends', label: 'a million computers, a billion lists a second each' },
+      { value: '≈ 40M years', label: 'to try them all' },
     ],
-    cameos: [{ pose: 'thinking', at: [0, 'another'], dur: 2.4 }],
   }, [
     s(0.2, 'Finding one is another matter: every friend you add doubles the lists to try.'),
     s(0, "With thirty friends, that's about a billion lists."),
-    s(0, 'With a hundred, a million computers, each checking a billion lists a second, would need some 40 million years.'),
+    s(0, 'With a hundred, a million computers, each checking a billion lists a second,'),
+    s(0, 'would need some 40 million years.'),
     s(0, 'So the real question has always been: how much better than "try them all" can you do?', CURIOUS),
   ]),
 
   // ── 2 · The bet
+  anim('prune', 'KeyQuote', { text: 'Each extra friend multiplies the work by a fixed factor: the base.', emphasis: ['the base'] }, [
+    s(0.2, "The best algorithms don't try everything. They prune, guess cleverly, and backtrack."),
+    s(0, 'But each extra friend still multiplies the work by a fixed factor, the base.'),
+  ], { chapter: 'The bet' }),
   anim('bases', 'BarCompare', {
     bars: [
       { label: 'Try every list', value: 2, display: '2ⁿ' },
@@ -109,26 +114,28 @@ const scenes = (): Scene[] => [
     ],
     max: 2,
   }, [
-    s(0.2, "The best algorithms don't try everything. They prune, guess cleverly, and backtrack."),
-    s(0, 'But each extra friend still multiplies the work by a fixed factor, the base. For trying everything, the base is 2.'),
+    s(0.2, 'For trying everything, the base is 2.'),
     s(0, 'Forty years of very clever work brought it down to about 1.3.'),
-  ], { chapter: 'The bet' }),
+  ]),
   anim('digits', 'StatGrid', {
     stats: [
       { value: '31 digits', label: '2ⁿ, 100 friends' },
       { value: '12 digits', label: '1.308ⁿ, 100 friends' },
+      { value: '1', label: 'a base nobody got near' },
     ],
   }, [
-    s(0.2, "That sounds small, and it's enormous: with a hundred friends, it's a 12-digit number instead of a 31-digit one."),
+    s(0.2, "That sounds small, and it's enormous."),
+    s(0, "With a hundred friends, it's a 12-digit number instead of a 31-digit one."),
     s(0, 'But nobody got the base anywhere near 1.'),
+  ]),
+  anim('eth1999', 'Counter', { value: 1999, label: 'Impagliazzo & Paturi: the Exponential Time Hypothesis' }, [
+    s(0.2, 'In 1999 Russell Impagliazzo and Ramamohan Paturi turned that experience into a bet: the Exponential Time Hypothesis.'),
   ]),
   anim('eth', 'KeyQuote', {
     text: 'The base can be lowered, but never to 1.',
     emphasis: ['never to 1'],
-    beat: 1,
   }, [
-    s(0.2, 'In 1999 Russell Impagliazzo and Ramamohan Paturi turned that experience into a bet: the Exponential Time Hypothesis.'),
-    s(0, 'The base can be lowered, but never to 1. However clever you are, every extra friend costs at least some fixed multiplier.'),
+    s(0.2, 'The base can be lowered, but never to 1. However clever you are, every extra friend costs at least some fixed multiplier.'),
   ]),
   anim('built', 'Counter', { value: 800, suffix: '+', label: 'papers with a result proved only by assuming the bet' }, [
     s(0.2, 'And people built on it. Claude searched the literature for Anthropic\'s paper and found more than 800 papers with at least one result proved only by assuming the bet.'),
@@ -156,11 +163,11 @@ const scenes = (): Scene[] => [
   ], {}),
 
   // ── 4 · Count, don't decide
-  anim('backwards', 'KeyQuote', { text: "Count, don't decide.", emphasis: ['Count'], beat: 1 }, [
-    s(0.2, 'So both papers do something that sounds backwards.'),
-    s(0, "They don't ask whether a guest list works. They ask how many guest lists work, exactly."),
+  anim('backwards', 'DinnerParty', { mode: 'cold' }, [s(0.2, 'So both papers do something that sounds backwards.')], { chapter: "Count, don't decide", min: 4 }),
+  anim('count', 'KeyQuote', { text: "Count, don't decide.", emphasis: ['Count'] }, [
+    s(0.2, "They don't ask whether a guest list works. They ask how many guest lists work, exactly."),
     s(0, "That's a harder problem. But a count is a sum, and you can rearrange a sum: nothing forces the pieces in the middle to be positive."),
-  ], { chapter: "Count, don't decide" }),
+  ]),
   anim('subtract', 'Subtraction', { mode: 'subtract' }, [
     s(0.2, 'Where would a negative number come from? From subtraction, the same as at school.', CURIOUS),
     s(0, 'Take "Ana comes, or Bea doesn\'t". Counting the lists that meet it is awkward: an "or" ties the two friends together.'),
@@ -195,7 +202,8 @@ const scenes = (): Scene[] => [
     ],
     max: 1,
   }, [
-    s(0.2, 'So whichever way it cuts, part of the cost disappears: it pays at most eleven twelfths of what it paid before. Then it does it again, one level down.'),
+    s(0.2, 'So whichever way it cuts, part of the cost disappears: it pays at most eleven twelfths of what it paid before.'),
+    s(0, 'Then it does it again, one level down.'),
     s(0, "Each level multiplies the exponent by eleven twelfths. It never reaches zero, but it gets below any target you name. That's a base with no floor, and that's what breaks the bet."),
   ]),
   anim('degen', 'StatGrid', {
@@ -250,16 +258,18 @@ const scenes = (): Scene[] => [
   }, [s(0.2, 'Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, the bet held.')], { min: 6 }),
 
   // ── 8 · What changes, and what doesn't
+  anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'] }, [
+    s(0.2, 'So, does your software get any faster?', CURIOUS),
+  ], { chapter: "What changes, and what doesn't", min: 3.5 }),
   anim('faster', 'StatGrid', {
     stats: [
       { value: 'No', label: 'faster software' },
       { value: '10^10,000', label: 'variables before it beats trying every list' },
     ],
-    cameos: [{ pose: 'sceptical', at: [0, 'No'], dur: 2.2 }],
   }, [
-    s(0.2, 'So, does your software get any faster? No.', CURIOUS),
-    s(0, "Anthropic's paper is blunt: its bound only beats trying every list past 10^10,000 variables. Trying every list is already impossible at 100."),
-  ], { chapter: "What changes, and what doesn't" }),
+    s(0.2, "No. Anthropic's paper is blunt."),
+    s(0, 'Its bound only beats trying every list past 10^10,000 variables. Trying every list is already impossible at 100.'),
+  ]),
   anim('pvsnp', 'StatGrid', {
     stats: [
       { value: 'P vs NP', label: 'untouched' },
@@ -288,11 +298,14 @@ const scenes = (): Scene[] => [
   }, [
     s(0.2, 'But no machine checks that the file states what the paper claims. People check that, and OpenAI reportedly handed its result to Impagliazzo and Paturi themselves.'),
   ]),
+  anim('paragraph', 'StatGrid', { stats: [{ value: '1 paragraph', label: "for AI models, at the end of Anthropic's notes" }] }, [
+    s(0.2, "One more detail stays with me. At the end of Anthropic's notes there's a single paragraph, written for AI models."),
+  ]),
   anim('prove', 'KeyQuote', {
     text: '“The exponential time hypothesis is false! … Prove it.”',
     emphasis: ['Prove it'],
   }, [
-    s(0.2, 'One more detail stays with me. At the end of Anthropic\'s notes there\'s a single paragraph, written for AI models. It ends: "Prove it."'),
+    s(0.2, 'It ends: "Prove it."'),
     s(0, 'They say Claude Opus 5.5 can rederive the result, in a weaker form, from that paragraph alone.', AMAZED),
   ]),
   anim('layers', 'StatGrid', {

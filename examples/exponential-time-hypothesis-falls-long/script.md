@@ -122,8 +122,8 @@ amazed (row 56), sceptical (row 69), laptop (row 5).
 | 66 | 7 | Side by side, the two proofs land on the same speed, the same formula. Either that's a coincidence, or a hint about where this family of tricks runs out. | Two columns: OpenAI 2^O(n/√log n) · Anthropic 2^O(m/√log m) | `StatGrid` | "The bounds land in the same place, which is either a coincidence or a hint about where the natural barrier for this family of techniques sits." |
 | 67 | 7 | And the mechanisms rhyme. Anthropic's notes write a swap as the identity minus a signed correction. OpenAI's is built from swaps that leave some directions alone and flip the others. | "SWAP = I − 2·singlet" (on screen only) / "swaps: +1 / −1" | `StatGrid` | "Per bit, SWAP = I − 2·singlet", the physicist's way of writing a swap as the identity minus a signed correction"; "OpenAI's construction is literally built from swap operators with eigenvalues ±1." |
 | 68 | 7 | Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, the bet held. | Key line | `KeyQuote` | "The non-negative world, where every intermediate number counts solutions of something, is exactly where ETH was true." |
-| 69 | 8 | So, does your software get any faster? No. | | `StatGrid` · cameo sceptical | "Nothing changes in practice." |
-| 70 | 8 | Anthropic's paper is blunt: its bound only beats trying every list past 10^10,000 variables. Trying every list is already impossible at 100. | "10^10,000 variables" | `StatGrid` (S2) | "its bound beats the 2^n of brute force only once n > 10^{10 000}"; "while brute force is already impossible at n = 100" |
+| 69 | 8 | So, does your software get any faster? | | `StatGrid` · cameo sceptical | "Nothing changes in practice." |
+| 70 | 8 | No. Anthropic's paper is blunt: its bound only beats trying every list past 10^10,000 variables. Trying every list is already impossible at 100. | "10^10,000 variables" | `StatGrid` (S2) | "its bound beats the 2^n of brute force only once n > 10^{10 000}"; "while brute force is already impossible at n = 100" |
 | 71 | 8 | P versus NP, the million-dollar question, is untouched: it asks for work that grows like n squared, far gentler than anything here. And the speed-up only reaches problems that translate without growing much. | "P vs NP untouched" | `StatGrid` | "P vs NP is untouched. P vs NP asks whether problems like 3-SAT can be solved in polynomial time … far faster than anything in these papers." |
 | 72 | 8 | What changed is a shelf of theorems. Everything proved under the bet lost its foundation. Some stands on other grounds; much of it now needs a new reason to be true. | Counter 800+ again, books tipping | `Counter` | "Everything proved "under ETH" … has lost its hypothesis. Some of it survives on weaker foundations … Much of it … now needs a new reason to be true or turns out to be false." |
 | 73 | 8 | And one gain came for free: a new lower bound for circuits, one of the most stuck corners of the field, fell out as a side effect. | "circuit lower bound: free" | `KeyQuote` | "Circuit lower bounds are one of the most stuck areas of complexity theory, and this one came out as a side effect." |
@@ -142,7 +142,7 @@ amazed (row 56), sceptical (row 69), laptop (row 5).
 - Everything both shorts showed: the three condition cards and their ticks; the yes/no chips; the
   3-SAT stamp; the 1,024 / ≈ 1 billion / 31-digit tiles; the bases bars; 800+ papers; the tangled
   ring with the cut lighting crossing links; "Count, don't decide."; the rectangle x, y / u, v,
-  6 bits → row choice 3 bits + column choice 3 bits; the exponent bars 1, 0.94, 0.73, 0.47; the
+  6 bits → row choice 3 bits + column choice 3 bits; the exponent bars 1, 0.94, 0.72, 0.47; the
   deform → easy points → read back flow; 10^10,000 variables / P vs NP untouched; "Two labs, the
   same week, the same bound."
 

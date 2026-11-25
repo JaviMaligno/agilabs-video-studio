@@ -77,7 +77,7 @@ export const TwoPapers: React.FC<AnimProps & TwoPapersProps> = (p) => {
   const es = p.lang === 'es';
   return (
     <LandStage vertical={p.vertical}>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: -6, textAlign: 'center', fontSize: 34, fontWeight: 700, color: C.muted, opacity: s.cards[0] }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: -46, textAlign: 'center', fontSize: 34, fontWeight: 700, color: C.muted, opacity: s.cards[0] }}>
         {es ? '26 de octubre, con horas de diferencia' : '26 October, hours apart'}
       </div>
       <Card i={0} appear={s.cards[0]} door={s.doors} es={es} />
