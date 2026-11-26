@@ -16,6 +16,10 @@ import { Interpolate } from './Interpolate.tsx';
 import { Translate } from './Translate.tsx';
 import { Octonions } from './Octonions.tsx';
 import { Growth } from './Growth.tsx';
+import { Stack } from './Stack.tsx';
+import { Circuit } from './Circuit.tsx';
+import { Ruler } from './Ruler.tsx';
+import { Rhyme } from './Rhyme.tsx';
 
 export type { AnimProps };
 
@@ -35,4 +39,8 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   Translate,
   Octonions,
   Growth,
+  Stack,
+  Circuit,
+  Ruler,
+  Rhyme,
 };

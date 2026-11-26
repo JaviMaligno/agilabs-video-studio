@@ -145,10 +145,10 @@ const scenes = (): Scene[] => [
   }, [
     s(0.2, 'The base can be lowered, but never to 1. However clever you are, every extra friend costs at least some fixed multiplier.'),
   ]),
-  anim('built', 'Counter', { value: 800, suffix: '+', label: 'papers with a result proved only by assuming the bet' }, [
+  anim('built', 'Stack', { mode: 'built' }, [
     s(0.2, 'And people built on it. Claude searched the literature for Anthropic\'s paper and found more than 800 papers with at least one result proved only by assuming the bet.'),
   ]),
-  anim('williams', 'Counter', { value: 70, suffix: '%', label: 'Ryan Williams, 2019: the chance it was true' }, [
+  anim('williams', 'Stack', { mode: 'williams' }, [
     s(0.2, "In 2019 Ryan Williams, one of the field's leading experts, gave it a 70% chance of being true. Most of the field would have put it higher."),
   ]),
   anim('nofloor', 'KeyQuote', { text: 'Not a base of 1. A base with no floor.', emphasis: ['no floor'] }, [
@@ -239,37 +239,19 @@ const scenes = (): Scene[] => [
   ], { min: 4 }),
 
   // ── 7 · Same wall, same minus sign
-  anim('bounds', 'StatGrid', {
-    stats: [
-      { value: '2^O(n/√log n)', label: 'OpenAI' },
-      { value: '2^O(m/√log m)', label: 'Anthropic (in the clause count)' },
-    ],
-  }, [
+  anim('bounds', 'Rhyme', { mode: 'bounds' }, [
     s(0.2, "Side by side, the two proofs land on the same speed, the same formula. Either that's a coincidence, or a hint about where this family of tricks runs out."),
   ], { chapter: 'Same wall, same minus sign', min: 6 }),
-  anim('rhyme', 'StatGrid', {
-    stats: [
-      { value: 'SWAP = I − 2·singlet', label: "Anthropic's notes" },
-      { value: '+1 / −1', label: "OpenAI's swaps" },
-    ],
-  }, [
+  anim('rhyme', 'Rhyme', { mode: 'rhyme' }, [
     s(0.2, "And the mechanisms rhyme. Anthropic's notes write a swap as the identity minus a signed correction. OpenAI's is built from swaps that leave some directions alone and flip the others."),
   ]),
-  anim('held', 'KeyQuote', {
-    text: 'Where every number counts guest lists, the bet held.',
-    emphasis: ['the bet held'],
-  }, [s(0.2, 'Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, the bet held.')], { min: 6 }),
+  anim('held', 'Rhyme', { mode: 'held' }, [s(0.2, 'Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, the bet held.')], { min: 6 }),
 
   // ── 8 · What changes, and what doesn't
   anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'] }, [
     s(1.8, 'So, does your software get any faster?', CURIOUS),
   ], { chapter: "What changes, and what doesn't", min: 6 }),
-  anim('faster', 'StatGrid', {
-    stats: [
-      { value: 'No', label: 'faster software' },
-      { value: '10^10,000', label: 'variables before it beats trying every list' },
-    ],
-  }, [
+  anim('faster', 'Ruler', {}, [
     s(0.2, "No. Anthropic's paper is blunt."),
     s(0, 'Its bound only beats trying every list past 10^10,000 variables. Trying every list is already impossible at 100.'),
   ]),
@@ -278,11 +260,13 @@ const scenes = (): Scene[] => [
     s(0, 'It asks for work that grows like n squared, far gentler than anything here.'),
     s(0, 'And the speed-up only reaches problems that translate without growing much.'),
   ], { min: 4 }),
-  anim('shelf', 'Counter', { value: 800, suffix: '+', label: 'papers with a result that lost its assumption' }, [
+  anim('shelf', 'Stack', { mode: 'shelf' }, [
     s(0.2, 'What changed is a shelf of theorems. Everything proved under the bet lost its foundation. Some stands on other grounds; much of it now needs a new reason to be true.'),
   ]),
-  anim('circuits', 'KeyQuote', { text: 'A circuit lower bound, for free.', emphasis: ['for free'] }, [
-    s(0.2, 'And one gain came for free: a new lower bound for circuits, one of the most stuck corners of the field, fell out as a side effect.'),
+  anim('circuits', 'Circuit', {}, [
+    s(0.2, 'And one gain came for free, in one of the most stuck corners of the field.'),
+    s(0, 'Think of a chip as a web of logic gates. Proving that some problem needs a big chip, more gates than any clever design can save, is one of the hardest things to prove.'),
+    s(0, 'Ryan Williams showed that beating brute force on SAT, even slightly, yields exactly that kind of proof. So both papers get one: for this family of problems, the best known was about three gates per input. Now no fixed number of gates per input is enough.'),
   ], { min: 6 }),
 
   // ── 9 · A proof that fits in a prompt
