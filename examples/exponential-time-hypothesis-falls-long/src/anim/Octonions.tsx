@@ -212,7 +212,7 @@ export const Octonions: React.FC<AnimProps & OctonionsProps> = (p) => {
             </div>
             <div style={{ width: 300, fontSize: 38, fontWeight: 700, color: C.text }}>{es ? r.es : r.en}</div>
             <div style={{ fontSize: 40, fontWeight: 700, color: C.text, fontFamily: MONO, whiteSpace: 'pre' }}>
-              <Rule text={r.rule} minus={i === 2 ? s.minus : i === 1 ? 1 : 0} />
+              <Rule text={r.rule} minus={i === 1 || i === 2 ? s.minus : 0} />
             </div>
           </div>
         );
@@ -223,8 +223,8 @@ export const Octonions: React.FC<AnimProps & OctonionsProps> = (p) => {
         {es ? 'solo el 8 ahorra' : 'only 8 leaves a saving'}
       </div>
       <Fano draw={s.fano} line={s.line} run={s.run} />
-      <div style={{ position: 'absolute', left: 900, top: 62, width: 680, textAlign: 'center', opacity: s.line, fontSize: 40, fontWeight: 700, color: C.text, fontFamily: MONO, whiteSpace: 'nowrap' }}>
-        e₁·e₂ = e₄ <span style={{ color: C.muted }}>·</span> e₂·e₁ = <span style={{ color: AMBER }}>−</span>e₄
+      <div style={{ position: 'absolute', left: 900, top: 62, width: 680, textAlign: 'center', opacity: s.eq, fontSize: 40, fontWeight: 700, color: C.text, fontFamily: MONO, whiteSpace: 'nowrap' }}>
+        e₁·e₂ = e₄ <span style={{ opacity: s.eqNeg }}><span style={{ color: C.muted }}>·</span> e₂·e₁ = <span style={{ color: AMBER }}>−</span>e₄</span>
       </div>
     </LandStage>
   );

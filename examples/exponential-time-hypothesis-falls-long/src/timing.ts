@@ -58,7 +58,8 @@ export const linesInVideo = (scenes: Scene[]): { scene: Scene; line: Scene['line
  * Its lines are pushed back by CHAPTER_LEAD, so the voice starts on the card and the animation's
  * first beat lands as the card lifts.
  */
-export const CHAPTER_CARD = 2;
+// 2.6 s here (template: 2): a card under 2.4 s on screen read too fast (Javier, chapter 8, 2026-11-26).
+export const CHAPTER_CARD = 2.6;
 export const CHAPTER_FADE = 0.4;
 export const CHAPTER_LEAD = 1;
 

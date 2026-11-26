@@ -106,7 +106,7 @@ const scenes = (): Scene[] => [
   ]),
 
   // ── 2 · The bet
-  anim('prune', 'DinnerParty', { mode: 'cold' }, [
+  anim('prune', 'DinnerParty', { mode: 'cold', counter: false, enter: 2.2 }, [
     s(0.2, "The best algorithms don't try everything. They prune, guess cleverly, and backtrack."),
   ], { chapter: 'The bet' }),
   anim('factor', 'KeyQuote', { text: 'Each extra friend multiplies the work by a fixed factor: the base.', emphasis: ['the base'] }, [
@@ -170,7 +170,7 @@ const scenes = (): Scene[] => [
   ], {}),
 
   // ── 4 · Count, don't decide
-  anim('backwards', 'DinnerParty', { mode: 'cold' }, [s(0.2, 'So both papers do something that sounds backwards.')], { chapter: "Count, don't decide", min: 4 }),
+  anim('backwards', 'DinnerParty', { mode: 'cold', enter: 2.2 }, [s(0.2, 'So both papers do something that sounds backwards.')], { chapter: "Count, don't decide", min: 4 }),
   anim('count', 'KeyQuote', { text: "Count, don't decide.", emphasis: ['Count'] }, [
     s(0.2, "They don't ask whether a guest list works. They ask how many guest lists work, exactly."),
     s(0, "That's a harder problem. But a count is a sum, and you can rearrange a sum: nothing forces the pieces in the middle to be positive."),
@@ -261,7 +261,7 @@ const scenes = (): Scene[] => [
 
   // ── 8 · What changes, and what doesn't
   anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'] }, [
-    s(1.2, 'So, does your software get any faster?', CURIOUS),
+    s(1.8, 'So, does your software get any faster?', CURIOUS),
   ], { chapter: "What changes, and what doesn't", min: 6 }),
   anim('faster', 'StatGrid', {
     stats: [

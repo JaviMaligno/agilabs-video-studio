@@ -13,7 +13,8 @@
 import { beatsN, clamp01, durOr, fin, pop, progress, sceneTime } from './ease.ts';
 
 export type DinnerMode = 'cold' | 'intro' | 'stamp' | 'check' | 'closer' | 'endtail';
-export type DinnerPartyProps = { mode?: DinnerMode };
+/** counter: show "trying list N of 16" (default true); enter: scene second the dinner fades in (after a chapter card). */
+export type DinnerPartyProps = { mode?: DinnerMode; counter?: boolean; enter?: number };
 
 export const FRIENDS = ['Ana', 'Bea', 'Carlos', 'Diego'] as const;
 /** The guest list that is checked: Ana yes, Bea no, Carlos yes, Diego no (meets all three). */
@@ -29,6 +30,9 @@ export const NAMES: number[][] = [[0, 1], [2, 3], [0, 1, 2]];
 
 export const meets = (l: readonly boolean[]): boolean[] => [l[0] || !l[1], l[2] || l[3], !(l[0] && l[1] && l[2])];
 
+/** A list's number among the 16 (Ana is the high bit, yes = 0, as a reader would count them). */
+export const listId = (l: readonly boolean[]): number => l.reduce<number>((n, v) => n * 2 + (v ? 0 : 1), 0) + 1;
+
 /** Guest lists the cold search tries, in order: every one breaks at least one condition. */
 export const TRIES: boolean[][] = [
   [false, true, true, false],
@@ -40,9 +44,7 @@ export const TRIES: boolean[][] = [
   [true, false, false, false],
   [false, true, true, true],
   [false, true, false, false],
-];
-/** A list's number among the 16 (Ana is the high bit, yes = 0, as a reader would count them). */
-export const listId = (l: readonly boolean[]): number => l.reduce<number>((n, v) => n * 2 + (v ? 0 : 1), 0) + 1;
+].sort((a, b) => listId(a) - listId(b));
 
 export const TRY_PERIOD = 1.3;
 const CHECK_AT = [0.3, 0.5, 0.7];
@@ -75,6 +77,10 @@ export function searchAt(t: number, on: number): SearchState {
 }
 
 export type DinnerPartyState = {
+  /** 0..1 fade-in of the whole dinner (1 unless `enter` is set). */
+  enter: number;
+  /** 1 when the "trying list N of 16" label shows. */
+  counter: number;
   /** The cold search (on = 0 outside the cold and stamp modes). */
   search: SearchState;
   friends: number[];
@@ -91,6 +97,13 @@ export type DinnerPartyState = {
 const all = (n: number, v: number) => Array.from({ length: n }, () => v);
 
 export function frameState(props: DinnerPartyProps, t: number, beats: number[], dur: number): DinnerPartyState {
+  const st0 = sceneTime(fin(t), durOr(dur));
+  const enter = props.enter === undefined ? 1 : pop(st0, props.enter, 0.6);
+  const base = frameBase(props, t, beats, dur);
+  return { ...base, enter, counter: props.counter === false ? 0 : 1 };
+}
+
+function frameBase(props: DinnerPartyProps, t: number, beats: number[], dur: number): Omit<DinnerPartyState, 'enter' | 'counter'> {
   const st = sceneTime(fin(t), dur);
   const d = durOr(dur);
   const mode = props.mode ?? 'intro';

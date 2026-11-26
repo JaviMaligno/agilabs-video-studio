@@ -84,7 +84,7 @@ export const DinnerParty: React.FC<AnimProps & DinnerPartyProps> = (p) => {
   const credit = typeof SETTINGS.credit === 'string' ? SETTINGS.credit : SETTINGS.credit?.en ?? '';
   return (
     <>
-      <LandStage vertical={p.vertical} opacity={dim}>
+      <LandStage vertical={p.vertical} opacity={dim * s.enter}>
         <div style={{ position: 'absolute', left: 0, top: 10, width: 760, display: 'flex', justifyContent: 'space-between' }}>
           {FRIENDS.map((name, i) => (
             <Friend
@@ -106,7 +106,7 @@ export const DinnerParty: React.FC<AnimProps & DinnerPartyProps> = (p) => {
         {/* The guest list slot: "?" while open, the 3-SAT stamp, or the banner at the close. */}
         <div style={{ position: 'absolute', left: 0, top: 380, width: 760, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ position: 'absolute', top: 24, fontSize: 200, fontWeight: 900, color: C.accentText, opacity: s.question, transform: `scale(${(0.8 + 0.2 * s.question) * (1 + 0.05 * Math.sin(p.t * 3))}) rotate(${Math.sin(p.t * 1.7) * 4}deg)` }}>?</div>
-          <div style={{ position: 'absolute', top: -34, fontSize: 34, fontWeight: 700, color: C.muted, whiteSpace: 'nowrap', opacity: Math.min(s.question, search.on), fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ position: 'absolute', top: -34, fontSize: 34, fontWeight: 700, color: C.muted, whiteSpace: 'nowrap', opacity: Math.min(s.question, search.on, s.counter), fontVariantNumeric: 'tabular-nums' }}>
             {es ? `probando la lista ${search.id} de 16` : `trying list ${search.id} of 16`}
           </div>
           <div style={{ position: 'absolute', textAlign: 'center', opacity: s.stamp, transform: `scale(${1.3 - 0.3 * s.stamp})` }}>

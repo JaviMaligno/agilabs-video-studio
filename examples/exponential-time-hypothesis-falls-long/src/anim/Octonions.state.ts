@@ -63,6 +63,9 @@ export type OctonionsState = {
   /** The lit line e₁ → e₂ → e₄: appear, and 0..1 travel of the arrow marker. */
   line: number;
   run: number;
+  /** "e₁·e₂ = e₄" on "gives e₄", then "e₂·e₁ = −e₄". */
+  eq: number;
+  eqNeg: number;
   sizes: number[];
   only8: number;
   tableRows: number[];
@@ -84,6 +87,8 @@ export function frameState(props: OctonionsProps, t: number, beats: number[], du
     fano: 0,
     line: 0,
     run: 0,
+    eq: 0,
+    eqNeg: 0,
     sizes: zeros(4),
     only8: 0,
     tableRows: zeros(8),
@@ -111,8 +116,11 @@ export function frameState(props: OctonionsProps, t: number, beats: number[], du
     // "…but j times i is minus k": the minus lands late in the line.
     minus: pop(st, b[2] + (b[3] - b[2]) * 0.55, 0.4),
     fano: Math.min(1, progress(st, b[1] + 2.4, 1.6)),
-    line: pop(st, b[3] + 0.8, 0.5),
-    run: progress(st, b[3] + 1.2, 2.4),
+    // "…this triangle is their rulebook: follow an arrow, and e₁ times e₂ gives e₄."
+    line: pop(st, b[3] + (b[4] - b[3]) * 0.45, 0.5),
+    run: progress(st, b[3] + (b[4] - b[3]) * 0.5, 2.0),
+    eq: pop(st, b[3] + (b[4] - b[3]) * 0.8, 0.5),
+    eqNeg: pop(st, b[3] + (b[4] - b[3]) * 0.8 + 1.2, 0.5),
     sizes: zeros(4).map((_, i) => pop(st, b[4] + 1.2 + i * 0.45, 0.4)),
     only8: pop(st, b[4] + (d - b[4]) * 0.65, 0.5),
   };
