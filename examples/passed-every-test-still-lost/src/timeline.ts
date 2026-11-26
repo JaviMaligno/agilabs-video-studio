@@ -80,7 +80,7 @@ const chapterSix = (): Scene[] => [
   anim('price', 'TerminalForget', { mode: 'price', atMarks: [[1, 'measure']] }, [
     say(0.2, 'Teaching the game into the AI has a price too.', ''),
     say(0, 'How big depends on how you train it, and you have to measure it.', ''),
-  ]),
+  ], { min: 10.2 }),
 ];
 
 const build = (): Cuts => ({
@@ -181,7 +181,7 @@ const build = (): Cuts => ({
     anim(
       'winmeter',
       'WinMeter',
-      { cameos: [{ pose: 'sceptical', at: [0, 'lost'], dur: 2.6, side: 'right' }] },
+      { at: { correct: 0.45 }, cameos: [{ pose: 'sceptical', at: [0, 'lost'], dur: 2.6, side: 'right' }] },
       [say(0.2, 'And it lost. It won about four games in ten, where a correct rulebook won half. When the AI wrote it, it lost by more.', '', undefined, CONFIDENT)],
       { min: 11 },
     ),
@@ -254,7 +254,7 @@ const build = (): Cuts => ({
       say(0.2, 'From a few bumps against it, it worked out walls like that 105 times out of 111.', '', {
         en: 'From a few bumps against it, it worked out walls like that a hundred and five times out of a hundred and eleven.',
       }),
-    ]),
+    ], { min: 8.8 }),
     anim('circle', 'CartWall', { mode: 'circle' }, [
       say(0.2, 'Then I made the wall a circle on a flat floor. A shape, not a line.', ''),
       say(0, 'It never got it. Not once in 156 tries.', '', { en: 'It never got it. Not once in a hundred and fifty-six tries.' }, AMAZED),

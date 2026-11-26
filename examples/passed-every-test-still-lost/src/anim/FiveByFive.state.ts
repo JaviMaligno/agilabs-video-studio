@@ -437,7 +437,7 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
       });
       look.missed = progress(T, r0, 0.01);
       look.ticks = look.missed;
-      const stampAt = fit(Math.max(r0 + 0.9, b0 + 0.6 * S), 1.0, d);
+      const stampAt = fit(r0 + total, 1.0, d);
       s.stampPop = easeOutCubic(progress(T, stampAt, 0.35));
       look.stamp = progress(T, stampAt, 0.12);
       look.sub = progress(T, stampAt + 0.6, 0.4);

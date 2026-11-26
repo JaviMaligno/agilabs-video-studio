@@ -42,7 +42,7 @@ export function frameState(p: WinMeterProps, t: number, beats: number[], dur: nu
     title: axis,
     rows,
     gap: { draw: easeOutCubic(progress(T, gapAt, 0.5)) },
-    footnote: progress(T, fit(gapAt + 0.5, 0.4, d), 0.4),
+    footnote: progress(T, fit(gapAt + 0.2, 0.4, d), 0.4),
   };
 }
 
