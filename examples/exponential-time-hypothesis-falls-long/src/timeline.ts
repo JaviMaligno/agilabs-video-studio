@@ -271,36 +271,21 @@ const scenes = (): Scene[] => [
   ], { min: 6 }),
 
   // ── 9 · A proof that fits in a prompt
-  anim('lean', 'StatGrid', {
-    stats: [
-      { value: '✓ Lean', label: 'OpenAI (a slightly weaker bound)' },
-      { value: '✓ Lean', label: 'Anthropic (the main theorem)' },
-    ],
-  }, [s(0.2, 'Both proofs are checked line by line by Lean, a program that verifies mathematics mechanically.')], { chapter: 'A proof that fits in a prompt', min: 6 }),
-  anim('review', 'KeyQuote', {
-    text: '“Lean checks the proofs, but no machine checks that this file says what the paper says.”',
-    emphasis: ['no machine checks'],
-  }, [
+  // Chapter 9 is one picture (ProofLayers): the Lean files, the gap people check, the paragraph for
+  // models, the prompt, and the three layers a proof now comes in.
+  anim('lean', 'ProofLayers', { mode: 'lean' }, [s(0.2, 'Both proofs are checked line by line by Lean, a program that verifies mathematics mechanically.')], { chapter: 'A proof that fits in a prompt', min: 6 }),
+  anim('review', 'ProofLayers', { mode: 'review' }, [
     s(0.2, 'But no machine checks that the file states what the paper claims. People check that, and OpenAI reportedly handed its result to Impagliazzo and Paturi themselves.'),
   ]),
-  anim('paragraph', 'StatGrid', { stats: [{ value: '1 paragraph', label: "for AI models, at the end of Anthropic's notes" }] }, [
+  anim('paragraph', 'ProofLayers', { mode: 'paragraph' }, [
     s(0.2, "One more detail stays with me. At the end of Anthropic's notes there's a single paragraph, written for AI models."),
-  ]),
-  anim('prove', 'KeyQuote', {
-    text: '“The exponential time hypothesis is false! … Prove it.”',
-    emphasis: ['Prove it'],
-  }, [
+  ], { min: 4 }),
+  anim('prove', 'ProofLayers', { mode: 'prove' }, [
     s(0.2, 'It ends: "Prove it."'),
     s(0, 'They say Claude Opus 5.5 can rederive the result, in a weaker form, from that paragraph alone.', AMAZED),
-  ]),
-  anim('layers', 'StatGrid', {
-    stats: [
-      { value: '49 pages', label: 'for people' },
-      { value: 'Lean', label: 'for the checker' },
-      { value: '1 paragraph', label: 'for a model' },
-    ],
-  }, [s(0.2, 'So a proof now comes in three layers: 49 pages for people, a Lean file for the checker, and one paragraph for a model.')], { min: 7 }),
-  anim('verdict', 'KeyQuote', { text: 'Two labs, the same week, the same bound.', emphasis: ['the same bound'] }, [
+  ], { min: 4 }),
+  anim('layers', 'ProofLayers', { mode: 'layers' }, [s(0.2, 'So a proof now comes in three layers: 49 pages for people, a Lean file for the checker, and one paragraph for a model.')], { min: 7 }),
+  anim('verdict', 'ProofLayers', { mode: 'verdict' }, [
     s(0.2, 'Two labs, the same week, the same bound. The bet is false, pending the human review now under way.', CONFIDENT),
   ], { min: 6 }),
   anim('closer', 'DinnerParty', { mode: 'closer' }, [
