@@ -81,3 +81,16 @@ Every spoken claim and every number on screen, with the article sentence it rest
 | Octonions have 7 imaginary units; Fano plane as their multiplication rule, e₁·e₂ = e₄ | degen-04, Octonions ladder | Baez (2002), §2.1, convention e_i e_{i+1} = e_{i+3}; table computed from it and tested (norm multiplicative, test/anim.test.ts) |
 | Ladder 1, 2, 4, 8 = reals, complex, quaternions, octonions | Octonions ladder | Article: "Hurwitz proved in 1898 that such identities exist only for 1, 2, 4 and 8 squares"; the algebras are the standard ones (Baez) |
 | n² vs the bet's cⁿ (illustrative curves) | Growth | "P vs NP asks whether problems like 3-SAT can be solved in polynomial time, with work growing like n² or n³" |
+
+## F2 scenes (2026-11-26)
+
+| Claim | Where | Source |
+|---|---|---|
+| One gain came for free, in one of the most stuck corners of the field | circuits-01 | "Circuit lower bounds are one of the most stuck areas of complexity theory, and this one came out as a side effect." |
+| A chip as a web of logic gates; proving a problem needs a big chip is very hard | circuits-02, Circuit chip | Same paragraph (circuit lower bounds, Boolean circuits); the gate picture is the standard meaning of a Boolean circuit |
+| Ryan Williams: beating brute force on SAT, even slightly, yields circuit lower bounds | circuits-03, label | "Through Ryan Williams's programme, which turns slightly-faster-than-brute-force SAT algorithms into circuit lower bounds" |
+| Best known before: about three gates per input (3.1n); now no fixed number per input (no circuits of linear size; OpenAI n√log n) | circuits-03, chart | "both papers get that the class E^NP has no Boolean circuits of linear size. OpenAI's version gives a lower bound of order n√log n. The best known before, over the full binary basis, was 3.1n." Chart curves illustrative |
+| Ruler: 100 already impossible, new bound wins only past 10^10,000 | faster, Ruler | "The crossover is beyond 10^10 000 variables" (and the dinner chapter: 100 friends ≈ 40M years) |
+| Pile of 800+ papers on the bet; shelf loses its foundation, some on other grounds | built, shelf, Stack | Same claims as the earlier Counter scenes (unchanged narration) |
+| Williams 70 / 30 | williams, Stack | Same claim as before (unchanged narration) |
+| Same formula 2^O(n/√log n) / 2^O(m/√log m); SWAP = I − 2·singlet; +1/−1 swaps | bounds, rhyme, Rhyme | Same claims as the earlier StatGrid scenes (unchanged narration) |
