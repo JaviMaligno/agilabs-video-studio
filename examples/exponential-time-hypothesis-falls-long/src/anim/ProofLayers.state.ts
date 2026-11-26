@@ -257,6 +257,6 @@ export function frameState(props: ProofLayersProps, t: number, beats: number[], 
     ...s,
     slabs: [1, 1, 1],
     quote: pop(st, b0, 0.6),
-    pending: pop(st, at(b0, lineEnd, 0.6), 0.5),
+    pending: pop(st, at(b0, lineEnd, 0.4), 0.5),
   };
 }

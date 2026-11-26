@@ -118,15 +118,15 @@ export const DinnerParty: React.FC<AnimProps & DinnerPartyProps> = (p) => {
           <Friend key={i} i={i} seat={s.seat[i]} appear={s.friends[i]} step={s.step[i]} badges={s.badges} es={es} />
         ))}
         {/* On the table: "?" while open, the 3-SAT stamp, or the banner at the close. */}
-        <div style={{ position: 'absolute', left: TABLE.x, top: TABLE.y + 44, width: TABLE.w, height: TABLE.h - 74, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'absolute', left: TABLE.x, top: TABLE.y + 62, width: TABLE.w, height: TABLE.h - 70, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <div style={{ position: 'absolute', fontSize: 120, fontWeight: 900, color: C.accentText, opacity: s.question }}>?</div>
           <div style={{ position: 'absolute', textAlign: 'center', opacity: s.stamp, transform: `scale(${1.3 - 0.3 * s.stamp}) rotate(-4deg)` }}>
-            <div style={{ fontSize: 74, fontWeight: 900, letterSpacing: '0.02em', lineHeight: 1, ...gradientText }}>3-SAT</div>
-            <div style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>{es ? 'satisfacibilidad' : 'satisfiability'}</div>
+            <div style={{ fontSize: 66, fontWeight: 900, letterSpacing: '0.02em', lineHeight: 1, ...gradientText }}>3-SAT</div>
+            <div style={{ fontSize: 24, fontWeight: 600, color: C.muted }}>{es ? 'satisfacibilidad' : 'satisfiability'}</div>
           </div>
           <div style={{ position: 'absolute', textAlign: 'center', opacity: s.banner, transform: `translateY(${(1 - s.banner) * 20}px)` }}>
-            <div style={{ fontSize: 38, fontWeight: 800, color: C.muted }}>{es ? 'deja de decidir' : 'stop deciding'}</div>
-            <div style={{ fontSize: 52, fontWeight: 900, lineHeight: 1.15, ...gradientText }}>{es ? 'empieza a contar' : 'start counting'}</div>
+            <div style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.1, color: C.muted }}>{es ? 'deja de decidir' : 'stop deciding'}</div>
+            <div style={{ fontSize: 48, fontWeight: 900, lineHeight: 1.15, ...gradientText }}>{es ? 'empieza a contar' : 'start counting'}</div>
           </div>
         </div>
         <div style={{ position: 'absolute', left: 840, top: 20, width: 760, display: 'flex', flexDirection: 'column', gap: 40, opacity: 1 - s.end }}>

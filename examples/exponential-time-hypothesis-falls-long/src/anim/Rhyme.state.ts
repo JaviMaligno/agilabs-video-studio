@@ -69,7 +69,8 @@ export function frameState(props: RhymeProps, t: number, beats: number[], dur: n
     return {
       ...ZERO,
       mode,
-      left: pop(st, at(0.1), 0.5),
+      // The first panel is up as the scene opens, so the stage is never empty under the first words.
+      left: pop(st, 0.1, 0.5),
       swap: inOut(progress(st, at(0.2), 1.0)),
       eq: [pop(st, at(0.3), 0.4), pop(st, at(0.38), 0.4), pop(st, at(0.46), 0.4)],
       code: pop(st, at(0.52), 0.5),

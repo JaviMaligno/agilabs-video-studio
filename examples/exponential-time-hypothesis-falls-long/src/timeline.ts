@@ -266,7 +266,7 @@ const scenes = (): Scene[] => [
   anim('layers', 'ProofLayers', { mode: 'layers' }, [s(0.2, 'So a proof now comes in three layers: 49 pages for people, a Lean file for the checker, and one paragraph for a model.')], { min: 7 }),
   anim('verdict', 'ProofLayers', { mode: 'verdict' }, [
     s(0.2, 'Two labs, the same week, the same bound. The bet is false, pending the human review now under way.', CONFIDENT),
-  ], { min: 6 }),
+  ], { min: 8 }),
   anim('closer', 'DinnerParty', { mode: 'closer' }, [
     s(0.2, 'The wall was the tangle, and the way through was a minus sign: stop deciding, start counting, and let the pieces cancel.', CONFIDENT),
     s(0.2, "In 2019, one of the field's leading experts put this at seventy to thirty against. Now it's something the models can find.", CONFIDENT),
