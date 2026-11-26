@@ -263,10 +263,14 @@ test('Fano labels: the seven lines of the drawing are the seven triples', () => 
   assert.deepEqual(new Set(lines.map(key)), new Set(octo.TRIPLES.map(key)));
 });
 
-test('DinnerParty cold search only tries lists that break a condition, and never answers', () => {
-  for (const l of dinner.TRIES) assert.ok(dinner.meets(l).includes(false));
-  for (let t = 0; t < 30; t += 0.1) {
-    const s = dinner.frameState({ mode: 'cold' }, t, [0.1], 30).search;
-    assert.ok(s.id >= 1 && s.id <= 16);
+test('DinnerParty tug: every move fixes its card, breaks another, and no list ever meets all three', () => {
+  for (let k = 0; k < 12; k++) {
+    const before = dinner.tugList(k);
+    const after = dinner.tugList(k + 1);
+    const m = dinner.TUG[k % dinner.TUG.length];
+    assert.equal(dinner.meets(before)[m.card], false);
+    assert.equal(dinner.meets(after)[m.card], true);
+    assert.ok(dinner.meets(after).includes(false));
+    assert.ok(dinner.NAMES[m.card].includes(m.friend));
   }
 });

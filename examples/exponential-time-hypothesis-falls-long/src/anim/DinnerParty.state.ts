@@ -1,20 +1,24 @@
 // Pure state of the DinnerParty scene: the article's dinner example of 3-SAT, the video's home.
+// The picture: a table on the left, the four friends either seated at it (coming: yes) or standing
+// in the lane above it (not coming: no), the three condition cards on the right. Motion comes from
+// those pieces themselves: friends walk in, cards slide in, and a condition that acts leans towards
+// the table while the friend it names walks to a seat or away from it. No counters or flashes.
 // Modes (one beat per narration line):
-//   cold    everything on screen from frame 0, a "?" over the guest list, and a search running:
-//           every TRY_PERIOD s the chips flip to a new guest list, the three cards are checked one
-//           by one (✓ / ✗) and the friends each card names light up. Only failing lists are tried,
-//           so frame 0 asks and never answers.
-//   intro   friends on beat 0, the three condition cards on beats 1-3, chips on beat 4.
-//   stamp   all on; the "?" on beat 0 and the "3-SAT" stamp halfway through the line.
-//   check   one guest list fills in (Ana yes, Bea no, Carlos yes, Diego no), each card ticks.
+//   cold    everything on from frame 0; the conditions take turns moving people in and out (TUG),
+//           each move fixing its own condition and breaking another, so no list ever settles.
+//   intro   friends walk in on beat 0; the cards slide in on beats 1-3 and, as each arrives, the
+//           friends it names step towards it; on beat 4 two friends take a seat (yes), two stay (no).
+//   stamp   the tug continues; the "?" on the table, then the "3-SAT" stamp halfway through the line.
+//   check   the friends walk to one guest list (Ana yes, Bea no, Carlos yes, Diego no); each card ticks.
 //   closer  the checked list stays; a banner "stop deciding · start counting" on beat 0.
 //   endtail the closer, dimmed, with the avatar and the site band (YouTube end screen).
+// Props: enter = scene second the picture fades in (after a chapter card); lead = seconds the tug
+// starts ahead, so frame 0 is already mid-move.
 // No Remotion or React here.
-import { beatsN, clamp01, durOr, fin, pop, progress, sceneTime } from './ease.ts';
+import { beatsN, clamp01, durOr, fin, inOut, pop, progress, sceneTime } from './ease.ts';
 
 export type DinnerMode = 'cold' | 'intro' | 'stamp' | 'check' | 'closer' | 'endtail';
-/** counter: show "trying list N of 16" (default true); enter: scene second the dinner fades in (after a chapter card). */
-export type DinnerPartyProps = { mode?: DinnerMode; counter?: boolean; enter?: number; /** seconds the search clock starts ahead (frame 0 already mid-check) */ lead?: number };
+export type DinnerPartyProps = { mode?: DinnerMode; enter?: number; lead?: number };
 
 export const FRIENDS = ['Ana', 'Bea', 'Carlos', 'Diego'] as const;
 /** The guest list that is checked: Ana yes, Bea no, Carlos yes, Diego no (meets all three). */
@@ -24,123 +28,125 @@ export const CONDITIONS = [
   { en: 'Carlos or Diego, at least one', es: 'Carlos o Diego, al menos uno' },
   { en: 'Not Ana, Bea and Carlos together', es: 'Ana, Bea y Carlos juntos no' },
 ] as const;
-
-/** Which friends each condition names (lit while that card is checked). */
+/** Which friends each condition names. */
 export const NAMES: number[][] = [[0, 1], [2, 3], [0, 1, 2]];
 
 export const meets = (l: readonly boolean[]): boolean[] => [l[0] || !l[1], l[2] || l[3], !(l[0] && l[1] && l[2])];
 
-/** A list's number among the 16 (Ana is the high bit, yes = 0, as a reader would count them). */
-export const listId = (l: readonly boolean[]): number => l.reduce<number>((n, v) => n * 2 + (v ? 0 : 1), 0) + 1;
+/** The cold tug: start list and moves (card, friend). Each move fixes that card and breaks another. */
+export const TUG_START = [false, true, true, false];
+export const TUG: { card: number; friend: number }[] = [
+  { card: 0, friend: 0 }, // "Ana comes, or Bea doesn't": Ana sits down … now all three are in
+  { card: 2, friend: 2 }, // "Not Ana, Bea and Carlos together": Carlos leaves … now neither C nor D
+  { card: 1, friend: 2 }, // "Carlos or Diego": Carlos comes back … all three again
+  { card: 2, friend: 0 }, // "Not … together": Ana leaves … back to the start
+];
+export const STEP = 2.2;
+const WALK = [0.25, 1.15];
 
-/** Guest lists the cold search tries, in order: every one breaks at least one condition. */
-export const TRIES: boolean[][] = [
-  [false, true, true, false],
-  [true, true, true, true],
-  [false, false, false, false],
-  [true, true, false, false],
-  [false, true, false, true],
-  [true, true, true, false],
-  [true, false, false, false],
-  [false, true, true, true],
-  [false, true, false, false],
-].sort((a, b) => listId(a) - listId(b));
-
-export const TRY_PERIOD = 1.3;
-const CHECK_AT = [0.3, 0.5, 0.7];
-
-export type SearchState = {
-  on: number;
-  list: boolean[];
-  id: number;
-  /** 0..1 right after the chips flip (drives the flip animation). */
-  flip: number;
-  /** Per card: 0 unchecked, 1 checked; ok says whether it passed. */
-  check: number[];
-  ok: boolean[];
-  /** Per friend: 0..1, lit while a card that names them is being checked. */
-  lit: number[];
+/** The list after k tug moves. */
+export const tugList = (k: number): boolean[] => {
+  const l = [...TUG_START];
+  // The moves return to the start after one round, so only k mod TUG.length matters.
+  const n = ((Math.floor(fin(k)) % TUG.length) + TUG.length) % TUG.length;
+  for (let i = 0; i < n; i++) l[TUG[i].friend] = !l[TUG[i].friend];
+  return l;
 };
 
-export function searchAt(t: number, on: number): SearchState {
-  const tt = Math.max(0, fin(t));
-  const k = Math.floor(tt / TRY_PERIOD);
-  const ph = (tt - k * TRY_PERIOD) / TRY_PERIOD;
-  const list = TRIES[k % TRIES.length];
-  const ok = meets(list);
-  const fade = 1 - clamp01((ph - 0.9) / 0.1);
-  const check = CHECK_AT.map((c) => clamp01((ph - c) / 0.08) * fade);
-  const lit = [0, 1, 2, 3].map((f) =>
-    Math.max(0, ...CHECK_AT.map((c, ci) => (NAMES[ci].includes(f) ? Math.max(0, 1 - Math.abs(ph - c - 0.04) / 0.1) : 0))),
-  );
-  return { on, list, id: listId(list), flip: clamp01(ph / 0.12), check, ok, lit };
-}
-
 export type DinnerPartyState = {
-  /** 0..1 fade-in of the whole dinner (1 unless `enter` is set). */
-  enter: number;
-  /** 1 when the "trying list N of 16" label shows. */
-  counter: number;
-  /** The cold search (on = 0 outside the cold and stamp modes). */
-  search: SearchState;
+  /** Per friend: 0 in the lane (not coming) … 1 seated (coming). */
+  seat: number[];
+  /** Per friend: 0..1 appearance (walk-in from the left). */
   friends: number[];
-  cards: { appear: number; tick: number }[];
-  /** Chips: appear, and fill (0 flickering, 1 the checked list's value). */
-  chips: { appear: number; fill: number }[];
+  /** Per friend: 0..1 lean towards the cards (they are being named). */
+  step: number[];
+  /** yes/no badges (0 hidden). */
+  badges: number;
+  cards: { appear: number; tick: number; lean: number }[];
   question: number;
   stamp: number;
   banner: number;
-  /** End screen: 0 normal, 1 dimmed with the avatar and the site band. */
   end: number;
+  enter: number;
 };
 
 const all = (n: number, v: number) => Array.from({ length: n }, () => v);
 
-export function frameState(props: DinnerPartyProps, t: number, beats: number[], dur: number): DinnerPartyState {
-  const st0 = sceneTime(fin(t), durOr(dur));
-  const enter = props.enter === undefined ? 1 : pop(st0, props.enter, 0.6);
-  const base = frameBase(props, t, beats, dur);
-  return { ...base, enter, counter: props.counter === false ? 0 : 1 };
+/** The tug at scene second t: seats (with the walking friend in between) and the leaning card. */
+export function tugAt(t: number): { seat: number[]; lean: number[] } {
+  const tt = Math.max(0, fin(t));
+  const k = Math.floor(tt / STEP);
+  const ph = tt - k * STEP;
+  const before = tugList(k);
+  const move = TUG[k % TUG.length];
+  const w = inOut(clamp01((ph - WALK[0]) / (WALK[1] - WALK[0])));
+  const seat = before.map((v, i) => (i === move.friend ? (v ? 1 - w : w) : v ? 1 : 0));
+  const leanK = Math.min(clamp01(ph / 0.3), clamp01((1.6 - ph) / 0.4));
+  const lean = [0, 1, 2].map((c) => (c === move.card ? leanK : 0));
+  return { seat, lean };
 }
 
-function frameBase(props: DinnerPartyProps, t: number, beats: number[], dur: number): Omit<DinnerPartyState, 'enter' | 'counter'> {
+export function frameState(props: DinnerPartyProps, t: number, beats: number[], dur: number): DinnerPartyState {
   const st = sceneTime(fin(t), dur);
   const d = durOr(dur);
   const mode = props.mode ?? 'intro';
-  const allOn = {
+  const enter = props.enter === undefined ? 1 : pop(st, props.enter, 0.6);
+  const lead = props.lead ?? 0;
+  const base: DinnerPartyState = {
+    seat: all(4, 0),
     friends: all(4, 1),
-    cards: CONDITIONS.map(() => ({ appear: 1, tick: 0 })),
-    chips: FRIENDS.map(() => ({ appear: 1, fill: 0 })),
+    step: all(4, 0),
+    badges: 1,
+    cards: CONDITIONS.map(() => ({ appear: 1, tick: 0, lean: 0 })),
     question: 0,
     stamp: 0,
     banner: 0,
     end: 0,
-    search: searchAt(st, 0),
+    enter,
   };
-  if (mode === 'cold') return { ...allOn, question: 1, search: searchAt(st + (props.lead ?? 0), 1) };
+  const tugging = (q: number, stamp: number) => {
+    const g = tugAt(st + lead);
+    return { ...base, seat: g.seat, cards: base.cards.map((c, i) => ({ ...c, lean: g.lean[i] * (1 - stamp) })), question: q, stamp };
+  };
+  if (mode === 'cold') return tugging(1, 0);
   if (mode === 'stamp') {
     const [b0] = beatsN(beats, 1, d);
     const stamp = pop(st, b0 + d * 0.45, 0.5);
-    return { ...allOn, question: pop(st, b0, 0.5) * (1 - pop(st, b0 + d * 0.45, 0.4)), stamp, search: searchAt(st + (props.lead ?? 0), 1 - stamp) };
+    return tugging(pop(st, b0, 0.5) * (1 - pop(st, b0 + d * 0.45 - 0.45, 0.4)), stamp);
   }
-  const checked = (fillStart: number) => ({
-    ...allOn,
-    cards: CONDITIONS.map((_, i) => ({ appear: 1, tick: pop(st, fillStart + 1.0 + i * 0.45, 0.3) })),
-    chips: FRIENDS.map((_, i) => ({ appear: 1, fill: pop(st, fillStart + i * 0.2, 0.3) })),
-  });
+  // The checked list: friends walk to it one after another, then each card ticks.
+  const checked = (at: number) => {
+    const start = tugList(0).map((v) => (v ? 1 : 0));
+    return {
+      ...base,
+      seat: LIST.map((v, i) => {
+        const w = inOut(progress(st, at + i * 0.35, 0.8));
+        return start[i] + ((v ? 1 : 0) - start[i]) * w;
+      }),
+      cards: CONDITIONS.map((_, i) => ({ appear: 1, tick: pop(st, at + 1.9 + i * 0.45, 0.3), lean: 0 })),
+    };
+  };
   if (mode === 'check') return checked(beatsN(beats, 1, d)[0] + 0.2);
   if (mode === 'closer') return { ...checked(-10), banner: pop(st, beatsN(beats, 1, d)[0] + 0.3, 0.6) };
   if (mode === 'endtail') return { ...checked(-10), banner: 1, end: clamp01(progress(st, 0, 0.8)) };
   // intro
   const b = beatsN(beats, 5, d);
+  const cards = CONDITIONS.map((_, i) => ({ appear: pop(st, b[i + 1], 0.6), tick: 0, lean: 0 }));
+  // As a card arrives, the friends it names step towards it, then back.
+  const step = FRIENDS.map((_, f) =>
+    Math.max(
+      0,
+      ...NAMES.map((ns, c) => (ns.includes(f) ? Math.min(pop(st, b[c + 1] + 0.5, 0.4), 1 - pop(st, b[c + 1] + 1.6, 0.4)) : 0)),
+    ),
+  );
+  // "Each friend is a yes or a no": two take a seat (the tug's start list), the badges appear.
+  const sit = tugList(0).map((v, i) => (v ? inOut(progress(st, b[4] + 0.2 + i * 0.15, 0.8)) : 0));
   return {
-    friends: FRIENDS.map((_, i) => pop(st, b[0] + i * 0.12 - 0.2, 0.4)),
-    cards: CONDITIONS.map((_, i) => ({ appear: pop(st, b[i + 1], 0.45), tick: 0 })),
-    chips: FRIENDS.map((_, i) => ({ appear: pop(st, b[4] + i * 0.1, 0.35), fill: 0 })),
-    question: 0,
-    stamp: 0,
-    banner: 0,
-    end: 0,
-    search: searchAt(st, 0),
+    ...base,
+    friends: FRIENDS.map((_, i) => pop(st, b[0] + i * 0.15 - 0.2, 0.7)),
+    step,
+    seat: sit,
+    badges: pop(st, b[4] + 0.6, 0.4),
+    cards,
   };
 }

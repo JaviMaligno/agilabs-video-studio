@@ -37,13 +37,33 @@ const Packet: React.FC<{ x: number; y: number; text: string; color: string; on: 
 const along = (a: Corner, b: Corner, k: number) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
 const blip = (k: number) => (k > 0 && k < 1 ? Math.min(1, k * 6, (1 - k) * 6) : 0);
 
-const Strings: React.FC<{ P: Corner[]; on: number }> = ({ P, on }) => (
-  <g opacity={on}>
-    {P.map((q) => (
-      <text key={q.l} x={q.x + (q.l === 'x' || q.l === 'u' ? -48 : 48)} y={q.y + 11} textAnchor={q.l === 'x' || q.l === 'u' ? 'end' : 'start'} fontSize={32} fontWeight={700} fill={C.muted} fontFamily={MONO}>
-        {BITS[q.l]}
-      </text>
-    ))}
+const YESNO: Record<string, string[]> = { x: ['yes', 'no', 'yes'], y: ['no', 'yes', 'yes'], u: ['no', 'yes', 'yes'], v: ['yes', 'no', 'yes'] };
+
+/** Each corner's shared friends: yes/no chips (above the top corners, below the bottom ones) that
+ *  turn into the corner's bit string beside it. */
+const Strings: React.FC<{ P: Corner[]; on: number; yesno: number; morph: number }> = ({ P, on, yesno, morph }) => (
+  <g>
+    {P.map((q) => {
+      const top = q.l === 'x' || q.l === 'y';
+      const left = q.l === 'x' || q.l === 'u';
+      return (
+        <g key={q.l}>
+          <g opacity={yesno * (1 - morph)}>
+            {YESNO[q.l].map((w, k) => (
+              <g key={k}>
+                <rect x={q.x - 87 + k * 60} y={q.y + (top ? -92 : 50)} width={54} height={36} rx={18} fill={C.bg0} stroke={w === 'yes' ? '#34d399' : '#f87171'} strokeWidth={3} />
+                <text x={q.x - 60 + k * 60} y={q.y + (top ? -67 : 75)} textAnchor="middle" fontSize={20} fontWeight={800} fill={w === 'yes' ? '#34d399' : '#f87171'}>
+                  {w}
+                </text>
+              </g>
+            ))}
+          </g>
+          <text x={q.x + (left ? -48 : 48)} y={q.y + 11} textAnchor={left ? 'end' : 'start'} opacity={on} fontSize={32} fontWeight={700} fill={C.muted} fontFamily={MONO}>
+            {BITS[q.l]}
+          </text>
+        </g>
+      );
+    })}
   </g>
 );
 
@@ -113,7 +133,7 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
         <line x1={P1[1].x} y1={P1[1].y} x2={P1[2].x} y2={P1[2].y} stroke={r.cut > 0.5 ? AMBER : C.text} strokeWidth={7} />
         <line x1={70} y1={330} x2={450} y2={330} stroke={C.text} strokeWidth={4} strokeDasharray="18 12" opacity={r.cut} />
         <Nodes P={P1} />
-        <Strings P={P1} on={r.strings * (1 - panel2)} />
+        <Strings P={P1} on={r.strings * (1 - panel2)} yesno={r.yesno * (1 - panel2)} morph={r.morph} />
         <Packet {...along(P1[0], P1[3], r.px)} text="101" color={AMBER} on={blip(r.px)} />
         <Packet {...along(P1[1], P1[2], r.py)} text="011" color={AMBER} on={blip(r.py)} />
         <g opacity={panel2}>
@@ -133,9 +153,9 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
           <Packet x={P3[0].x + (P3[1].x - P3[0].x) * r.pcol} y={330} text="110" color={AMBER} on={blip(r.pcol)} />
         </g>
       </svg>
-      <div style={{ position: 'absolute', left: 60, width: 400, top: 70, textAlign: 'center', fontSize: 40, fontWeight: 700, color: C.text }}>{es ? '2 × el cruce' : '2 × crossing'}</div>
-      <div style={{ position: 'absolute', left: 600, width: 400, top: 70, textAlign: 'center', fontSize: 40, fontWeight: 700, color: TEAL, opacity: panel2 }}>{es ? 'elección por filas' : 'row choice'}</div>
-      <div style={{ position: 'absolute', left: 1140, width: 400, top: 70, textAlign: 'center', fontSize: 40, fontWeight: 700, color: AMBER, opacity: panel2 }}>{es ? 'elección por columnas' : 'column choice'}</div>
+      <div style={{ position: 'absolute', left: 60, width: 400, top: 14, textAlign: 'center', fontSize: 40, fontWeight: 700, color: C.text }}>{es ? '2 × el cruce' : '2 × crossing'}</div>
+      <div style={{ position: 'absolute', left: 600, width: 400, top: 14, textAlign: 'center', fontSize: 40, fontWeight: 700, color: TEAL, opacity: panel2 }}>{es ? 'elección por filas' : 'row choice'}</div>
+      <div style={{ position: 'absolute', left: 1140, width: 400, top: 14, textAlign: 'center', fontSize: 40, fontWeight: 700, color: AMBER, opacity: panel2 }}>{es ? 'elección por columnas' : 'column choice'}</div>
       <div style={{ position: 'absolute', left: 60, width: 400, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.bits }}>3 + 3 = 6 bits</div>
       <div style={{ position: 'absolute', left: 600, width: 400, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: TEAL, opacity: r.row }}>3 bits</div>
       <div style={{ position: 'absolute', left: 1100, width: 480, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.col, lineHeight: 1.1 }}>

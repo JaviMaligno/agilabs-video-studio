@@ -195,6 +195,7 @@ const scenes = (): Scene[] => [
   ], { chapter: 'An identity from 1818' }),
   anim('rect', 'CrossingRewrite', { mode: 'rect' }, [
     s(0.2, 'Take one rectangle of the grid. Its two diagonals are two checks that tie opposite corners together, like two cords tied across it.'),
+    s(0, 'Each cord stands for friends the two corners share: they must agree on whether each one comes. Write yes as 1 and no as 0, and every answer is a bit.'),
     s(0, "Cut the grid into rows, and both cords cross the cut: the top row must pass both its strings down, three bits each, six in all. That's the expensive part."),
     s(0, 'Here comes the identity. It rewrites that crossing as two signed pieces added together.'),
     s(0, 'One piece only uses the rows: cut by rows, and a single string of three bits crosses. Half as much.'),
