@@ -12,6 +12,8 @@ import * as sub from '../src/anim/Subtraction.state.ts';
 import * as crossing from '../src/anim/CrossingRewrite.state.ts';
 import * as interp from '../src/anim/Interpolate.state.ts';
 import * as translate from '../src/anim/Translate.state.ts';
+import * as octo from '../src/anim/Octonions.state.ts';
+import * as growth from '../src/anim/Growth.state.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
 const PROGRESS = new Set(['progress', 'appear', 'grow', 'fill', 'draw', 'pop', 'opacity', 'emphasis']);
@@ -79,6 +81,9 @@ const CASES: Case[] = [
   { name: 'CrossingRewrite rect', state: (t, b, d) => crossing.frameState({ mode: 'rect' }, t, b, d) },
   { name: 'Translate', state: (t, b, d) => translate.frameState({}, t, b, d) },
   { name: 'Interpolate curve', state: (t, b, d) => interp.frameState({ mode: 'curve' }, t, b, d) },
+  { name: 'Octonions ladder', state: (t, b, d) => octo.frameState({ mode: 'ladder' }, t, b, d) },
+  { name: 'Octonions table', state: (t, b, d) => octo.frameState({ mode: 'table' }, t, b, d) },
+  { name: 'Growth', state: (t, b, d) => growth.frameState({}, t, b, d) },
   { name: 'Interpolate swaps', state: (t, b, d) => interp.frameState({ mode: 'swaps' }, t, b, d) },
 ];
 const SCENARIOS = [
@@ -215,4 +220,53 @@ test('StatGrid: tiles pop in per beat and lay out in a grid', () => {
   assert.deepEqual(grid.gridShape(4, true), { cols: 2, rows: 2 });
   assert.deepEqual(grid.gridShape(3, true), { cols: 1, rows: 3 });
   assert.deepEqual(grid.gridShape(3, false), { cols: 3, rows: 1 });
+});
+
+test('octonion table: e_i² = −1, distinct units anticommute, every row a signed permutation', () => {
+  for (let a = 1; a < 8; a++) assert.deepEqual(octo.mul(a, a), [-1, 0]);
+  for (let a = 0; a < 8; a++) {
+    const seen = new Set<number>();
+    for (let b = 0; b < 8; b++) {
+      const [sg, c] = octo.mul(a, b);
+      seen.add(c);
+      if (a > 0 && b > 0 && a !== b) {
+        const [sg2, c2] = octo.mul(b, a);
+        assert.equal(c2, c);
+        assert.equal(sg2, -sg);
+      }
+    }
+    assert.equal(seen.size, 8);
+  }
+  assert.deepEqual(octo.mul(1, 2), [1, 4]);
+  assert.deepEqual(octo.mul(2, 1), [-1, 4]);
+});
+
+test('octonion norm is multiplicative on basis sums (the eight-square identity holds for the table)', () => {
+  const prod = (x: number[], y: number[]) => {
+    const z = Array(8).fill(0);
+    for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) {
+      const [sg, c] = octo.mul(a, b);
+      z[c] += sg * x[a] * y[b];
+    }
+    return z;
+  };
+  const n2 = (v: number[]) => v.reduce((s, q) => s + q * q, 0);
+  const x = [1, 2, -1, 3, 0, 5, -2, 1];
+  const y = [2, -1, 4, 0, 3, 1, 1, -3];
+  assert.equal(n2(prod(x, y)), n2(x) * n2(y));
+});
+
+test('Fano labels: the seven lines of the drawing are the seven triples', () => {
+  const L = octo.FANO_AT;
+  const lines = [[L.T, L.ML, L.BL], [L.T, L.MR, L.BR], [L.BL, L.MB, L.BR], [L.T, L.O, L.MB], [L.BL, L.O, L.MR], [L.BR, L.O, L.ML], [L.ML, L.MR, L.MB]];
+  const key = (l: number[]) => [...l].sort().join(',');
+  assert.deepEqual(new Set(lines.map(key)), new Set(octo.TRIPLES.map(key)));
+});
+
+test('DinnerParty cold search only tries lists that break a condition, and never answers', () => {
+  for (const l of dinner.TRIES) assert.ok(dinner.meets(l).includes(false));
+  for (let t = 0; t < 30; t += 0.1) {
+    const s = dinner.frameState({ mode: 'cold' }, t, [0.1], 30).search;
+    assert.ok(s.id >= 1 && s.id <= 16);
+  }
 });

@@ -14,6 +14,8 @@ import { Subtraction } from './Subtraction.tsx';
 import { CrossingRewrite } from './CrossingRewrite.tsx';
 import { Interpolate } from './Interpolate.tsx';
 import { Translate } from './Translate.tsx';
+import { Octonions } from './Octonions.tsx';
+import { Growth } from './Growth.tsx';
 
 export type { AnimProps };
 
@@ -31,4 +33,6 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   CrossingRewrite,
   Interpolate,
   Translate,
+  Octonions,
+  Growth,
 };

@@ -9,6 +9,8 @@
 //   Subtraction     subtract (rows 39-43) | expand (rows 44-45)
 //   CrossingRewrite grid (row 47) | rect (rows 48-53)
 //   Interpolate     curve (rows 60-63) | swaps (rows 64-65)
+//   Octonions       ladder (rows 56-58 + two lines on i, j, k and the Fano plane) | table (row 59)
+//   Growth          the P vs NP scene (row 67): n², then the bet's exponential
 import type { Cuts, Scene, Tone } from './types.ts';
 import { anim, intro, say, videos, type Spec } from './narrate.ts';
 
@@ -34,6 +36,9 @@ const SPOKEN: [RegExp, string][] = [
   [/\bmore than 800\b/g, 'more than eight hundred'],
   [/\b49 pages\b/g, 'forty-nine pages'],
   [/\b6 bits\b/g, 'six bits'],
+  [/e₁/g, 'e one'],
+  [/e₂/g, 'e two'],
+  [/e₄/g, 'e four'],
   [/\b12-digit\b/g, 'twelve-digit'],
   [/\b31-digit\b/g, 'thirty-one-digit'],
   [/\bat 100\b/g, 'at a hundred'],
@@ -189,10 +194,10 @@ const scenes = (): Scene[] => [
   ], { chapter: 'An identity from 1818' }),
   anim('rect', 'CrossingRewrite', { mode: 'rect' }, [
     s(0.2, 'Take one rectangle of the grid. Its two diagonals are two checks that tie opposite corners together, like two cords tied across it.'),
-    s(0, "Cut the grid into rows, and both cords cross the cut. That's the expensive part."),
+    s(0, "Cut the grid into rows, and both cords cross the cut: the top row must pass both its strings down, three bits each, six in all. That's the expensive part."),
     s(0, 'Here comes the identity. It rewrites that crossing as two signed pieces added together.'),
-    s(0, 'One piece only uses the rows: cut by rows, and it costs half as much.'),
-    s(0, 'The other only uses the columns: cut by columns, and it costs half as much too.'),
+    s(0, 'One piece only uses the rows: cut by rows, and a single string of three bits crosses. Half as much.'),
+    s(0, 'The other only uses the columns: cut by columns, and it costs three bits too.'),
     s(0, 'Neither piece means anything on its own. They can be negative. Only their sum is a count. But each one is cheap in one direction.'),
   ], { min: 4 }),
   anim('levels', 'BarCompare', {
@@ -208,22 +213,17 @@ const scenes = (): Scene[] => [
     s(0, 'Then it does it again, one level down.'),
     s(0, "Each level multiplies the exponent by eleven twelfths. It never reaches zero, but it gets below any target you name. That's a base with no floor, and that's what breaks the bet."),
   ]),
-  anim('degen', 'StatGrid', {
-    stats: [
-      { value: '1818', label: 'Degen: the eight-square identity' },
-      { value: '1843', label: 'Graves: the octonions' },
-      { value: '1898', label: 'Hurwitz: only 1, 2, 4 and 8 squares' },
-    ],
-    cameos: [{ pose: 'amazed', at: [1, 'octonions'], dur: 2.4 }],
-  }, [
+  anim('degen', 'Octonions', { mode: 'ladder' }, [
     s(0.2, 'And the identity? Ferdinand Degen presented it in St Petersburg in 1818: multiply two sums of eight squares, and you get a sum of eight squares again.'),
-    s(0, 'John Graves found it again in 1843, with the octonions, the eight-dimensional cousin of the complex numbers. Claude\'s signs are, in the paper\'s words, "the table of signs of the multiplication of the octonions".'),
+    s(0, 'John Graves found it again in 1843, with the octonions, the eight-dimensional cousin of the complex numbers.'),
+    s(0, 'Their four-dimensional sibling, the quaternions, shows the trick: i times j is k, but j times i is minus k. Swap the order, and a minus sign appears.'),
+    s(0, 'The octonions have seven such units, and this triangle is their rulebook: follow an arrow, and e₁ times e₂ gives e₄.'),
     s(0, 'Hurwitz proved in 1898 that identities like this exist only for 1, 2, 4 and 8 squares, and the paper shows that only eight leaves a saving.'),
-  ]),
-  anim('octonions', 'KeyQuote', {
-    text: "The thing that broke the bet is the octonions' multiplication table.",
-    emphasis: ["the octonions' multiplication table"],
-  }, [s(0.2, "So the thing that broke the bet is the octonions' multiplication table, used to cut costs on a grid.")], { min: 5 }),
+  ], { min: 4 }),
+  anim('octonions', 'Octonions', { mode: 'table' }, [
+    s(0.2, 'Claude\'s signs are, in the paper\'s words, "the table of signs of the multiplication of the octonions".'),
+    s(0, "So the thing that broke the bet is the octonions' multiplication table, used to cut costs on a grid."),
+  ], { min: 5 }),
 
   // ── 6 · Deform, then read back (OpenAI's route)
   anim('curve', 'Interpolate', { mode: 'curve' }, [
@@ -261,8 +261,8 @@ const scenes = (): Scene[] => [
 
   // ── 8 · What changes, and what doesn't
   anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'] }, [
-    s(0.2, 'So, does your software get any faster?', CURIOUS),
-  ], { chapter: "What changes, and what doesn't", min: 3.5 }),
+    s(1.2, 'So, does your software get any faster?', CURIOUS),
+  ], { chapter: "What changes, and what doesn't", min: 6 }),
   anim('faster', 'StatGrid', {
     stats: [
       { value: 'No', label: 'faster software' },
@@ -272,14 +272,11 @@ const scenes = (): Scene[] => [
     s(0.2, "No. Anthropic's paper is blunt."),
     s(0, 'Its bound only beats trying every list past 10^10,000 variables. Trying every list is already impossible at 100.'),
   ]),
-  anim('pvsnp', 'StatGrid', {
-    stats: [
-      { value: 'P vs NP', label: 'untouched' },
-      { value: 'n²', label: 'the kind of growth P asks for' },
-    ],
-  }, [
-    s(0.2, 'P versus NP, the million-dollar question, is untouched: it asks for work that grows like n squared, far gentler than anything here. And the speed-up only reaches problems that translate without growing much.'),
-  ]),
+  anim('pvsnp', 'Growth', {}, [
+    s(0.2, 'P versus NP, the million-dollar question, is untouched.'),
+    s(0, 'It asks for work that grows like n squared, far gentler than anything here.'),
+    s(0, 'And the speed-up only reaches problems that translate without growing much.'),
+  ], { min: 4 }),
   anim('shelf', 'Counter', { value: 800, suffix: '+', label: 'papers with a result that lost its assumption' }, [
     s(0.2, 'What changed is a shelf of theorems. Everything proved under the bet lost its foundation. Some stands on other grounds; much of it now needs a new reason to be true.'),
   ]),

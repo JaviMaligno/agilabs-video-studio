@@ -71,3 +71,13 @@ Every spoken claim and every number on screen, with the article sentence it rest
 | Verdict | row 79 | "Two labs, the same week, the same bound."; "ETH is false, twice, independently, with formal proofs, pending the human review that is now under way." |
 | Wall / minus sign / count | row 80 | "The wall was the expander, and the way through was a minus sign. Both algorithms count instead of decide" |
 | 70-to-30 against, one leading expert | row 81 | "a result that one of the field's leading experts, in 2019, put at 70-to-30 against." |
+
+## Added after Javier's review (2026-11-26)
+
+| Claim | Where | Source |
+|---|---|---|
+| Top row passes x and y, 3 bits each, 6 in all; row choice: a single 3-bit string crosses | rect-02, rect-04, CrossingRewrite packets | "a crossing costs 6 bits per block of 3: the top row has to tell the bottom row both x and y" / "the two rows only need to agree on the single 3-bit string x ⊕ y = u ⊕ v. That costs 3 bits" |
+| Quaternions: i·j = k, j·i = −k; complex: i² = −1 | degen-03, Octonions ladder | Standard algebra; Baez, "The Octonions" (2002), linked in the article's sources |
+| Octonions have 7 imaginary units; Fano plane as their multiplication rule, e₁·e₂ = e₄ | degen-04, Octonions ladder | Baez (2002), §2.1, convention e_i e_{i+1} = e_{i+3}; table computed from it and tested (norm multiplicative, test/anim.test.ts) |
+| Ladder 1, 2, 4, 8 = reals, complex, quaternions, octonions | Octonions ladder | Article: "Hurwitz proved in 1898 that such identities exist only for 1, 2, 4 and 8 squares"; the algebras are the standard ones (Baez) |
+| n² vs the bet's cⁿ (illustrative curves) | Growth | "P vs NP asks whether problems like 3-SAT can be solved in polynomial time, with work growing like n² or n³" |
