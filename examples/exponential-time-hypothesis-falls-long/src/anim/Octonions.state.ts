@@ -117,10 +117,10 @@ export function frameState(props: OctonionsProps, t: number, beats: number[], du
     minus: pop(st, b[2] + (b[3] - b[2]) * 0.55, 0.4),
     fano: Math.min(1, progress(st, b[1] + 2.4, 1.6)),
     // "…this triangle is their rulebook: follow an arrow, and e₁ times e₂ gives e₄."
-    line: pop(st, b[3] + (b[4] - b[3]) * 0.45, 0.5),
-    run: progress(st, b[3] + (b[4] - b[3]) * 0.5, 2.0),
-    eq: pop(st, b[3] + (b[4] - b[3]) * 0.8, 0.5),
-    eqNeg: pop(st, b[3] + (b[4] - b[3]) * 0.8 + 1.2, 0.5),
+    line: pop(st, b[3] + (b[4] - b[3]) * 0.68, 0.5),
+    run: progress(st, b[3] + (b[4] - b[3]) * 0.7, 1.8),
+    eq: pop(st, b[3] + (b[4] - b[3]) * 0.9, 0.5),
+    eqNeg: pop(st, b[3] + (b[4] - b[3]) * 0.9 + 1.2, 0.5),
     sizes: zeros(4).map((_, i) => pop(st, b[4] + 1.2 + i * 0.45, 0.4)),
     only8: pop(st, b[4] + (d - b[4]) * 0.65, 0.5),
   };

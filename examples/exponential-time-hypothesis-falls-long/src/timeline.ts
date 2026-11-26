@@ -61,7 +61,8 @@ const scenes = (): Scene[] => [
   // ── 0 · Intro. Cold open: the dinner already on screen, chips flickering, "?" over the list.
   intro('coldopen', [s(0.1, 'Four friends, three conditions for a dinner. Is there one guest list that works for all of them?', CURIOUS)], 4, {
     name: 'DinnerParty',
-    props: { mode: 'cold' },
+    // Frame 0 already shows the first list checked (✓ ✓ ✗), not three blank cards.
+    props: { mode: 'cold', lead: 1.0 },
   }),
   anim('bethook', 'DinnerParty', { mode: 'cold' }, [
     s(0.8, 'That little puzzle is the reference hard problem of computer science. For twenty-seven years, a famous bet said that however clever you got, its cost would always explode exponentially.'),

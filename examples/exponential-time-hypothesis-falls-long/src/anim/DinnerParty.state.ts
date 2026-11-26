@@ -14,7 +14,7 @@ import { beatsN, clamp01, durOr, fin, pop, progress, sceneTime } from './ease.ts
 
 export type DinnerMode = 'cold' | 'intro' | 'stamp' | 'check' | 'closer' | 'endtail';
 /** counter: show "trying list N of 16" (default true); enter: scene second the dinner fades in (after a chapter card). */
-export type DinnerPartyProps = { mode?: DinnerMode; counter?: boolean; enter?: number };
+export type DinnerPartyProps = { mode?: DinnerMode; counter?: boolean; enter?: number; /** seconds the search clock starts ahead (frame 0 already mid-check) */ lead?: number };
 
 export const FRIENDS = ['Ana', 'Bea', 'Carlos', 'Diego'] as const;
 /** The guest list that is checked: Ana yes, Bea no, Carlos yes, Diego no (meets all three). */
@@ -117,11 +117,11 @@ function frameBase(props: DinnerPartyProps, t: number, beats: number[], dur: num
     end: 0,
     search: searchAt(st, 0),
   };
-  if (mode === 'cold') return { ...allOn, question: 1, search: searchAt(st, 1) };
+  if (mode === 'cold') return { ...allOn, question: 1, search: searchAt(st + (props.lead ?? 0), 1) };
   if (mode === 'stamp') {
     const [b0] = beatsN(beats, 1, d);
     const stamp = pop(st, b0 + d * 0.45, 0.5);
-    return { ...allOn, question: pop(st, b0, 0.5) * (1 - pop(st, b0 + d * 0.45, 0.4)), stamp, search: searchAt(st, 1 - stamp) };
+    return { ...allOn, question: pop(st, b0, 0.5) * (1 - pop(st, b0 + d * 0.45, 0.4)), stamp, search: searchAt(st + (props.lead ?? 0), 1 - stamp) };
   }
   const checked = (fillStart: number) => ({
     ...allOn,
