@@ -74,10 +74,10 @@ const chapterSix = (): Scene[] => [
     say(0.2, 'Trained the heavy way, it learned the job.', ''),
     say(0, 'And it quietly forgot things it used to know.', ''),
   ]),
-  anim('mix', 'TerminalForget', { mode: 'mix' }, [
+  anim('mix', 'TerminalForget', { mode: 'mix', atMarks: [[0, 'won']] }, [
     say(0.2, 'Mixing in ten percent of ordinary text while it trained won back most of what it forgot.', ''),
   ], { min: 5.5 }),
-  anim('price', 'TerminalForget', { mode: 'price' }, [
+  anim('price', 'TerminalForget', { mode: 'price', atMarks: [[1, 'measure']] }, [
     say(0.2, 'Teaching the game into the AI has a price too.', ''),
     say(0, 'How big depends on how you train it, and you have to measure it.', ''),
   ]),
@@ -183,7 +183,7 @@ const build = (): Cuts => ({
       'WinMeter',
       { cameos: [{ pose: 'sceptical', at: [0, 'lost'], dur: 2.6, side: 'right' }] },
       [say(0.2, 'And it lost. It won about four games in ten, where a correct rulebook won half. When the AI wrote it, it lost by more.', '', undefined, CONFIDENT)],
-      { min: 6.5 },
+      { min: 11 },
     ),
     anim('decisive', 'FiveByFive', { mode: 'decisive' }, [
       say(0.2, 'The few positions it got wrong were exactly the ones that decide the game.', ''),
@@ -250,7 +250,7 @@ const build = (): Cuts => ({
     anim('cart', 'CartWall', { mode: 'cart' }, [
       say(0.2, "Then I moved to a physical world: a cart on a rail, and a wall I didn't mention.", ''),
     ]),
-    anim('wall', 'CartWall', { mode: 'wall' }, [
+    anim('wall', 'CartWall', { mode: 'wall', atMarks: [[0, 'hundred'], [0, 'eleven']] }, [
       say(0.2, 'From a few bumps against it, it worked out walls like that 105 times out of 111.', '', {
         en: 'From a few bumps against it, it worked out walls like that a hundred and five times out of a hundred and eleven.',
       }),

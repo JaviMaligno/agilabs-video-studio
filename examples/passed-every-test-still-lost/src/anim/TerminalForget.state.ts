@@ -24,6 +24,8 @@ export type TerminalForgetProps = {
   /** General-knowledge meter, schematic (no scale is drawn): level before and after training. */
   generalFrom?: number;
   generalTo?: number;
+  /** Scene seconds (from `atMarks`): mix = [refill starts]; price = ["Measure it." appears]. */
+  at?: (number | undefined)[];
 };
 
 /** Task accuracy (held-out exact match), as the article writes it. */
@@ -112,13 +114,15 @@ export function frameState(p: TerminalForgetProps, t: number, beats: number[], d
     ordinary: i === ORDINARY_INDEX,
   }));
   const ordinaryGlow = is('mix') ? progress(T, fit(b0 + 1.3, 0.3, d), 0.3) : past('mix') ? 1 : 0;
-  const refill = is('mix') ? ease(b0 + 1.7, 1.5) : past('mix') ? 1 : 0;
-  const recoveredLabel = is('mix') ? ease(b0 + 2.9, 0.5) : past('mix') ? carried : 0;
+  const mark0 = p.at?.[0] !== undefined && Number.isFinite(p.at[0]) ? (p.at[0] as number) : undefined;
+  const refillAt = mark0 ?? b0 + 1.7;
+  const refill = is('mix') ? ease(refillAt, 1.5) : past('mix') ? 1 : 0;
+  const recoveredLabel = is('mix') ? ease(refillAt + 1.2, 0.5) : past('mix') ? carried : 0;
   const general = g0 - (g0 - g1) * drop + (g0 - g1) * RECOVERED * refill;
 
   // ---- Price card.
   const card = is('price') ? ease(0.25, 0.6) : 0;
-  const line2 = is('price') ? ease(b1(1.9), 0.5) : 0;
+  const line2 = is('price') ? ease(mark0 ?? b1(1.9), 0.5) : 0;
   const dim = is('price') ? 1 - 0.88 * card : 1;
 
   return {

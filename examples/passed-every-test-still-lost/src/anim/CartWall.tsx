@@ -362,7 +362,7 @@ const Burst: React.FC<{ x: number; y: number; impact: number }> = ({ x, y, impac
   ) : null;
 
 /** "105 of 111": the number and one dot per try (lit = found the wall). */
-const Tally: React.FC<{ hits: number; tries: number; opacity: number; of: string }> = ({ hits, tries, opacity, of }) => {
+const Tally: React.FC<{ hits: number; tries: number; opacity: number; of: string; ofOpacity?: number }> = ({ hits, tries, opacity, of, ofOpacity = 1 }) => {
   if (opacity <= 0) return null;
   const cols = 26;
   const gap = 25;
@@ -372,8 +372,8 @@ const Tally: React.FC<{ hits: number; tries: number; opacity: number; of: string
     <g opacity={opacity}>
       <text x={x0 - 8} y={250} fontSize={78} fontWeight={800} fill={C.text} fontFamily={fontFamily} style={{ fontVariantNumeric: 'tabular-nums' }}>
         <tspan fill={hits > 0 ? C.accentText : C.muted}>{hits}</tspan>
-        <tspan fontSize={50} fontWeight={600} fill={C.muted}>{` ${of} `}</tspan>
-        <tspan>{tries}</tspan>
+        <tspan fontSize={50} fontWeight={600} fill={C.muted} fillOpacity={ofOpacity}>{` ${of} `}</tspan>
+        <tspan fillOpacity={ofOpacity}>{tries}</tspan>
       </text>
       {Array.from({ length: tries }, (_, i) => {
         const cx = x0 + (i % cols) * gap;
@@ -528,7 +528,7 @@ export const CartWall: React.FC<AnimProps & CartWallProps> = (p) => {
           <Wall reveal={s.wall} opacity={s.scene} impact={s.impact} />
           <Cart pos={s.pos} opacity={s.scene} />
           <Burst x={WALL.x} y={RAIL.y - 52} impact={s.impact} />
-          <Tally hits={s.hits} tries={WALL_TRIES} opacity={s.counter} of={L('of')} />
+          <Tally hits={s.hits} tries={WALL_TRIES} opacity={s.counter} of={L('of')} ofOpacity={s.ofTotal} />
         </Frame>
       );
     }

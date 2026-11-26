@@ -32,6 +32,8 @@ export type CartWallProps = {
   mode: CartWallMode;
   /** Overrides for on-screen words (string or { en, es }). Defaults in CartWall.tsx. */
   labels?: Partial<Record<CartWallLabelKey, string | { en: string; es: string }>>;
+  /** wall only, scene seconds (from `atMarks`): [tally starts counting, "of 111" appears]. */
+  at?: (number | undefined)[];
 };
 
 /** Counts the article gives (infer-the-rule-in-one-dimension). */
@@ -178,7 +180,10 @@ export function frameState(p: CartWallProps, time: number, beats: number[], dur:
       const bumps = [0, 1, 2].map((i) => outAndBack(t, s + i * 0.7, 0.7));
       const bump = Math.max(...bumps);
       const impacts = [0, 1, 2].map((i) => flash(t, s + i * 0.7 + 0.35, 0.45));
-      const fill = progress(t, s + 2.6, 1.1);
+      const ok = (v: number | undefined): v is number => v !== undefined && Number.isFinite(v);
+      const countAt = ok(p.at?.[0]) ? fit(p.at[0], 1.1, dur) : s + 2.4;
+      const ofAt = ok(p.at?.[1]) ? Math.max(countAt, fit(p.at[1], 0.3, dur)) : countAt;
+      const countLen = Math.max(0.6, Math.min(1.6, ofAt - countAt));
       return {
         mode: 'wall' as const,
         scene: 1,
@@ -189,8 +194,9 @@ export function frameState(p: CartWallProps, time: number, beats: number[], dur:
         wall: 1,
         wallLine: progress(t, s + 2.1, 0.8),
         question: 0,
-        counter: e(progress(t, s + 2.4, 0.4)),
-        hits: Math.round(WALL_HITS * e(fill)),
+        counter: e(progress(t, countAt, 0.4)),
+        hits: Math.round(WALL_HITS * e(progress(t, countAt, countLen))),
+        ofTotal: progress(t, ofAt, 0.3),
       };
     }
     case 'circle': {

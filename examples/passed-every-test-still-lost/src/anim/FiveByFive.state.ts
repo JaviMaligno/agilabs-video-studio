@@ -427,7 +427,7 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
       break;
     }
     case 'passed': {
-      const stagger = 0.07;
+      const stagger = 0.03;
       const total = (MISSED.length - 1) * stagger + FALL(MOVE_LIMIT) + 0.3;
       const r0 = fit(Math.max(AFTER_BLEND, b0 + 0.1), total + 1.2, d);
       s.missed = MISSED.map((g, i) => {
@@ -437,7 +437,7 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
       });
       look.missed = progress(T, r0, 0.01);
       look.ticks = look.missed;
-      const stampAt = fit(Math.max(r0 + total, b0 + 0.6 * S), 1.0, d);
+      const stampAt = fit(Math.max(r0 + 0.9, b0 + 0.6 * S), 1.0, d);
       s.stampPop = easeOutCubic(progress(T, stampAt, 0.35));
       look.stamp = progress(T, stampAt, 0.12);
       look.sub = progress(T, stampAt + 0.6, 0.4);
