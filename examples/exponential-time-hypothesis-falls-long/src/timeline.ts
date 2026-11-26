@@ -91,14 +91,7 @@ const scenes = (): Scene[] => [
   anim('check', 'DinnerParty', { mode: 'check' }, [
     s(0.2, 'What makes it hard is an asymmetry. Checking a guest list is easy: one pass over the conditions.'),
   ], { min: 7 }),
-  anim('finding', 'StatGrid', {
-    stats: [
-      { value: '1,024', label: 'lists with 10 friends' },
-      { value: '≈ 1 billion', label: 'with 30 friends' },
-      { value: '100 friends', label: 'a million computers, a billion lists a second each' },
-      { value: '≈ 40M years', label: 'to try them all' },
-    ],
-  }, [
+  anim('finding', 'Doubling', {}, [
     s(0.2, 'Finding one is another matter: every friend you add doubles the lists to try.'),
     s(0, "With thirty friends, that's about a billion lists."),
     s(0, 'With a hundred, a million computers, each checking a billion lists a second,'),
@@ -107,42 +100,26 @@ const scenes = (): Scene[] => [
   ]),
 
   // ── 2 · The bet
-  anim('prune', 'DinnerParty', { mode: 'cold', counter: false, enter: 2.2 }, [
+  // The yes/no tree enters after the chapter card: cut what already breaks a condition, guess deep, step back.
+  anim('prune', 'SearchTree', { enter: 2.5 }, [
     s(0.2, "The best algorithms don't try everything. They prune, guess cleverly, and backtrack."),
-  ], { chapter: 'The bet' }),
-  anim('factor', 'KeyQuote', { text: 'Each extra friend multiplies the work by a fixed factor: the base.', emphasis: ['the base'] }, [
+  ], { chapter: 'The bet', min: 8 }),
+  anim('factor', 'BaseDial', { mode: 'factor' }, [
     s(0.2, 'But each extra friend still multiplies the work by a fixed factor, the base.'),
   ]),
-  anim('bases', 'BarCompare', {
-    bars: [
-      { label: 'Try every list', value: 2, display: '2ⁿ' },
-      { label: 'Schöning (1999)', value: 1.334, display: '1.334ⁿ' },
-      { label: 'Liu (2018)', value: 1.328, display: '1.328ⁿ' },
-      { label: 'PPSZ + Hertli (2014)', value: 1.308, display: '1.308ⁿ', highlight: true },
-    ],
-    max: 2,
-  }, [
+  anim('bases', 'BaseDial', { mode: 'bases' }, [
     s(0.2, 'For trying everything, the base is 2.'),
     s(0, 'Forty years of very clever work brought it down to about 1.3.'),
   ]),
-  anim('digits', 'StatGrid', {
-    stats: [
-      { value: '31 digits', label: '2ⁿ, 100 friends' },
-      { value: '12 digits', label: '1.308ⁿ, 100 friends' },
-      { value: '1', label: 'a base nobody got near' },
-    ],
-  }, [
+  anim('digits', 'BaseDial', { mode: 'digits' }, [
     s(0.2, "That sounds small, and it's enormous."),
     s(0, "With a hundred friends, it's a 12-digit number instead of a 31-digit one."),
     s(0, 'But nobody got the base anywhere near 1.'),
   ]),
-  anim('eth1999', 'Counter', { value: 1999, label: 'Impagliazzo & Paturi: the Exponential Time Hypothesis' }, [
+  anim('eth1999', 'BaseDial', { mode: 'eth1999' }, [
     s(0.2, 'In 1999 Russell Impagliazzo and Ramamohan Paturi turned that experience into a bet: the Exponential Time Hypothesis.'),
   ]),
-  anim('eth', 'KeyQuote', {
-    text: 'The base can be lowered, but never to 1.',
-    emphasis: ['never to 1'],
-  }, [
+  anim('eth', 'BaseDial', { mode: 'eth' }, [
     s(0.2, 'The base can be lowered, but never to 1. However clever you are, every extra friend costs at least some fixed multiplier.'),
   ]),
   anim('built', 'Stack', { mode: 'built' }, [
@@ -151,7 +128,7 @@ const scenes = (): Scene[] => [
   anim('williams', 'Stack', { mode: 'williams' }, [
     s(0.2, "In 2019 Ryan Williams, one of the field's leading experts, gave it a 70% chance of being true. Most of the field would have put it higher."),
   ]),
-  anim('nofloor', 'KeyQuote', { text: 'Not a base of 1. A base with no floor.', emphasis: ['no floor'] }, [
+  anim('nofloor', 'BaseDial', { mode: 'nofloor' }, [
     s(0.2, "So breaking the bet doesn't need a base of 1. It needs a base with no floor: one that keeps sliding towards 1 as the dinner grows. And every algorithm hit the same wall first."),
   ]),
 

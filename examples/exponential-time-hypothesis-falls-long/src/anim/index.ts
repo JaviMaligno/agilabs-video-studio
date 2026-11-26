@@ -21,6 +21,9 @@ import { Stack } from './Stack.tsx';
 import { Circuit } from './Circuit.tsx';
 import { Ruler } from './Ruler.tsx';
 import { Rhyme } from './Rhyme.tsx';
+import { Doubling } from './Doubling.tsx';
+import { SearchTree } from './SearchTree.tsx';
+import { BaseDial } from './BaseDial.tsx';
 
 export type { AnimProps };
 
@@ -45,4 +48,7 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   Circuit,
   Ruler,
   Rhyme,
+  Doubling,
+  SearchTree,
+  BaseDial,
 };
