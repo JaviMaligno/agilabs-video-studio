@@ -60,10 +60,12 @@ const Paper: React.FC<{ b: Box; label: string }> = ({ b, label }) => (
 );
 
 /** A generic reader: head and shoulders, drawn. */
+/** A reviewer's magnifying glass (people check the statement; no generic silhouettes). */
 const Person: React.FC<{ x: number; y: number }> = ({ x, y }) => (
-  <svg width={90} height={130} viewBox="0 0 90 130" style={{ position: 'absolute', left: x - 45, top: y }}>
-    <circle cx={45} cy={30} r={24} fill={C.accentText} />
-    <path d="M8 128 C8 80 82 80 82 128 Z" fill={C.accentText} />
+  <svg width={110} height={130} viewBox="0 0 110 130" style={{ position: 'absolute', left: x - 55, top: y }}>
+    <circle cx={46} cy={46} r={32} fill={alpha(C.accentText, 0.12)} stroke={C.accentText} strokeWidth={9} />
+    <path d="M70 70 L100 118" stroke={C.accentText} strokeWidth={14} strokeLinecap="round" />
+    <path d="M30 36 Q38 26 50 26" stroke={alpha(C.text, 0.6)} strokeWidth={5} fill="none" strokeLinecap="round" />
   </svg>
 );
 

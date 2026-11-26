@@ -115,7 +115,8 @@ export function frameState(props: OctonionsProps, t: number, beats: number[], du
     rows: [pop(st, b[1] + 1.2, 0.5), pop(st, b[1] + 1.6, 0.5), pop(st, b[2], 0.5), pop(st, b[1] + 2.0, 0.5)],
     // "…but j times i is minus k": the minus lands late in the line.
     minus: pop(st, b[2] + (b[3] - b[2]) * 0.55, 0.4),
-    fano: Math.min(1, progress(st, b[1] + 2.4, 1.6)),
+    // "…and this triangle is their rulebook": the Fano plane draws in on that line, not before.
+    fano: Math.min(1, progress(st, b[3] + (b[4] - b[3]) * 0.3, 1.4)),
     // "…this triangle is their rulebook: follow an arrow, and e₁ times e₂ gives e₄."
     line: pop(st, b[3] + (b[4] - b[3]) * 0.68, 0.5),
     run: progress(st, b[3] + (b[4] - b[3]) * 0.7, 1.8),

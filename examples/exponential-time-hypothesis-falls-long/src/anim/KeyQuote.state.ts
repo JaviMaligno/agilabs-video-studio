@@ -7,6 +7,8 @@ export type KeyQuoteProps = {
   emphasis?: string[];
   /** Index of the narration beat the quote appears on (default 0). */
   beat?: number;
+  /** Scene second the quote starts instead (e.g. as a chapter card lifts). */
+  at?: number;
 };
 
 /** Fade of a single word, in seconds. */
@@ -38,7 +40,7 @@ export function frameState(p: KeyQuoteProps, time: number, beats: number[], dur:
   const words = tx(p.text, lang).split(/\s+/).filter(Boolean);
   const stagger = words.length > 1 ? Math.min(0.05, SPREAD_SECONDS / (words.length - 1)) : 0;
   const sentence = Math.max(0, words.length - 1) * stagger + WORD_SECONDS;
-  const start = fit(beatAt(beats, p.beat ?? 0), sentence + EMPHASIS_SECONDS, dur);
+  const start = fit(p.at ?? beatAt(beats, p.beat ?? 0), sentence + EMPHASIS_SECONDS, dur);
   const mask = emphasisMask(words, p.emphasis);
   return {
     start,

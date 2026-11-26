@@ -9,15 +9,17 @@
 //   intro   friends walk in on beat 0; the cards slide in on beats 1-3 and, as each arrives, the
 //           friends it names step towards it; on beat 4 two friends take a seat (yes), two stay (no).
 //   stamp   the tug continues; the "?" on the table, then the "3-SAT" stamp halfway through the line.
+//   count   the tug continues; the banner "stop deciding · start counting" lands on the table on beat 0.
 //   check   the friends walk to one guest list (Ana yes, Bea no, Carlos yes, Diego no); each card ticks.
 //   closer  the checked list stays; a banner "stop deciding · start counting" on beat 0.
 //   endtail the closer, dimmed, with the avatar and the site band (YouTube end screen).
 // Props: enter = scene second the picture fades in (after a chapter card); lead = seconds the tug
-// starts ahead, so frame 0 is already mid-move.
+// starts ahead, so frame 0 is already mid-move (negative: the tug holds still that long first, so a
+// scene that crossfades in from a still table starts still).
 // No Remotion or React here.
 import { beatsN, clamp01, durOr, fin, inOut, pop, progress, sceneTime } from './ease.ts';
 
-export type DinnerMode = 'cold' | 'intro' | 'stamp' | 'check' | 'closer' | 'endtail';
+export type DinnerMode = 'cold' | 'intro' | 'stamp' | 'count' | 'check' | 'closer' | 'endtail';
 export type DinnerPartyProps = { mode?: DinnerMode; enter?: number; lead?: number };
 
 export const FRIENDS = ['Ana', 'Bea', 'Carlos', 'Diego'] as const;
@@ -109,6 +111,10 @@ export function frameState(props: DinnerPartyProps, t: number, beats: number[], 
     return { ...base, seat: g.seat, cards: base.cards.map((c, i) => ({ ...c, lean: g.lean[i] * (1 - stamp) })), question: q, stamp };
   };
   if (mode === 'cold') return tugging(1, 0);
+  if (mode === 'count') {
+    const [b0] = beatsN(beats, 1, d);
+    return { ...tugging(0, 0), banner: pop(st, b0 + 0.3, 0.6) };
+  }
   if (mode === 'stamp') {
     const [b0] = beatsN(beats, 1, d);
     const stamp = pop(st, b0 + d * 0.45, 0.5);

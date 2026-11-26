@@ -13,6 +13,7 @@
 //   Growth          the P vs NP scene (row 67): n², then the bet's exponential
 import type { Cuts, Scene, Tone } from './types.ts';
 import { anim, intro, say, videos, type Spec } from './narrate.ts';
+import { handOverAt } from './timing.ts';
 
 const CONFIDENT: Tone = { emotion: 'confident' };
 const CURIOUS: Tone = { emotion: 'curious' };
@@ -81,7 +82,7 @@ const scenes = (): Scene[] => [
     s(0, '"Not Ana, Bea and Carlos together."'),
     s(0, 'Each friend is a yes or a no. Each condition names at most three friends.'),
   ], { chapter: 'The dinner party' }),
-  anim('sat', 'DinnerParty', { mode: 'stamp' }, [
+  anim('sat', 'DinnerParty', { mode: 'stamp', lead: -0.8 }, [
     s(0.2, "Is there a guest list that meets every condition at once? That's 3-SAT: can all the conditions be satisfied together?"),
   ], { min: 7 }),
   anim('cook', 'Translate', {}, [
@@ -149,7 +150,8 @@ const scenes = (): Scene[] => [
 
   // ── 4 · Count, don't decide
   anim('backwards', 'DinnerParty', { mode: 'cold', enter: 2.2 }, [s(0.2, 'So both papers do something that sounds backwards.')], { chapter: "Count, don't decide", min: 4 }),
-  anim('count', 'KeyQuote', { text: "Count, don't decide.", emphasis: ['Count'] }, [
+  // The dinner carries on (no text-only card): the tug goes on and "stop deciding · start counting" lands.
+  anim('count', 'DinnerParty', { mode: 'count' }, [
     s(0.2, "They don't ask whether a guest list works. They ask how many guest lists work, exactly."),
     s(0, "That's a harder problem. But a count is a sum, and you can rearrange a sum: nothing forces the pieces in the middle to be positive."),
   ]),
@@ -226,7 +228,7 @@ const scenes = (): Scene[] => [
   anim('held', 'Rhyme', { mode: 'held' }, [s(0.2, 'Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, the bet held.')], { min: 6 }),
 
   // ── 8 · What changes, and what doesn't
-  anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'] }, [
+  anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'], at: 2.0 }, [
     s(1.8, 'So, does your software get any faster?', CURIOUS),
   ], { chapter: "What changes, and what doesn't", min: 6 }),
   anim('faster', 'Ruler', {}, [
@@ -274,7 +276,26 @@ const scenes = (): Scene[] => [
   anim('endscreen', 'DinnerParty', { mode: 'endtail' }, [], { min: 18 }),
 ];
 
-const build = (): Cuts => ({ main: scenes() });
+/**
+ * A dinner scene that crossfades in from another tugging dinner scene picks up the tug where the
+ * last one hands over, so the two pictures in the fade are the same (no doubled friends or cards).
+ */
+const TUGGING = new Set(['cold', 'count']);
+const chainTug = (list: Scene[]): Scene[] =>
+  list.map((sc, i) => {
+    const prev = list[i - 1];
+    const mode = (sc.anim?.props as { mode?: string } | undefined)?.mode;
+    const pmode = (prev?.anim?.props as { mode?: string; lead?: number } | undefined)?.mode;
+    if (!prev || sc.anim?.name !== 'DinnerParty' || prev.anim?.name !== 'DinnerParty') return sc;
+    if (!TUGGING.has(mode ?? '') || !TUGGING.has(pmode ?? '')) return sc;
+    const plead = (prev.anim.props as { lead?: number }).lead ?? 0;
+    const lead = +(plead + handOverAt(prev)).toFixed(3);
+    // Mutate so the next scene in the chain reads the updated lead.
+    (sc.anim.props as { lead?: number }).lead = lead;
+    return sc;
+  });
+
+const build = (): Cuts => ({ main: chainTug(scenes()) });
 
 export const VIDEOS = videos(build);
 /** The English main cut. */
