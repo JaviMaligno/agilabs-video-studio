@@ -99,6 +99,69 @@ const FourCorner: React.FC<{ P: Corner[]; lit: number; es: boolean }> = ({ P, li
   );
 };
 
+type ShrinkState = { chip: number; levels: number[]; merge: number[]; arrows: number[]; bigger: number };
+
+/** One level of the recursion: a 4x4 grid of big dots whose rows merge into bands. */
+const LevelGrid: React.FC<{ cx: number; cy: number; gap: number; r: number; on: number; merge: number; label: string }> = ({ cx, cy, gap, r, on, merge, label }) => {
+  const n = 4;
+  const x = (i: number) => cx + (i - 1.5) * gap;
+  const y = (j: number) => cy + (j - 1.5) * gap;
+  return (
+    <g opacity={on} transform={`translate(${(1 - on) * 30} 0)`}>
+      {Array.from({ length: n }, (_, j) => (
+        <rect key={`b${j}`} x={x(0) - r - 10} y={y(j) - r - 8} width={x(n - 1) - x(0) + 2 * r + 20} height={2 * r + 16} rx={r + 8} fill={alpha(TEAL, 0.12)} stroke={TEAL} strokeWidth={3} opacity={merge} />
+      ))}
+      {Array.from({ length: n * n }, (_, k) => (
+        <circle key={k} cx={x(k % n)} cy={y(Math.floor(k / n))} r={r} fill={C.card} stroke={C.accentText} strokeWidth={Math.max(3, r / 4)} />
+      ))}
+      <text x={cx} y={cy + 1.5 * gap + r + 58} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.text}>
+        {label}
+      </text>
+    </g>
+  );
+};
+
+/** "…does it all again, one level down, on the merged pieces, and again": three levels, each smaller. */
+const Shrink: React.FC<{ s: ShrinkState; vertical: boolean; es: boolean }> = ({ s, vertical, es }) => {
+  const L = [
+    { cx: 300, gap: 88, r: 24 },
+    { cx: 840, gap: 62, r: 17 },
+    { cx: 1300, gap: 42, r: 12 },
+  ];
+  const cy = 330;
+  const lvl = es ? 'nivel' : 'level';
+  return (
+    <LandStage vertical={vertical} opacity={1}>
+      <svg width={LW} height={LH} viewBox={`0 0 ${LW} ${LH}`} style={{ position: 'absolute', inset: 0 }}>
+        {L.map((g, i) => (
+          <LevelGrid key={i} cx={g.cx} cy={cy} gap={g.gap} r={g.r} on={s.levels[i]} merge={s.merge[i]} label={`${lvl} ${i + 1}`} />
+        ))}
+        {[0, 1].map((i) => {
+          const x1 = L[i].cx + 1.5 * L[i].gap + L[i].r + 30;
+          const x2 = L[i + 1].cx - 1.5 * L[i + 1].gap - L[i + 1].r - 30;
+          return (
+            <g key={i} opacity={s.arrows[i]}>
+              <line x1={x1} y1={cy} x2={x2 - 14} y2={cy} stroke={C.muted} strokeWidth={5} />
+              <path d={`M ${x2} ${cy} l -22 -14 l 0 28 z`} fill={C.muted} />
+              <text x={(x1 + x2) / 2} y={cy - 22} textAnchor="middle" fontSize={24} fontWeight={700} fill={C.muted}>
+                {es ? 'fundir, reagrupar' : 'merge, regroup'}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 18, display: 'flex', justifyContent: 'center', opacity: s.chip }}>
+        <div style={{ padding: '10px 30px', borderRadius: 40, border: `3px solid ${C.accentText}`, background: C.bg0, fontSize: 38, fontWeight: 800, color: C.text }}>
+          <span style={gradientText}>11/12</span> {es ? 'de los bits que cruzan' : 'of the crossing bits'}
+        </div>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 600, textAlign: 'center', fontSize: 40, fontWeight: 800, color: AMBER, opacity: s.bigger }}>
+        {es ? 'cada nivel necesita una cena mucho más grande' : 'each level needs a much bigger dinner'}
+      </div>
+    </LandStage>
+  );
+};
+
 /** Claude's route: the grid, one rectangle, and the identity that splits its crossing in two. */
 export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
@@ -211,19 +274,27 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
       </LandStage>
     );
   }
+  if (s.mode === 'shrink') return <Shrink s={s.shrink} vertical={p.vertical} es={es} />;
   const r = s.rect;
   const h = 140;
-  const P1 = corners(260, 330, h);
+  const panel2 = r.split;
+  // Until the pieces arrive the rectangle sits large in the middle; it slides left as they appear.
+  const cx1 = 800 + (260 - 800) * panel2;
+  const k1 = 1.45 - 0.45 * panel2;
+  const P1 = corners(cx1, 330, h * k1);
   const P2 = corners(800, 330, h);
   const P3 = corners(1340, 330, h);
-  const panel2 = r.split;
+  const sides: [number, number][] = [[0, 1], [2, 3], [0, 2], [1, 3]];
   return (
     <LandStage vertical={p.vertical} opacity={r.appear}>
       <svg width={LW} height={LH} viewBox={`0 0 ${LW} ${LH}`} style={{ position: 'absolute', inset: 0 }}>
-        {/* Panel 1: the crossing, two diagonal checks x = v and y = u. */}
+        {/* Panel 1: the rectangle (faint sides) and its two diagonal checks x = v and y = u. */}
+        {sides.map(([a, b2]) => (
+          <line key={`${a}${b2}`} x1={P1[a].x} y1={P1[a].y} x2={P1[b2].x} y2={P1[b2].y} stroke={C.muted} strokeWidth={3} strokeDasharray="10 9" opacity={0.6 * r.sides} />
+        ))}
         <line x1={P1[0].x} y1={P1[0].y} x2={P1[3].x} y2={P1[3].y} stroke={r.cut > 0.5 ? AMBER : C.text} strokeWidth={7} />
         <line x1={P1[1].x} y1={P1[1].y} x2={P1[2].x} y2={P1[2].y} stroke={r.cut > 0.5 ? AMBER : C.text} strokeWidth={7} />
-        <line x1={70} y1={330} x2={450} y2={330} stroke={C.text} strokeWidth={4} strokeDasharray="18 12" opacity={r.cut} />
+        <line x1={cx1 - 190 * k1} y1={330} x2={cx1 + 190 * k1} y2={330} stroke={C.text} strokeWidth={4} strokeDasharray="18 12" opacity={r.cut} />
         <Nodes P={P1} />
         <Strings P={P1} on={r.strings * (1 - panel2)} yesno={r.yesno * (1 - panel2)} morph={r.morph} />
         <Packet {...along(P1[0], P1[3], r.px)} text="101" color={AMBER} on={blip(r.px)} />
@@ -253,8 +324,9 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
         </g>
       </svg>
       {/* The titles read as one equation once the identity arrives: 2 x [x = v] x [y = u] = row piece + column piece. */}
-      <div style={{ position: 'absolute', left: 40, width: 440, top: 14, textAlign: 'center', fontSize: 40, fontWeight: 700, color: C.text, fontFamily: MONO, opacity: 1 - panel2 }}>
-        {es ? 'x = v, y = u' : 'x = v and y = u'}
+      <div style={{ position: 'absolute', left: cx1 - 260, width: 520, top: 14, textAlign: 'center', fontSize: 40, fontWeight: 700, color: C.text, fontFamily: MONO, opacity: 1 - panel2 }}>
+        <span style={{ opacity: r.xv }}>x = v</span>
+        <span style={{ opacity: r.yu }}>{es ? ', y = u' : ' and y = u'}</span>
       </div>
       <div style={{ position: 'absolute', left: 20, width: 480, top: 14, textAlign: 'center', fontSize: 36, fontWeight: 800, color: C.text, fontFamily: MONO, opacity: panel2 }}>
         2 × [x = v] × [y = u]
@@ -262,9 +334,9 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
       </div>
       <div style={{ position: 'absolute', left: 600, width: 400, top: 14, textAlign: 'center', fontSize: 40, fontWeight: 700, color: TEAL, opacity: panel2 }}>{es ? 'pieza de filas' : 'row piece'}</div>
       <div style={{ position: 'absolute', left: 1140, width: 400, top: 14, textAlign: 'center', fontSize: 40, fontWeight: 700, color: AMBER, opacity: panel2 }}>{es ? 'pieza de columnas' : 'column piece'}</div>
-      <div style={{ position: 'absolute', left: 60, width: 400, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.bits }}>3 + 3 = 6 bits</div>
-      <div style={{ position: 'absolute', left: 600, width: 400, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: TEAL, opacity: r.row }}>3 bits</div>
-      <div style={{ position: 'absolute', left: 1100, width: 480, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.col, lineHeight: 1.1 }}>
+      <div style={{ position: 'absolute', left: cx1 - 200, width: 400, top: 515 + 85 * (1 - panel2), textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.bits }}>3 + 3 = 6 bits</div>
+      <div style={{ position: 'absolute', left: 600, width: 400, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: TEAL, opacity: r.rowBits }}>3 bits</div>
+      <div style={{ position: 'absolute', left: 1100, width: 480, top: 515, textAlign: 'center', fontSize: 54, fontWeight: 800, color: AMBER, opacity: r.colBits, lineHeight: 1.1 }}>
         3 bits
         <div style={{ fontSize: 32, fontWeight: 600, color: C.muted }}>{es ? 'fundiendo columnas' : 'merging columns'}</div>
       </div>

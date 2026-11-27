@@ -218,7 +218,15 @@ const scenes = (): Scene[] => [
   // hurwitz (1 beat): boxes 1, 2, 4, 8 (0, 1, 2, 3 bits); 2 and 4 "no saving"; 8 "11/12".
   anim('hurwitz', 'Octonions', { mode: 'hurwitz' }, [
     s(0.2, "Why eight? Hurwitz proved in 1898 that identities like this exist only for 1, 2, 4 and 8 squares. By the paper's count, two or four save nothing. Eight saves that twelfth. And eight values is three bits: that's why the friends go three at a time."),
+<<<<<<< HEAD
   ], { min: 21 }),
+=======
+  ], { min: 6 }),
+  // again (1 beat): "11/12 of the crossing bits"; level 1 rows merge, then level 2 and 3, each smaller.
+  anim('again', 'CrossingRewrite', { mode: 'shrink' }, [
+    s(0.2, 'Eleven twelfths of the crossing bits. Then the algorithm does it all again, one level down, on the merged pieces, and again, as long as the dinner is big enough.'),
+  ], { min: 4 }),
+>>>>>>> worktree-agent-a5b33ecaf3c043fe7
   anim('levels', 'BarCompare', {
     bars: [
       { label: 'Level 0 (try everything)', value: 2, display: '2' },
@@ -227,9 +235,9 @@ const scenes = (): Scene[] => [
       { label: 'Level 10', value: 1.38, display: '≈ 1.38', highlight: true },
     ],
     max: 2,
+    marks: { bar0: [0, 'base'], bar1: [1, 'second'], bar2: [1, 'fifth'], bar3: [1, 'tenth'] },
   }, [
-    s(0.2, 'Eleven twelfths of the crossing bits. Then the algorithm does it all again, one level down, on the merged pieces, and again, as long as the dinner is big enough.'),
-    s(0, "This cost is measured per bit on the lines, a different ruler from the 1.3 per friend, so the numbers can't be compared directly. On this ruler, trying everything has a base of 2."),
+    s(0.2, "This cost is measured per bit on the lines, a different ruler from the 1.3 per friend, so the numbers can't be compared directly. On this ruler, trying everything has a base of 2."),
     s(0, 'The first level gains nothing; after that, each level cuts the exponent by a twelfth, and the base heads towards 1: about 1.9 by the second level, 1.65 by the fifth, under 1.4 by the tenth. A bigger dinner allows another level, and then another.'),
   ]),
   anim('perfriend', 'BaseDial', { mode: 'nofloor' }, [
