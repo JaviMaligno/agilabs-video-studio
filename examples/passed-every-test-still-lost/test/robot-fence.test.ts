@@ -142,6 +142,20 @@ test('RobotFence: question strikes the first line and writes the second', () => 
   assert.equal(QUESTION.right, 'Is it wrong anywhere the game actually goes?');
 });
 
+test('RobotFence: question takes at = [pulse, card, strike] for a two-line row', () => {
+  // v0.4 row 40: line 0 asks the wrong question, line 1 the right one.
+  const beats = [0.2, 3.0];
+  const at = [0, 0.4, 3.1];
+  const asking = frameState({ mode: 'question', at }, 1.5, beats, 6);
+  assert.equal(asking.card.first, 1);
+  assert.equal(asking.card.strike, 0);
+  const before = frameState({ mode: 'question', at }, 3.0, beats, 6);
+  assert.equal(before.card.strike, 0);
+  const e = frameState({ mode: 'question', at }, 6, beats, 6);
+  assert.equal(e.card.strike, 1);
+  assert.equal(e.card.second, 1);
+});
+
 test('RobotFence: each mode starts where the previous one ends (blend without a jump)', () => {
   const pairs: [RobotFenceMode, RobotFenceMode][] = [
     ['intro', 'free'],

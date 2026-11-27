@@ -310,12 +310,14 @@ const Shaft: React.FC<{ s: FiveByFiveState }> = ({ s }) => {
         </g>
       )}
       {/* The test's games again, each with a tick. */}
+      {/* The rare one dips near the cap and still stops short: rare, not unreachable. */}
       {L.missed > 0 &&
         s.missed.map((r, i) =>
           r.draw > 0 ? (
             <g key={i} opacity={L.missed}>
-              <line x1={r.x} y1={lip} x2={r.x} y2={lip + (r.yEnd - lip) * r.draw} stroke={alpha(C.text, 0.8)} strokeWidth={3} strokeDasharray="10 8" />
-              <Cross x={r.x} y={r.yEnd} r={8} color={C.text} opacity={r.end} />
+              <line x1={r.x} y1={lip} x2={r.x} y2={lip + (r.yEnd - lip) * r.draw} stroke={r.rare ? C.accentText : alpha(C.text, 0.8)} strokeWidth={r.rare ? 5 : 3} strokeDasharray="10 8" />
+              {r.rare && s.rarePulse > 0 && <circle cx={r.x} cy={r.yEnd} r={14 + 26 * s.rarePulse} fill="none" stroke={C.accentText} strokeWidth={4} opacity={s.rarePulse} />}
+              <Cross x={r.x} y={r.yEnd} r={r.rare ? 11 : 8} color={r.rare ? C.accentText : C.text} opacity={r.end} w={r.rare ? 5 : 3.5} />
               {L.ticks > 0 && r.tick > 0 && <Check x={r.x} y={G.tickY} s={0.55 * (0.7 + 0.3 * r.tick)} />}
             </g>
           ) : null,
@@ -360,6 +362,8 @@ const Shaft: React.FC<{ s: FiveByFiveState }> = ({ s }) => {
                 <rect key={i} x={x0 + 20 + i * sq + 4} y={floor + 5} width={sq - 8} height={band - 10} rx={6} fill={C.rose} opacity={L.patch * (0.25 + 0.7 * h)} stroke={C.roseText} strokeWidth={3} />
               ) : null,
             )}
+          {/* a solid plate under the words, so the patch outlines never run through them */}
+          {L.patch > 0 && <rect x={mid - 132} y={floor + band / 2 - 22} width={264} height={44} rx={12} fill={alpha(C.bg0, 0.92)} stroke={alpha(C.roseText, 0.8)} strokeWidth={2} opacity={L.patch} />}
           <text x={mid} y={floor + band / 2 + 11} textAnchor="middle" fontFamily={fontFamily} fontSize={32} fontWeight={800} fill={L.red > 0.5 ? C.text : C.roseText}>
             rulebook: draw
           </text>
@@ -406,7 +410,7 @@ const ArmyLabel: React.FC<{ o: number }> = ({ o }) =>
         My tests:
       </text>
       <text x={G.right.cx} y={485} textAnchor="middle" fontSize={44} fontWeight={800} fill={C.text}>
-        a 5×5 chess game
+        5×5 chess variant
       </text>
       <text x={G.right.cx} y={545} textAnchor="middle" fontSize={36} fontWeight={600} fill={C.text} style={{ fontFeatureSettings: '"calt" 0' }}>
         from the DeepMind paper (army5x5a)
@@ -464,6 +468,10 @@ const Notebook: React.FC<{ s: FiveByFiveState }> = ({ s }) => {
       ))}
       <text x={x + 40} y={y + 82} fontSize={40} fontWeight={800} fill={C.bg1}>
         the rulebook
+      </text>
+      {/* Row 28: this one is written by hand (the AI-written one comes up in row 31). */}
+      <text x={x + w - 40} y={y + 82} textAnchor="end" fontSize={28} fontWeight={600} fill={C.muted}>
+        written by hand
       </text>
       {['legal moves', 'what happens next', 'who won: general taken'].map((txt, i) => (
         <text key={txt} x={x + 48} y={lineY(i)} fontSize={34} fontWeight={600} fill={C.bg1}>
@@ -555,7 +563,7 @@ const Card: React.FC<{ s: FiveByFiveState }> = ({ s }) => {
     <g opacity={o} fontFamily={fontFamily} transform={`translate(${cx} ${cy}) scale(${0.92 + 0.08 * pop}) translate(${-cx} ${-cy})`}>
       <rect x={cx - 640} y={cy - 170} width={1280} height={340} rx={30} fill={alpha(C.card, 0.97)} stroke={alpha(C.accentText, 0.6)} strokeWidth={3} />
       <text x={cx} y={cy - 8} textAnchor="middle" fontSize={64} fontWeight={800} fill={C.text}>
-        So is every rulebook mistake
+        So is every mistake in a rulebook
       </text>
       <text x={cx} y={cy + 82} textAnchor="middle" fontSize={64} fontWeight={800} fill={C.text}>
         a <tspan fill={C.roseText}>disaster</tspan> waiting to happen?

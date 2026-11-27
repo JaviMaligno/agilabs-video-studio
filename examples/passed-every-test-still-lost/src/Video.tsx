@@ -5,7 +5,7 @@ import { TransitionSeries, linearTiming } from '@remotion/transitions';
 import { AUDIO, WORDS } from './audio.generated.ts';
 import { resolveMark } from './marks.ts';
 import { VIDEOS } from './timeline.ts';
-import { FPS, SCENE_TRANSITION, chapterNumbers, handOverAt, linesInVideo, sceneClock, sceneFrames, sceneStarts } from './timing.ts';
+import { FPS, SCENE_TRANSITION, chapterNumbers, handOverAt, linesInVideo, sameWorld, sceneClock, sceneFrames, sceneStarts } from './timing.ts';
 import { SETTINGS } from './settings.ts';
 import { musicVolume } from './music.ts';
 import { C } from './brand.ts';
@@ -148,8 +148,6 @@ const Music: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
   );
 };
 
-/** Consecutive scenes drawn by the same animation continue one picture: no dip between them. */
-const sameWorld = (a: Scene, b: Scene | undefined): boolean => !!b && !!a.anim && !!b.anim && a.anim.name === b.anim.name;
 
 export const ArticleVideo: React.FC<ArticleVideoProps> = (p) => {
   const scenes = scenesFor(p.voice);

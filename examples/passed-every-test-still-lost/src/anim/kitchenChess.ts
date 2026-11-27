@@ -169,3 +169,49 @@ export const ghostDots = (board: number, game: number, step: number, n = 6): { c
 
 /** Length of every quick random game on a ghost board, in moves. */
 export const GHOST_GAME = 6;
+
+// ---------------------------------------------------------------------------------------------
+// Cold open v0.4 (rows 2-4) and chapter 1 (rows 8-9).
+
+/**
+ * Row 2, the chatbot's illegal moves: its bishop slides from c8 THROUGH its own pawn on b7 to a6,
+ * and a knight it lost earlier (the mid-game has only one dark knight) reappears on f6.
+ */
+export const ILLEGAL = {
+  bishop: { id: 'bB', path: ['c8', 'b7', 'a6'], through: 'b7' },
+  knight: { id: 'bN2', kind: 'N' as Kind, side: 'b' as Side, sq: 'f6' },
+} as const;
+
+/**
+ * Row 3, the board the chatbot imagines: the real mid-game with these pieces out of step (`from`
+ * null = a piece that is not on the real board at all). Every `from` and `to` is a mismatched square.
+ */
+export const IMAGINED: { id: string; kind: Kind; side: Side; from: string | null; to: string }[] = [
+  { id: 'bB', kind: 'B', side: 'b', from: 'c8', to: 'a6' },
+  { id: 'bN2', kind: 'N', side: 'b', from: null, to: 'f6' },
+  { id: 'wB', kind: 'B', side: 'w', from: 'c4', to: 'e2' },
+  { id: 'bPe', kind: 'P', side: 'b', from: 'e5', to: 'e4' },
+  { id: 'wN', kind: 'N', side: 'w', from: 'f3', to: 'h4' },
+];
+/** Squares where the imagined board and the real one disagree. */
+export const MISMATCHED: string[] = [...new Set(IMAGINED.flatMap((m) => (m.from ? [m.from, m.to] : [m.to])))];
+
+/** Row 8: "if I do this" (the arrow) → "what happens next" (the knight lands). */
+export const NEXT_MOVE = { id: 'wN', from: 'f3', to: 'g5' } as const;
+/** Row 9: the move the hand considers (bishop takes on f7) and the reply it plays in its head (rook takes back), both above the board. */
+export const IMAGINE = {
+  mine: { id: 'wB', kind: 'B' as Kind, side: 'w' as Side, from: 'c4', to: 'f7' },
+  reply: { id: 'bR2', kind: 'R' as Kind, side: 'b' as Side, from: 'f8', to: 'f7' },
+} as const;
+/** Height (pixels above the board plane) at which the imagined moves play. */
+export const GHOST_HEIGHT = 120;
+
+/** A point `k` (0..1) of the way along a path of squares, in board units (even spacing per leg). */
+export const alongSquares = (path: readonly string[], k: number): UV => {
+  const pts = path.map(sq);
+  if (pts.length === 1) return pts[0];
+  const x = Math.min(1, Math.max(0, Number.isFinite(k) ? k : 0)) * (pts.length - 1);
+  const i = Math.min(pts.length - 2, Math.floor(x));
+  const f = x - i;
+  return { u: pts[i].u + (pts[i + 1].u - pts[i].u) * f, v: pts[i].v + (pts[i + 1].v - pts[i].v) * f };
+};

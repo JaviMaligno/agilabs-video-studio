@@ -12,6 +12,8 @@ import { FiveByFive } from './FiveByFive.tsx';
 import { WinMeter } from './WinMeter.tsx';
 import { RobotFence } from './RobotFence.tsx';
 import { CartWall } from './CartWall.tsx';
+import { WorldModelKinds } from './WorldModelKinds.tsx';
+import { DrawsByLevel } from './DrawsByLevel.tsx';
 import { TerminalForget } from './TerminalForget.tsx';
 import { RecipeCard } from './RecipeCard.tsx';
 import { TitleCard } from './TitleCard.tsx';
@@ -31,6 +33,8 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   WinMeter,
   RobotFence,
   CartWall,
+  WorldModelKinds,
+  DrawsByLevel,
   TerminalForget,
   RecipeCard,
   TitleCard,

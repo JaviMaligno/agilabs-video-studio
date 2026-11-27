@@ -71,7 +71,8 @@ export function frameState(p: TerminalForgetProps, t: number, beats: number[], d
 
   // ---- Phone: centre stage in `train`, docks left from `terminal` on.
   const phoneAppear = is('train') ? ease(0, 0.5) : carried;
-  const dock = is('train') ? 0 : is('terminal') ? (p.enter ? 1 : ease(0, 0.8)) : 1;
+  // Docking waits out the 0.6 s blend from `train`, so both scenes show the phone in one place.
+  const dock = is('train') ? 0 : is('terminal') ? (p.enter ? 1 : ease(0.65, 0.8)) : 1;
 
   // ---- Training pages into the bubble (train); the full stack stays from then on.
   const pileAppear = is('train') ? ease(0.1, 0.5) * (1 - ease(Math.max(b0 + 0.6 + TRAIN_PAGES * 0.42, d - 0.6), 0.5)) : 0;

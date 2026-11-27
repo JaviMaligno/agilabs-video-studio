@@ -1,9 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CART_REST, CIRCLE_TRIES, MODES, ROUNDS, WALL_HITS, frameState, type CartWallMode } from '../src/anim/CartWall.state.ts';
+import {
+  AI_HITS,
+  CART_REST,
+  CIRCLE_TRIES,
+  MATH_WIDE,
+  MODES,
+  RADIUS_HITS,
+  ROUNDS,
+  SEEDS,
+  WALL_HITS,
+  frameState,
+  type CartWallMode,
+} from '../src/anim/CartWall.state.ts';
 
 // Progress-like fields: must stay within [0, 1]. Counts (round, hits, tries) are checked apart.
-const COUNTS = new Set(['round', 'hits', 'tries']);
+const COUNTS = new Set(['round', 'hits', 'tries', 'mathTries', 'mathHits', 'aiTries', 'aiHits']);
 
 const check = (value: unknown, path: string) => {
   if (typeof value === 'number') {
@@ -109,7 +121,7 @@ test('blend joins: each continuing mode starts where the previous one ended', ()
   assert.equal(ci0.counter, 0);
 });
 
-test('examples: pages turn one by one and the counter climbs 1..6', () => {
+test('examples: pages turn one by one on "round after round", round 6 lands with "Six rounds later"', () => {
   const beats = [0.3, 3];
   const dur = 9;
   let last = 0;
@@ -120,7 +132,11 @@ test('examples: pages turn one by one and the counter climbs 1..6', () => {
     assert.ok(s.round >= last, 'round never goes back');
     last = s.round;
     seen.add(s.round);
-    if (t < beats[1]) assert.equal(s.round, 0, 'no page turns before the second line');
+    if (t < beats[0] + 0.5) assert.equal(s.round, 0, 'no page turns before "round after round" is under way');
+    if (t >= beats[1] + 0.4) {
+      assert.equal(s.round, ROUNDS, `round ${ROUNDS} by "Six rounds later" (t=${t.toFixed(2)})`);
+      assert.ok(s.pips.every((x) => x >= 0.99), 'all six pips lit by "Six rounds later"');
+    }
   }
   for (let r = 0; r <= ROUNDS; r++) assert.ok(seen.has(r), `round ${r} is shown`);
 });
@@ -159,4 +175,111 @@ test('stamps and verdict: the second half waits for the second beat', () => {
   assert.ok(sp.mode === 'stamps' && sp.told === 1 && sp.shown === 0 && sp.stack === 0);
   const v = st('verdict', 3.9, beats);
   assert.ok(v.mode === 'verdict' && v.tick === 1 && v.row2 === 0);
+});
+
+test('v0.4 modes are registered', () => {
+  for (const m of ['ask', 'fit', 'radius', 'guesses'] as const) assert.ok(MODES.includes(m), m);
+});
+
+test('v0.4 end states at t = dur, even in very short scenes', () => {
+  for (const { beats, dur } of SCENARIOS) {
+    const a = st('ask', dur, beats, dur);
+    assert.ok(a.mode === 'ask' && a.card === 1 && a.smart === 1 && a.seen === 1 && a.question === 1);
+    const f = st('fit', dur, beats, dur);
+    assert.ok(f.mode === 'fit');
+    assert.ok(f.snap === 1 && f.fitDraw === 1 && f.spread === 1 && f.board === 1 && f.tick === 1 && f.cross === 1);
+    assert.ok(f.bumps.every((x) => x === 1) && f.extra.every((x) => x === 1));
+    assert.equal(f.mathHits, MATH_WIDE);
+    assert.equal(f.mathTries, SEEDS);
+    assert.equal(f.aiTries, SEEDS);
+    assert.equal(f.aiHits, AI_HITS);
+    const r = st('radius', dur, beats, dur);
+    assert.ok(r.mode === 'radius' && r.pin === 1 && r.reach === 1 && r.sweep === 1 && r.counter === 1 && r.tick === 1);
+    assert.ok(r.board === 0 && r.fitCircle === 0);
+    assert.equal(r.hits, RADIUS_HITS);
+    const g = st('guesses', dur, beats, dur);
+    assert.ok(g.mode === 'guesses' && g.edge === 1 && g.blob === 1 && g.edgeCross === 1 && g.blobCross === 1);
+    assert.ok(g.label1 === 1 && g.label2 === 1 && g.told === 0 && g.spread === 0 && g.ghost === 1);
+  }
+});
+
+test('v0.4: nothing of a new picture shows before its first beat', () => {
+  const beats = [1.5, 4];
+  const a = st('ask', 1.0, beats);
+  assert.ok(a.mode === 'ask' && a.card === 0 && a.smart === 0 && a.seen === 0);
+  const f = st('fit', 1.0, beats);
+  assert.ok(f.mode === 'fit' && f.floor === 0 && f.ring === 0 && f.fitDraw === 0 && f.board === 0);
+  assert.ok(f.bumps.every((x) => x === 0));
+});
+
+test('v0.4 blend joins: fit -> radius -> guesses start where the previous one ended', () => {
+  const dur = 9;
+  const fEnd = st('fit', dur, [0.3, 2, 5], dur);
+  const r0 = st('radius', 0);
+  assert.ok(fEnd.mode === 'fit' && r0.mode === 'radius');
+  assert.equal(r0.floor, fEnd.floor);
+  assert.equal(r0.ring, fEnd.ring);
+  assert.equal(r0.spread, fEnd.spread);
+  assert.equal(r0.fitCircle, fEnd.snap);
+  assert.equal(r0.board, fEnd.board);
+  assert.equal(r0.dim, 0);
+  assert.equal(r0.pin, 0);
+  assert.equal(r0.reach, 0);
+  assert.equal(r0.counter, 0);
+
+  const rEnd = st('radius', dur);
+  const g0 = st('guesses', 0);
+  assert.ok(rEnd.mode === 'radius' && g0.mode === 'guesses');
+  assert.equal(g0.told, rEnd.pin, 'centre and AI circle still there');
+  assert.equal(g0.told, rEnd.counter);
+  assert.equal(g0.spread, rEnd.spread);
+  assert.equal(g0.dim, rEnd.dim);
+  assert.equal(g0.ghost, 0);
+  assert.equal(g0.edge, 0);
+  assert.equal(g0.label1, 0);
+});
+
+test('fit: snap on the first mark, spread on the second, scoreboard on the third; counts stay in range', () => {
+  const dur = 12;
+  const at = [3, 6, 8];
+  const f = (t: number) => {
+    const s = frameState({ mode: 'fit', at }, t, [0.2], dur);
+    assert.ok(s.mode === 'fit');
+    return s;
+  };
+  assert.equal(f(2.9).fitDraw, 0);
+  assert.ok(f(3.3).fitDraw > 0);
+  assert.equal(f(5.9).spread, 0);
+  assert.ok(f(6.5).spread > 0);
+  assert.equal(f(7.9).board, 0);
+  assert.ok(f(8.3).board > 0);
+  let last = 0;
+  for (let t = 0; t <= dur; t += 1 / 30) {
+    const s = f(t);
+    assert.ok(s.mathHits >= last && s.mathHits <= MATH_WIDE && s.aiHits === AI_HITS && s.aiTries <= SEEDS);
+    last = s.mathHits;
+  }
+  const off = frameState({ mode: 'fit', sameBumps: false }, dur, [0.2], dur);
+  assert.ok(off.mode === 'fit' && off.same === 0);
+});
+
+test('radius: pin, then sweep, then the count, in order', () => {
+  const dur = 9;
+  const at = [2, 3.5, 6];
+  const r = (t: number) => {
+    const s = frameState({ mode: 'radius', at }, t, [0.2], dur);
+    assert.ok(s.mode === 'radius');
+    return s;
+  };
+  assert.equal(r(1.9).pin, 0);
+  assert.ok(r(2.2).pin > 0);
+  assert.equal(r(3.4).reach, 0);
+  assert.ok(r(4.5).sweep > 0);
+  assert.equal(r(5.9).counter, 0);
+  assert.equal(r(dur).hits, RADIUS_HITS);
+});
+
+test('guesses: the label waits for the second line', () => {
+  const s = st('guesses', 3.9, [0.3, 4], 8);
+  assert.ok(s.mode === 'guesses' && s.edge === 1 && s.label1 === 0);
 });

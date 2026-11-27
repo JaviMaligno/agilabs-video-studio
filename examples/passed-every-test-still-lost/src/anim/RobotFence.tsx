@@ -337,6 +337,16 @@ const Sprites: React.FC<{ w: World }> = ({ w }) => {
         const cy = g.Y(r.y);
         const truth = r.kind === 'truth';
         const outside = Math.hypot(r.x, r.y) > RING.outer;
+        // Outside the ring the label ends a clear gap before the ring's outer edge at the label's
+        // height (it never touches the fence), and at the latest at the sprite's right edge.
+        const top = truth ? cy - size / 2 - 50 : cy + size / 2 + 4;
+        let right = cx + size / 2;
+        if (outside) {
+          for (const yy of [top + 4, top + 22, top + 40]) {
+            const wy = (yy - g.Y(0)) / g.s;
+            if (Math.abs(wy) < RING.outer) right = Math.min(right, g.X(-Math.sqrt(RING.outer ** 2 - wy ** 2)) - 22);
+          }
+        }
         return (
           <React.Fragment key={i}>
             <Img
@@ -349,9 +359,9 @@ const Sprites: React.FC<{ w: World }> = ({ w }) => {
                   position: 'absolute',
                   // Outside the ring (at the fence, on its left) the label ends at the sprite's
                   // right edge, so it stays off the ring; inside, it stays centred under the sprite.
-                  left: outside ? cx + size / 2 - 320 : cx - 160,
+                  left: outside ? right - 320 : cx - 160,
                   width: 320,
-                  top: truth ? cy - size / 2 - 50 : cy + size / 2 + 4,
+                  top,
                   textAlign: outside ? 'right' : 'center',
                   fontFamily,
                   fontWeight: 700,

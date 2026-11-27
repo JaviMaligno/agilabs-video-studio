@@ -12,7 +12,10 @@ export type RobotFenceMode = 'intro' | 'free' | 'blind' | 'gapfront' | 'gapback'
 
 export type RobotFenceProps = {
   mode: RobotFenceMode;
-  /** intro only, scene seconds (from `atMarks` in the timeline): [robot appears, fence draws]. */
+  /**
+   * Scene seconds (from `atMarks` in the timeline). intro: [robot appears, fence draws].
+   * question: ["same mistake" pulse, card with the first question, strike + real question].
+   */
   at?: (number | undefined)[];
 };
 
@@ -98,6 +101,23 @@ export function charges(t0: number, dur: number, from: [number, number], first =
     n++;
   }
   return keys;
+}
+
+/** Seconds the last frames of a scene stay still, so the blend into the next one shows one picture. */
+export const BLEND_HOLD = 0.65;
+
+/**
+ * `charges`, cut after the last contact that lands by `dur - BLEND_HOLD`: the robot ends the scene
+ * resting on the fence, where the next scene picks it up, instead of wherever a charge happens to be.
+ */
+export function chargesHeld(t0: number, dur: number, from: [number, number], first = 0.75): Key[] {
+  const keys = charges(t0, dur, from, first);
+  if (!Number.isFinite(dur)) return keys;
+  let j = -1;
+  keys.forEach((k, i) => {
+    if (k.hit && k.t <= dur - BLEND_HOLD) j = i;
+  });
+  return j < 0 ? keys.slice(0, 2) : keys.slice(0, j + 1);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -245,7 +265,7 @@ export function frameState(p: RobotFenceProps, t: number, beats: number[], dur: 
       w.bubble.opacity = easeInOut(progress(T, fit(b0 + 0.2, 0.5, d), 0.5));
       const t0 = fit(b0 + 1.3, 0.75, d);
       // Off the lane and back to the straight route, then charge the fence over and over.
-      const keys: Key[] = [{ t: 0, p: [LANE_CONTACT_X, LANE] }, { t: Math.max(0.05, t0 - 0.6), p: [BACK_X, 0] }, ...charges(t0, d, [BACK_X, 0]).slice(1)];
+      const keys: Key[] = [{ t: 0, p: [LANE_CONTACT_X, LANE] }, { t: Math.max(0.05, t0 - 0.6), p: [BACK_X, 0] }, ...chargesHeld(t0, d, [BACK_X, 0]).slice(1)];
       const fade = { trailX: START.x, trail: 1 - out };
       w.robots = [{ ...robot('truth', still(LANE_CONTACT_X, -LANE), T, 1 - out, 1 - out), ...fade }, { ...robot('rulebook', keys, T), ...fade }];
       w.sparks = sparksOf(keys, T);
@@ -283,7 +303,7 @@ export function frameState(p: RobotFenceProps, t: number, beats: number[], dur: 
       w.ring.angle = Math.PI + Math.PI * rot;
       w.glow.hole = 1 - rot;
       const t0 = fit(b0 + 2.4, 0.75, d);
-      const keys: Key[] = [{ t: rewind, p: [0, 0] }, { t: rewind + 0.9, p: [START.x, 0] }, ...charges(Math.max(t0, rewind + 0.95), d, [START.x, 0]).slice(1)];
+      const keys: Key[] = [{ t: rewind, p: [0, 0] }, { t: rewind + 0.9, p: [START.x, 0] }, ...chargesHeld(Math.max(t0, rewind + 0.95), d, [START.x, 0]).slice(1)];
       w.robots = [robot('rulebook', keys, T)];
       w.sparks = sparksOf(keys, T);
       const hitAt = keys[2].t;
@@ -298,17 +318,22 @@ export function frameState(p: RobotFenceProps, t: number, beats: number[], dur: 
       w.bubble.opacity = 1;
       w.ring.gap = GAP;
       w.ring.angle = 2 * Math.PI;
-      const keys: Key[] = [{ t: 0, p: [CONTACT_X, 0] }, ...charges(0.4, d, [BACK_X, 0]).map((k, i) => (i === 0 ? { t: 0.4, p: k.p } : k))];
+      // At rest on the fence, where gapback leaves it, through the blend; then it charges on.
+      const keys: Key[] = [{ t: 0, p: [CONTACT_X, 0] }, { t: BLEND_HOLD + 0.1, p: [CONTACT_X, 0] }, { t: BLEND_HOLD + 0.55, p: [BACK_X, 0] }, ...charges(BLEND_HOLD + 0.55, d, [BACK_X, 0]).slice(1)];
       w.robots = [robot('rulebook', keys, T)];
       w.sparks = sparksOf(keys, T);
       panel.meter = meterMove(COST.blind, COST.blind, T, 0);
-      const flashP = progress(T, fit(b0, 1.2, d), 1.2);
+      const okAt = (v: number | undefined) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+      const q0 = okAt(p.at?.[0]) ?? b0;
+      const q1 = okAt(p.at?.[1]) ?? b1;
+      const q2 = okAt(p.at?.[2]) ?? b2;
+      const flashP = progress(T, fit(q0, 1.2, d), 1.2);
       panel.verdict = { opacity: 1, flash: Math.sin(Math.PI * flashP) };
-      const cardIn = fit(b1, 0.5, d);
+      const cardIn = fit(q1, 0.5, d);
       card.dim = easeInOut(progress(T, cardIn, 0.5));
       card.opacity = easeInOut(progress(T, cardIn, 0.5));
-      card.first = easeInOut(progress(T, fit(b1 + 0.15, 0.5, d), 0.5));
-      const strikeAt = fit(Math.max(b2, b1 + 0.7), 1.2, d);
+      card.first = easeInOut(progress(T, fit(q1 + 0.15, 0.5, d), 0.5));
+      const strikeAt = fit(Math.max(q2, q1 + 0.7), 1.2, d);
       card.strike = easeInOut(progress(T, strikeAt, 0.5));
       card.second = easeInOut(progress(T, fit(strikeAt + 0.5, 0.6, d), 0.6));
       break;

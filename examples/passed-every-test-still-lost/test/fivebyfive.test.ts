@@ -147,15 +147,96 @@ test('competent: the counter runs to the cap and the glow follows the real good-
   assert.ok(end.strands.every((st) => st.draw === 1));
 });
 
-test('passed: only games that never reached the cap are replayed, and the stamp lands after them', () => {
-  assert.ok(five.MISSED.every((g) => g.len < MOVE_LIMIT));
-  assert.equal(five.MISSED.length, RANDOM_LENGTHS.length - 1);
-  const beats = [0.2];
-  const dur = 6;
-  for (let t = 0; t <= dur; t += 0.05) {
-    const s = five.frameState({ mode: 'passed' }, t, beats, dur);
-    if (s.look.stamp > 0) assert.ok(s.missed.every((m) => m.tick > 0), `stamp before every tick at t=${t}`);
+test('passed: the batch stops well above the cap but one rare game dips near it, never reaching it', () => {
+  assert.ok(five.MISSED.every((g) => g.len < MOVE_LIMIT), 'no game in the batch reaches the cap');
+  const rare = five.MISSED.filter((g) => g.rare);
+  assert.equal(rare.length, 1);
+  assert.ok(rare[0].len >= 90, 'the rare one gets near the cap');
+  assert.ok(five.MISSED.filter((g) => !g.rare).every((g) => g.len < five.WELL_ABOVE), 'the rest stop well above it');
+  // The others are the real random lengths under WELL_ABOVE, in order.
+  assert.deepEqual(five.MISSED.filter((g) => !g.rare).map((g) => g.len), RANDOM_LENGTHS.filter((l) => l < five.WELL_ABOVE));
+  // No two rays share a column.
+  assert.equal(new Set(five.MISSED.map((g) => Math.round(g.x))).size, five.MISSED.length);
+});
+
+test('passed: ticks after the rare game lands, stamp after every tick and within its line', () => {
+  // Row 29 is ~27 words (~9.5 s with the 0.8 s tail); also a short scene and anchored marks.
+  for (const [beats, dur, at] of [[[0.2], 10.5, undefined], [[0.2], 6, undefined], [[0.2], 10.5, [6.2, 8.4]], [[0.2], 10.5, [2, 9.9]]] as [number[], number, (number | undefined)[] | undefined][]) {
+    let stampT = -1;
+    for (let t = 0; t <= dur; t += 0.02) {
+      const s = five.frameState({ mode: 'passed', at }, t, beats, dur);
+      if (s.look.stamp > 0) assert.ok(s.missed.every((m) => m.tick > 0), `stamp before every tick at t=${t}`);
+      const r = s.missed.find((m) => m.rare)!;
+      if (s.missed.some((m) => m.tick > 0)) assert.equal(r.end, 1, `ticks before the rare game stopped at t=${t}`);
+      if (s.stampPop >= 1 && stampT < 0) stampT = t;
+    }
+    assert.ok(stampT > 0 && stampT <= dur - five.LINE_TAIL + 0.02, `stamp lands at ${stampT}, after the line ends (${dur - five.LINE_TAIL})`);
+    if (at?.[1] !== undefined && at[1] <= dur - 1.5) assert.ok(Math.abs(stampT - 0.35 - at[1]) < 0.05, `stamp follows its mark: ${stampT}`);
   }
+  // The stamp does not land in the first half of a long line (it is about "every single move").
+  let first = -1;
+  for (let t = 0; t <= 10.5; t += 0.02) if (first < 0 && five.frameState({ mode: 'passed' }, t, [0.2], 10.5).look.stamp > 0) first = t;
+  assert.ok(first > 0.2 + 0.6 * 10.3, `stamp at ${first}`);
+});
+
+test('every on-screen text has ~3.5 words/s before its scene ends', () => {
+  const W = five.TEXT_WORDS;
+  const need = (words: number) => words / five.READ_WPS;
+  const cases: [five.Mode, (s: five.FiveByFiveState) => number, number][] = [
+    ['shrink', (s) => s.look.armyLabel, W.armyNote],
+    ['crown', (s) => s.look.truth, W.truth],
+    ['bars', (s) => s.barRandom, W.barRandom],
+    ['bars', (s) => s.barGood, W.barGood],
+    ['passed', (s) => s.look.stamp, W.stamp],
+    ['passed', (s) => s.look.sub, W.sub],
+    ['accuracy', (s) => s.look.tile, W.tile],
+    ['regions', (s) => s.look.legendTest, W.legend],
+    ['regions', (s) => s.look.legendCalc, W.legend],
+  ];
+  for (const dur of [5, 7, 10.5, 13]) {
+    for (const [mode, get, words] of cases) {
+      // Also with marks pushed to the very end of the scene.
+      for (const at of [undefined, [dur, dur, dur]]) {
+        let full = -1;
+        for (let t = 0; t <= dur; t += 0.02) if (full < 0 && get(five.frameState({ mode, at }, t, [0.2], dur)) >= 0.5) full = t;
+        assert.ok(full >= 0 && dur - full >= need(words) - 0.05, `${mode}: text of ${words} words half-in at ${full}, scene ends ${dur}`);
+      }
+    }
+    const fn = (t: number) => win.frameState({}, t, [0.2], dur).footnote;
+    let full = -1;
+    for (let t = 0; t <= dur; t += 0.02) if (full < 0 && fn(t) >= 0.5) full = t;
+    assert.ok(dur - full >= win.WIN_FOOTNOTE_WORDS / five.READ_WPS - 0.05, `WinMeter footnote at ${full}, scene ends ${dur}`);
+  }
+});
+
+test('shrink opens on a plain chess board and names the real experiment once', () => {
+  const s0 = five.frameState({ mode: 'shrink' }, 0, [0.2], 10);
+  assert.equal(s0.look.board, 1);
+  assert.equal(s0.look.chess, 1);
+  assert.equal(s0.look.fifty, 0, 'no fifty-move panel');
+  assert.equal(s0.look.armyLabel, 0, 'note not before its beat');
+  assert.equal(five.END.shrink.armyLabel, 1);
+  // Only shrink shows the note.
+  for (const m of five.MODES) if (m !== 'shrink') assert.equal(five.END[m].armyLabel, 0, m);
+});
+
+test('regions: the rose patch lights on the floor only once the pulse reaches it, after the shallow band', () => {
+  const beats = [0.2];
+  const dur = 10.5;
+  let shallowFirst = -1;
+  for (let t = 0; t <= dur; t += 0.02) {
+    const s = five.frameState({ mode: 'regions' }, t, beats, dur);
+    if (shallowFirst < 0 && s.look.bandShallow > 0) shallowFirst = t;
+    if (s.look.patch > 0) assert.ok(s.pulse.at >= 1 - 1e-9, `patch before the pulse arrived at t=${t}`);
+    if (s.look.bandDeep > 0) assert.ok(shallowFirst >= 0 && shallowFirst < t, 'deep band after the shallow one');
+  }
+  const s0 = five.frameState({ mode: 'regions' }, 0, beats, dur);
+  assert.equal(s0.look.patch, 0);
+  assert.equal(s0.look.stamp, 1, 'the stamp from accuracy is still there on frame 0 (blend)');
+  const end = five.frameState({ mode: 'regions' }, dur, beats, dur);
+  assert.equal(end.look.stamp, 0);
+  assert.equal(end.look.patch, 1);
+  assert.ok(end.floorSquares.every((f) => f === 1));
 });
 
 test('decisive: the rose patch lights only once the pulse reaches the floor', () => {
@@ -182,8 +263,18 @@ test('WinMeter is total and shows the article values exactly, never interpolated
     assert.equal(end.footnote, 1);
   }
   assert.equal(win.WIN_FOOTNOTE, 'same calculator, same budget · AI-written version lost by more');
-  // The missing-rule row lands first ("four games in ten"), then the correct one ("half").
-  const mid = win.frameState({}, 0.2 + 0.4 * 7.8, [0.2], 8);
-  assert.equal(mid.rows.find((r) => r.id === 'missing')!.appear, 1);
-  assert.equal(mid.rows.find((r) => r.id === 'correct')!.appear, 0);
+  assert.equal(win.WIN_ROWS.find((r) => r.id === 'missing')!.label, 'missing one rule (hand-written)');
+  // v0.4: "it won about nine fewer than a correct rulebook": the correct row first, then the missing one.
+  const mid = win.frameState({}, 0.2 + 0.32 * 10.8, [0.2], 11);
+  assert.equal(mid.rows.find((r) => r.id === 'correct')!.appear, 1);
+  assert.equal(mid.rows.find((r) => r.id === 'missing')!.appear, 0);
+  // Marks in scene seconds: [missing, correct, footnote].
+  const marked = (t: number) => win.frameState({ at: [5, 3, 7] }, t, [0.2], 11);
+  assert.equal(marked(2.99).rows.find((r) => r.id === 'correct')!.appear, 0);
+  assert.ok(marked(3.1).rows.find((r) => r.id === 'correct')!.appear > 0);
+  assert.equal(marked(4.99).rows.find((r) => r.id === 'missing')!.appear, 0);
+  assert.equal(marked(6.99).footnote, 0);
+  assert.ok(marked(7.2).footnote > 0);
+  // The v0.2 object form still works.
+  check(win.frameState({ at: { correct: 0.45 } }, 3, [0.2], 11), 'object at');
 });

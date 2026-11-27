@@ -73,7 +73,7 @@ const Plot: React.FC<{ s: WinMeterState }> = ({ s }) => {
   );
 };
 
-/** Row 30: games won, correct rulebook vs the one missing the rare rule. Landscape layout. */
+/** Row 31: games won, correct rulebook vs the one missing the rare rule. Landscape layout. */
 export const WinMeter: React.FC<AnimProps & WinMeterProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
   if (!p.vertical) return <Plot s={s} />;

@@ -10,7 +10,7 @@ import { fontFamily } from '../theme.ts';
 import { STAGE } from '../layout.ts';
 import type { AnimProps } from './types.ts';
 import { clamp01, easeOutCubic } from './steps.ts';
-import { frameState, TICKS, type KitchenChessProps, type KitchenState } from './KitchenChess.state.ts';
+import { frameState, TICKS, type KitchenChessProps, type KitchenState, type PlacedPiece } from './KitchenChess.state.ts';
 import {
   BOARD,
   CORNER,
@@ -18,13 +18,16 @@ import {
   DECISIVE,
   DECISIVE_PATH,
   GHOST_GAME,
+  GHOST_HEIGHT,
+  ILLEGAL,
+  IMAGINE,
+  IMAGINED,
   LONG_LINE,
+  MISMATCHED,
+  NEXT_MOVE,
   LOSE_PATH,
   LOSE_ROSE,
-  POS_CORNER,
-  POS_MID,
   POS_START,
-  QUEEN_ID,
   SCRIBBLE,
   SERIES,
   WALL_HITS,
@@ -33,7 +36,6 @@ import {
   sq,
   squarePoints,
   type Kind,
-  type Piece,
   type Side,
   type UV,
 } from './kitchenChess.ts';
@@ -61,6 +63,8 @@ const TXT = {
     scoreLeft: 'the rulebook + the calculator',
     scoreRight: 'the AI on its own',
     recipe: ['Test where it will be used', 'Write the rule down', 'Ask if anything goes there'],
+    illegal: 'illegal',
+    worldModelTag: 'world model',
   },
   es: {
     rulebook: 'el reglamento',
@@ -77,6 +81,8 @@ const TXT = {
     scoreLeft: 'el reglamento + la calculadora',
     scoreRight: 'la IA sola',
     recipe: ['Prueba donde se va a usar', 'Escribe la regla', 'Pregunta si algo llega ahí'],
+    illegal: 'ilegal',
+    worldModelTag: 'modelo del mundo',
   },
 } as const;
 
@@ -144,25 +150,25 @@ const PieceGlyph: React.FC<{ kind: Kind; side: Side; x: number; y: number; s: nu
 /** Size of a piece relative to the board's local scale. */
 const PIECE = 0.78;
 
-const PiecesOnBoard: React.FC<{ pieces: Piece[]; skip?: Set<string>; tipId?: string; tip?: number; appear?: (p: Piece, i: number) => number }> = ({
-  pieces,
-  skip,
-  tipId,
-  tip = 0,
-  appear,
-}) => {
-  const list = pieces
-    .map((p, i) => ({ p, i, at: sq(p.sq) }))
-    .filter(({ p }) => !skip?.has(p.id))
-    .sort((a, b) => a.at.v - b.at.v || a.at.u - b.at.u);
+/** The pieces from the state: real ones in depth order, then the ghosts (imagined moves) above them. */
+const PiecesOnBoard: React.FC<{ pieces: PlacedPiece[]; tipId?: string; tip?: number }> = ({ pieces, tipId, tip = 0 }) => {
+  const order = (a: PlacedPiece, b: PlacedPiece) => Number(a.ghost) - Number(b.ghost) || a.v - b.v || a.u - b.u;
   return (
     <g>
-      {list.map(({ p, i, at }) => {
-        const o = appear ? appear(p, i) : 1;
-        if (o <= 0) return null;
-        const q = project(at.u, at.v);
-        return <PieceGlyph key={p.id} kind={p.kind} side={p.side} x={q.x} y={q.y - (1 - o) * 30} s={q.s * PIECE} opacity={o} tip={p.id === tipId ? tip : 0} />;
-      })}
+      {[...pieces]
+        .filter((p) => p.opacity > 0)
+        .sort(order)
+        .map((p) => {
+          const q = project(p.u, p.v, p.h);
+          const glyph = <PieceGlyph key={p.id} kind={p.kind} side={p.side} x={q.x} y={q.y} s={q.s * PIECE} opacity={p.opacity} tip={p.id === tipId ? tip : 0} shadow={!p.ghost && p.h < 4} />;
+          if (!p.ghost) return glyph;
+          // a ghost: a faint accent halo so it reads as imagined, not as a piece in the air
+          return (
+            <g key={p.id} style={{ filter: `drop-shadow(0 0 10px ${K.accentText})` }}>
+              {glyph}
+            </g>
+          );
+        })}
     </g>
   );
 };
@@ -352,7 +358,7 @@ const Corner: React.FC<{ shade: number; wall: number; board?: boolean }> = ({ sh
 
 const PHONE_IMG = { w: 900, h: 900, screen: { x: 298, y: 390, w: 216, h: 425, skew: -7 } };
 type Placed = { x: number; y: number; w: number; o: number };
-const PHONE_AT = { rest: { x: 1150, y: 100, w: 480 }, push: { x: 1060, y: -60, w: 820 } };
+const PHONE_AT = { rest: { x: 1150, y: 100, w: 480 }, push: { x: 1060, y: -60, w: 820 }, side: { x: 1420, y: 20, w: 400 } };
 
 const PhoneScreen: React.FC<{ at: Placed; s: KitchenState }> = ({ at, s }) => {
   if (at.o <= 0) return null;
@@ -374,6 +380,13 @@ const PhoneScreen: React.FC<{ at: Placed; s: KitchenState }> = ({ at, s }) => {
         <g>
           <rect x={16} y={130} width={110} height={52} rx={18} fill={K.card} stroke={alpha(K.accentText, 0.7)} strokeWidth={2} />
           {thinking && dots.map((o, i) => <circle key={i} cx={46 + i * 25} cy={156} r={8} fill={alpha(K.text, o)} />)}
+          {/* the chatbot answers with a move: a little diagonal arrow */}
+          {!thinking && s.cold.speak > 0 && (
+            <g opacity={s.cold.speak}>
+              <path d="M 40 170 L 96 140" stroke={K.accentText} strokeWidth={7} strokeLinecap="round" />
+              <path d="M 98 139 L 80 138 M 98 139 L 90 154" stroke={K.accentText} strokeWidth={7} strokeLinecap="round" />
+            </g>
+          )}
         </g>
       )}
       {fuzz > 0 && <FuzzyBoard x={14} y={128} size={186} fuzz={fuzz} clock={s.clock} />}
@@ -419,6 +432,55 @@ const FuzzyBoard: React.FC<{ x: number; y: number; size: number; fuzz: number; c
           );
         })}
       </g>
+    </g>
+  );
+};
+
+/** Rows 3-4: the chat bubble holding the board the chatbot imagines (below the phone moved aside). */
+const BUBBLE = { x: 1110, y: 372, w: 420, h: 452, board: 340, pad: 40, head: 54 };
+
+const ImaginedBubble: React.FC<{ s: KitchenState; phone: Placed; lang: 'en' | 'es' }> = ({ s, phone, lang }) => {
+  const o = s.cold.bubble;
+  if (o <= 0) return null;
+  const b = BUBBLE;
+  const c = b.board / 8;
+  const bx = b.x + b.pad;
+  const by = b.y + b.head;
+  const k = phone.w / PHONE_IMG.w;
+  // the tail points at the phone's screen
+  const tip = { x: phone.x + (PHONE_IMG.screen.x + 30) * k, y: phone.y + (PHONE_IMG.screen.y + PHONE_IMG.screen.h * 0.55) * k };
+  const cells: React.ReactNode[] = [];
+  for (let r = 0; r < 8; r++)
+    for (let f = 0; f < 8; f++) {
+      // the real board's palette: cream and olive under the same warm wash
+      const light = (r + f) % 2 === 0;
+      cells.push(<rect key={`${f}-${r}`} x={bx + f * c} y={by + r * c} width={c} height={c} fill={light ? alpha(K.text, 0.86) : alpha(K.bg1, 0.92)} />);
+      cells.push(<rect key={`w${f}-${r}`} x={bx + f * c} y={by + r * c} width={c} height={c} fill={alpha(K.gold, light ? 0.22 : 0.2)} />);
+    }
+  const glow = s.cold.overlay;
+  const pulse = 0.75 + 0.25 * Math.sin(s.clock * 5);
+  const pcs = [...s.cold.imagined].filter((q) => q.opacity > 0).sort((a, q) => a.v - q.v || a.u - q.u);
+  const lift = 18 * (1 - easeOutCubic(o));
+  return (
+    <g opacity={clamp01(o * 1.4)} transform={`translate(0 ${lift})`}>
+      <path d={`M ${b.x + b.w - 70} ${b.y + 4} L ${tip.x} ${tip.y} L ${b.x + b.w - 4} ${b.y + 70} Z`} fill={K.card} stroke={alpha(K.accentText, 0.7)} strokeWidth={3} strokeLinejoin="round" />
+      <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={28} fill={K.card} stroke={alpha(K.accentText, 0.7)} strokeWidth={3} />
+      {/* hides the tail's seam */}
+      <path d={`M ${b.x + b.w - 66} ${b.y + 6} L ${b.x + b.w - 6} ${b.y + 66}`} stroke={K.card} strokeWidth={6} />
+      {/* the chat avatar dot, like the phone's header */}
+      <circle cx={b.x + 34} cy={b.y + 28} r={11} fill={K.accent} />
+      <rect x={b.x + 54} y={b.y + 22} width={70} height={12} rx={6} fill={alpha(K.muted, 0.6)} />
+      <rect x={bx - 4} y={by - 4} width={b.board + 8} height={b.board + 8} rx={6} fill="none" stroke={alpha(K.bg0, 0.9)} strokeWidth={4} />
+      {cells}
+      {glow > 0 &&
+        MISMATCHED.map((name) => {
+          const q = sq(name);
+          return <rect key={name} x={bx + Math.floor(q.u) * c} y={by + Math.floor(q.v) * c} width={c} height={c} fill={alpha(K.rose, 0.55 * glow * pulse)} />;
+        })}
+      {pcs.map((q) => (
+        <PieceGlyph key={q.id} kind={q.kind} side={q.side} x={bx + q.u * c} y={by + (q.v + 0.4) * c} s={c / 96} shadow={false} opacity={q.opacity} />
+      ))}
+      <Label x={b.x + b.w / 2} y={by + b.board + 44} text={TXT[lang].worldModelTag} o={s.cold.label} size={34} color={K.accentText} />
     </g>
   );
 };
@@ -746,20 +808,19 @@ const KitchenScene: React.FC<{ s: KitchenState; p: KitchenChessProps; lang: 'en'
   const mode = s.mode;
 
   // --- board contents -------------------------------------------------------------------------
-  const pieces = mode === 'corner' ? POS_CORNER : mode === 'recipe-kitchen' ? POS_START : POS_MID;
-  const skip = new Set<string>();
-  if (pieces === POS_MID && s.queenGone > 0) skip.add(QUEEN_ID);
   const placedCount = Math.floor(s.hand.placed * POS_START.length);
   const tipKing = mode === 'lose' ? g('tip') : mode === 'title' ? 1 : 0;
 
   // --- phone, notebook, robot -------------------------------------------------------------------
   const big = NOTE_MODES_BIG.has(mode);
   const phonePush = mode === 'fuzzy' ? g('push') : 0;
-  const phoneHidden = big ? (mode === 'rulebook' ? g('notebook') : 1) : mode === 'corner' ? g('twins') : 0;
+  // calculator after rulebook: the phone comes back as the notebook shrinks (s.shrink is 1 otherwise)
+  const phoneHidden = big ? (mode === 'rulebook' ? g('notebook') : 1) : mode === 'corner' ? g('twins') : mode === 'calculator' ? 1 - s.shrink : 0;
+  const side = s.cold.phoneSide;
   const phone: Placed = {
-    x: lerp(PHONE_AT.rest.x, PHONE_AT.push.x, phonePush),
-    y: lerp(PHONE_AT.rest.y, PHONE_AT.push.y, phonePush),
-    w: lerp(PHONE_AT.rest.w, PHONE_AT.push.w, phonePush),
+    x: lerp(lerp(PHONE_AT.rest.x, PHONE_AT.push.x, phonePush), PHONE_AT.side.x, side),
+    y: lerp(lerp(PHONE_AT.rest.y, PHONE_AT.push.y, phonePush), PHONE_AT.side.y, side),
+    w: lerp(lerp(PHONE_AT.rest.w, PHONE_AT.push.w, phonePush), PHONE_AT.side.w, side),
     o: (1 - phoneHidden) * (mode === 'test' || mode === 'passed' ? 0 : mode === 'paths' ? 0.6 : 1),
   };
 
@@ -782,8 +843,19 @@ const KitchenScene: React.FC<{ s: KitchenState; p: KitchenChessProps; lang: 'en'
     note = { x: lerp(NOTE_AT.small.x, NOTE_AT.big.x, k), y: lerp(NOTE_AT.small.y, NOTE_AT.big.y, k), w: lerp(NOTE_AT.small.w, NOTE_AT.big.w, k), o: clamp01(0.3 + k) };
   }
   if (mode === 'struck' || mode === 'question') note = { ...NOTE_AT.big, o: 1 };
+  if (mode === 'calculator' && s.shrink < 1) {
+    const k = s.shrink;
+    note = { x: lerp(NOTE_AT.big.x, NOTE_AT.small.x, k), y: lerp(NOTE_AT.big.y, NOTE_AT.small.y, k), w: lerp(NOTE_AT.big.w, NOTE_AT.small.w, k), o: 1 };
+  }
+  // test after handoff: the rulebook leaves the table as the ghost boards come in
+  const noteOut = mode === 'test' && !!p.noteOut;
+  if (noteOut) note = { x: lerp(NOTE_AT.small.x, NOTE_AT.off.x, s.ghosts.appear), y: NOTE_AT.small.y, w: NOTE_AT.small.w, o: 1 - s.ghosts.appear };
   const lines =
-    mode === 'rulebook' ? [g('line1'), g('line2'), g('line3')] : ['handoff', 'lose', 'title', 'paper', 'hook', 'fuzzy'].includes(mode) ? [0, 0, 0] : [1, 1, 1];
+    mode === 'rulebook'
+      ? [g('line1'), g('line2'), g('line3')]
+      : ['handoff', 'lose', 'title', 'paper', 'hook', 'fuzzy', 'illegal', 'drift', 'named', 'next', 'imagine'].includes(mode) || noteOut
+        ? [0, 0, 0]
+        : [1, 1, 1];
   const line4 = mode === 'struck' ? s.lin.line4 ?? 0 : 0;
   const strike = mode === 'struck' ? g('strike') : 0;
 
@@ -827,6 +899,15 @@ const KitchenScene: React.FC<{ s: KitchenState; p: KitchenChessProps; lang: 'en'
       carried = <PieceGlyph kind="Q" side="b" x={at.x} y={at.y + 80 * sc} s={sc} shadow={false} opacity={s.hand.opacity} />;
     }
   }
+  if (mode === 'imagine' && s.hand.opacity > 0) {
+    // the hand comes in and hovers over the piece it is thinking of moving, not touching it yet
+    const q = sq(IMAGINE.mine.from);
+    const top = project(q.u, q.v, 100 + 8 * Math.sin(s.clock * 2.2));
+    const pl0 = handPlacement(HAND.reach, top, top);
+    const back = 760 * (1 - s.hand.reach);
+    const pl = handPlacement(HAND.reach, top, { x: top.x - pl0.dir.x * back, y: top.y - pl0.dir.y * back });
+    handEl = <Img src={staticFile(HAND.reach.src)} style={{ ...pl.style, opacity: s.hand.opacity }} />;
+  }
   if (mode === 'recipe-kitchen' && s.hand.opacity > 0) {
     const i = Math.min(POS_START.length - 1, placedCount);
     const target = sq(POS_START[i].sq);
@@ -855,6 +936,48 @@ const KitchenScene: React.FC<{ s: KitchenState; p: KitchenChessProps; lang: 'en'
     const c = sq(LOSE_ROSE);
     const pulse = 0.75 + 0.25 * Math.sin(s.clock * 6);
     boardOverlays.push(<polygon key="lr" points={squarePoints(Math.floor(c.u), Math.floor(c.v))} fill={alpha(K.rose, 0.9 * r * pulse)} stroke={alpha(K.roseText, r)} strokeWidth={5} style={{ filter: `drop-shadow(0 0 ${12 * r}px ${K.rose})` }} />);
+  }
+  if (s.cold.slide > 0) {
+    // the bishop's slide through its own pawn, dashed in rose
+    const k = s.cold.slide;
+    boardOverlays.push(<BoardLine key="ib" pts={ILLEGAL.bishop.path.map(sq)} draw={k} color={K.roseText} width={5} dash="2 11" opacity={0.9} />);
+  }
+  if (s.cold.overlay > 0) {
+    // the imagined board laid on the real one: mismatched squares glow, imagined pieces as ghosts
+    const o = s.cold.overlay;
+    const pulse = 0.75 + 0.25 * Math.sin(s.clock * 5);
+    boardOverlays.push(<SquareGlow key="mm" squares={MISMATCHED} amount={() => o * pulse} color={K.rose} strength={0.75} />);
+    IMAGINED.forEach((m) => {
+      const q = sq(m.to);
+      const at = project(q.u, q.v);
+      boardOverlays.push(
+        <g key={`im${m.id}`} style={{ filter: `drop-shadow(0 0 8px ${K.accentText})` }}>
+          <PieceGlyph kind={m.kind} side={m.side} x={at.x} y={at.y} s={at.s * PIECE} opacity={0.5 * o} shadow={false} />
+        </g>,
+      );
+    });
+  }
+  if (s.cold.arrow.draw > 0 && s.cold.arrow.opacity > 0) {
+    const a = sq(NEXT_MOVE.from);
+    const b = sq(NEXT_MOVE.to);
+    boardOverlays.push(<BoardArrow key="na" a={a} b={b} draw={s.cold.arrow.draw} color={K.accentText} width={7} lift={40} opacity={s.cold.arrow.opacity} />);
+  }
+  if (s.cold.land > 0) boardOverlays.push(<SquareGlow key="nl" squares={[NEXT_MOVE.to]} amount={() => s.cold.land} strength={0.6} />);
+  if (mode === 'imagine') {
+    // the imagined moves' tracks, dashed, at ghost height above the board
+    const track = (m: { from: string; to: string }, k: number, key: string) => {
+      if (k <= 0) return;
+      const a = sq(m.from);
+      const b = sq(m.to);
+      const pts: { x: number; y: number }[] = [];
+      for (let i = 0; i <= 16; i++) {
+        const f = (i / 16) * k;
+        pts.push(project(lerp(a.u, b.u, f), lerp(a.v, b.v, f), GHOST_HEIGHT + 50 * Math.sin(Math.PI * f)));
+      }
+      boardOverlays.push(<polyline key={key} points={pts.map(pt).join(' ')} fill="none" stroke={alpha(K.accentText, 0.7)} strokeWidth={4} strokeDasharray="3 10" strokeLinecap="round" />);
+    };
+    track(IMAGINE.mine, clamp01(((s.lin.mine ?? 0) - 0.25) / 0.75) * (1 - clamp01(((s.lin.reply ?? 0) - 0.75) / 0.25)), 'tm');
+    track(IMAGINE.reply, clamp01(((s.lin.reply ?? 0) - 0.25) / 0.75), 'tr');
   }
   if (mode === 'paths') {
     boardOverlays.push(<BoardLine key="sc" pts={SCRIBBLE} draw={g('scribble')} color={K.text} width={7} dash="2 12" glow />);
@@ -1017,11 +1140,12 @@ const KitchenScene: React.FC<{ s: KitchenState; p: KitchenChessProps; lang: 'en'
       <Img key="sp" src={staticFile('kitchen/phone-bowl.png')} style={{ position: 'absolute', left: 1140, top: 240, width: 230, opacity: k * (1 - 0.45 * win) }} />,
     );
   }
-  if (mode === 'recipe') {
-    const k = g('card');
+  if (mode === 'recipe' || (mode === 'recipe-kitchen' && p.clear)) {
+    const k = mode === 'recipe' ? g('card') : 1 - g('clear');
+    const item = (i: number) => (mode === 'recipe' ? g(`item${i + 1}`) : k);
     cards.push(<rect key="rc" x={330} y={180} width={1260} height={560} rx={30} fill={K.card} stroke={alpha(K.accentText, 0.6)} strokeWidth={3} opacity={k} />);
     tx.recipe.forEach((text, i) => {
-      const a = g(`item${i + 1}`);
+      const a = item(i);
       const y = 230 + i * 175;
       cards.push(
         <g key={`ri${i}`} opacity={a} transform={`translate(${-24 * (1 - a)} 0)`}>
@@ -1044,13 +1168,7 @@ const KitchenScene: React.FC<{ s: KitchenState; p: KitchenChessProps; lang: 'en'
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', left: 0, top: 0 }}>
         <Board />
         {boardOverlays}
-        <PiecesOnBoard
-          pieces={pieces}
-          skip={skip}
-          tipId="bK"
-          tip={tipKing}
-          appear={mode === 'recipe-kitchen' ? (_pc, i) => (i < placedCount ? 1 : 0) : undefined}
-        />
+        <PiecesOnBoard pieces={s.pieces} tipId="bK" tip={tipKing} />
         {treeDraw > 0 && <Tree draw={treeDraw} opacity={treeO * robotO} />}
       </svg>
       {/* illustrated props */}
@@ -1064,18 +1182,38 @@ const KitchenScene: React.FC<{ s: KitchenState; p: KitchenChessProps; lang: 'en'
       )}
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', left: 0, top: 0 }}>
         <PhoneScreen at={phone} s={s} />
+        <ImaginedBubble s={s} phone={phone} lang={lang} />
+        {(s.cold.crosses[0] > 0 || s.cold.crosses[1] > 0) && <IllegalMarks s={s} lang={lang} />}
         <NotebookInk at={note} lines={lines} line4={line4} strike={strike} lang={lang} pen={mode === 'rulebook' || mode === 'struck'} />
         {robotPencil && <Pencil x={ROBOT_AT.x + 262 - 260 * robotSlide} y={ROBOT_AT.y + 205 + pencilBob} s={0.9} rot={-150} opacity={robotO} />}
         {/* fixed names under the rulebook and the calculator */}
-        {['handoff', 'calculator', 'split', 'question'].includes(mode) && (
+        {(['handoff', 'calculator', 'split', 'question'].includes(mode) || noteOut) && (
           <>
-            {note.o > 0 && !big && <Label x={note.x + note.w / 2} y={note.y + NOTE_IMG.bottom * (note.w / NOTE_IMG.w) + 32} text={tx.rulebook} o={mode === 'handoff' ? g('notebook') : 1} color={K.accentText} />}
-            {robotO > 0 && <Label x={ROBOT_AT.x + ROBOT_AT.size / 2 - 260 * robotSlide} y={ROBOT_AT.y + ROBOT_AT.size + 52} text={tx.calculator} o={robotO} color={K.accentText} />}
+            {note.o > 0 && !big && (
+              <Label
+                x={note.x + note.w / 2}
+                y={note.y + NOTE_IMG.bottom * (note.w / NOTE_IMG.w) + lerp(44, 32, s.shrink)}
+                size={lerp(34, 30, s.shrink)}
+                text={tx.rulebook}
+                o={mode === 'handoff' ? g('notebook') : noteOut ? note.o : 1}
+                color={K.accentText}
+              />
+            )}
+            {robotO > 0 && <Label x={ROBOT_AT.x + ROBOT_AT.size / 2 - 260 * robotSlide} y={ROBOT_AT.y + ROBOT_AT.size + 52} text={tx.calculator} o={noteOut ? robotO * (1 - s.ghosts.appear) : robotO} color={K.accentText} />}
           </>
         )}
         {mode === 'rulebook' && (
           <>
-            <Label x={note.x + note.w / 2} y={NOTE_AT.big.y + NOTE_IMG.bottom * (NOTE_AT.big.w / NOTE_IMG.w) + 44} text={tx.rulebook} o={g('notebook')} size={34} color={K.accentText} anchor="end" />
+            {/* without the "world model" label (label: false) the name sits centred, as `calculator` picks it up */}
+            <Label
+              x={note.x + note.w / 2}
+              y={NOTE_AT.big.y + NOTE_IMG.bottom * (NOTE_AT.big.w / NOTE_IMG.w) + 44}
+              text={tx.rulebook}
+              o={g('notebook')}
+              size={34}
+              color={K.accentText}
+              anchor={p.label === false ? 'middle' : 'end'}
+            />
             <Label x={note.x + note.w / 2 + 16} y={NOTE_AT.big.y + NOTE_IMG.bottom * (NOTE_AT.big.w / NOTE_IMG.w) + 44} text={tx.worldModel} o={st.label ?? 0} size={34} anchor="start" />
           </>
         )}
@@ -1122,12 +1260,109 @@ const KitchenScene: React.FC<{ s: KitchenState; p: KitchenChessProps; lang: 'en'
         {cards}
       </svg>
       {cardImgs}
+      {s.sheet.card > 0 && (
+        <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', left: 0, top: 0 }}>
+          <SheetCard s={s} lang={lang} />
+        </svg>
+      )}
       {/* the hand on top, the piece it carries under its fingers */}
       <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', left: 0, top: 0 }}>
         {carried}
       </svg>
       {handEl}
     </AbsoluteFill>
+  );
+};
+
+/**
+ * Row 2: a red ✕ over the pawn the bishop went through and over the knight back from the dead, the
+ * word "illegal" beside each, placed on empty squares so it covers no piece: above the first ✕
+ * (b8 and c8 are empty once the bishop has moved), below right of the second (g6, h6 are empty).
+ */
+const IllegalMarks: React.FC<{ s: KitchenState; lang: 'en' | 'es' }> = ({ s, lang }) => {
+  const marks: { at: string; h: number; o: number; label: number; dx: number; dy: number; anchor: 'start' | 'middle' }[] = [
+    { at: ILLEGAL.bishop.through, h: 42, o: s.cold.crosses[0], label: s.cold.labels[0], dx: 14, dy: -42, anchor: 'middle' },
+    { at: ILLEGAL.knight.sq, h: 46, o: s.cold.crosses[1], label: s.cold.labels[1], dx: 34, dy: 60, anchor: 'start' },
+  ];
+  return (
+    <g>
+      {marks.map((m, i) => {
+        if (m.o <= 0) return null;
+        const q = sq(m.at);
+        const p = project(q.u, q.v, m.h);
+        // the ✕ pops in, and pops once more when its word arrives
+        const pop = (0.6 + 0.4 * easeOutCubic(m.o)) * (1 + 0.28 * Math.sin(Math.PI * clamp01(m.label)) * (m.label < 1 ? 1 : 0));
+        return (
+          <g key={i} opacity={clamp01(m.o * 1.5)}>
+            <Cross x={p.x} y={p.y} r={26 * pop} />
+            {m.label > 0 && <Label x={p.x + m.dx} y={p.y + m.dy} text={TXT[lang].illegal} o={clamp01(m.label * 1.5)} size={32} anchor={m.anchor} color={K.roseText} />}
+          </g>
+        );
+      })}
+    </g>
+  );
+};
+
+/**
+ * Row 60: the spreadsheet tip as a card over the right of the table. The formula bar first; then
+ * the person's real data (blank cell, "n/a", a thousands comma, a pound sign), which breaks the
+ * formula (#VALUE!, ✗); then the three tidy rows the AI made up, where it works (✓).
+ */
+const SheetCard: React.FC<{ s: KitchenState; lang: 'en' | 'es' }> = ({ s, lang }) => {
+  const es = lang === 'es';
+  const o = s.sheet.card;
+  const x0 = 1120;
+  const y0 = 150;
+  const w = 730;
+  const h = 660;
+  const colW = 310;
+  const rowH = 56;
+  const real = ['12.50', 'n/a', '1,200 ', '', '£40'];
+  const tidy = ['10', '20', '30'];
+  const cell = (x: number, y: number, text: string, k: number, key: string, tone: 'plain' | 'bad' | 'good' = 'plain') => (
+    <g key={key} opacity={k}>
+      <rect x={x} y={y} width={colW} height={rowH - 8} rx={6} fill={tone === 'bad' ? alpha(K.rose, 0.22) : tone === 'good' ? alpha(K.ok, 0.18) : alpha(K.text, 0.06)} stroke={tone === 'bad' ? K.roseText : tone === 'good' ? K.ok : alpha(K.muted, 0.45)} strokeWidth={2} />
+      <text x={x + colW - 18} y={y + rowH / 2 + 6} textAnchor="end" fontSize={30} fontWeight={tone === 'plain' ? 500 : 800} fill={tone === 'bad' ? K.roseText : tone === 'good' ? K.ok : K.text} style={{ fontFamily }}>
+        {text}
+      </text>
+    </g>
+  );
+  const lx = x0 + 30;
+  const rx = x0 + 30 + colW + 50;
+  const top = y0 + 190;
+  const resultY = top + 5 * rowH + 18;
+  const r = s.sheet.real;
+  const t = s.sheet.tidy;
+  return (
+    <g opacity={o} transform={`translate(0 ${24 * (1 - o)})`}>
+      <rect x={x0} y={y0} width={w} height={h} rx={22} fill={alpha(K.bg1, 0.96)} stroke={alpha(K.muted, 0.6)} strokeWidth={3} />
+      {/* the formula bar */}
+      <rect x={x0 + 30} y={y0 + 30} width={w - 60} height={66} rx={10} fill={alpha(K.bg0, 0.8)} stroke={alpha(K.accentText, 0.7)} strokeWidth={2} />
+      <text x={x0 + 56} y={y0 + 74} fontSize={30} fontWeight={700} fontStyle="italic" fill={K.muted} style={{ fontFamily }}>
+        fx
+      </text>
+      <text x={x0 + 110} y={y0 + 75} fontSize={34} fontWeight={700} fill={K.text} style={{ fontFamily }}>
+        {es ? '=SUMA(B2:B6)' : '=SUM(B2:B6)'}
+      </text>
+      {/* the person's real data */}
+      <g opacity={r}>
+        <text x={lx} y={top - 26} fontSize={30} fontWeight={800} fill={K.text} style={{ fontFamily }}>
+          {es ? 'tus datos reales' : 'your real data'}
+        </text>
+        {real.map((v, i) => cell(lx, top + i * rowH, v, clamp01(r * 6 - i * 0.6), `r${i}`))}
+        {cell(lx, resultY, '#VALUE!', clamp01(r * 3 - 1.6), 'rres', 'bad')}
+        <Cross x={lx - 2} y={resultY + (rowH - 8) / 2} r={22} o={clamp01(r * 3 - 2)} />
+      </g>
+      {/* the three tidy rows it made up */}
+      <g opacity={t}>
+        <text x={rx} y={top - 26} fontSize={30} fontWeight={800} fill={K.muted} style={{ fontFamily }}>
+          {es ? 'sus 3 filas limpias' : 'its 3 tidy rows'}
+        </text>
+        {tidy.map((v, i) => cell(rx, top + i * rowH, v, clamp01(t * 5 - i * 0.6), `t${i}`))}
+        {cell(rx, resultY, '60', clamp01(t * 3 - 1.6), 'tres', 'good')}
+        <Tick x={rx - 2} y={resultY + (rowH - 8) / 2} r={22} o={clamp01(t * 3 - 2)} />
+      </g>
+    </g>
   );
 };
 

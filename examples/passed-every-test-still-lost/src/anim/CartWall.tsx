@@ -1,4 +1,4 @@
-// CartWall renderer (chapter 5, rows 44-51). Everything is drawn from `frameState`
+// CartWall renderer (chapter 6, script v0.4 rows 41-50). Everything is drawn from `frameState`
 // (CartWall.state.ts) with the brand tokens and Inter; the notebook's handwriting is Inter italic.
 // Laid out for the landscape stage (x 160-1760, y 140-830). In vertical (not rendered for the long
 // video) the landscape stage is fitted into the vertical stage.
@@ -9,8 +9,13 @@ import { tx, type Label } from '../types.ts';
 import type { AnimProps } from './types.ts';
 import { designOf, fitInto, stageBox } from './canvas.ts';
 import {
+  AI_HITS,
+  BUMPS,
   CART_REST,
+  MATH_SAME,
   PUCK_REST,
+  RADIUS_HITS,
+  SEEDS,
   ROUNDS,
   STACK,
   WALL_HITS,
@@ -30,14 +35,22 @@ const DEFAULTS: Record<CartWallLabelKey, Label> = {
   shown: { en: 'SHOWN', es: 'MOSTRADO' },
   wallLine: { en: 'wall at x', es: 'pared en x' },
   of: { en: 'of', es: 'de' },
-  lineWins: { en: 'a wall on a line', es: 'una pared en una línea' },
-  shapeLoses: { en: 'a game rule, a shape', es: 'una regla de juego, una forma' },
+  lineWins: { en: 'a wall in one direction', es: 'una pared en una dirección' },
+  shapeLoses: { en: 'a shape in a place', es: 'una forma en un sitio' },
   game1: { en: 'legal moves', es: 'movimientos legales' },
   game2: { en: 'what happens next', es: 'qué pasa después' },
   game3: { en: 'who won', es: 'quién ganó' },
   cart1: { en: 'push', es: 'empujar' },
   cart2: { en: 'roll', es: 'rodar' },
   cart3: { en: 'slow down', es: 'frenar' },
+  smart: { en: 'smart enough?', es: '¿listo de sobra?' },
+  seen: { en: 'seen enough?', es: '¿visto de sobra?' },
+  maths: { en: 'maths', es: 'mates' },
+  ai: { en: 'AI', es: 'IA' },
+  sameBumps: { en: 'same bumps · maths', es: 'mismos golpes · mates' },
+  toldCentre: { en: 'told: the centre', es: 'dicho: el centro' },
+  toldCircle: { en: 'told: a circle', es: 'dicho: un círculo' },
+  placedNever: { en: 'placed: never', es: 'colocado: nunca' },
 };
 
 const PAPER = C.text;
@@ -413,6 +426,173 @@ const Floor: React.FC<{ opacity: number }> = ({ opacity }) =>
   ) : null;
 
 // ---------------------------------------------------------------------------------------------
+// Top-down floor of the circle controls (fit, radius, guesses): the ring seen from above, the
+// bump points on it, and a panel on the right for the scoreboard and labels.
+
+const TOP = { cx: 640, cy: 485, R: 205, x0: 330, y0: 175, side: 620 } as const;
+const PANEL = { x: 1070, w: 670 } as const;
+/** Bump angles (degrees, y down): five on the arc the puck found, where they spread to, extras. */
+const BUMP_AT = [152, 166, 180, 194, 208];
+const BUMP_TO = [108, 144, 180, 216, 252];
+const EXTRA_AT = [288, 324, 0, 36, 72];
+/** Small radial offsets: measured bumps, not points drawn on the ring. */
+const JITTER = [6, -7, 3, -5, 7, -4, 5, -6, 4, -3];
+const onRing = (deg: number, off = 0): Pt => {
+  const a = (deg * Math.PI) / 180;
+  return { x: TOP.cx + (TOP.R + off) * Math.cos(a), y: TOP.cy + (TOP.R + off) * Math.sin(a) };
+};
+/** Bump i (0..BUMPS-1) at spread progress q. */
+const bumpPt = (i: number, q: number): Pt => onRing(lerp(BUMP_AT[i], BUMP_TO[i], q), JITTER[i]);
+/** Ease with a little overshoot, for the snap. */
+const easeOutBack = (p: number): number => {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  const x = Math.min(1, Math.max(0, p));
+  return 1 + c3 * (x - 1) ** 3 + c1 * (x - 1) ** 2;
+};
+
+const TopFloor: React.FC<{ opacity: number }> = ({ opacity }) =>
+  opacity > 0 ? (
+    <g opacity={opacity}>
+      <rect x={TOP.x0} y={TOP.y0} width={TOP.side} height={TOP.side} rx={22} fill={alpha(C.accent, 0.07)} stroke={alpha(C.muted, 0.45)} strokeWidth={3} />
+      {[1, 2, 3, 4, 5].map((k) => (
+        <g key={k} stroke={alpha(C.muted, 0.16)} strokeWidth={2}>
+          <line x1={TOP.x0 + (k * TOP.side) / 6} x2={TOP.x0 + (k * TOP.side) / 6} y1={TOP.y0 + 8} y2={TOP.y0 + TOP.side - 8} />
+          <line y1={TOP.y0 + (k * TOP.side) / 6} y2={TOP.y0 + (k * TOP.side) / 6} x1={TOP.x0 + 8} x2={TOP.x0 + TOP.side - 8} />
+        </g>
+      ))}
+    </g>
+  ) : null;
+
+/** The ring wall from above: solid (ghost = 0) or a dashed ghost of the truth (ghost = 1). */
+const TopRing: React.FC<{ opacity: number; ghost?: number }> = ({ opacity, ghost = 0 }) =>
+  opacity > 0 ? (
+    <g opacity={opacity}>
+      <circle cx={TOP.cx} cy={TOP.cy} r={TOP.R} fill={alpha(C.accent, 0.08 * (1 - ghost))} stroke={alpha(C.text, 1 - 0.6 * ghost)} strokeWidth={14 - 8 * ghost} strokeDasharray={ghost > 0.5 ? '18 14' : undefined} />
+    </g>
+  ) : null;
+
+const BumpDot: React.FC<{ at: Pt; pop: number; dim?: number }> = ({ at, pop, dim = 0 }) =>
+  pop > 0 ? (
+    <g opacity={pop * (1 - 0.55 * dim)}>
+      {pop < 1 && <circle cx={at.x} cy={at.y} r={14 + 26 * pop} fill="none" stroke={C.gold} strokeWidth={4} opacity={1 - pop} />}
+      <circle cx={at.x} cy={at.y} r={12} fill={C.gold} stroke={C.bg0} strokeWidth={3} />
+    </g>
+  ) : null;
+
+const Bumps: React.FC<{ pops: number[]; spread: number; extra: number[]; dim?: number }> = ({ pops, spread, extra, dim = 0 }) => (
+  <g>
+    {pops.map((q, i) => <BumpDot key={i} at={bumpPt(i, spread)} pop={q} dim={dim} />)}
+    {extra.map((q, i) => <BumpDot key={`x${i}`} at={onRing(EXTRA_AT[i], JITTER[BUMPS + i])} pop={q} dim={dim} />)}
+  </g>
+);
+
+/** A drawing compass: the maths. */
+const CompassIcon: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} stroke={C.accentText} strokeWidth={6} strokeLinecap="round" fill="none">
+    <path d="M0 -34 L-22 30 M0 -34 L22 30" />
+    <circle cx={0} cy={-38} r={7} fill={C.accentText} />
+    <path d="M-30 18 Q0 40 30 18" strokeWidth={4} strokeDasharray="6 6" />
+  </g>
+);
+
+/** A chat bubble "thinking": the AI (the same chatbot family as the phone in the kitchen). */
+const BubbleIcon: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M-40 -26 Q-40 -34 -32 -34 L32 -34 Q40 -34 40 -26 L40 14 Q40 22 32 22 L-8 22 L-22 36 L-20 22 L-32 22 Q-40 22 -40 14 Z" fill={C.card} stroke={C.text} strokeWidth={4} strokeLinejoin="round" />
+    {[-16, 0, 16].map((dx) => <circle key={dx} cx={dx} cy={-6} r={5} fill={C.accentText} />)}
+  </g>
+);
+
+const LightbulbIcon: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`} strokeLinecap="round" strokeLinejoin="round">
+    <path d="M-16 18 C-16 6 -30 0 -30 -16 C-30 -34 -16 -44 0 -44 C16 -44 30 -34 30 -16 C30 0 16 6 16 18 Z" fill={alpha(C.gold, 0.25)} stroke={C.gold} strokeWidth={5} />
+    <path d="M-12 28 L12 28 M-9 38 L9 38" stroke={C.text} strokeWidth={6} />
+    <path d="M-8 16 L-8 -2 Q-4 -10 0 -2 Q4 6 8 -2 L8 16" fill="none" stroke={C.gold} strokeWidth={3} />
+  </g>
+);
+
+const EyeIcon: React.FC<{ x: number; y: number; s?: number }> = ({ x, y, s = 1 }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <path d="M-42 0 Q0 -40 42 0 Q0 40 -42 0 Z" fill={alpha(C.accentText, 0.15)} stroke={C.accentText} strokeWidth={5} strokeLinejoin="round" />
+    <circle r={15} fill={C.accentText} />
+    <circle r={6} fill={C.bg0} />
+  </g>
+);
+
+/** One scoreboard row: icon, name, "n of m", a dot per seed (lit = found the circle), ✓ or ✗. */
+const ScoreRow: React.FC<{ y: number; icon: React.ReactNode; name: string; hits: number; tries: number; of: string; good: boolean; mark: number }> = ({
+  y,
+  icon,
+  name,
+  hits,
+  tries,
+  of,
+  good,
+  mark,
+}) => (
+  <g>
+    {icon}
+    <text x={PANEL.x + 100} y={y + 16} fontSize={46} fontWeight={700} fill={C.text} fontFamily={fontFamily}>
+      {name}
+    </text>
+    <text x={PANEL.x + 270} y={y + 22} fontSize={72} fontWeight={800} fill={C.text} fontFamily={fontFamily} style={{ fontVariantNumeric: 'tabular-nums' }}>
+      <tspan fill={hits > 0 ? C.accentText : C.muted}>{hits}</tspan>
+      <tspan fontSize={46} fontWeight={600} fill={C.muted}>{` ${of} `}</tspan>
+      {SEEDS}
+    </text>
+    {Array.from({ length: SEEDS }, (_, i) => {
+      const cx = PANEL.x + 110 + i * 25;
+      const cy = y + 78;
+      if (i >= tries) return <circle key={i} cx={cx} cy={cy} r={4} fill={alpha(C.muted, 0.3)} />;
+      return i < hits ? <circle key={i} cx={cx} cy={cy} r={9} fill={C.accentText} /> : <circle key={i} cx={cx} cy={cy} r={7.5} fill="none" stroke={alpha(C.muted, 0.85)} strokeWidth={2.5} />;
+    })}
+    {good ? <Check x={PANEL.x + PANEL.w - 40} y={y} s={1.1} pop={mark} /> : <Cross x={PANEL.x + PANEL.w - 40} y={y} s={1.0} pop={mark} color={C.roseText} />}
+  </g>
+);
+
+/** A wobbly closed blob round a point (the AI's guess "round the bumps"), drawn to `draw`. */
+const blobPath = (c: Pt, rx: number, ry: number): string => {
+  const n = 48;
+  const pts = Array.from({ length: n }, (_, k) => {
+    const a = (k / n) * Math.PI * 2;
+    const w = 1 + 0.12 * Math.sin(3 * a + 0.6) + 0.07 * Math.cos(5 * a);
+    return `${(c.x + rx * w * Math.cos(a)).toFixed(1)} ${(c.y + ry * w * Math.sin(a)).toFixed(1)}`;
+  });
+  return 'M' + pts.join(' L') + ' Z';
+};
+
+/** Path of an arc of the ring from `a0` through `sweep` turns (degrees, y down). */
+const arcPath = (a0: number, sweep: number): string => {
+  const p0 = onRing(a0);
+  const p1 = onRing(a0 + 359.9 * sweep);
+  const large = sweep > 0.5 ? 1 : 0;
+  return `M${p0.x} ${p0.y} A${TOP.R} ${TOP.R} 0 ${large} 1 ${p1.x} ${p1.y}`;
+};
+
+const CentrePin: React.FC<{ pop: number }> = ({ pop }) =>
+  pop > 0 ? (
+    <g opacity={pop} transform={`translate(${TOP.cx} ${TOP.cy - (1 - pop) * 40})`}>
+      <circle r={30} fill="none" stroke={C.gold} strokeWidth={4} opacity={0.6} />
+      <path d="M-22 0 L22 0 M0 -22 L0 22" stroke={C.gold} strokeWidth={6} strokeLinecap="round" />
+      <circle r={8} fill={C.gold} />
+    </g>
+  ) : null;
+
+const Chip: React.FC<{ x: number; y: number; text: string; pop: number; color?: string; size?: number }> = ({ x, y, text, pop, color = C.text, size = 38 }) => {
+  if (pop <= 0) return null;
+  const w = text.length * size * 0.56 + 56;
+  return (
+    <g opacity={pop} transform={`translate(${x} ${y + (1 - pop) * 16})`}>
+      <rect x={0} y={-size * 0.95} width={w} height={size * 1.5} rx={size * 0.75} fill={alpha(C.card, 0.95)} stroke={alpha(C.accent, 0.5)} strokeWidth={3} />
+      <text x={28} y={0} fontSize={size} fontWeight={700} fill={color} fontFamily={fontFamily}>
+        {text}
+      </text>
+    </g>
+  );
+};
+
+// ---------------------------------------------------------------------------------------------
 
 const Frame: React.FC<{ vertical: boolean; children: React.ReactNode }> = ({ vertical, children }) => {
   const { w, h } = designOf(vertical);
@@ -583,6 +763,164 @@ export const CartWall: React.FC<AnimProps & CartWallProps> = (p) => {
         </Frame>
       );
     }
+    case 'ask': {
+      const card = { x: 310, y: 190, w: 1300, h: 600 };
+      const opt = (cx: number, pop: number, icon: React.ReactNode, text: string) =>
+        pop > 0 ? (
+          <g opacity={pop} transform={`translate(${cx} 590) scale(${1.25 - 0.25 * pop}) translate(${-cx} -590)`}>
+            <rect x={cx - 270} y={480} width={540} height={220} rx={26} fill={alpha(C.bg1, 0.9)} stroke={alpha(C.accentText, 0.6)} strokeWidth={4} />
+            {icon}
+            <text x={cx - 130} y={608} fontSize={50} fontWeight={800} fill={C.text} fontFamily={fontFamily}>
+              {text}
+            </text>
+          </g>
+        ) : null;
+      return (
+        <Frame vertical={p.vertical}>
+          <g opacity={s.card} transform={`translate(0 ${(1 - s.card) * 24})`}>
+            <rect x={card.x} y={card.y} width={card.w} height={card.h} rx={30} fill={alpha(C.card, 0.96)} stroke={alpha(C.accent, 0.45)} strokeWidth={3} />
+            <g opacity={s.question}>
+              <circle cx={960} cy={330} r={74} fill="none" stroke={C.text} strokeWidth={10} />
+              <text x={960} y={372} fontSize={120} fontWeight={800} textAnchor="middle" fill={C.accent} fontFamily={fontFamily}>
+                ?
+              </text>
+            </g>
+            {opt(640, s.smart, <LightbulbIcon x={448} y={584} s={1.15} />, L('smart'))}
+            {s.smart > 0 && s.seen > 0 && (
+              <text x={960} y={606} fontSize={40} fontWeight={600} textAnchor="middle" fill={C.muted} opacity={s.seen} fontFamily={fontFamily}>
+                {tx({ en: 'or', es: 'o' }, p.lang)}
+              </text>
+            )}
+            {opt(1280, s.seen, <EyeIcon x={1082} y={590} s={1.05} />, L('seen'))}
+          </g>
+        </Frame>
+      );
+    }
+    case 'fit': {
+      // The maths circle: a wrong first guess drawing in, then snapping onto the ring.
+      const k = easeOutBack(s.snap);
+      const fc = { x: lerp(TOP.cx - 60, TOP.cx, k), y: lerp(TOP.cy - 80, TOP.cy, k), r: lerp(120, TOP.R, k) };
+      const circ = 2 * Math.PI * Math.max(1, fc.r);
+      const of = L('of');
+      return (
+        <Frame vertical={p.vertical}>
+          <TopFloor opacity={s.floor} />
+          <TopRing opacity={s.ring} />
+          {s.fitDraw > 0 && (
+            <g>
+              <circle
+                cx={fc.x}
+                cy={fc.y}
+                r={fc.r}
+                fill="none"
+                stroke={C.accentText}
+                strokeWidth={6}
+                strokeDasharray={`${circ * s.fitDraw} ${circ}`}
+                transform={`rotate(150 ${fc.x} ${fc.y})`}
+              />
+              <path d={`M${fc.x - 12} ${fc.y} L${fc.x + 12} ${fc.y} M${fc.x} ${fc.y - 12} L${fc.x} ${fc.y + 12}`} stroke={C.accentText} strokeWidth={4} strokeLinecap="round" />
+            </g>
+          )}
+          <Bumps pops={s.bumps} spread={s.spread} extra={s.extra} />
+          {s.fitDraw > 0 && <CompassIcon x={fc.x + fc.r * 0.72 + 40} y={fc.y - fc.r * 0.72 - 30} s={0.9 * Math.min(1, s.fitDraw * 2)} />}
+          <Chip x={PANEL.x} y={250} text={`${L('sameBumps')} ${MATH_SAME} ${of} ${SEEDS}`} pop={s.same * (1 - s.board)} size={36} />
+          <g opacity={s.board}>
+            <ScoreRow y={400} icon={<CompassIcon x={PANEL.x + 40} y={400} s={0.95} />} name={L('maths')} hits={s.mathHits} tries={s.mathTries} of={of} good mark={s.tick} />
+            <ScoreRow y={620} icon={<BubbleIcon x={PANEL.x + 40} y={612} s={0.85} />} name={L('ai')} hits={s.aiHits} tries={s.aiTries} of={of} good={false} mark={s.cross} />
+          </g>
+        </Frame>
+      );
+    }
+    case 'radius': {
+      const of = L('of');
+      const A0 = -35;
+      const ang = ((A0 + 360 * s.sweep) * Math.PI) / 180;
+      const end = { x: TOP.cx + TOP.R * s.reach * Math.cos(ang), y: TOP.cy + TOP.R * s.reach * Math.sin(ang) };
+      return (
+        <Frame vertical={p.vertical}>
+          <TopFloor opacity={s.floor} />
+          <TopRing opacity={s.ring} />
+          {s.fitCircle > 0 && <circle cx={TOP.cx} cy={TOP.cy} r={TOP.R} fill="none" stroke={C.accentText} strokeWidth={6} opacity={s.fitCircle} />}
+          <Bumps pops={Array(BUMPS).fill(1)} spread={s.spread} extra={Array(EXTRA_AT.length).fill(1)} dim={s.dim} />
+          {/* the AI's circle, traced by the radius as it sweeps */}
+          {s.sweep > 0 && (s.sweep < 1 ? <path d={arcPath(A0, s.sweep)} fill="none" stroke={C.accentText} strokeWidth={8} strokeLinecap="round" /> : <circle cx={TOP.cx} cy={TOP.cy} r={TOP.R} fill="none" stroke={C.accentText} strokeWidth={8} />)}
+          {s.reach > 0 && (
+            <g>
+              <line x1={TOP.cx} y1={TOP.cy} x2={end.x} y2={end.y} stroke={C.accentText} strokeWidth={6} strokeLinecap="round" />
+              <circle cx={end.x} cy={end.y} r={11} fill={C.accentText} />
+            </g>
+          )}
+          <CentrePin pop={s.pin} />
+          {/* "told: the centre", with a leader from the pin */}
+          {s.pinLabel > 0 && (
+            <path d={`M${TOP.cx + 34} ${TOP.cy - 10} L${PANEL.x - 20} 318`} stroke={alpha(C.gold, 0.6)} strokeWidth={3} strokeDasharray="8 8" fill="none" opacity={s.pinLabel} />
+          )}
+          <Chip x={PANEL.x} y={330} text={L('toldCentre')} pop={s.pinLabel} color={C.gold} size={40} />
+          <g opacity={s.board}>
+            <ScoreRow y={400} icon={<CompassIcon x={PANEL.x + 40} y={400} s={0.95} />} name={L('maths')} hits={SEEDS} tries={SEEDS} of={of} good mark={1} />
+            <ScoreRow y={620} icon={<BubbleIcon x={PANEL.x + 40} y={612} s={0.85} />} name={L('ai')} hits={AI_HITS} tries={SEEDS} of={of} good={false} mark={1} />
+          </g>
+          <g opacity={s.counter}>
+            <ScoreRow y={500} icon={<BubbleIcon x={PANEL.x + 40} y={492} s={0.85} />} name={L('ai')} hits={s.hits} tries={SEEDS} of={of} good mark={s.tick} />
+          </g>
+        </Frame>
+      );
+    }
+    case 'guesses': {
+      const c = onRing(180, 4);
+      const edgeX = TOP.cx - TOP.R + 14;
+      const top = TOP.y0 + 6;
+      const bot = TOP.y0 + TOP.side - 6;
+      const edgeLen = (bot - top) * s.edge;
+      const blob = blobPath({ x: c.x + 6, y: c.y }, 62, 150);
+      return (
+        <Frame vertical={p.vertical}>
+          <TopFloor opacity={s.floor} />
+          <TopRing opacity={1} ghost={s.ghost} />
+          {/* what radius left behind: the told centre and the AI's exact circle */}
+          {s.told > 0 && (
+            <g opacity={s.told}>
+              <circle cx={TOP.cx} cy={TOP.cy} r={TOP.R} fill="none" stroke={C.accentText} strokeWidth={8} />
+              <CentrePin pop={1} />
+            </g>
+          )}
+          <g opacity={s.told}>
+            <ScoreRow y={500} icon={<BubbleIcon x={PANEL.x + 40} y={492} s={0.85} />} name={L('ai')} hits={RADIUS_HITS} tries={SEEDS} of={L('of')} good mark={1} />
+          </g>
+          {/* guess 1: a straight edge (everything past it is wall) */}
+          {s.edge > 0 && (
+            <g opacity={s.blob > 0 ? 1 - 0.5 * s.blob : 1}>
+              <rect x={edgeX} y={top} width={(TOP.x0 + TOP.side - 6 - edgeX) * s.edge} height={bot - top} fill={alpha(C.rose, 0.14)} />
+              <line x1={edgeX} x2={edgeX} y1={top} y2={top + edgeLen} stroke={C.roseText} strokeWidth={8} strokeLinecap="round" />
+              <Cross x={edgeX - 44} y={top + 56} s={0.85} pop={s.edgeCross} color={C.roseText} />
+            </g>
+          )}
+          {/* guess 2: a blob round the bump points */}
+          {s.blob > 0 && (
+            <g>
+              <path d={blob} fill={alpha(C.rose, 0.16 * s.blob)} stroke={C.roseText} strokeWidth={7} strokeLinejoin="round" pathLength={1} strokeDasharray={`${s.blob} 1`} />
+              <Cross x={c.x + 110} y={c.y + 150} s={0.85} pop={s.blobCross} color={C.roseText} />
+            </g>
+          )}
+          <Bumps pops={Array(BUMPS).fill(1)} spread={s.spread} extra={Array(EXTRA_AT.length).fill(s.spread)} dim={s.dim} />
+          <g>
+            {s.label1 > 0 && (
+              <g opacity={s.label1}>
+                <BubbleIcon x={PANEL.x + 50} y={330} s={1} />
+                <text x={PANEL.x} y={470} fontSize={64} fontWeight={800} fill={C.text} fontFamily={fontFamily}>
+                  {L('toldCircle')}
+                </text>
+              </g>
+            )}
+            {s.label2 > 0 && (
+              <text x={PANEL.x} y={580 + (1 - s.label2) * 16} fontSize={64} fontWeight={800} fill={C.roseText} opacity={s.label2} fontFamily={fontFamily}>
+                {L('placedNever')}
+              </text>
+            )}
+          </g>
+        </Frame>
+      );
+    }
     case 'verdict': {
       const card = { x: 330, y: 190, w: 1260, h: 600 };
       const y1 = 345;
@@ -592,7 +930,7 @@ export const CartWall: React.FC<AnimProps & CartWallProps> = (p) => {
           <g opacity={s.card} transform={`translate(0 ${(1 - s.card) * 24})`}>
             <rect x={card.x} y={card.y} width={card.w} height={card.h} rx={30} fill={alpha(C.card, 0.95)} stroke={alpha(C.accent, 0.4)} strokeWidth={3} />
             <line x1={card.x + 60} x2={card.x + card.w - 60} y1={485} y2={485} stroke={alpha(C.muted, 0.25)} strokeWidth={2} />
-            {/* row 1: a wall on a line, worked out */}
+            {/* row 1: a wall in one direction, worked out */}
             <g opacity={s.row1}>
               <g transform={`translate(${card.x + 70} ${y1 - 10}) scale(0.9)`}>
                 <line x1={0} x2={200} y1={40} y2={40} stroke={C.muted} strokeWidth={7} strokeLinecap="round" />
@@ -604,10 +942,14 @@ export const CartWall: React.FC<AnimProps & CartWallProps> = (p) => {
               </text>
               <Check x={card.x + card.w - 110} y={y1} s={1.4} pop={s.tick} />
             </g>
-            {/* row 2: a game rule or a shape: you write it down */}
+            {/* row 2: a shape in a place: you write it down */}
             <g opacity={s.row2}>
-              <GameCard x={card.x + 62} y={y2 - 58} s={0.38} />
-              <ellipse cx={card.x + 220} cy={y2 + 8} rx={52} ry={20} fill="none" stroke={C.text} strokeWidth={7} />
+              {/* a ring in a place: a floor tile, the ring, its centre pinned */}
+              <g transform={`translate(${card.x + 150} ${y2 + 2})`}>
+                <rect x={-86} y={-86} width={172} height={172} rx={14} fill={alpha(C.accent, 0.08)} stroke={alpha(C.muted, 0.45)} strokeWidth={3} />
+                <circle cx={18} cy={-10} r={50} fill="none" stroke={C.text} strokeWidth={8} />
+                <path d="M8 -10 L28 -10 M18 -20 L18 0" stroke={C.gold} strokeWidth={5} strokeLinecap="round" />
+              </g>
               <text x={card.x + 320} y={y2 + 20} fontSize={54} fontWeight={700} fill={C.text} fontFamily={fontFamily}>
                 {L('shapeLoses')}
               </text>

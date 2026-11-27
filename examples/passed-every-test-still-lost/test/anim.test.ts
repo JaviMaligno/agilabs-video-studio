@@ -14,6 +14,8 @@ import * as tf from '../src/anim/TerminalForget.state.ts';
 import * as recipe from '../src/anim/RecipeCard.state.ts';
 import * as title from '../src/anim/TitleCard.state.ts';
 import * as endscreen from '../src/anim/EndScreen.state.ts';
+import * as kinds from '../src/anim/WorldModelKinds.state.ts';
+import * as draws from '../src/anim/DrawsByLevel.state.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
 const PROGRESS = new Set(['progress', 'appear', 'grow', 'fill', 'draw', 'pop', 'opacity', 'emphasis']);
@@ -63,9 +65,12 @@ const CASES: Case[] = [
     state: (t, b, d) => grid.frameState({ stats: [{ value: '14/20', label: 'with context' }, { value: '4/20', label: 'without' }, { value: '0.0018', label: 'p' }] }, t, b, d),
   },
   // This video's bespoke components, every mode (their own test files check the rest).
-  ...(['hook', 'fuzzy', 'handoff', 'lose', 'title', 'paper', 'rulebook', 'struck', 'calculator', 'split', 'scoreboard', 'question', 'test', 'passed', 'shelf', 'paths', 'corner', 'recipe', 'recipe-kitchen'] as const).map(
+  ...(['hook', 'illegal', 'drift', 'named', 'next', 'imagine', 'fuzzy', 'handoff', 'lose', 'title', 'paper', 'rulebook', 'struck', 'calculator', 'split', 'scoreboard', 'question', 'test', 'passed', 'shelf', 'paths', 'corner', 'recipe', 'recipe-kitchen'] as const).map(
     (mode): Case => ({ name: `KitchenChess ${mode}`, state: (t, b, d) => kitchen.frameState({ mode }, t, b, d) }),
   ),
+  { name: 'KitchenChess handoff clear', state: (t, b, d) => kitchen.frameState({ mode: 'handoff', clear: true }, t, b, d) },
+  { name: 'KitchenChess test noteOut', state: (t, b, d) => kitchen.frameState({ mode: 'test', noteOut: true }, t, b, d) },
+  { name: 'KitchenChess recipe-kitchen clear', state: (t, b, d) => kitchen.frameState({ mode: 'recipe-kitchen', clear: true, setupLen: 7 }, t, b, d) },
   ...(['fifty', 'shrink', 'random', 'competent', 'crown', 'bars', 'omit', 'passed', 'accuracy', 'decisive', 'regions', 'question'] as const).map(
     (mode): Case => ({ name: `FiveByFive ${mode}`, state: (t, b, d) => five.frameState({ mode }, t, b, d) }),
   ),
@@ -73,12 +78,14 @@ const CASES: Case[] = [
   ...(['intro', 'free', 'blind', 'gapfront', 'gapback', 'question'] as const).map(
     (mode): Case => ({ name: `RobotFence ${mode}`, state: (t, b, d) => robotFence.frameState({ mode }, t, b, d) }),
   ),
-  ...(['bridge', 'examples', 'stamps', 'cart', 'wall', 'circle', 'verdict'] as const).map(
+  ...(['bridge', 'examples', 'stamps', 'cart', 'wall', 'circle', 'ask', 'fit', 'radius', 'guesses', 'verdict'] as const).map(
     (mode): Case => ({ name: `CartWall ${mode}`, state: (t, b, d) => cartwall.frameState({ mode }, t, b, d) }),
   ),
   ...(['train', 'terminal', 'meters', 'mix', 'price'] as const).map(
     (mode): Case => ({ name: `TerminalForget ${mode}`, state: (t, b, d) => tf.frameState({ mode }, t, b, d) }),
   ),
+  ...kinds.WORLD_MODEL_KINDS_MODES.map((mode): Case => ({ name: `WorldModelKinds ${mode}`, state: (t, b, d) => kinds.frameState({ mode }, t, b, d) })),
+  ...draws.MODES.map((mode): Case => ({ name: `DrawsByLevel ${mode}`, state: (t, b, d) => draws.frameState({ mode }, t, b, d) })),
   { name: 'RecipeCard build', state: (t, b, d) => recipe.frameState({}, t, b, d) },
   { name: 'RecipeCard done', state: (t, b, d) => recipe.frameState({ mode: 'done' }, t, b, d) },
   { name: 'TitleCard', state: (t, b, d) => title.frameState({}, t, b, d) },

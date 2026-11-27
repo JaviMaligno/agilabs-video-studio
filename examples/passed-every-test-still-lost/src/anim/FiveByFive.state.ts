@@ -1,4 +1,5 @@
-// Pure state of FiveByFive, chapter 3 ("The rare rule", rows 21-33 except the meter of row 30).
+// Pure state of FiveByFive, chapter 4 of script v0.4 ("The rule quick tests don't see", rows 25-33
+// except the meter of row 31; `fifty` and `decisive` are v0.2 modes kept for older timelines).
 // Landscape layout: a wooden board on the left of the stage, and on the right the move counter
 // drawn as a shaft (move 0 at the lip, the move cap at the floor). Random games are dashed rays
 // that stop where the real game ended (real army5x5a lengths, FiveByFive.data.ts); good games are
@@ -14,12 +15,23 @@ export type Mode = (typeof MODES)[number];
 
 export type FiveByFiveProps = {
   mode: Mode;
+  /**
+   * Scene seconds (from `atMarks`), each optional, overriding the default fraction of the narration:
+   * shrink = [board shrinks, note "My tests: …" appears, rings on the generals];
+   * crown = [crown + halos]; bars = [random bar, good bar];
+   * passed = [ticks start, stamp]; accuracy = [≥98% tile]; regions = [shallow band, deep band + rose patch].
+   */
+  at?: (number | undefined)[];
 };
 
-/** Order of the scenes: each mode starts from the end state of the one before (the meter scene sits between accuracy and decisive and is a cut). */
+/**
+ * Order of the scenes: each mode starts from the end state of the one before (the meter scene sits
+ * between accuracy and regions and is a cut). `shrink` opens the run from a plain chess board
+ * (START), so it no longer needs `fifty` before it; `decisive` (v0.2) also follows accuracy.
+ */
 export const PREV: Record<Mode, Mode | null> = {
   fifty: null,
-  shrink: 'fifty',
+  shrink: null,
   random: 'shrink',
   competent: 'random',
   crown: 'competent',
@@ -28,7 +40,7 @@ export const PREV: Record<Mode, Mode | null> = {
   passed: 'omit',
   accuracy: 'passed',
   decisive: 'accuracy',
-  regions: 'decisive',
+  regions: 'accuracy',
   question: 'regions',
 };
 
@@ -53,7 +65,19 @@ const column = (i: number, n: number, step: number, pad: number): number => {
 };
 
 export const RANDOM = RANDOM_LENGTHS.map((len, i) => ({ len, x: column(i, RANDOM_LENGTHS.length, 7, 46) }));
-export const MISSED = RANDOM_LENGTHS.filter((l) => l < MOVE_LIMIT).map((len, i, a) => ({ len, x: column(i, a.length, 7, 46) }));
+/**
+ * The test's batch in `passed` (row 29): the real random games that stopped well above the cap
+ * (under WELL_ABOVE moves), plus one rare game that dips near the cap and still stops short of it
+ * (RARE_LEN, illustrative): the rule is rare, not unreachable. No game in the batch reaches the cap.
+ */
+export const WELL_ABOVE = 70;
+export const RARE_LEN = 93;
+export const MISSED: { len: number; x: number; rare: boolean }[] = (() => {
+  const lens = RANDOM_LENGTHS.filter((l) => l < WELL_ABOVE);
+  // The rare game sits about two thirds across the shaft, clear of the main ray on the left edge.
+  const all = [...lens.slice(0, 17), RARE_LEN, ...lens.slice(17)];
+  return all.map((len, i, a) => ({ len, x: column(i, a.length, 7, 46), rare: len === RARE_LEN }));
+})();
 export const COMPETENT = COMPETENT_LENGTHS.map((len, i) => ({ len, x: column(i, COMPETENT_LENGTHS.length, 11, 70) }));
 /** The random game played on the board: its ray runs down the left edge of the shaft. */
 export const MAIN_RAY = { x: G.shaft.x0 + 22, len: 12 };
@@ -209,13 +233,38 @@ export const END: Record<Mode, Look> = (() => {
   const passed: Look = { ...omit, notebook: 0, rays: 0, missed: 1, ticks: 1, stamp: 1, sub: 1, glow: 0.3, goodRay: 0 };
   const accuracy: Look = { ...passed, stampSmall: 1, glow: 0.85, squares: 1, tile: 1, missed: 0.35 };
   const decisive: Look = { ...accuracy, stamp: 0, sub: 0, tile: 0, board: 1, rose: 1, red: 1, patch: 1 };
-  const regions: Look = { ...decisive, board: 0, missed: 0.8, bandShallow: 1, bandDeep: 1, legendTest: 1, legendCalc: 1 };
+  // Row 32 follows accuracy (the meter between them is a cut): stamp and tile go, the two regions
+  // and the rose patch on the floor come in.
+  const regions: Look = { ...accuracy, stamp: 0, sub: 0, tile: 0, red: 1, patch: 1, missed: 0.8, bandShallow: 1, bandDeep: 1, legendTest: 1, legendCalc: 1 };
   const question: Look = { ...regions, dim: 0.3, card: 1 };
   return { fifty, shrink, random, competent, crown, bars, omit, passed, accuracy, decisive, regions, question };
 })();
 
 /** Scene transition (0.6 s): what changes waits until the blend from the previous scene is over. */
 export const AFTER_BLEND = 0.62;
+/** Silence after a scene's last line (narrate.ts TAIL): a step that must land "within its line" ends before it. */
+export const LINE_TAIL = 0.8;
+/** Reading speed for on-screen text, words per second. */
+export const READ_WPS = 3.5;
+/** Latest start for a text of `words` words so it is fully in and readable before the scene ends. */
+export const readBy = (start: number, words: number, d: number, fade = 0.4): number =>
+  Math.max(0, Math.min(start, d - words / READ_WPS - fade));
+/** Words of each on-screen text, for the reading-time checks (tests read these too). */
+export const TEXT_WORDS = {
+  armyNote: 10, // "My tests: 5×5 chess variant from the DeepMind paper (army5x5a)"
+  truth: 3, // "more pieces wins"
+  barRandom: 4, // "random games · 2.5%"
+  barGood: 4, // "good games · roughly half"
+  stamp: 4, // "TEST PASSED · 100%"
+  sub: 3, // "on random games"
+  tile: 6, // "≥98% right where the calculator plays"
+  legend: 2, // "the test" / "the calculator"
+} as const;
+
+/** Where each mode starts when it does not follow another (PREV null): shrink opens on a plain chess board. */
+export const START: Partial<Record<Mode, Look>> = {
+  shrink: { ...ZERO, board: 1, chess: 1 },
+};
 const FALL = (len: number) => 0.22 + 0.5 * (len / MOVE_LIMIT);
 
 export type FiveByFiveState = {
@@ -235,7 +284,9 @@ export type FiveByFiveState = {
   /** "move N" over the board. */
   readoutValue: number;
   rays: { x: number; yEnd: number; draw: number; end: number; floor: boolean }[];
-  missed: { x: number; yEnd: number; draw: number; end: number; tick: number }[];
+  missed: { x: number; yEnd: number; draw: number; end: number; tick: number; rare: boolean }[];
+  /** passed: a ring pulse where the rare game stopped, just short of the cap. */
+  rarePulse: number;
   strands: { x: number; yEnd: number; draw: number }[];
   pool: number;
   goodDraw: number;
@@ -255,7 +306,7 @@ export type FiveByFiveState = {
 };
 
 const SETTLED_RAYS = () => RANDOM.map((g) => ({ x: g.x, yEnd: depthY(g.len), draw: 1, end: 1, floor: g.len >= MOVE_LIMIT }));
-const SETTLED_MISSED = () => MISSED.map((g) => ({ x: g.x, yEnd: depthY(g.len), draw: 1, end: 1, tick: 1 }));
+const SETTLED_MISSED = () => MISSED.map((g) => ({ x: g.x, yEnd: depthY(g.len), draw: 1, end: 1, tick: 1, rare: g.rare }));
 const SETTLED_STRANDS = () => COMPETENT.map((g) => ({ x: g.x, yEnd: depthY(g.len), draw: 1 }));
 
 const kingsAt = (wSteps: number, bSteps: number): FiveByFiveState['kings'] => {
@@ -296,6 +347,7 @@ function settled(mode: Mode, look: Look): FiveByFiveState {
     readoutValue: look.cap > 0 ? Math.round(MOVE_LIMIT * look.cap) : Math.floor(look.randomMove),
     rays: SETTLED_RAYS(),
     missed: SETTLED_MISSED(),
+    rarePulse: 0,
     strands: SETTLED_STRANDS(),
     pool: 1,
     goodDraw: 1,
@@ -322,8 +374,14 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
   /** Start of a step `f` of the way through the narration, fitted so it finishes by the scene end. */
   const at = (f: number, len: number) => fit(b0 + f * S, len, d);
 
+  /** Scene-second anchor i from `atMarks`, else `def`. */
+  const mark = (i: number, def: number): number => {
+    const v = Array.isArray(p.at) ? p.at[i] : undefined;
+    return v !== undefined && Number.isFinite(v) ? v : def;
+  };
+
   const prevMode = PREV[mode];
-  const from = prevMode ? END[prevMode] : END[mode];
+  const from = START[mode] ?? (prevMode ? END[prevMode] : END[mode]);
   const to = END[mode];
   const q = easeInOut(progress(T, fit(AFTER_BLEND, 0.5, d), 0.5));
   const look = { ...to };
@@ -356,12 +414,14 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
       break;
     }
     case 'shrink': {
-      const m = easeInOut(progress(T, at(0.08, 1.3), 1.3));
+      // Row 25: "Real chess is too big…" on the 8x8 board, then it shrinks to 5x5 ("a small chess
+      // game"), the note names the real experiment once, rings on the generals ("enemy general").
+      const m = easeInOut(progress(T, fit(mark(0, b0 + 0.2 * S), 1.3, d), 1.3));
       look.grid = m;
       look.chess = 1 - clamp01(m * 2);
       look.army = clamp01(m * 2 - 1);
-      look.armyLabel = progress(T, at(0.3, 0.5), 0.5);
-      s.generalRing = bump(T, at(0.72, 1.0), 1.0);
+      look.armyLabel = progress(T, fit(readBy(mark(1, b0 + 0.36 * S), TEXT_WORDS.armyNote, d, 0.5), 0.5, d), 0.5);
+      s.generalRing = bump(T, fit(mark(2, b0 + 0.66 * S), 1.0, d), 1.0);
       break;
     }
     case 'random': {
@@ -407,16 +467,20 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
     case 'crown': {
       look.capGold = progress(T, at(0.22, 0.4), 0.4);
       s.generalRing = bump(T, at(0.4, 0.9), 0.9);
-      s.halo = bump(T, at(0.62, 1.2), 1.2);
-      look.crown = easeOutCubic(progress(T, at(0.74, 0.5), 0.5));
-      look.truth = progress(T, at(0.84, 0.5), 0.5);
+      const c0 = mark(0, b0 + 0.62 * S);
+      s.halo = bump(T, fit(c0, 1.2, d), 1.2);
+      look.crown = easeOutCubic(progress(T, fit(c0 + 0.12 * S, 0.5, d), 0.5));
+      look.truth = progress(T, fit(readBy(c0 + 0.22 * S, TEXT_WORDS.truth, d, 0.5), 0.5, d), 0.5);
       break;
     }
     case 'bars': {
-      s.barRandom = easeOutCubic(progress(T, at(0.18, 0.6), 0.6));
-      s.barGood = easeOutCubic(progress(T, at(0.55, 0.9), 0.9));
-      s.rayFloorPulse = bump(T, at(0.18, 1.2), 1.2);
-      s.poolPulse = bump(T, at(0.55, 1.4), 1.4);
+      // Row 27: "…one in forty of them" (random bar), "In well-played games, about half" (good bar).
+      const rA = fit(readBy(mark(0, b0 + 0.3 * S), TEXT_WORDS.barRandom, d, 0.6), 1.2, d);
+      const gA = fit(readBy(mark(1, b0 + 0.6 * S), TEXT_WORDS.barGood, d, 0.9), 1.4, d);
+      s.barRandom = easeOutCubic(progress(T, rA, 0.6));
+      s.barGood = easeOutCubic(progress(T, gA, 0.9));
+      s.rayFloorPulse = bump(T, rA, 1.2);
+      s.poolPulse = bump(T, gA, 1.4);
       break;
     }
     case 'omit': {
@@ -427,20 +491,38 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
       break;
     }
     case 'passed': {
-      const stagger = 0.03;
-      const total = (MISSED.length - 1) * stagger + FALL(MOVE_LIMIT) + 0.3;
-      const r0 = fit(Math.max(AFTER_BLEND, b0 + 0.1), total + 1.2, d);
+      // Row 29. "Random games reach that rule so rarely that a whole batch of them can miss it": the
+      // batch falls and stops well above the cap; one rare game creeps down near the floor and stops
+      // short. "When they do, my rulebook is right on every single move": a tick per game, then the
+      // stamp, landing before the line ends (LINE_TAIL), with "on random games" under it.
+      const TICK_STAGGER = 0.025;
+      const TICK_LEN = 0.22;
+      const ticksLen = (MISSED.length - 1) * TICK_STAGGER + TICK_LEN;
+      const STAMP_LEN = 0.35;
+      const SUB_DELAY = 0.45;
+      const SUB_LEN = 0.4;
+      // Room after the ticks: the stamp pop, then the sub-label readable before the line ends.
+      const afterTicks = STAMP_LEN + LINE_TAIL + 0.3;
+      const stagger = 0.04;
+      const fastTotal = (MISSED.length - 1) * stagger + FALL(WELL_ABOVE);
+      const r0 = fit(Math.max(AFTER_BLEND, b0 + 0.1), fastTotal + 0.6 + ticksLen + afterTicks, d);
+      // The rare game falls slowly and lands around "miss it" (≈45% of the narration).
+      const rareLand = Math.max(r0 + fastTotal + 0.4, fit(b0 + 0.45 * S, ticksLen + afterTicks + 0.2, d));
+      const tick0 = Math.max(rareLand + 0.2, fit(mark(0, b0 + 0.56 * S), ticksLen + afterTicks, d));
+      const ticksEnd = tick0 + ticksLen;
+      const stampAt = Math.max(ticksEnd, fit(mark(1, b0 + 0.72 * S), STAMP_LEN + LINE_TAIL + 0.25, d));
       s.missed = MISSED.map((g, i) => {
         const st = r0 + i * stagger;
-        const landed = st + FALL(g.len);
-        return { x: g.x, yEnd: depthY(g.len), draw: easeOutCubic(progress(T, st, FALL(g.len))), end: progress(T, landed, 0.18), tick: progress(T, landed + 0.05, 0.22) };
+        const fall = g.rare ? Math.max(0.3, rareLand - st) : FALL(g.len);
+        const draw = g.rare ? easeInOut(progress(T, st, fall)) : easeOutCubic(progress(T, st, fall));
+        return { x: g.x, yEnd: depthY(g.len), draw, end: progress(T, st + fall, 0.18), tick: progress(T, tick0 + i * TICK_STAGGER, TICK_LEN), rare: g.rare };
       });
+      s.rarePulse = bump(T, rareLand, 1.1);
       look.missed = progress(T, r0, 0.01);
-      look.ticks = look.missed;
-      const stampAt = fit(r0 + total, 1.0, d);
-      s.stampPop = easeOutCubic(progress(T, stampAt, 0.35));
+      look.ticks = progress(T, tick0, 0.01);
+      s.stampPop = easeOutCubic(progress(T, stampAt, STAMP_LEN));
       look.stamp = progress(T, stampAt, 0.12);
-      look.sub = progress(T, stampAt + 0.6, 0.4);
+      look.sub = progress(T, Math.max(stampAt + 0.1, readBy(stampAt + SUB_DELAY, TEXT_WORDS.sub, d, SUB_LEN)), SUB_LEN);
       break;
     }
     case 'accuracy': {
@@ -448,7 +530,8 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
       const s0 = at(0.15, 2.4);
       s.squares = VISITS.map((v) => ({ x: v.x, y: v.y, pop: easeOutCubic(progress(T, s0 + 2.0 * v.order, 0.3)), rose: v.floor }));
       look.squares = progress(T, s0, 0.01);
-      look.tile = progress(T, at(0.45, 0.5), 0.5);
+      // "≥98% right where the calculator plays" is on screen only (row 30): in by "right almost every time".
+      look.tile = progress(T, fit(readBy(mark(0, b0 + 0.5 * S), TEXT_WORDS.tile, d, 0.5), 0.5, d), 0.5);
       break;
     }
     case 'decisive': {
@@ -463,11 +546,24 @@ export function frameState(p: FiveByFiveProps, t: number, beats: number[], dur: 
       break;
     }
     case 'regions': {
-      look.bandShallow = progress(T, at(0.08, 0.5), 0.5);
+      // Row 32. "…tested on wrong. It got right everything the tests showed it": the shallow band and
+      // "the test" over the ticks. "The one it missed hardly ever shows up unless you play well": the
+      // deep band and "the calculator" over the glow, a pulse runs down to the floor and the rose
+      // patch lights there.
+      const sh = fit(readBy(mark(0, Math.max(AFTER_BLEND + 0.4, b0 + 0.08 * S)), TEXT_WORDS.legend, d, 0.5), 0.5, d);
+      const PULSE = 1.0;
+      const dp = fit(readBy(mark(1, b0 + 0.6 * S), TEXT_WORDS.legend, d, 0.5), PULSE + 0.6, d);
+      look.bandShallow = progress(T, sh, 0.5);
       look.legendTest = look.bandShallow;
-      look.missed = lerp(END.decisive.missed, END.regions.missed, look.bandShallow);
-      look.bandDeep = progress(T, at(0.5, 0.5), 0.5);
+      look.missed = lerp(END.accuracy.missed, END.regions.missed, look.bandShallow);
+      look.bandDeep = progress(T, dp, 0.5);
       look.legendCalc = look.bandDeep;
+      const run = progress(T, dp, PULSE);
+      s.pulse = { at: easeInOut(run), opacity: run > 0 && run < 1 ? 1 : run >= 1 ? 1 - progress(T, dp + PULSE, 0.4) : 0 };
+      const hit = dp + PULSE;
+      s.floorSquares = s.floorSquares.map((_, i) => progress(T, Math.min(hit + 0.08 * Math.abs(i - 3), Math.max(hit, d - 0.4)), 0.4));
+      look.patch = progress(T, hit, 0.01);
+      look.red = progress(T, hit, 0.5);
       break;
     }
     case 'question': {

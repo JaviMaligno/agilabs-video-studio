@@ -74,3 +74,10 @@ export const chapterNumbers = (scenes: Scene[]): (number | undefined)[] => {
   let n = 0;
   return scenes.map((s) => (s.kind === 'anim' && s.chapter !== undefined ? ++n : undefined));
 };
+
+/**
+ * Consecutive scenes drawn by the same animation continue one picture: no dip between them. A scene
+ * that opens a chapter always dips, so its chapter card comes up over a dark stage, not over the
+ * previous picture still fading out.
+ */
+export const sameWorld = (a: Scene, b: Scene | undefined): boolean => !!b && !!a.anim && !!b.anim && a.anim.name === b.anim.name && b.chapter === undefined;

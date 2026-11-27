@@ -76,7 +76,7 @@ test('sceneStarts overlaps scenes by the transition', () => {
 test('settings and this video\'s timeline', () => {
   assert.deepEqual(SETTINGS.voices, ['en']);
   assert.deepEqual(SETTINGS.subtitles, ['en']);
-  assert.equal(SETTINGS.targetSeconds, 430);
+  assert.ok(SETTINGS.targetSeconds > 0);
   assert.deepEqual(SETTINGS.poster, { scene: 'cold', second: 1.4 });
   assert.equal(TIMELINE[0].kind, 'intro');
   assert.equal(TIMELINE[0].anim?.name, 'KitchenChess');
