@@ -3,7 +3,7 @@ import { AbsoluteFill, Sequence, staticFile, useCurrentFrame, useVideoConfig } f
 import { Audio } from '@remotion/media';
 import { TransitionSeries, linearTiming } from '@remotion/transitions';
 import { AUDIO, WORDS } from './audio.generated.ts';
-import { resolveMark } from './marks.ts';
+import { resolveMark, type MarkSpec } from './marks.ts';
 import { VIDEOS } from './timeline.ts';
 import { FPS, SCENE_TRANSITION, chapterNumbers, handOverAt, linesInVideo, sceneClock, sceneFrames, sceneStarts } from './timing.ts';
 import { SETTINGS } from './settings.ts';
@@ -46,9 +46,17 @@ const AnimView: React.FC<{ scene: Scene; p: ArticleVideoProps }> = ({ scene, p }
       </AbsoluteFill>
     );
   }
+  // `marks: { name: [line, word] }` in the props resolve to `markAt: { name: scene seconds }`, the
+  // moment that word is spoken (TTS word timestamps, or an estimate from the text before TTS).
+  const props = (scene.anim?.props ?? {}) as Record<string, unknown> & { marks?: Record<string, MarkSpec> };
+  const lang = scene.lines[0]?.voice ?? p.voice;
+  const markAt = props.marks
+    ? Object.fromEntries(Object.entries(props.marks).map(([k, m]) => [k, resolveMark(scene.lines, m, WORDS[lang], lang)]))
+    : undefined;
   return (
     <Comp
-      {...(scene.anim?.props ?? {})}
+      {...props}
+      {...(markAt ? { markAt } : {})}
       t={frame / fps}
       beats={scene.beats}
       dur={sceneFrames(scene) / FPS}

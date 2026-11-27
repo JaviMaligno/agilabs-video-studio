@@ -37,6 +37,15 @@ const SPOKEN: [RegExp, string][] = [
   [/\bmore than 800\b/g, 'more than eight hundred'],
   [/\b49 pages\b/g, 'forty-nine pages'],
   [/\b6 bits\b/g, 'six bits'],
+  [/10\^80/g, 'ten to the eighty'],
+  [/\b000 to 111\b/g, 'zero zero zero to one one one'],
+  [/\bSt Petersburg\b/g, 'Saint Petersburg'],
+  [/\bthe 1\.3 per friend\b/g, 'the one point three per friend'],
+  [/\babout 1\.9\b/g, 'about one point nine'],
+  [/\b1\.65\b/g, 'one point six five'],
+  [/\bunder 1\.4\b/g, 'under one point four'],
+  [/\btowards 1\b/g, 'towards one'],
+  [/\bfor 1, 2, 4 and 8\b/g, 'for one, two, four and eight'],
   [/e₁/g, 'e one'],
   [/e₂/g, 'e two'],
   [/e₄/g, 'e four'],
@@ -68,7 +77,10 @@ const scenes = (): Scene[] => [
   anim('bethook', 'DinnerParty', { mode: 'cold' }, [
     s(0.8, 'That little puzzle is the reference hard problem of computer science. For twenty-seven years, a famous bet said that however clever you got, its cost would always explode exponentially.'),
   ], {}),
-  anim('papers', 'TwoPapers', { mode: 'papers', cameos: [{ pose: 'laptop', at: [2, 'read'], dur: 2.6 }] }, [
+  anim('papers', 'TwoPapers', {
+    mode: 'papers',
+    marks: { minus: [1, 'minus'], tag: [1, 'borrowed'], puzzle: [2, 'puzzle'], bet: [2, 'bet'], wall: [2, 'wall'], sign: [2, 'sign'], words: [2, 'two'] },
+    cameos: [{ pose: 'laptop', at: [2, 'read'], dur: 2.6 }] }, [
     s(0.2, "On 26 October, OpenAI and Anthropic each published a proof that the bet is wrong, within hours of each other. Both were found by AI models the labs haven't released.", AMAZED),
     s(0, 'They hit the same wall, and they got through it the same way: with a minus sign. One of them borrowed it from 1818.'),
     s(0, "I read both papers. Here's the puzzle, the bet, the wall, the minus sign, and a paragraph at the end of one paper that ends in two words."),
@@ -135,17 +147,17 @@ const scenes = (): Scene[] => [
 
   // ── 3 · The wall
   anim('build', 'ExpanderCut', { mode: 'build' }, [
-    s(0.2, 'Draw each condition as a dot. Join two dots when they mention the same friend.'),
+    s(0.2, 'Draw each condition as a dot. When two conditions mention the same friend, join them with a line: that friend ties them together.'),
   ], { chapter: 'The wall', min: 6 }),
   anim('clustered', 'ExpanderCut', { mode: 'clustered' }, [
-    s(0.2, 'The natural shortcut is divide and conquer: split the drawing in two, try every answer for just the friends whose links cross the split, and solve each half on its own.'),
-    s(0, "If your friends form two groups that barely know each other, only a few links cross, and that's enormously faster."),
+    s(0.2, 'The natural shortcut is divide and conquer: split the drawing in two, try every answer for just the friends on the lines that cross the split, and solve each half on its own. Every crossing friend doubles the work.'),
+    s(0, "If your friends form two groups that barely know each other, only a few lines cross, and that's enormously faster."),
   ]),
   anim('tangle', 'ExpanderCut', { mode: 'tangle' }, [s(0.2, "But you don't get to choose your friends.")], { min: 3.5 }),
   anim('wall', 'ExpanderCut', { mode: 'wall' }, [
-    s(0.2, 'In the hard puzzles, the drawing is tangled everywhere: every way of cutting it in half crosses a big share of all the links.'),
-    s(0, "That's the wall. However you plan the cuts, the cost stays exponential. Earlier ideas only lowered the base."),
-    s(0, "To get through, some of those costs would have to cancel out. And as long as every number you handle counts guest lists, they can't: a count is never negative."),
+    s(0.2, 'In the hard puzzles, the drawing is tangled everywhere: every way of cutting it in half crosses a big share of all the lines.'),
+    s(0, "That's the wall. However you plan the cuts, you pay for every crossing friend, and the cost stays exponential. Earlier ideas only lowered the base."),
+    s(0, "To get through, you'd have to stop paying for every crossing friend: some costs would have to cancel out instead of adding up. And as long as every number you handle counts guest lists, nothing can cancel: a count is never negative."),
   ], {}),
 
   // ── 4 · Count, don't decide
@@ -153,7 +165,7 @@ const scenes = (): Scene[] => [
   // The dinner carries on (no text-only card): the tug goes on and "stop deciding · start counting" lands.
   anim('count', 'DinnerParty', { mode: 'count' }, [
     s(0.2, "They don't ask whether a guest list works. They ask how many guest lists work, exactly."),
-    s(0, "That's a harder problem. But a count is a sum, and you can rearrange a sum: nothing forces the pieces in the middle to be positive."),
+    s(0, "That's more than you need: a count tells you whether a list exists, and much more. But a count is a sum, and you can rearrange a sum: nothing forces the pieces in the middle to be positive."),
   ]),
   anim('subtract', 'Subtraction', { mode: 'subtract' }, [
     s(0.2, 'Where would a negative number come from? From subtraction, the same as at school.', CURIOUS),
@@ -163,69 +175,91 @@ const scenes = (): Scene[] => [
     s(0, 'Four lists, one breaks it: four minus one, three.'),
   ], { min: 4 }),
   anim('expand', 'Subtraction', { mode: 'expand' }, [
-    s(0.2, 'Do that for every condition and multiply out, and the count becomes a long sum of pieces with plus and minus signs. No single piece counts anything. Only the total does.'),
+    s(0.2, 'Do that for every condition and multiply out, and the count becomes a long sum of pieces with plus and minus signs. Only the total is the number of guest lists.'),
     s(0, 'But each piece splits easily. The whole work is choosing the pieces so that the ones tying far corners of the drawing together cancel out.'),
   ], { min: 4 }),
   anim('doors', 'TwoPapers', { mode: 'doors' }, [s(0.2, "That's the move both labs share. Then each one made it in its own way.")], { min: 7 }),
 
   // ── 5 · An identity from 1818 (Claude's route)
+  // grid (4 beats): big dots, every pair linked; one line zoomed, two copies "must match"; rows merge
+  // then columns merge, the lines inside each going grey; the diagonals light amber and stay.
   anim('grid', 'CrossingRewrite', { mode: 'grid' }, [
-    s(0.2, "Claude's proof stays with the drawing. It bundles the conditions into big nodes, lays them out on a grid, and looks at the expensive links: the ones that cross diagonally."),
+    s(0.2, "Claude's proof stays with the drawing. It bundles the conditions into big dots, so that every two big dots share some friends, and lays the big dots out on a grid."),
+    s(0, 'Each big dot keeps its own copy of the answers for its friends. Every line is a check: for the friends two big dots share, their two copies must match.'),
+    s(0, 'Divide and conquer on a grid means merging each row into one piece, or each column. A line inside a row is free if you merge rows. A line inside a column is free if you merge columns.'),
+    s(0, 'But most lines are diagonal: they join a different row and a different column. A diagonal is never free, whichever way you merge. Those are the expensive ones.'),
   ], { chapter: 'An identity from 1818' }),
   anim('rect', 'CrossingRewrite', { mode: 'rect' }, [
-    s(0.2, 'Take one rectangle of the grid. Its two diagonals are two checks that tie opposite corners together, like two cords tied across it.'),
-    s(0, 'Each cord stands for friends the two corners share: they must agree on whether each one comes. Write yes as 1 and no as 0, and every answer is a bit.'),
-    s(0, "Cut the grid into rows, and both cords cross the cut: the top row must pass both its strings down, three bits each, six in all. That's the expensive part."),
-    s(0, 'Here comes the identity. It rewrites that crossing as two signed pieces added together.'),
-    s(0, 'One piece only uses the rows: cut by rows, and a single string of three bits crosses. Half as much.'),
-    s(0, 'The other only uses the columns: cut by columns, and it costs three bits too.'),
-    s(0, 'Neither piece means anything on its own. They can be negative. Only their sum is a count. But each one is cheap in one direction.'),
+    s(0.2, 'Take one rectangle of the grid. Its two diagonals are two checks across it.'),
+    s(0, "The algorithm takes the friends two big dots share three at a time; we'll see why three. Write yes as 1 and no as 0: the top-left corner's copy is a string, x, and it must match v, the bottom-right corner's copy of the same three friends. Likewise y must match u."),
+    s(0, "Merge the rows, and the top row has to pass both strings down: three bits each, six in all, and every bit doubles the work. That's the expensive part."),
+    s(0, 'Here comes the identity. Score a match as 1 and a mismatch as 0. It rewrites the two diagonal checks as two pieces added together: a row piece plus a column piece.'),
+    s(0, 'In the row piece, the corners are tied only along the rows, by ties worth plus one or minus one, plus one three-bit check of all four corners together. Merge rows, and only those three bits cross.'),
+    s(0, 'The column piece is tied only along the columns, with the same four-corner check. Merge columns, and only those three bits cross.'),
+    s(0, "Neither piece is a count. They can be negative. Only their sum is. That's where the minus sign does its work: it lets the expensive diagonal checks split into pieces that are each cheap in one direction."),
   ], { min: 4 }),
-  anim('levels', 'BarCompare', {
-    bars: [
-      { label: 'Level 0 (try every list)', value: 1, display: '1' },
-      { label: 'Level 2', value: 0.94, display: '≤ 0.94', highlight: true },
-      { label: 'Level 5', value: 0.72, display: '≤ 0.72', highlight: true },
-      { label: 'Level 10', value: 0.47, display: '≤ 0.47', highlight: true },
-    ],
-    max: 1,
-  }, [
-    s(0.2, 'So whichever way it cuts, part of the cost disappears: it pays at most eleven twelfths of what it paid before.'),
-    s(0, 'Then it does it again, one level down.'),
-    s(0, "Each level multiplies the exponent by eleven twelfths. It never reaches zero, but it gets below any target you name. That's a base with no floor, and that's what breaks the bet."),
-  ]),
+  // bridge (1 beat): 3 bits → the eight values 000…111; a match as a sum of eight; two sums of eight multiplied.
+  anim('bridge', 'Octonions', { mode: 'bridge' }, [
+    s(0.2, "Where does an identity like that come from? Here's the link: a three-bit string has eight possible values, 000 to 111. So a match is a sum over those eight: for each value, one if x and v both take it, zero if not. And two matches multiplied are a product of two sums of eight terms."),
+  ], { min: 4 }),
   anim('degen', 'Octonions', { mode: 'ladder' }, [
-    s(0.2, 'And the identity? Ferdinand Degen presented it in St Petersburg in 1818: multiply two sums of eight squares, and you get a sum of eight squares again.'),
-    s(0, 'John Graves found it again in 1843, with the octonions, the eight-dimensional cousin of the complex numbers.'),
-    s(0, 'Their four-dimensional sibling, the quaternions, shows the trick: i times j is k, but j times i is minus k. Swap the order, and a minus sign appears.'),
-    s(0, 'The octonions have seven such units, and this triangle is their rulebook: follow an arrow, and e₁ times e₂ gives e₄.'),
-    s(0, 'Hurwitz proved in 1898 that identities like this exist only for 1, 2, 4 and 8 squares, and the paper shows that only eight leaves a saving.'),
+    s(0.2, "That's the shape of an identity Ferdinand Degen presented in St Petersburg in 1818: multiply two sums of eight squares, and you get a sum of eight squares again. Claude uses its version for pairs instead of squares."),
+    s(0, 'Multiply it out, and a crowd of mixed terms appears. They all cancel in pairs, one plus, one minus. That only works with the right rulebook of signs.'),
+    s(0, "With two squares it's school algebra, and one of the two squares carries a minus: that's the complex numbers' rule, i squared equals minus one. The first rulebook where order matters is the quaternions': i times j is k, but j times i is minus k. Swap the order, and the sign flips."),
+    s(0, "Eight squares need the octonions', found by John Graves in 1843: seven new units besides 1, and this triangle as their rulebook. Follow an arrow: e₁ times e₂ gives e₄. Go against it, e₂ times e₁, and you get minus e₄."),
   ], { min: 4 }),
   anim('octonions', 'Octonions', { mode: 'table' }, [
-    s(0.2, 'Claude\'s signs are, in the paper\'s words, "the table of signs of the multiplication of the octonions".'),
-    s(0, "So the thing that broke the bet is the octonions' multiplication table, used to cut costs on a grid."),
-  ], { min: 5 }),
+    s(0.2, 'Degen\'s signs are that same table, before anyone had named the octonions. Claude\'s signs are, in the paper\'s words, "the table of signs of the multiplication of the octonions".'),
+  ], { min: 6 }),
+  // bill (1 beat): groups of three friends marked row/column; the paper's count 6 + 6 = 12 → 3 + 6 + 1 + 1 = 11.
+  anim('bill', 'Octonions', { mode: 'bill' }, [
+    s(0.2, "But halving a piece doesn't halve the bill. A real term mixes the two kinds of piece, one group of three friends at a time, so whichever way you merge, some groups are cheap, some still pay full price, and the bookkeeping costs a little extra. Per group of three friends, the paper counts eleven bits where two crossings used to cost twelve."),
+  ], { min: 6 }),
+  // hurwitz (1 beat): boxes 1, 2, 4, 8 (0, 1, 2, 3 bits); 2 and 4 "no saving"; 8 "11/12".
+  anim('hurwitz', 'Octonions', { mode: 'hurwitz' }, [
+    s(0.2, "Why eight? Hurwitz proved in 1898 that identities like this exist only for 1, 2, 4 and 8 squares. By the paper's count, two or four save nothing. Eight saves that twelfth. And eight values is three bits: that's why the friends go three at a time."),
+  ], { min: 6 }),
+  anim('levels', 'BarCompare', {
+    bars: [
+      { label: 'Level 0 (try everything)', value: 2, display: '2' },
+      { label: 'Level 2', value: 1.92, display: '≈ 1.92', highlight: true },
+      { label: 'Level 5', value: 1.65, display: '≈ 1.65', highlight: true },
+      { label: 'Level 10', value: 1.38, display: '≈ 1.38', highlight: true },
+    ],
+    max: 2,
+  }, [
+    s(0.2, 'Eleven twelfths of the crossing bits. Then the algorithm does it all again, one level down, on the merged pieces, and again, as long as the dinner is big enough.'),
+    s(0, "This cost is measured per bit on the lines, a different ruler from the 1.3 per friend, so the numbers can't be compared directly. On this ruler, trying everything has a base of 2."),
+    s(0, 'The first level gains nothing; after that, each level cuts the exponent by a twelfth, and the base heads towards 1: about 1.9 by the second level, 1.65 by the fifth, under 1.4 by the tenth. A bigger dinner allows another level, and then another.'),
+  ]),
+  anim('perfriend', 'BaseDial', { mode: 'nofloor' }, [
+    s(0.2, 'And for a hard puzzle, the bits on the lines can be kept in proportion to the number of friends. So a base per bit that slides towards 1 is a base per friend that slides towards 1 too. That\'s a base with no floor, and that\'s what breaks the bet.'),
+    s(0, "So in Claude's proof, what broke the bet is a saving of one twelfth, taken from the octonions' multiplication table and repeated level after level."),
+  ]),
 
   // ── 6 · Deform, then read back (OpenAI's route)
   anim('curve', 'Interpolate', { mode: 'curve' }, [
     s(0.2, 'OpenAI went through the same minus sign by a different door.'),
-    s(0, "Take the count and add a dial, T. At T equals zero the problem is the original one: its value is the count you want, and it's hard to get."),
-    s(0, "At T equals one, two, and a few more, it's built to fall apart into small groups that share only a few numbers, like friend groups that barely know each other. There, it's cheap."),
-    s(0, 'The curve is a polynomial of known degree, so a few cheap readings at those points pin it down completely, and you read off the value at zero. Exactly, not approximately.'),
+    s(0, 'Written as arithmetic, a condition is a small formula in the friends\' ones and zeros, like the "all, minus the ones that break it" we saw. Inside every condition, OpenAI replaces each friend by a blend of friends, weighted by numbers that depend on a dial, T. At T equals zero, the blend is just that friend: the original problem, and the count you want, hard to get.'),
+    s(0, 'At T equals one, two, three and a few more, the blends are chosen so the friends fall into small groups that barely interact, like friend groups that barely know each other. There, the count is cheap.'),
+    s(0, 'Because the weights are polynomials in T, the result is a polynomial in T of known degree. A few cheap readings pin that curve down exactly, and you read off its value at zero.'),
   ], { chapter: 'Deform, then read back' }),
+  // swaps (5 beats): groups exchanging members; a swap a,b: sum stays (+1), difference flips (−1);
+  // dots zigzagging +1/−1 by parity; a bell curve under them; the polynomial follows the zigzag only in
+  // the window, tails "paid separately".
   anim('swaps', 'Interpolate', { mode: 'swaps' }, [
-    s(0.2, 'And the minus sign is back. The construction is built from swaps. Swap two things: their sum stays put, their difference flips sign. Plus one, minus one.'),
-    s(0, "OpenAI's polynomial only has to copy those flips for the cases that actually turn up, a narrow window under a bell curve, and it pays separately for the few outside it. Nothing is approximated."),
+    s(0.2, 'The catch: each easy point needs a different grouping, and one set of blends has to produce all of them without the degree blowing up. That\'s the hard part, and OpenAI builds the blends out of swaps, which move friends from one grouping to another.'),
+    s(0, 'A swap hides a sign: swap two things, and their sum stays put while their difference flips. Plus one, minus one.'),
+    s(0, 'Apply many swaps at once, and the sign depends on how many parts flipped: plus for an even number, minus for an odd one. The construction needs a second polynomial, this time in how many parts flipped, that copies that zigzag.'),
+    s(0, 'A polynomial that zigzags everywhere needs a high degree, and a higher degree means more readings, which is the expensive part. But how many parts flip is like counting heads in many coin tosses: it almost always lands near the middle.'),
+    s(0, "So OpenAI's polynomial only zigzags there, in a narrow window under the bell curve, and pays separately for the few cases outside. Those plus and minus ones are the signs that let the pieces cancel. Nothing is approximated."),
   ], { min: 4 }),
 
   // ── 7 · Same wall, same minus sign
   anim('bounds', 'Rhyme', { mode: 'bounds' }, [
-    s(0.2, "Side by side, the two proofs land on the same speed, the same formula. Either that's a coincidence, or a hint about where this family of tricks runs out."),
+    s(0.2, "Side by side, the two proofs land on the same form of running time, the same formula. Either that's a coincidence, or a hint about where this family of tricks runs out."),
   ], { chapter: 'Same wall, same minus sign', min: 6 }),
-  anim('rhyme', 'Rhyme', { mode: 'rhyme' }, [
-    s(0.2, "And the mechanisms rhyme. Anthropic's notes write a swap as the identity minus a signed correction. OpenAI's is built from swaps that leave some directions alone and flip the others."),
-  ]),
-  anim('held', 'Rhyme', { mode: 'held' }, [s(0.2, 'Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, the bet held.')], { min: 6 }),
+  anim('held', 'Rhyme', { mode: 'held' }, [s(0.2, 'Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, nobody broke the bet.')], { min: 6 }),
 
   // ── 8 · What changes, and what doesn't
   anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'], at: 2.0 }, [
@@ -233,20 +267,20 @@ const scenes = (): Scene[] => [
   ], { chapter: "What changes, and what doesn't", min: 6 }),
   anim('faster', 'Ruler', {}, [
     s(0.2, "No. Anthropic's paper is blunt."),
-    s(0, 'Its bound only beats trying every list past 10^10,000 variables. Trying every list is already impossible at 100.'),
+    s(0, 'Its bound only beats trying every list past 10^10,000 friends. The whole observable universe has about 10^80 atoms. Trying every list is already impossible at 100.'),
   ]),
   anim('pvsnp', 'Growth', {}, [
     s(0.2, 'P versus NP, the million-dollar question, is untouched.'),
-    s(0, 'It asks for work that grows like n squared, far gentler than anything here.'),
+    s(0, 'It asks for work that grows like a polynomial, n squared or n cubed, far gentler than anything here.'),
     s(0, 'And the speed-up only reaches problems that translate without growing much.'),
   ], { min: 4 }),
   anim('shelf', 'Stack', { mode: 'shelf' }, [
-    s(0.2, 'What changed is a shelf of theorems. Everything proved under the bet lost its foundation. Some stands on other grounds; much of it now needs a new reason to be true.'),
+    s(0.2, 'What changed is a shelf of theorems. Every "if the bet holds, then…" is still true, but results in more than 800 papers lost their support. Some stand on other grounds; much of it now needs a new reason to be believed.'),
   ]),
   anim('circuits', 'Circuit', {}, [
     s(0.2, 'And one gain came for free, in one of the most stuck corners of the field.'),
     s(0, 'Think of a chip as a web of logic gates. Proving that some problem needs a big chip, more gates than any clever design can save, is one of the hardest things to prove.'),
-    s(0, 'Ryan Williams showed that beating brute force on SAT, even slightly, yields exactly that kind of proof. So both papers get one: for this family of problems, the best known was about three gates per input. Now no fixed number of gates per input is enough.'),
+    s(0, "Ryan Williams showed that a fast enough SAT algorithm yields exactly that kind of proof. The old speed-ups weren't the right kind. These are. So both papers get one: for some problem in a certain very hard class, the best known was about three gates per input. Now no fixed number of gates per input is enough."),
   ], { min: 6 }),
 
   // ── 9 · A proof that fits in a prompt
@@ -254,7 +288,7 @@ const scenes = (): Scene[] => [
   // models, the prompt, and the three layers a proof now comes in.
   anim('lean', 'ProofLayers', { mode: 'lean' }, [s(0.2, 'Both proofs are checked line by line by Lean, a program that verifies mathematics mechanically.')], { chapter: 'A proof that fits in a prompt', min: 6 }),
   anim('review', 'ProofLayers', { mode: 'review' }, [
-    s(0.2, 'But no machine checks that the file states what the paper claims. People check that, and OpenAI reportedly handed its result to Impagliazzo and Paturi themselves.'),
+    s(0.2, 'But no machine checks that the file states what the paper claims. People check that, and OpenAI reportedly handed its result to reviewers including Impagliazzo and Paturi, the two who made the bet in 1999.'),
   ]),
   anim('paragraph', 'ProofLayers', { mode: 'paragraph' }, [
     s(0.2, "One more detail stays with me. At the end of Anthropic's notes there's a single paragraph, written for AI models."),
@@ -267,8 +301,12 @@ const scenes = (): Scene[] => [
   anim('verdict', 'ProofLayers', { mode: 'verdict' }, [
     s(0.2, 'Two labs, the same week, the same bound. The bet is false, pending the human review now under way.', CONFIDENT),
   ], { min: 8 }),
-  anim('closer', 'DinnerParty', { mode: 'closer' }, [
-    s(0.2, 'The wall was the tangle, and the way through was a minus sign: stop deciding, start counting, and let the pieces cancel.', CONFIDENT),
+  // Recap: four tiles with drawings (dinner, base dial with its floor, tangle, minus sign), each lit on
+  // the word that names it.
+  anim('closer', 'Recap', {
+    marks: { dinner: [0, 'dinner'], bet: [0, 'bet'], wall: [0, 'wall'], minus: [0, 'minus'] },
+  }, [
+    s(0.2, 'The puzzle was a dinner. The bet said its cost would always explode. The wall was the tangle, and the way through was a minus sign: stop deciding, start counting, and let the pieces cancel.', CONFIDENT),
     s(0.2, "In 2019, one of the field's leading experts put this at seventy to thirty against. Now it's something the models can find.", CONFIDENT),
   ]),
   // YouTube end screen: 18 s without narration (plugin rule), dinner dimmed, avatar pointing at the
