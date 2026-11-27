@@ -308,7 +308,7 @@ const scenes = (): Scene[] => [
   // Recap: four tiles with drawings (dinner, base dial with its floor, tangle, minus sign), each lit on
   // the word that names it.
   anim('closer', 'Recap', {
-    marks: { dinner: [0, 'dinner'], bet: [0, 'bet'], wall: [0, 'wall'], minus: [0, 'minus'] },
+    marks: { dinner: [0, 'puzzle'], bet: [0, 'bet'], wall: [0, 'wall'], minus: [0, 'minus'] },
   }, [
     s(0.2, 'The puzzle was a dinner. The bet said its cost would always explode. The wall was the tangle, and the way through was a minus sign: stop deciding, start counting, and let the pieces cancel.', CONFIDENT),
     s(0.2, "In 2019, one of the field's leading experts put this at seventy to thirty against. Now it's something the models can find.", CONFIDENT),

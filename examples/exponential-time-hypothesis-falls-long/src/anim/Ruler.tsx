@@ -58,7 +58,7 @@ export const Ruler: React.FC<AnimProps & RulerProps> = (p) => {
             <line key={e} x1={x(e)} y1={RY - 34} x2={x(e)} y2={RY + 6} stroke={alpha(C.muted, 0.8)} strokeWidth={3} />
           ))}
           {/* The 100 mark, squeezed to the left as the ruler zooms out. */}
-          <line x1={x100} y1={RY - 34} x2={x100} y2={RY + 34} stroke={TEAL} strokeWidth={5} />
+          <line x1={x100} y1={RY - 34} x2={x100} y2={RY + 34} stroke={TEAL} strokeWidth={5} opacity={s.hundred} />
           <line x1={RX1} y1={RY - 60} x2={RX1} y2={RY + 34} stroke={AMBER} strokeWidth={6} opacity={s.far} />
           {/* 10^80: the atoms in the observable universe, still squeezed against the left end. */}
           <g opacity={s.atoms}>
