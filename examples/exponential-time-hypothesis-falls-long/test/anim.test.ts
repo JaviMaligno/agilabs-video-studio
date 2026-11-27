@@ -80,6 +80,7 @@ const CASES: Case[] = [
   { name: 'Subtraction expand', state: (t, b, d) => sub.frameState({ mode: 'expand' }, t, b, d) },
   { name: 'CrossingRewrite grid', state: (t, b, d) => crossing.frameState({ mode: 'grid' }, t, b, d) },
   { name: 'CrossingRewrite rect', state: (t, b, d) => crossing.frameState({ mode: 'rect' }, t, b, d) },
+  { name: 'CrossingRewrite shrink', state: (t, b, d) => crossing.frameState({ mode: 'shrink' }, t, b, d) },
   { name: 'Translate', state: (t, b, d) => translate.frameState({}, t, b, d) },
   { name: 'Interpolate curve', state: (t, b, d) => interp.frameState({ mode: 'curve' }, t, b, d) },
   { name: 'Octonions ladder', state: (t, b, d) => octo.frameState({ mode: 'ladder' }, t, b, d) },
