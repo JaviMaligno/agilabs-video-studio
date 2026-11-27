@@ -210,7 +210,7 @@ const Ruler: React.FC<{ y: number; pin: number; title: string; on: number }> = (
         <circle cx={0} cy={0} r={12} fill={C.accentText} />
       </g>
       {/* The value sits above the floor's bricks, so the needle pressing on the floor stays readable. */}
-      <text x={xOf(pin)} y={y - 92} fontSize={30} fontWeight={800} fill={C.accentText} textAnchor="middle" fontFamily={MONO}>{pin.toFixed(3)}</text>
+      <text x={xOf(pin)} y={y - 92} fontSize={30} fontWeight={800} fill={C.accentText} textAnchor="middle" fontFamily={MONO}>{/* Never "1.000": the base tends to 1, it never reaches it. */ pin < 1.01 ? '→ 1' : pin.toFixed(3)}</text>
     </g>
   );
 };
