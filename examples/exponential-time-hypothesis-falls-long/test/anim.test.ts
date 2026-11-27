@@ -14,6 +14,7 @@ import * as interp from '../src/anim/Interpolate.state.ts';
 import * as translate from '../src/anim/Translate.state.ts';
 import * as octo from '../src/anim/Octonions.state.ts';
 import * as growth from '../src/anim/Growth.state.ts';
+import * as recap from '../src/anim/Recap.state.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
 const PROGRESS = new Set(['progress', 'appear', 'grow', 'fill', 'draw', 'pop', 'opacity', 'emphasis']);
@@ -84,6 +85,8 @@ const CASES: Case[] = [
   { name: 'Octonions ladder', state: (t, b, d) => octo.frameState({ mode: 'ladder' }, t, b, d) },
   { name: 'Octonions table', state: (t, b, d) => octo.frameState({ mode: 'table' }, t, b, d) },
   { name: 'Growth', state: (t, b, d) => growth.frameState({}, t, b, d) },
+  { name: 'Recap', state: (t, b, d) => recap.frameState({}, t, b, d) },
+  { name: 'Recap (marks)', state: (t, b, d) => recap.frameState({ markAt: { dinner: 1, bet: 2, wall: 3.5, minus: Number.NaN } }, t, b, d) },
   { name: 'Interpolate swaps', state: (t, b, d) => interp.frameState({ mode: 'swaps' }, t, b, d) },
 ];
 const SCENARIOS = [
@@ -261,6 +264,21 @@ test('Fano labels: the seven lines of the drawing are the seven triples', () => 
   const lines = [[L.T, L.ML, L.BL], [L.T, L.MR, L.BR], [L.BL, L.MB, L.BR], [L.T, L.O, L.MB], [L.BL, L.O, L.MR], [L.BR, L.O, L.ML], [L.ML, L.MR, L.MB]];
   const key = (l: number[]) => [...l].sort().join(',');
   assert.deepEqual(new Set(lines.map(key)), new Set(octo.TRIPLES.map(key)));
+});
+
+test('Recap: each tile lights on its word mark, in order, and stays lit; odds chip only on line 1', () => {
+  const beats = [0.2, 14];
+  const dur = 22;
+  const marks = { dinner: 1.4, bet: 2.6, wall: 5.0, minus: 8.0 };
+  const at = (t: number) => recap.frameState({ markAt: marks }, t, beats, dur);
+  assert.ok(at(1.0).tiles.every((v) => v === 0), 'nothing drawn before the first word');
+  assert.ok(at(0.5).frames > 0.5, 'tile frames on from the start');
+  assert.ok(at(2.2).tiles[0] > 0.9 && at(2.2).tiles[1] === 0, 'dinner lit, bet not yet');
+  assert.ok(at(9).tiles.every((v) => v > 0.9), 'all four lit after "minus"');
+  assert.ok(at(9).glow[3] > 0.9 && at(9).glow[0] < 0.1, 'only the newest tile glows');
+  assert.equal(at(13).odds, 0, 'no odds chip during line 0');
+  assert.ok(at(dur).odds > 0.9 && at(dur).found > 0.9, 'both chips by the end');
+  assert.ok(at(dur).tiles.every((v) => v > 0.9), 'tiles stay lit to the end');
 });
 
 test('DinnerParty tug: every move fixes its card, breaks another, and no list ever meets all three', () => {

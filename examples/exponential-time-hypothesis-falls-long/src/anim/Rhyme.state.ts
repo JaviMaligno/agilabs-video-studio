@@ -1,7 +1,8 @@
 // Pure state of the Rhyme scenes (chapter 7, "Same wall, same minus sign"). One line each; steps sit
 // at fractions of the line.
-//   bounds  the two papers slide in side by side (after the chapter card); each drops its formula
-//           to the middle row on "land on the same speed, the same formula", an "=" joins them; on
+//   bounds  the two papers slide in side by side (after the chapter card); each drops its bound
+//           (the general one, 2^O(n·log log n/√log n), "3-SAT, any formula": the same for both) to the
+//           middle row on "the same form of running time, the same formula", an "=" joins them; on
 //           "a hint about where this family of tricks runs out" a dashed wall with "?" under them.
 //   rhyme   left, Anthropic's notes: two discs swap places, then "swap = identity − signed
 //           correction" builds piece by piece ("SWAP = I − 2·singlet" under it). Right, OpenAI's
