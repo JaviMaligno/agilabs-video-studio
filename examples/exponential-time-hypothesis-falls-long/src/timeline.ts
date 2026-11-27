@@ -265,7 +265,7 @@ const scenes = (): Scene[] => [
   anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'], at: 2.0 }, [
     s(1.8, 'So, does your software get any faster?', CURIOUS),
   ], { chapter: "What changes, and what doesn't", min: 6 }),
-  anim('faster', 'Ruler', {}, [
+  anim('faster', 'Ruler', { marks: { far: [1, 'past'], atoms: [1, 'atoms'], hundred: [1, 'impossible'] } }, [
     s(0.2, "No. Anthropic's paper is blunt."),
     s(0, 'Its bound only beats trying every list past 10^10,000 friends. The whole observable universe has about 10^80 atoms. Trying every list is already impossible at 100.'),
   ]),
