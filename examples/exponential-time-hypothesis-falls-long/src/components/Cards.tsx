@@ -7,6 +7,7 @@ import { tokensOf } from '../captions.ts';
 import { tx, type Label, type Lang, type Line } from '../types.ts';
 import { chapterCardOpacity } from '../timing.ts';
 import { Badge, Site } from './Brand.tsx';
+import { VIDEOS } from '../timeline.ts';
 
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
@@ -196,8 +197,50 @@ export const Outro: React.FC<{ lang: Lang; vertical: boolean }> = ({ lang, verti
   );
 };
 
+/** Every chapter title of the main cut, in order: the route map under each chapter card. */
+const chapterTitles = (lang: Lang): string[] => {
+  const scenes = (VIDEOS[lang] ?? VIDEOS.en)?.main ?? [];
+  return scenes.filter((s) => s.kind === 'anim' && s.chapter !== undefined).map((s) => tx(s.chapter as Label, lang));
+};
+
+/** The route map: one chip per chapter, the current one lit, earlier ones done, later ones faint. */
+const ChapterMap: React.FC<{ n: number; lang: Lang; vertical: boolean }> = ({ n, lang, vertical }) => {
+  const titles = useMemo(() => chapterTitles(lang), [lang]);
+  if (titles.length < 2) return null;
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: vertical ? 12 : 14, maxWidth: vertical ? 900 : 1500, marginTop: vertical ? 20 : 14 }}>
+      {titles.map((title, i) => {
+        const k = i + 1;
+        const now = k === n;
+        const done = k < n;
+        return (
+          <div
+            key={i}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: vertical ? '6px 14px' : '6px 16px',
+              borderRadius: 999,
+              fontSize: vertical ? 26 : 24,
+              fontWeight: now ? 800 : 600,
+              whiteSpace: 'nowrap',
+              color: now ? C.bg0 : done ? alpha(C.text, 0.7) : alpha(C.muted, 0.55),
+              background: now ? GRADIENT : done ? alpha(C.card, 0.9) : 'transparent',
+              border: `2px solid ${now ? 'transparent' : done ? alpha(C.accentText, 0.45) : alpha(C.muted, 0.25)}`,
+            }}
+          >
+            <span style={{ fontVariantNumeric: 'tabular-nums', opacity: now ? 1 : 0.8 }}>{k}</span>
+            <span>{title}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
 /**
- * Chapter card: "n · Title" over a dark scrim, on the first CHAPTER_CARD seconds of a chapter
+ * Chapter card: "n · Title" over a dark scrim, with the route map (every chapter, this one lit) under it, on the first CHAPTER_CARD seconds of a chapter
  * scene (timing.ts). On from the first frame, then it fades out and the scene shows through.
  * Same design in both formats, sized for each.
  */
@@ -243,6 +286,7 @@ export const ChapterCard: React.FC<{ n: number; label: Label; lang: Lang; vertic
         >
           {tx(label, lang)}
         </div>
+        <ChapterMap n={n} lang={lang} vertical={vertical} />
       </div>
     </div>
   );

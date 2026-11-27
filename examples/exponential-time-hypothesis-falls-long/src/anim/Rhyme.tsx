@@ -34,10 +34,11 @@ const Paper: React.FC<{ left: number; on: number; lab: string; title: string; fr
   </div>
 );
 
-const Formula: React.FC<{ v: string; note: string; left: number; drop: number }> = ({ v, note, left, drop }) => (
+/** The general bound, the same for both papers on 3-SAT (the article's table, "any formula"). */
+const Formula: React.FC<{ note: string; left: number; drop: number }> = ({ note, left, drop }) => (
   <div style={{ position: 'absolute', left, top: 250 - (1 - drop) * 90, width: 600, textAlign: 'center', opacity: drop }}>
-    <div style={{ fontSize: 76, fontWeight: 800, color: C.text }}>
-      2<sup style={{ fontSize: '0.55em' }}>O({v}/√log {v})</sup>
+    <div style={{ fontSize: 76, fontWeight: 800, color: C.text, whiteSpace: 'nowrap' }}>
+      2<sup style={{ fontSize: '0.5em' }}>O(n · log log n / √log n)</sup>
     </div>
     <div style={{ fontSize: 28, fontWeight: 600, color: C.muted }}>{note}</div>
   </div>
@@ -61,11 +62,11 @@ export const Rhyme: React.FC<AnimProps & RhymeProps> = (p) => {
       <LandStage vertical={p.vertical}>
         <Paper left={40} on={s.cards[0]} lab="OpenAI" title="The Exponential Time Hypothesis is False" from={-120} />
         <Paper left={960} on={s.cards[1]} lab="Anthropic" title="A 2^o(n) Time Algorithm for 3-SAT" from={120} />
-        <Formula v="n" note={es ? 'n variables' : 'n variables'} left={40} drop={s.drops[0]} />
-        <Formula v="m" note={es ? 'm condiciones' : 'm conditions (clauses)'} left={960} drop={s.drops[1]} />
+        <Formula note={es ? '3-SAT, cualquier fórmula' : '3-SAT, any formula'} left={40} drop={s.drops[0]} />
+        <Formula note={es ? '3-SAT, cualquier fórmula' : '3-SAT, any formula'} left={960} drop={s.drops[1]} />
         <div style={{ position: 'absolute', left: 650, width: 300, top: 258, textAlign: 'center', opacity: s.same }}>
           <div style={{ fontSize: 90, fontWeight: 900, lineHeight: 1, ...gradientText }}>=</div>
-          <div style={{ fontSize: 30, fontWeight: 700, color: C.text }}>{es ? 'misma velocidad' : 'same speed'}</div>
+          <div style={{ fontSize: 30, fontWeight: 700, color: C.text }}>{es ? 'mismo tiempo' : 'same running time'}</div>
         </div>
         <svg width={1600} height={690} viewBox="0 0 1600 690" style={{ position: 'absolute', inset: 0 }}>
           <g opacity={s.edge}>

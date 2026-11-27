@@ -53,6 +53,19 @@ test('Ruler zooms from 10^4 to 10^10,000', () => {
   const end = ruler.frameState({}, 12, [0.2, 2.6], 12);
   assert.ok(Math.abs(end.maxExp - 10000) < 1e-6);
   assert.equal(end.hundred, 1);
+  assert.equal(end.atoms, 1);
+});
+
+test('Ruler: 10^10,000 flag, then the atoms, then the 100, in the order spoken', () => {
+  const beats = [0.2, 2.6];
+  const dur = 14;
+  const first = (k: 'far' | 'atoms' | 'hundred') => {
+    for (let t = 0; t <= dur; t += 0.05) if (ruler.frameState({}, t, beats, dur)[k] > 0) return t;
+    return Infinity;
+  };
+  assert.ok(first('far') < first('atoms') && first('atoms') < first('hundred'));
+  const marked = ruler.frameState({ markAt: { atoms: 9 } }, 8.5, beats, dur);
+  assert.equal(marked.atoms, 0, 'atoms waits for its word mark');
 });
 
 test('Rhyme bounds: nothing moves under the chapter card', () => {

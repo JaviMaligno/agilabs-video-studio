@@ -182,7 +182,7 @@ export const ProofLayers: React.FC<AnimProps & ProofLayersProps> = (p) => {
           })}
           <div style={{ position: 'absolute', left: gapL + 10, width: gapR - gapL - 20, top: 440, textAlign: 'center', opacity: s.names, lineHeight: 1.25 }}>
             <div style={{ fontSize: 30, fontWeight: 800, color: C.text }}>Impagliazzo &amp; Paturi</div>
-            <div style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>among the reviewers</div>
+            <div style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>made the bet in 1999</div>
           </div>
         </div>
       ) : null}

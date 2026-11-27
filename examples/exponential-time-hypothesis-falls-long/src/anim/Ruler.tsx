@@ -44,6 +44,7 @@ export const Ruler: React.FC<AnimProps & RulerProps> = (p) => {
   const x = (e: number) => RX0 + ((RX1 - RX0) * e) / s.maxExp;
   const tk = ticks(s.maxExp);
   const x100 = x(2);
+  const x80 = x(80);
   return (
     <LandStage vertical={p.vertical}>
       <div style={{ position: 'absolute', left: 40, top: 10, opacity: s.no, transform: `scale(${0.85 + 0.15 * s.no})`, transformOrigin: 'left top' }}>
@@ -59,6 +60,11 @@ export const Ruler: React.FC<AnimProps & RulerProps> = (p) => {
           {/* The 100 mark, squeezed to the left as the ruler zooms out. */}
           <line x1={x100} y1={RY - 34} x2={x100} y2={RY + 34} stroke={TEAL} strokeWidth={5} />
           <line x1={RX1} y1={RY - 60} x2={RX1} y2={RY + 34} stroke={AMBER} strokeWidth={6} opacity={s.far} />
+          {/* 10^80: the atoms in the observable universe, still squeezed against the left end. */}
+          <g opacity={s.atoms}>
+            <line x1={x80} y1={RY - 34} x2={x80} y2={RY + 34} stroke={C.accentText} strokeWidth={5} />
+            <path d={`M ${x80} ${RY + 34} L ${x80} ${RY + 150} L ${RX0 + 40} ${RY + 150}`} fill="none" stroke={alpha(C.accentText, 0.7)} strokeWidth={3} />
+          </g>
           <polygon points={`${RX1},${RY - 60} ${RX1 - 60},${RY - 76} ${RX1},${RY - 92}`} fill={AMBER} opacity={s.far} />
         </g>
       </svg>
@@ -68,7 +74,11 @@ export const Ruler: React.FC<AnimProps & RulerProps> = (p) => {
             <Pow e={e} />
           </div>
         ))}
-        <div style={{ position: 'absolute', left: RX0, top: RY + 110, fontSize: 28, fontWeight: 600, color: alpha(C.muted, 0.85) }}>{es ? 'número de variables (amigos)' : 'number of variables (friends)'}</div>
+        <div style={{ position: 'absolute', left: 880, width: RX1 - 880, top: RY + 110, textAlign: 'right', fontSize: 28, fontWeight: 600, color: alpha(C.muted, 0.85) }}>{es ? 'número de amigos (variables)' : 'number of friends (variables)'}</div>
+      </div>
+      <div style={{ position: 'absolute', left: RX0 + 56, top: RY + 128, opacity: s.atoms, fontSize: 34, fontWeight: 800, color: C.accentText, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+        <Pow e={80} />
+        <span style={{ fontSize: 28, fontWeight: 600, color: C.text }}> · {es ? 'átomos en el universo observable' : 'atoms in the observable universe'}</span>
       </div>
       <div style={{ position: 'absolute', left: 880, width: 600, top: RY - 230, textAlign: 'right', opacity: s.far, fontSize: 34, fontWeight: 800, color: AMBER, lineHeight: 1.25 }}>
         <Pow e={10000} />
