@@ -305,6 +305,33 @@ test('Fano labels: the seven lines of the drawing are the seven triples', () => 
   const lines = [[L.T, L.ML, L.BL], [L.T, L.MR, L.BR], [L.BL, L.MB, L.BR], [L.T, L.O, L.MB], [L.BL, L.O, L.MR], [L.BR, L.O, L.ML], [L.ML, L.MR, L.MB]];
   const key = (l: number[]) => [...l].sort().join(',');
   assert.deepEqual(new Set(lines.map(key)), new Set(octo.TRIPLES.map(key)));
+  // The lines the component draws are exactly these: six straight ones and the circle (2, 3, 5),
+  // which runs ML → MR → MB, the cyclic order of its triple.
+  const drawn = [...octo.FANO_STRAIGHT, octo.FANO_CIRCLE].map((names) => names.map((n) => L[n]));
+  assert.deepEqual(new Set(drawn.map(key)), new Set(octo.TRIPLES.map(key)));
+  const [c1, c2, c3] = octo.FANO_CIRCLE.map((n) => L[n]);
+  assert.deepEqual(octo.mul(c1, c2), [1, c3]);
+});
+
+test('Fano drawing: every line, the circle included, is complete well before the plane is fully in', () => {
+  assert.deepEqual(octo.fanoParts(0), [0, 0, 0, 0, 0, 0, 0]);
+  assert.ok(octo.fanoParts(0.85).every((k) => k === 1), `${octo.fanoParts(0.85)}`);
+  assert.ok(octo.fanoParts(1).every((k) => k === 1));
+  // The circle is not left for last: it is complete no later than the last straight line.
+  for (const d of [0.3, 0.5, 0.7, 0.8]) {
+    const p = octo.fanoParts(d);
+    assert.ok(p[6] >= p[5], `circle ${p[6]} behind line ${p[5]} at ${d}`);
+  }
+});
+
+test('Octonions cancelling pair: the terms are gone before the 0 appears (no overlapping glyphs)', () => {
+  for (let c = 0; c <= 1.0001; c += 0.01) {
+    const p = octo.cancelPair(c);
+    assert.ok(!(p.terms > 0 && p.zero > 0), `overlap at c = ${c.toFixed(2)}: terms ${p.terms}, zero ${p.zero}`);
+  }
+  assert.equal(octo.cancelPair(0).terms, 1);
+  assert.equal(octo.cancelPair(1).zero, 1);
+  assert.equal(octo.cancelPair(1).terms, 0);
 });
 
 test('Recap: each tile lights on its word mark, in order, and stays lit; odds chip only on line 1', () => {

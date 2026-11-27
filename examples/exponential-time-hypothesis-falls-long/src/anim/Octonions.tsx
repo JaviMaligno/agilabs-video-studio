@@ -2,7 +2,7 @@ import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { C, alpha } from '../brand.ts';
 import type { AnimProps } from './types.ts';
-import { FANO_AT, LADDER, frameState, mul, type OctonionsProps } from './Octonions.state.ts';
+import { FANO_AT, FANO_STRAIGHT, LADDER, cancelPair, fanoParts, frameState, mul, type OctonionsProps } from './Octonions.state.ts';
 import { LandStage } from './land.tsx';
 import { gradientText } from './Stage.tsx';
 
@@ -25,14 +25,7 @@ const PT: Record<keyof typeof FANO_AT, { x: number; y: number }> = { T, BL, BR, 
 const R_IN = Math.hypot(PT.ML.x - O.x, PT.ML.y - O.y);
 const posOf = (e: number) => PT[(Object.keys(FANO_AT) as (keyof typeof FANO_AT)[]).find((k) => FANO_AT[k] === e)!];
 // The six straight lines, as points in drawing order; the seventh line is the circle (2, 3, 5).
-const STRAIGHT: (keyof typeof FANO_AT)[][] = [
-  ['T', 'ML', 'BL'],
-  ['T', 'MR', 'BR'],
-  ['BL', 'MB', 'BR'],
-  ['T', 'O', 'MB'],
-  ['BL', 'O', 'MR'],
-  ['BR', 'O', 'ML'],
-];
+const STRAIGHT = FANO_STRAIGHT;
 /** True when a → b is the arrow's direction (a, b consecutive in a cyclic triple). */
 const forward = (a: number, b: number) => mul(a, b)[0] === 1;
 
@@ -52,12 +45,13 @@ const Fano: React.FC<{ draw: number; line: number; run: number }> = ({ draw, lin
   const lineCol = alpha(C.accentText, 0.75);
   const lit = (a: number, b: number) => line > 0.05 && [1, 2, 4].includes(a) && [1, 2, 4].includes(b);
   const segs: React.ReactNode[] = [];
+  const parts = fanoParts(draw);
   STRAIGHT.forEach((names, k) => {
     const [p, q, r] = names.map((n) => PT[n]);
     const [ep, eq, er] = names.map((n) => FANO_AT[n]);
     const on = lit(ep, er);
     const col = on ? AMBER : lineCol;
-    const kk = Math.min(1, Math.max(0, draw * 7 - k));
+    const kk = parts[k];
     segs.push(<line key={`l${k}`} x1={p.x} y1={p.y} x2={p.x + (r.x - p.x) * kk} y2={p.y + (r.y - p.y) * kk} stroke={col} strokeWidth={on ? 8 : 4} />);
     if (kk >= 1) {
       // One arrowhead per segment, pointing the way of the cyclic triple.
@@ -71,7 +65,8 @@ const Fano: React.FC<{ draw: number; line: number; run: number }> = ({ draw, lin
       }
     }
   });
-  const kc = Math.min(1, Math.max(0, draw * 7 - 6));
+  // The circle (e₂ → e₃ → e₅) draws with the straight lines, so it is never left half drawn.
+  const kc = parts[6];
   const circ = 2 * Math.PI * R_IN;
   // The circle carries 2 → 3 → 5, which runs the way of increasing screen angle (clockwise).
   const arcArrows = [-60, 60, 180].map((deg) => {
@@ -324,14 +319,15 @@ export const Octonions: React.FC<AnimProps & OctonionsProps> = (p) => {
       </div>
       {/* Mixed terms: +/− pairs that slide together and cancel. */}
       {MIXED.map((term, k) => {
-        const c = s.cancel[k];
-        const o = s.mixed[k] * (1 - Math.max(0, (c - 0.55) / 0.45));
-        const dx = 300 * c;
+        // The pair slides together and is gone (still apart) before its "0" fades in: no glyph soup.
+        const pc = cancelPair(s.cancel[k]);
+        const o = s.mixed[k] * pc.terms;
+        const dx = 160 * pc.slide;
         return (
           <React.Fragment key={term}>
             <div style={{ position: 'absolute', left: 330 + dx, top: 170 + k * 100, width: 340, textAlign: 'center', opacity: o, fontFamily: MONO, fontSize: 40, fontWeight: 700, color: TEAL }}>+ 2{term}</div>
             <div style={{ position: 'absolute', left: 930 - dx, top: 170 + k * 100, width: 340, textAlign: 'center', opacity: o, fontFamily: MONO, fontSize: 40, fontWeight: 700, color: AMBER }}>− 2{term}</div>
-            <div style={{ position: 'absolute', left: 700, top: 166 + k * 100, width: 200, textAlign: 'center', opacity: Math.min(s.mixed[k], Math.min(1, Math.max(0, (c - 0.6) / 0.25))) * (1 - s.twoSq) * (1 - s.rows[0]), fontFamily: MONO, fontSize: 46, fontWeight: 900, color: C.text }}>0</div>
+            <div style={{ position: 'absolute', left: 700, top: 166 + k * 100, width: 200, textAlign: 'center', opacity: Math.min(s.mixed[k], pc.zero) * (1 - s.twoSq) * (1 - s.rows[0]), fontFamily: MONO, fontSize: 46, fontWeight: 900, color: C.text }}>0</div>
           </React.Fragment>
         );
       })}
