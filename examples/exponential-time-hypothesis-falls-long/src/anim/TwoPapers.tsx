@@ -17,7 +17,7 @@ const PAPERS = [
   },
   {
     lab: 'Anthropic · credited to “Claude”',
-    title: 'A 2^o(n) Time Algorithm for 3-SAT',
+    title: 'A 2ᵒ⁽ⁿ⁾ Time Algorithm for 3-SAT',
     meta: ['found 16 October · 14M tokens, “no human input”', '49 pages · proof in Lean'],
     door: { en: 'a grid + an 1818 identity', es: 'una cuadrícula + una identidad de 1818' },
   },

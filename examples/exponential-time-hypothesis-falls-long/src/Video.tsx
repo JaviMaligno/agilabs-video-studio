@@ -53,10 +53,15 @@ const AnimView: React.FC<{ scene: Scene; p: ArticleVideoProps }> = ({ scene, p }
   const markAt = props.marks
     ? Object.fromEntries(Object.entries(props.marks).map(([k, m]) => [k, resolveMark(scene.lines, m, WORDS[lang], lang)]))
     : undefined;
+  // A bar chart with marks `bar0`, `bar1`… grows each bar on its word.
+  const bars = Array.isArray((props as { bars?: unknown }).bars) && markAt
+    ? (props as { bars: Record<string, unknown>[] }).bars.map((b, i) => (markAt[`bar${i}`] !== undefined ? { ...b, at: markAt[`bar${i}`] } : b))
+    : undefined;
   return (
     <Comp
       {...props}
       {...(markAt ? { markAt } : {})}
+      {...(bars ? { bars } : {})}
       t={frame / fps}
       beats={scene.beats}
       dur={sceneFrames(scene) / FPS}

@@ -42,7 +42,7 @@ export const SETTINGS: Settings = {
   articleUrl: { en: 'https://javieraguilar.ai/en/blog/exponential-time-hypothesis-falls', es: 'https://javieraguilar.ai/es/blog/exponential-time-hypothesis-falls' },
   avatar: 'avatar/avatar-profile.png',
   credit: {
-    en: "Proofs: OpenAI, “The Exponential Time Hypothesis is False” · Anthropic (Claude), “A 2^o(n) Time Algorithm for 3-SAT” · Both formalised in Lean · Dinner-party example and figures from the article",
-    es: "Proofs: OpenAI, “The Exponential Time Hypothesis is False” · Anthropic (Claude), “A 2^o(n) Time Algorithm for 3-SAT” · Both formalised in Lean · Dinner-party example and figures from the article",
+    en: "Proofs: OpenAI, “The Exponential Time Hypothesis is False” · Anthropic (Claude), “A 2ᵒ⁽ⁿ⁾ Time Algorithm for 3-SAT” · Both formalised in Lean · Dinner-party example and figures from the article",
+    es: "Proofs: OpenAI, “The Exponential Time Hypothesis is False” · Anthropic (Claude), “A 2ᵒ⁽ⁿ⁾ Time Algorithm for 3-SAT” · Both formalised in Lean · Dinner-party example and figures from the article",
   },
 };

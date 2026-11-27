@@ -61,7 +61,7 @@ export const Rhyme: React.FC<AnimProps & RhymeProps> = (p) => {
     return (
       <LandStage vertical={p.vertical}>
         <Paper left={40} on={s.cards[0]} lab="OpenAI" title="The Exponential Time Hypothesis is False" from={-120} />
-        <Paper left={960} on={s.cards[1]} lab="Anthropic" title="A 2^o(n) Time Algorithm for 3-SAT" from={120} />
+        <Paper left={960} on={s.cards[1]} lab="Anthropic" title="A 2ᵒ⁽ⁿ⁾ Time Algorithm for 3-SAT" from={120} />
         <Formula note={es ? '3-SAT, cualquier fórmula' : '3-SAT, any formula'} left={40} drop={s.drops[0]} />
         <Formula note={es ? '3-SAT, cualquier fórmula' : '3-SAT, any formula'} left={960} drop={s.drops[1]} />
         <div style={{ position: 'absolute', left: 650, width: 300, top: 258, textAlign: 'center', opacity: s.same }}>

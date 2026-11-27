@@ -34,7 +34,8 @@ export function frameState(props: RulerProps, t: number, beats: number[], dur: n
   const zoom = inOut(progress(st, b[1] + 0.02 * L, Math.max(0.6, far + 0.4 - (b[1] + 0.02 * L))));
   return {
     no: pop(st, b[0], 0.5),
-    ruler: pop(st, b[1] - 0.1, 0.5),
+    // The ruler is on with the "No", so the stage is never text alone.
+    ruler: pop(st, b[0] + 0.3, 0.5),
     zoom,
     maxExp: maxExpAt(zoom),
     far: pop(st, far, 0.5),

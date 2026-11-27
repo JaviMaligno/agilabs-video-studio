@@ -214,11 +214,11 @@ const scenes = (): Scene[] => [
   // bill (1 beat): groups of three friends marked row/column; the paper's count 6 + 6 = 12 → 3 + 6 + 1 + 1 = 11.
   anim('bill', 'Octonions', { mode: 'bill' }, [
     s(0.2, "But halving a piece doesn't halve the bill. A real term mixes the two kinds of piece, one group of three friends at a time, so whichever way you merge, some groups are cheap, some still pay full price, and the bookkeeping costs a little extra. Per group of three friends, the paper counts eleven bits where two crossings used to cost twelve."),
-  ], { min: 24 }),
+  ], { min: 25.5 }),
   // hurwitz (1 beat): boxes 1, 2, 4, 8 (0, 1, 2, 3 bits); 2 and 4 "no saving"; 8 "11/12".
   anim('hurwitz', 'Octonions', { mode: 'hurwitz' }, [
     s(0.2, "Why eight? Hurwitz proved in 1898 that identities like this exist only for 1, 2, 4 and 8 squares. By the paper's count, two or four save nothing. Eight saves that twelfth. And eight values is three bits: that's why the friends go three at a time."),
-  ], { min: 6 }),
+  ], { min: 21 }),
   anim('levels', 'BarCompare', {
     bars: [
       { label: 'Level 0 (try everything)', value: 2, display: '2' },
@@ -308,7 +308,7 @@ const scenes = (): Scene[] => [
   }, [
     s(0.2, 'The puzzle was a dinner. The bet said its cost would always explode. The wall was the tangle, and the way through was a minus sign: stop deciding, start counting, and let the pieces cancel.', CONFIDENT),
     s(0.2, "In 2019, one of the field's leading experts put this at seventy to thirty against. Now it's something the models can find.", CONFIDENT),
-  ]),
+  ], { min: 24 }),
   // YouTube end screen: 18 s without narration (plugin rule), dinner dimmed, avatar pointing at the
   // free upper right, site and credits in a low band.
   anim('endscreen', 'DinnerParty', { mode: 'endtail' }, [], { min: 18 }),

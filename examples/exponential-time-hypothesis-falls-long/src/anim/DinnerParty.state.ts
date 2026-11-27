@@ -134,7 +134,9 @@ export function frameState(props: DinnerPartyProps, t: number, beats: number[], 
   };
   if (mode === 'check') return checked(beatsN(beats, 1, d)[0] + 0.2);
   if (mode === 'closer') return { ...checked(-10), banner: pop(st, beatsN(beats, 1, d)[0] + 0.3, 0.6) };
-  if (mode === 'endtail') return { ...checked(-10), banner: 1, end: clamp01(progress(st, 0, 0.8)) };
+  // The end screen opens after a dip from the recap: the cards are already gone, so YouTube's
+  // boxes never sit over fading text.
+  if (mode === 'endtail') return { ...checked(-10), banner: 1, end: 1 };
   // intro
   const b = beatsN(beats, 5, d);
   const cards = CONDITIONS.map((_, i) => ({ appear: pop(st, b[i + 1], 0.6), tick: 0, lean: 0 }));
