@@ -83,6 +83,10 @@ const CASES: Case[] = [
   { name: 'Interpolate curve', state: (t, b, d) => interp.frameState({ mode: 'curve' }, t, b, d) },
   { name: 'Octonions ladder', state: (t, b, d) => octo.frameState({ mode: 'ladder' }, t, b, d) },
   { name: 'Octonions table', state: (t, b, d) => octo.frameState({ mode: 'table' }, t, b, d) },
+  { name: 'Octonions bridge', state: (t, b, d) => octo.frameState({ mode: 'bridge' }, t, b, d) },
+  { name: 'Octonions bill', state: (t, b, d) => octo.frameState({ mode: 'bill' }, t, b, d) },
+  { name: 'Octonions hurwitz', state: (t, b, d) => octo.frameState({ mode: 'hurwitz' }, t, b, d) },
+  { name: 'Octonions ladder (marks)', state: (t, b, d) => octo.frameState({ mode: 'ladder', markAt: { triangle: 3, arrow: Number.NaN, gives: 1e9 } }, t, b, d) },
   { name: 'Growth', state: (t, b, d) => growth.frameState({}, t, b, d) },
   { name: 'Interpolate swaps', state: (t, b, d) => interp.frameState({ mode: 'swaps' }, t, b, d) },
 ];
@@ -254,6 +258,42 @@ test('octonion norm is multiplicative on basis sums (the eight-square identity h
   const x = [1, 2, -1, 3, 0, 5, -2, 1];
   const y = [2, -1, 4, 0, 3, 1, 1, -3];
   assert.equal(n2(prod(x, y)), n2(x) * n2(y));
+});
+
+test('Octonions ladder: nothing before its line, the marker runs e₁ → e₄ and back', () => {
+  const beats = [0.2, 15, 25, 44];
+  const d = 63;
+  const at = (t: number) => octo.frameState({ mode: 'ladder' }, t, beats, d);
+  // Before the octonion line, no Fano plane, no octonion row, no equation.
+  for (const t of [1, 14, 30, 43.5]) {
+    const s = at(t);
+    assert.equal(s.fano, 0);
+    assert.equal(s.rows[3], 0);
+    assert.equal(s.eq, 0);
+  }
+  // The mixed terms have cancelled before the ladder rows come in.
+  assert.ok(at(24.5).cancel.every((c) => c === 1));
+  assert.equal(at(24.5).rows[0], 0);
+  // The marker goes forward, then back to e₁, with both equations shown at the end.
+  let peak = 0;
+  let last = 0;
+  for (let t = 44; t <= 63; t += 0.05) {
+    const r = at(t).run;
+    peak = Math.max(peak, r);
+    last = r;
+  }
+  assert.equal(peak, 1);
+  assert.equal(last, 0);
+  const end = at(63);
+  assert.equal(end.eq, 1);
+  assert.equal(end.eqNeg, 1);
+  assert.equal(end.fano, 1);
+});
+
+test('Octonions marks override the line fraction', () => {
+  const s = octo.frameState({ mode: 'hurwitz', markAt: { save: 2 } }, 2.6, [0.2], 18);
+  assert.equal(s.save, 1);
+  assert.equal(octo.frameState({ mode: 'hurwitz' }, 2.6, [0.2], 18).save, 0);
 });
 
 test('Fano labels: the seven lines of the drawing are the seven triples', () => {
