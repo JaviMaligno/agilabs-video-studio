@@ -15,7 +15,8 @@
 // the composition applies. --fresh renders every chunk.
 // Every render ends with the flicker check (flicker.mjs) over the final file.
 import fs from 'node:fs';
-import { at, concatParts, ffmpegReport, loudness, probe, LOUDNESS, remotion, sceneChunks } from './lib.mjs';
+import { execFileSync } from 'node:child_process';
+import { at, concatParts, findFfmpeg, ffmpegReport, loudness, probe, LOUDNESS, remotion, sceneChunks } from './lib.mjs';
 import { ensureMusicBed, mixMusicBed } from './music.mjs';
 import { chunkKeys, keysInUse, partPath, recordKeys, staleParts } from './chunk-cache.mjs';
 import { flickerReport } from './flicker.mjs';
@@ -110,6 +111,13 @@ if (chunks.length <= 1) {
     // A chunk whose key matches was rendered from the same scenes, code, assets and voice takes.
     // Parts render to a temp name and are renamed only when complete, so a crash never leaves a
     // half chunk behind under a valid key.
+    // A chunk with no audio stream (a narrated scene always has one) would shift every line after
+    // it in the join: never reuse it, and refuse one that renders that way.
+    const hasAudio = (f) => execFileSync(process.env.FFPROBE_PATH || findFfmpeg().replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1'), ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', f], { encoding: 'utf8' }).trim() !== '';
+    if (fs.existsSync(file) && !hasAudio(file)) {
+      console.warn(`${label}: cached ${keys[k]} has no audio stream, rendering it again`);
+      fs.rmSync(file, { force: true });
+    }
     if (fs.existsSync(file) && (!fresh || keys.indexOf(keys[k]) < k)) {
       console.log(`${label}: unchanged, reusing ${keys[k]}`);
       return file;
@@ -117,6 +125,7 @@ if (chunks.length <= 1) {
     console.log(label);
     const tmp = file.replace(/\.mkv$/, '.partial.mkv');
     remotion(['render', 'src/index.ts', id, tmp, '--codec=h264-mkv', `--frames=${a}-${b}`, `--props=${props}`, '--crf=18', `--concurrency=${concurrency}`]);
+    if (!hasAudio(tmp)) throw new Error(`${label}: rendered without an audio stream (${tmp})`);
     fs.renameSync(tmp, file);
     return file;
   });
