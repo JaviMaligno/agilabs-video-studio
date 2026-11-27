@@ -2,7 +2,7 @@ import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { C, alpha } from '../brand.ts';
 import type { AnimProps } from './types.ts';
-import { RECORDS, ROWS, WALL, frameState, xOf, type BaseDialProps } from './BaseDial.state.ts';
+import { RECORDS, ROWS, WALL, frameState, xOf, type BaseDialProps, type PerFriend } from './BaseDial.state.ts';
 import { FRIENDS } from './DinnerParty.state.ts';
 import { LandStage } from './land.tsx';
 import { gradientText } from './Stage.tsx';
@@ -18,6 +18,7 @@ const BARS = [50, 80, 128, 205, 328];
 /** "The base": the work per extra friend, on a number line from 1 to 2, and the bet's wall above 1. */
 export const BaseDial: React.FC<AnimProps & BaseDialProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
+  if (p.mode === 'perfriend') return <PerFriendView s={s.pf} es={p.lang === 'es'} vertical={p.vertical} />;
   const es = p.lang === 'es';
   const chainO = 1 - s.chainOut;
   const recO = 1 - s.recordsOut;
@@ -183,6 +184,86 @@ export const BaseDial: React.FC<AnimProps & BaseDialProps> = (p) => {
       <div style={{ position: 'absolute', left: 560, top: 150, opacity: s.noFloor, transform: `translateY(${(1 - s.noFloor) * 14}px)`, whiteSpace: 'nowrap' }}>
         <div style={{ fontSize: 64, fontWeight: 900, ...gradientText }}>{es ? 'una base sin suelo' : 'a base with no floor'}</div>
         <div style={{ fontSize: 32, fontWeight: 600, color: C.muted, marginTop: 6, opacity: s.noFloorSub }}>{es ? 'sigue bajando hacia 1 según crece la cena' : 'it keeps sliding towards 1 as the dinner grows'}</div>
+      </div>
+    </LandStage>
+  );
+};
+
+const TOP_Y = 250;
+const BOT_Y = 520;
+
+/** One ruler from 1 to 2 with its marker and value, title above the left end. */
+const Ruler: React.FC<{ y: number; pin: number; title: string; on: number }> = ({ y, pin, title, on }) => {
+  const ticks = Array.from({ length: 11 }, (_, i) => 1 + i / 10);
+  return (
+    <g opacity={on}>
+      {/* Title above the right end: the left end is where the floor and the needles end up. */}
+      <text x={xOf(2)} y={y - 92} fontSize={38} fontWeight={800} fill={C.text} textAnchor="end">{title}</text>
+      <line x1={xOf(1)} y1={y} x2={xOf(2)} y2={y} stroke={alpha(C.muted, 0.8)} strokeWidth={5} strokeLinecap="round" />
+      {ticks.map((v, i) => (
+        <line key={i} x1={xOf(v)} y1={y - (i % 5 === 0 ? 16 : 9)} x2={xOf(v)} y2={y + (i % 5 === 0 ? 16 : 9)} stroke={alpha(C.muted, 0.8)} strokeWidth={3} />
+      ))}
+      <text x={xOf(1)} y={y + 60} fontSize={38} fontWeight={800} fill={C.text} textAnchor="middle">1</text>
+      <text x={xOf(2)} y={y + 60} fontSize={38} fontWeight={800} fill={C.text} textAnchor="middle">2</text>
+      <g transform={`translate(${xOf(pin)} ${y})`}>
+        <path d="M -20 -54 L 20 -54 L 0 -18 Z" fill={C.accentText} />
+        <circle cx={0} cy={0} r={12} fill={C.accentText} />
+      </g>
+      {/* The value sits above the floor's bricks, so the needle pressing on the floor stays readable. */}
+      <text x={xOf(pin)} y={y - 92} fontSize={30} fontWeight={800} fill={C.accentText} textAnchor="middle" fontFamily={MONO}>{pin.toFixed(3)}</text>
+    </g>
+  );
+};
+
+/** perfriend: the base per bit and the base per friend, stacked, sliding to 1 together. */
+const PerFriendView: React.FC<{ s: PerFriend; es: boolean; vertical: boolean }> = ({ s, es, vertical }) => {
+  const floorO = 1 - s.floorGone;
+  return (
+    <LandStage vertical={vertical}>
+      <svg width={1600} height={690} viewBox="0 0 1600 690" style={{ position: 'absolute', inset: 0 }}>
+        <Ruler y={TOP_Y} pin={s.bitPin} title={es ? 'base por bit' : 'base per bit'} on={s.on} />
+        <Ruler y={BOT_Y} pin={s.friendPin} title={es ? 'base por amigo' : 'base per friend'} on={s.on} />
+        {/* The bet's floor on the per-friend ruler; it comes apart on "no floor". */}
+        {Array.from({ length: 3 }, (_, i) => {
+          const fall = s.floorGone * (40 + i * 30);
+          return (
+            <rect
+              key={i}
+              x={xOf(WALL) - 26 + (i % 2) * 6 - 3}
+              y={BOT_Y - 27 * (i + 1) + fall}
+              width={52}
+              height={27}
+              rx={3}
+              fill={alpha(AMBER, 0.85)}
+              stroke={C.bg0}
+              strokeWidth={2}
+              opacity={s.on * floorO}
+              transform={`rotate(${s.floorGone * (i % 2 ? 20 : -16)} ${xOf(WALL)} ${BOT_Y - 28 * i})`}
+            />
+          );
+        })}
+        {/* "bits ∝ friends": a link from one ruler to the other. */}
+        <g opacity={s.link}>
+          <line x1={1530} y1={TOP_Y + 10} x2={1530} y2={BOT_Y - 10} stroke={C.accentText} strokeWidth={4} strokeDasharray="10 8" />
+          <path d={`M 1516 ${TOP_Y + 28} L 1530 ${TOP_Y + 8} L 1544 ${TOP_Y + 28}`} fill="none" stroke={C.accentText} strokeWidth={4} />
+          <path d={`M 1516 ${BOT_Y - 28} L 1530 ${BOT_Y - 8} L 1544 ${BOT_Y - 28}`} fill="none" stroke={C.accentText} strokeWidth={4} />
+        </g>
+      </svg>
+      {/* In the empty middle between the rulers, clear of the right-hand titles. */}
+      <div style={{ position: 'absolute', left: 500, width: 600, textAlign: 'center', top: (TOP_Y + BOT_Y) / 2 - 22, opacity: s.link, fontSize: 36, fontWeight: 800, color: C.accentText, whiteSpace: 'nowrap' }}>
+        {es ? 'bits al paso de los amigos' : 'bits in step with friends'}
+      </div>
+      {/* Under the ruler, clear of the needle's value above it. */}
+      <div style={{ position: 'absolute', left: xOf(WALL) - 40, top: BOT_Y + 26, opacity: s.on * floorO, fontSize: 28, fontWeight: 700, color: AMBER, whiteSpace: 'nowrap' }}>
+        {es ? 'el suelo de la apuesta' : "the bet's floor"}
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 4, textAlign: 'center', opacity: s.noFloor, transform: `translateY(${(1 - s.noFloor) * 14}px)` }}>
+        <span style={{ fontSize: 56, fontWeight: 900, ...gradientText }}>{es ? 'una base sin suelo' : 'a base with no floor'}</span>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: BOT_Y + 92, display: 'flex', justifyContent: 'center', opacity: s.chip }}>
+        <div style={{ padding: '10px 26px', borderRadius: 30, border: `3px solid ${alpha(C.accentText, 0.6)}`, background: alpha(C.card, 0.9), fontSize: 32, fontWeight: 700, color: C.text, whiteSpace: 'nowrap' }}>
+          {es ? 'un doceavo por nivel · de la tabla de los octoniones' : "one twelfth per level · from the octonions' table"}
+        </div>
       </div>
     </LandStage>
   );

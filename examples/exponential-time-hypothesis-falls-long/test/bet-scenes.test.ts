@@ -23,7 +23,7 @@ const inUnit = (s: Record<string, unknown>, where: string) => {
 };
 
 type Case = { name: string; n: number; state: (t: number, beats: number[], dur: number) => Record<string, unknown> };
-const MODES = ['factor', 'bases', 'digits', 'eth1999', 'eth', 'nofloor'] as const;
+const MODES = ['factor', 'bases', 'digits', 'eth1999', 'eth', 'nofloor', 'perfriend'] as const;
 const CASES: Case[] = [
   { name: 'Doubling', n: 5, state: (t, b, d) => doubling.frameState({}, t, b, d) },
   { name: 'SearchTree', n: 1, state: (t, b, d) => tree.frameState({ enter: 2.5 }, t, b, d) },
@@ -95,4 +95,39 @@ test('BaseDial: the marker lands on the records in order and stops at the wall; 
   const nf = dial.frameState({ mode: 'nofloor' }, 11.8, [0.2], 11.8);
   assert.ok(nf.pin > 1 && nf.pin < 1.05, `pin ${nf.pin}`);
   assert.equal(nf.wallGone, 1);
+});
+
+test('BaseDial perfriend: link, both needles, the floor and the chip land in the order spoken', () => {
+  // Real beats of the scene: line 0 at 0.2 s (14.9 s long), line 1 at 15.44 s; 25.57 s in all.
+  const beats = [0.2, 15.441];
+  const d = 25.567;
+  const at = (t: number) => dial.frameState({ mode: 'perfriend' }, t, beats, d).pf;
+  const unit = (s: dial.PerFriend) => {
+    for (const k of ['on', 'link', 'floorGone', 'noFloor', 'chip'] as const) assert.ok(s[k] >= 0 && s[k] <= 1, `${k} = ${s[k]}`);
+  };
+  for (const t of [-1, 0, 2, 5, 8, 12, 15, 20, d, d + 3, Number.NaN]) unit(at(t));
+  // Before "in proportion": no link, needles where the earlier scenes left them, the floor up.
+  const early = at(2);
+  assert.equal(early.link, 0);
+  assert.equal(early.bitPin, dial.PF_BIT_START);
+  assert.equal(early.friendPin, dial.AT_WALL);
+  assert.equal(early.floorGone, 0);
+  assert.equal(early.noFloor, 0);
+  // Mid line 0 ("…per friend that slides…"): the link is in, the per-bit needle is moving, the
+  // per-friend one presses on the floor but does not pass it.
+  const mid = at(11.5);
+  assert.equal(mid.link, 1);
+  assert.ok(mid.bitPin < dial.PF_BIT_START);
+  assert.ok(mid.friendPin > dial.WALL, `friend ${mid.friendPin} passed the floor`);
+  assert.equal(mid.noFloor, 0);
+  assert.equal(mid.chip, 0);
+  // End: the floor is down, both needles near 1 but not at it, "no floor" and the chip are in.
+  const end = at(d);
+  assert.equal(end.floorGone, 1);
+  assert.equal(end.noFloor, 1);
+  assert.equal(end.chip, 1);
+  assert.ok(end.bitPin > 1 && end.bitPin < 1.05, `bit ${end.bitPin}`);
+  assert.ok(end.friendPin > 1 && end.friendPin < dial.WALL, `friend ${end.friendPin}`);
+  // The chip waits for line 1.
+  assert.equal(at(15.4).chip, 0);
 });

@@ -232,7 +232,7 @@ const scenes = (): Scene[] => [
     s(0, "This cost is measured per bit on the lines, a different ruler from the 1.3 per friend, so the numbers can't be compared directly. On this ruler, trying everything has a base of 2."),
     s(0, 'The first level gains nothing; after that, each level cuts the exponent by a twelfth, and the base heads towards 1: about 1.9 by the second level, 1.65 by the fifth, under 1.4 by the tenth. A bigger dinner allows another level, and then another.'),
   ]),
-  anim('perfriend', 'BaseDial', { mode: 'nofloor' }, [
+  anim('perfriend', 'BaseDial', { mode: 'perfriend' }, [
     s(0.2, 'And for a hard puzzle, the bits on the lines can be kept in proportion to the number of friends. So a base per bit that slides towards 1 is a base per friend that slides towards 1 too. That\'s a base with no floor, and that\'s what breaks the bet.'),
     s(0, "So in Claude's proof, what broke the bet is a saving of one twelfth, taken from the octonions' multiplication table and repeated level after level."),
   ]),

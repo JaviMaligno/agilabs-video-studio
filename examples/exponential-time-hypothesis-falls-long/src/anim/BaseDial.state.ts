@@ -10,10 +10,16 @@
 //   eth     (1 beat) the marker slides left and stops against the wall: "never to 1".
 //   nofloor (1 beat) back on the wall; "not a base of 1"; the wall comes down; the marker keeps
 //           sliding towards 1, ever slower: "a base with no floor".
+//   perfriend (2 beats, chapter 5) two rulers stacked: "base per bit" (top, from the levels chart, at
+//           1.38) and "base per friend" (bottom, chapter 2's ruler with the bet's floor, the marker
+//           against it). Line 0: "bits ∝ friends" links them on "in proportion"; the top needle slides
+//           towards 1 on "per bit that slides", the bottom one on "per friend that slides" (it presses
+//           on the floor); on "no floor" the floor comes down, the bottom needle goes on towards 1 and
+//           "a base with no floor" lands. Line 1: "one twelfth per level · from the octonions' table".
 // Each mode starts where the previous one ends (consecutive scenes crossfade). No Remotion or React.
 import { beatsN, clamp01, durOr, fin, inOut, lerp, pop, progress, sceneTime } from './ease.ts';
 
-export type BaseDialMode = 'factor' | 'bases' | 'digits' | 'eth1999' | 'eth' | 'nofloor';
+export type BaseDialMode = 'factor' | 'bases' | 'digits' | 'eth1999' | 'eth' | 'nofloor' | 'perfriend';
 export type BaseDialProps = { mode?: BaseDialMode };
 
 export const RECORDS = [
@@ -57,7 +63,29 @@ export type BaseDialState = {
   noFloorSub: number;
   /** Past positions of the marker while it slides towards 1 (nofloor). */
   trail: number[];
+  /** perfriend: the two stacked rulers (all 0 in the other modes). */
+  pf: PerFriend;
 };
+
+export type PerFriend = {
+  /** 0..1 the two rulers drawn in. */
+  on: number;
+  /** 0..1 the "bits ∝ friends" link between the rulers. */
+  link: number;
+  /** Marker values: base per bit (top), base per friend (bottom). */
+  bitPin: number;
+  friendPin: number;
+  /** 0..1 the floor coming down on the per-friend ruler. */
+  floorGone: number;
+  /** 0..1 "a base with no floor". */
+  noFloor: number;
+  /** 0..1 the line-1 chip "one twelfth per level · from the octonions' table". */
+  chip: number;
+};
+
+/** Where the per-bit marker starts: the level-10 bar of the chart before (≈ 1.38). */
+export const PF_BIT_START = 1.38;
+const PF_IDLE: PerFriend = { on: 0, link: 0, bitPin: PF_BIT_START, friendPin: AT_WALL, floorGone: 0, noFloor: 0, chip: 0 };
 
 const IDLE: BaseDialState = {
   chain: [0, 0, 0, 0, 0],
@@ -85,6 +113,7 @@ const IDLE: BaseDialState = {
   noFloor: 0,
   noFloorSub: 0,
   trail: [],
+  pf: PF_IDLE,
 };
 
 // The settled picture at the end of each mode, which the next one starts from.
@@ -143,6 +172,7 @@ export function frameState(props: BaseDialProps, t: number, beats: number[], dur
       near1Label: pop(st, b[2] + 0.9, 0.5),
     };
   }
+  if (mode === 'perfriend') return { ...IDLE, pf: perFriend(st, beats, d) };
   const [b0] = beatsN(beats, 1, d);
   const L = Math.max(1, d - 0.8 - b0);
   const at = (f: number) => b0 + L * f;
@@ -194,3 +224,41 @@ export function frameState(props: BaseDialProps, t: number, beats: number[], dur
 
 /** Horizontal position of a base value on the board's number line (1 at x = 160, 2 at x = 1440). */
 export const xOf = (v: number): number => 160 + (v - 1) * 1280;
+
+/** A marker that heads towards 1 from `from`, starting at `at`, ever slower; never quite 1 by `d`. */
+const towardsOne = (st: number, d: number, at: number, from: number, rate = 0.5): number => {
+  const u = Math.max(0, Math.min(st, d) - at);
+  return 1 + (from - 1) * Math.exp(-rate * u);
+};
+
+/**
+ * perfriend. Line 0: "And for a hard puzzle, the bits on the lines can be kept in proportion to the
+ * number of friends. So a base per bit that slides towards 1 is a base per friend that slides towards
+ * 1 too. That's a base with no floor, and that's what breaks the bet." Line 1: "So in Claude's proof,
+ * what broke the bet is a saving of one twelfth, taken from the octonions' multiplication table and
+ * repeated level after level." Reveals sit where their words fall in each line.
+ */
+function perFriend(st: number, beats: number[], d: number): PerFriend {
+  const [b0, b1] = beatsN(beats, 2, d);
+  const L0 = Math.max(1, b1 - 0.35 - b0);
+  const L1 = Math.max(1, d - 1.6 - b1);
+  const at0 = (f: number) => b0 + L0 * f;
+  const at1 = (f: number) => b1 + L1 * f;
+  // The per-friend marker slides until it presses on the floor (just above WALL); once the floor
+  // comes down it carries on towards 1.
+  const floorAt = at0(0.83);
+  const floorGone = clamp01(progress(st, floorAt, 1.0));
+  // Pressed against the floor, the needle stays just clear of the bricks so it reads.
+  const press = AT_WALL - 0.01;
+  const toFloor = slide(st, AT_WALL, [[at0(0.6), 0.8, press]]);
+  const friendPin = floorGone > 0 ? Math.min(toFloor, towardsOne(st, d, floorAt + 0.3, press, 0.55)) : toFloor;
+  return {
+    on: inOut(progress(st, 0, 0.8)),
+    link: pop(st, at0(0.24), 0.6),
+    bitPin: towardsOne(st, d, at0(0.43), PF_BIT_START, 0.45),
+    friendPin,
+    floorGone,
+    noFloor: pop(st, at0(0.84), 0.6),
+    chip: pop(st, at1(0.38), 0.6),
+  };
+}

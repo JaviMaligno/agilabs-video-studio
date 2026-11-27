@@ -60,6 +60,41 @@ export function mul(a: number, b: number): [1 | -1, number] {
 /** Fano plane labels: which e_i sits on each point of the drawing (found so its 7 lines are TRIPLES). */
 export const FANO_AT = { T: 1, ML: 2, MR: 3, BL: 4, BR: 7, MB: 5, O: 6 } as const;
 
+/**
+ * The seven Fano lines as drawn: six straight (point names in drawing order) and the circle through
+ * ML, MR, MB (e₂, e₃, e₅), read ML → MR → MB, which is the triple (2, 3, 5).
+ */
+export const FANO_STRAIGHT: (keyof typeof FANO_AT)[][] = [
+  ['T', 'ML', 'BL'],
+  ['T', 'MR', 'BR'],
+  ['BL', 'MB', 'BR'],
+  ['T', 'O', 'MB'],
+  ['BL', 'O', 'MR'],
+  ['BR', 'O', 'ML'],
+];
+export const FANO_CIRCLE: (keyof typeof FANO_AT)[] = ['ML', 'MR', 'MB'];
+
+/**
+ * How far each Fano line is drawn when the plane is `draw` (0..1) in: [6 straight, circle]. The lines
+ * draw in a quick stagger and the circle with them, so every line, the circle included, is complete
+ * (with its arrows) well before draw = 1.
+ */
+export const fanoParts = (draw: number): number[] => {
+  const d = clamp01(fin(draw));
+  const straight = FANO_STRAIGHT.map((_, k) => clamp01(d * 1.8 - k * 0.1));
+  return [...straight, clamp01(d * 1.8 - 0.3)];
+};
+
+/**
+ * A mixed-term pair cancelling at progress c (0..1): the two terms slide towards each other and fade
+ * out completely (gone by c = 0.7, while still apart), then the "0" fades in where they met (from
+ * c = 0.75), so the glyphs never overlap.
+ */
+export const cancelPair = (c: number): { slide: number; terms: number; zero: number } => {
+  const k = clamp01(fin(c));
+  return { slide: k, terms: 1 - clamp01((k - 0.4) / 0.3), zero: clamp01((k - 0.75) / 0.25) };
+};
+
 export const LADDER = [
   { n: 1, en: 'real numbers', es: 'reales', rule: '1 × 1 = 1' },
   { n: 2, en: 'complex numbers', es: 'complejos', rule: 'i² = −1' },
