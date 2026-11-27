@@ -4,6 +4,7 @@ import type { AnimProps } from './types.ts';
 import { frameState, type RhymeProps } from './Rhyme.state.ts';
 import { LandStage } from './land.tsx';
 import { gradientText } from './Stage.tsx';
+import { PaperTitle } from './TwoPapers.tsx';
 
 export { frameState };
 export type { RhymeProps };
@@ -30,7 +31,7 @@ const Paper: React.FC<{ left: number; on: number; lab: string; title: string; fr
     }}
   >
     <div style={{ fontSize: 30, fontWeight: 700, color: C.accentText }}>{lab}</div>
-    <div style={{ marginTop: 8, fontSize: 36, fontWeight: 800, color: C.text, lineHeight: 1.15, fontFamily: 'Georgia, serif' }}>{title}</div>
+    <div style={{ marginTop: 8, fontSize: 36, fontWeight: 800, color: C.text, lineHeight: 1.15, fontFamily: 'Georgia, serif' }}><PaperTitle text={title} /></div>
   </div>
 );
 

@@ -5,6 +5,19 @@ import { CHIPS, frameState, type TwoPapersProps } from './TwoPapers.state.ts';
 import { LandStage } from './land.tsx';
 import { gradientText } from './Stage.tsx';
 
+/** "2^o(n)" set as a real superscript, and "3-SAT" kept on one line. */
+export const PaperTitle: React.FC<{ text: string }> = ({ text }) => {
+  const [a, b] = text.split('2ᵒ⁽ⁿ⁾');
+  const nb = (s: string) => s.replace('3-SAT', '3\u2011SAT');
+  if (b === undefined) return <>{nb(text)}</>;
+  return (
+    <>
+      {nb(a)}2<sup style={{ fontSize: '0.6em', verticalAlign: '0.7em', lineHeight: 0 }}>o(n)</sup>{nb(b)}
+    </>
+  );
+};
+
+
 export { frameState };
 export type { TwoPapersProps };
 
@@ -46,7 +59,7 @@ const Card: React.FC<{ i: number; appear: number; door: number; es: boolean }> =
       }}
     >
       <div style={{ fontSize: 32, fontWeight: 700, color: C.accentText }}>{pp.lab}</div>
-      <div style={{ fontSize: 56, fontWeight: 800, color: C.text, lineHeight: 1.15, fontFamily: 'Georgia, serif' }}>{pp.title}</div>
+      <div style={{ fontSize: 56, fontWeight: 800, color: C.text, lineHeight: 1.15, fontFamily: 'Georgia, serif' }}><PaperTitle text={pp.title} /></div>
       <div style={{ marginTop: 'auto', fontSize: 30, color: C.muted, lineHeight: 1.45 }}>
         {pp.meta.map((m) => (
           <div key={m}>{m}</div>

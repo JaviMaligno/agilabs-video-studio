@@ -22,7 +22,7 @@ const AMAZED: Tone = { emotion: 'amazed' };
 /** What the TTS reads where the caption keeps digits or symbols. */
 const SPOKEN: [RegExp, string][] = [
   [/3-SAT/g, 'three-SAT'],
-  [/10\^10,000/g, 'ten to the ten thousand'],
+  [/10\^10,000|10¹⁰⁰⁰⁰/g, 'ten to the ten thousand'],
   [/\bOn 26 October\b/g, 'On the twenty-sixth of October'],
   [/\b1818\b/g, 'eighteen eighteen'],
   [/\b1843\b/g, 'eighteen forty-three'],
@@ -37,7 +37,7 @@ const SPOKEN: [RegExp, string][] = [
   [/\bmore than 800\b/g, 'more than eight hundred'],
   [/\b49 pages\b/g, 'forty-nine pages'],
   [/\b6 bits\b/g, 'six bits'],
-  [/10\^80/g, 'ten to the eighty'],
+  [/10\^80|10⁸⁰/g, 'ten to the eighty'],
   [/\b000 to 111\b/g, 'zero zero zero to one one one'],
   [/\bSt Petersburg\b/g, 'Saint Petersburg'],
   [/\bthe 1\.3 per friend\b/g, 'the one point three per friend'],
@@ -212,7 +212,7 @@ const scenes = (): Scene[] => [
     s(0.2, 'Degen\'s signs are that same table, before anyone had named the octonions. Claude\'s signs are, in the paper\'s words, "the table of signs of the multiplication of the octonions".'),
   ], { min: 6 }),
   // bill (1 beat): groups of three friends marked row/column; the paper's count 6 + 6 = 12 → 3 + 6 + 1 + 1 = 11.
-  anim('bill', 'Octonions', { mode: 'bill' }, [
+  anim('bill', 'Octonions', { mode: 'bill', marks: { eleven: [0, 'eleven'], twelve: [0, 'twelve'] } }, [
     s(0.2, "But halving a piece doesn't halve the bill. A real term mixes the two kinds of piece, one group of three friends at a time, so whichever way you merge, some groups are cheap, some still pay full price, and the bookkeeping costs a little extra. Per group of three friends, the paper counts eleven bits where two crossings used to cost twelve."),
   ], { min: 25.5 }),
   // hurwitz (1 beat): boxes 1, 2, 4, 8 (0, 1, 2, 3 bits); 2 and 4 "no saving"; 8 "11/12".
@@ -231,7 +231,7 @@ const scenes = (): Scene[] => [
       { label: 'Level 10', value: 1.38, display: '≈ 1.38', highlight: true },
     ],
     max: 2,
-    marks: { bar0: [0, 'base'], bar1: [1, 'second'], bar2: [1, 'fifth'], bar3: [1, 'tenth'] },
+    marks: { bar1: [1, 'second'], bar2: [1, 'fifth'], bar3: [1, 'tenth'] },
   }, [
     s(0.2, "This cost is measured per bit on the lines, a different ruler from the 1.3 per friend, so the numbers can't be compared directly. On this ruler, trying everything has a base of 2."),
     s(0, 'The first level gains nothing; after that, each level cuts the exponent by a twelfth, and the base heads towards 1: about 1.9 by the second level, 1.65 by the fifth, under 1.4 by the tenth. A bigger dinner allows another level, and then another.'),
@@ -271,7 +271,7 @@ const scenes = (): Scene[] => [
   ], { chapter: "What changes, and what doesn't", min: 6 }),
   anim('faster', 'Ruler', { marks: { far: [1, 'past'], atoms: [1, 'atoms'], hundred: [1, 'impossible'] } }, [
     s(0.2, "No. Anthropic's paper is blunt."),
-    s(0, 'Its bound only beats trying every list past 10^10,000 friends. The whole observable universe has about 10^80 atoms. Trying every list is already impossible at 100.'),
+    s(0, 'Its bound only beats trying every list past 10¹⁰⁰⁰⁰ friends. The whole observable universe has about 10⁸⁰ atoms. Trying every list is already impossible at 100.'),
   ]),
   anim('pvsnp', 'Growth', {}, [
     s(0.2, 'P versus NP, the million-dollar question, is untouched.'),

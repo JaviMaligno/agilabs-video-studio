@@ -255,8 +255,9 @@ function perFriend(st: number, beats: number[], d: number): PerFriend {
   return {
     on: inOut(progress(st, 0, 0.8)),
     link: pop(st, at0(0.24), 0.6),
-    bitPin: towardsOne(st, d, at0(0.43), PF_BIT_START, 0.45),
-    friendPin,
+    // Both needles stay visibly short of the 1 mark: the base tends to 1, it never gets there.
+    bitPin: Math.max(1.035, towardsOne(st, d, at0(0.43), PF_BIT_START, 0.45)),
+    friendPin: Math.max(1.035, friendPin),
     floorGone,
     noFloor: pop(st, at0(0.84), 0.6),
     chip: pop(st, at1(0.38), 0.6),

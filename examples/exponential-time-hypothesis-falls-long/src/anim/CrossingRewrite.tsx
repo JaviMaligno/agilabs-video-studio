@@ -91,7 +91,7 @@ const FourCorner: React.FC<{ P: Corner[]; lit: number; es: boolean }> = ({ P, li
         <line key={q.l} x1={cx} y1={cy} x2={q.x} y2={q.y} stroke={C.muted} strokeWidth={3} strokeDasharray="6 7" opacity={0.55 + 0.45 * lit} />
       ))}
       <rect x={cx - 13} y={cy - 13} width={26} height={26} transform={`rotate(45 ${cx} ${cy})`} fill={C.bg0} stroke={C.muted} strokeWidth={4} />
-      <rect x={cx - 92} y={cy + 30} width={184} height={34} rx={10} fill={C.bg0} opacity={0.9} />
+      <rect x={cx - 96} y={cy + 28} width={192} height={38} rx={10} fill={C.bg0} />
       <text x={cx} y={cy + 55} textAnchor="middle" fontSize={22} fontWeight={700} fill={C.muted}>
         {es ? 'chequeo de 4 esquinas' : '4-corner check'}
       </text>
