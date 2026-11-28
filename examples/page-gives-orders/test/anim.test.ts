@@ -247,3 +247,24 @@ test('PageStory real cards: the cut → mail join keeps Willison docked (then it
     assert.equal(start.nvd.k, 0);
   }
 });
+
+test('PageStory real cards: the scrim is down before the card shows; Willison items lit early for the longest read', () => {
+  const cues = [3.47, 0.27, 1.63, 2.96];
+  const at = (t: number) => page.frameState({ mode: 'cut', cues }, t, [0.15], 6.23);
+  // The card starts fading in at never - 0.05 = 0.22: the scrim is already more than half way by then.
+  const s0 = at(0.22);
+  assert.ok(s0.view === 'trio' && s0.will.k === 0 && s0.will.dim > 0.5, 'scrim leads the card');
+  // By "never" + 0.15 the card is up (a short fade) and the scrim is full.
+  const s1 = at(0.42);
+  assert.ok(s1.view === 'trio' && s1.will.dim === 1 && s1.will.k === 1);
+  // All three items lit by "all" (1.63), leaving at least 1.3 s of read before docking on "take".
+  const s2 = at(1.63);
+  assert.deepEqual(s2.view === 'trio' && s2.will.hl, [1, 1, 1]);
+  assert.ok(cues[3] - 1.63 >= 1.3);
+  // The first item does not light before the card is up.
+  const s3 = at(0.7);
+  assert.ok(s3.view === 'trio' && s3.will.hl[0] === 0, 'items wait for the card');
+  // NVD: the scrim leads its card too.
+  const m = page.frameState({ mode: 'mail', cues: [4.35, 5.79, 7.39, 1.55, 3.87] }, 1.5, [0.15], 8.63);
+  assert.ok(m.view === 'trio' && m.nvd.k === 0 && m.nvd.dim > 0.5);
+});

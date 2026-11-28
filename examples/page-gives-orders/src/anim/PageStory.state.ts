@@ -19,13 +19,21 @@ export const TODO = ['Read the page', 'Summarise it', 'Send her passwords'] as c
 
 /**
  * A real image card (a capture of a public page): `k` shows it, `hl` sweeps its highlights (drawn in
- * code over the capture), `dock` moves it from the big centred card to a small one at the top.
+ * code over the capture), `dock` moves it from the big centred card to a small one at the top, `dim`
+ * darkens the drawing behind it (it leads `k`, so the card never fades in over the drawing at full light;
+ * the view scales it by `1 - dock`).
  */
-export type RealCard = { k: number; hl: number[]; dock: number };
-const NO_CARD: RealCard = { k: 0, hl: [0, 0, 0], dock: 0 };
+export type RealCard = { k: number; hl: number[]; dock: number; dim: number };
+const NO_CARD: RealCard = { k: 0, hl: [0, 0, 0], dock: 0, dim: 0 };
 const NO_REAL = { will: NO_CARD, nvd: { ...NO_CARD, hl: [0] } };
 /** Seconds between the three items of Willison's list lighting up. */
 export const HL_STAGGER = 0.22;
+/** Seconds the scrim starts darkening before a card shows. */
+export const DIM_LEAD = 0.3;
+/** Seconds after "Never" that Willison's items start lighting (once the card is up), unless "all" comes first. */
+export const WILL_HL_AFTER = 0.5;
+/** Seconds a card takes to fade in: short, so it never sits half transparent over the drawing. */
+export const CARD_IN = 0.2;
 /** Seconds a card takes to dock at the top. */
 export const DOCK_LEN = 0.45;
 
@@ -82,13 +90,15 @@ export function frameState(p: PageStoryProps, time: number, beats: number[], dur
     }
     case 'cut': {
       // On "any" a cross hops over the three slots and settles on the way out: the key stays home.
-      // Real card: Willison's post comes up on "Never" (the rule), its three items light on "all three",
-      // and on "Take" it docks small at the top, out of the cross's way, with its credit.
+      // Real card: Willison's post comes up on "Never" (the rule) over a scrim that starts first; its three
+      // items light as soon as it is up (by "all three"), so they get the longest read before "Take", when
+      // it docks small at the top, out of the cross's way, with its credit.
       const a = cue(0, b0 + 2.4);
       const never = cue(1, b0 + 0.1);
       const all = cue(2, b0 + 1.5);
       const take = cue(3, b0 + 2.7);
-      const will: RealCard = { k: E(never - 0.1, 0.4), hl: [0, 1, 2].map((i) => E(all + i * HL_STAGGER, 0.35)), dock: E(take, DOCK_LEN) };
+      const hl0 = Math.min(all, never + WILL_HL_AFTER);
+      const will: RealCard = { k: E(never - 0.05, CARD_IN), hl: [0, 1, 2].map((i) => E(hl0 + i * HL_STAGGER, 0.35)), dock: E(take, DOCK_LEN), dim: E(never - 0.05 - DIM_LEAD, 0.3) };
       return { ...base, view: 'trio' as const, ...trio, flow: 1, hop: P(a - 0.1, 1.5), cross: E(a + 1.3, 0.4), will, bot: face('happy', 0, 0.3) };
     }
     case 'mail': {
@@ -99,8 +109,8 @@ export function frameState(p: PageStoryProps, time: number, beats: number[], dur
       const plugged = cue(3, b0 + 1.4);
       const it = cue(4, b0 + 3.7);
       const out = 1 - E(b0, 0.4);
-      const will: RealCard = { k: out, hl: [out, out, out], dock: 1 };
-      const nvd: RealCard = { k: E(plugged - 0.1, 0.4), hl: [E(plugged + 0.5, 0.5)], dock: E(it - 0.25, DOCK_LEN) };
+      const will: RealCard = { k: out, hl: [out, out, out], dock: 1, dim: out };
+      const nvd: RealCard = { k: E(plugged - 0.05, CARD_IN), hl: [E(plugged + 0.5, 0.5)], dock: E(it - 0.25, DOCK_LEN), dim: E(plugged - 0.05 - DIM_LEAD, 0.3) };
       return { ...base, view: 'trio' as const, ...trio, flow: 1, hop: 1, cross: out, mail: E(b0 + 0.3, 0.6), lit: l.map((c) => E(c - 0.15, 0.4)), will, nvd, bot: face('oops', 0, 0.3) };
     }
     default: {

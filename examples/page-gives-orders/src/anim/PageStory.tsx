@@ -454,9 +454,12 @@ type RealSpec = {
   /** The big card (width; centred), its top, and the small docked card at the top (height, left). */
   big: { w: number; y: number };
   small: { h: number; x: number; y: number };
-  /** Docked text: the title line and the source credit. */
+  /** Docked text: the title line and the source credit; `creditW` is the credit's drawn width (px, 24 px semibold). */
   title: string;
   credit: string;
+  creditW: number;
+  /** Scrim opacity behind the big card. */
+  scrim: number;
 };
 
 export const REAL: Record<'will' | 'nvd', RealSpec> = {
@@ -475,18 +478,23 @@ export const REAL: Record<'will' | 'nvd', RealSpec> = {
     small: { h: 100, x: 80, y: 84 },
     title: 'Simon Willison\u2019s \u201clethal trifecta\u201d',
     credit: 'simonwillison.net',
+    creditW: 204,
+    // The big card leaves only slivers of the slot labels outside it: dark enough that they recede.
+    scrim: 0.92,
   },
   nvd: {
     src: 'real/nvd-cve-2025-32711.png',
     iw: 1680,
     ih: 700,
-    // The description: "Ai command injection in M365 Copilot allows an unauthorized attacker to
-    // disclose information over a network."
-    hl: [{ x: 58, y: 512, w: 1436, h: 156 }],
+    // Only the part of the description that can be read in the time the card is big:
+    // "command injection in M365 Copilot".
+    hl: [{ x: 120, y: 516, w: 826, h: 70 }],
     big: { w: 940, y: 250 },
     small: { h: 90, x: 80, y: 89 },
     title: 'EchoLeak \u00b7 Microsoft 365 Copilot',
     credit: 'NVD \u00b7 CVE-2025-32711',
+    creditW: 270,
+    scrim: 0.62,
   },
 };
 
@@ -502,7 +510,7 @@ export const cardBox = (r: RealSpec, dock: number): Box => {
 };
 
 const RealCardView: React.FC<{ id: 'will' | 'nvd'; c: RealCard }> = ({ id, c }) => {
-  if (c.k <= 0) return null;
+  if (c.k <= 0 && c.dim <= 0) return null;
   const r = REAL[id];
   const b = cardBox(r, c.dock);
   const sc = b.w / r.iw;
@@ -510,9 +518,10 @@ const RealCardView: React.FC<{ id: 'will' | 'nvd'; c: RealCard }> = ({ id, c }) 
   const k = c01(c.k);
   const clip = `real-clip-${id}`;
   return (
+    <>
+      {/* A scrim while the card is big, so the drawing behind steps back; it starts before the card shows. */}
+      <rect x="0" y="0" width={W} height={H} fill="#0b1020" opacity={r.scrim * c01(c.dim) * (1 - d)} />
     <g opacity={k}>
-      {/* A scrim while the card is big, so the drawing behind steps back. */}
-      <rect x="0" y="0" width={W} height={H} fill="#0b1020" opacity={0.62 * (1 - d)} />
       <g transform={`translate(0 ${(1 - k) * 30})`}>
         <defs>
           <clipPath id={clip}>
@@ -529,7 +538,7 @@ const RealCardView: React.FC<{ id: 'will' | 'nvd'; c: RealCard }> = ({ id, c }) 
         </g>
         {/* Big: a tiny source credit under the card. Docked: the title and the credit beside it. */}
         <g opacity={1 - c01(d * 3)}>
-          <rect x={b.x + b.w - r.credit.length * 13.4 - 36} y={b.y + b.h - 2} width={r.credit.length * 13.4 + 36} height={44} rx="10" fill="#0b1020" stroke="#334155" strokeWidth="2" />
+          <rect x={b.x + b.w - r.creditW - 36} y={b.y + b.h - 2} width={r.creditW + 36} height={44} rx="10" fill="#0b1020" stroke="#334155" strokeWidth="2" />
           <Txt x={b.x + b.w - 18} y={b.y + b.h + 29} size={24} weight={600} anchor="end" color="#cbd5e1">{r.credit}</Txt>
         </g>
         <g opacity={c01(d * 2 - 1)}>
@@ -538,6 +547,7 @@ const RealCardView: React.FC<{ id: 'will' | 'nvd'; c: RealCard }> = ({ id, c }) 
         </g>
       </g>
     </g>
+    </>
   );
 };
 
