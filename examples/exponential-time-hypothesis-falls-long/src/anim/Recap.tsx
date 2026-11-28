@@ -125,7 +125,7 @@ export const Recap: React.FC<AnimProps & RecapProps> = (p) => {
             style={{
               position: 'absolute',
               left: LEFT + i * (TILE_W + GAP),
-              top: TILE_TOP + (1 - on) * 16,
+              top: TILE_TOP + (p.beats.length < 2 ? 115 : 0) + (1 - on) * 16,
               width: TILE_W,
               height: TILE_H,
               borderRadius: 28,

@@ -34,7 +34,9 @@ export type RecapState = {
 export function frameState(props: RecapProps, t: number, beats: number[], dur: number): RecapState {
   const st = sceneTime(fin(t), dur);
   const d = durOr(dur);
-  const [b0, b1] = beatsN(beats, 2, d);
+  // The closer may end on line 0 alone (the odds line was cut): then no chips, last tile keeps glowing.
+  const two = beats.length >= 2;
+  const [b0, b1] = two ? beatsN(beats, 2, d) : [beatsN(beats, 1, d)[0], d + GAP];
   const L0 = Math.max(1, b1 - GAP - b0);
   const L1 = Math.max(1, d - TAIL - b1);
   const m = props.markAt ?? {};
@@ -44,7 +46,7 @@ export function frameState(props: RecapProps, t: number, beats: number[], dur: n
     frames: pop(st, 0, 0.4),
     tiles,
     glow: tiles.map((v, i) => (i < KEYS.length - 1 ? v * (1 - pop(st, at[i + 1] - 0.1, 0.4)) : v * (1 - pop(st, b1, 0.6)))),
-    odds: pop(st, b1 + 0.42 * L1, 0.5),
-    found: pop(st, b1 + 0.68 * L1, 0.5),
+    odds: two ? pop(st, b1 + 0.42 * L1, 0.5) : 0,
+    found: two ? pop(st, b1 + 0.68 * L1, 0.5) : 0,
   };
 }

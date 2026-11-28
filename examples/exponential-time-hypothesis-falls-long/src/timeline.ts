@@ -21,6 +21,7 @@ const AMAZED: Tone = { emotion: 'amazed' };
 
 /** What the TTS reads where the caption keeps digits or symbols. */
 const SPOKEN: [RegExp, string][] = [
+  [/That's 3-SAT:/g, "That's three sat:"],
   [/3-SAT/g, 'three-SAT'],
   [/10\^10,000|10¹⁰⁰⁰⁰/g, 'ten to the ten thousand'],
   [/2¹⁰⁰/g, 'two to the hundred'],
@@ -188,8 +189,8 @@ const scenes = (): Scene[] => [
   anim('grid', 'CrossingRewrite', { mode: 'grid' }, [
     s(0.2, "Claude's proof stays with the drawing. It bundles the conditions into big dots, so that every two big dots share some friends, and lays the big dots out on a grid."),
     s(0, 'Each big dot keeps its own copy of the answers for its friends. Every line is a check: for the friends two big dots share, their two copies must match.'),
-    s(0, 'Divide and conquer on a grid means merging each row into one piece, or each column. A line inside a row is free if you merge rows. A line inside a column is free if you merge columns.'),
-    s(0, 'But most lines are diagonal: they join a different row and a different column. A diagonal is never free, whichever way you merge. Those are the expensive ones.'),
+    s(0, 'Divide and conquer on a grid means merging each row into one piece, or each column. A line inside a row is free if you merge rows: the merged piece checks it on its own. A line inside a column is free if you merge columns.'),
+    s(0, 'But most lines are diagonal: they join a different row and a different column. Whichever way you merge, a diagonal leaves its piece, so the answers it checks have to be carried across. Those are the expensive ones.'),
   ], { chapter: 'An identity from 1818' }),
   anim('rect', 'CrossingRewrite', { mode: 'rect' }, [
     s(0.2, 'Take one rectangle of the grid. Its two diagonals are two checks across it.'),
@@ -314,8 +315,7 @@ const scenes = (): Scene[] => [
     marks: { dinner: [0, 'puzzle'], bet: [0, 'bet'], wall: [0, 'wall'], minus: [0, 'minus'] },
   }, [
     s(0.2, 'The puzzle was a dinner. The bet said its cost would always explode. The wall was the tangle, and the way through was a minus sign: stop deciding, start counting, and let the pieces cancel.', CONFIDENT),
-    s(0.2, "In 2019, one of the field's leading experts put this at seventy to thirty against. Now it's something the models can find.", CONFIDENT),
-  ], { min: 24 }),
+  ], { min: 12 }),
   // YouTube end screen: 18 s without narration (plugin rule), dinner dimmed, avatar pointing at the
   // free upper right, site and credits in a low band.
   anim('endscreen', 'DinnerParty', { mode: 'endtail' }, [], { min: 18 }),

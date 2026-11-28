@@ -349,6 +349,15 @@ test('Recap: each tile lights on its word mark, in order, and stays lit; odds ch
   assert.ok(at(dur).tiles.every((v) => v > 0.9), 'tiles stay lit to the end');
 });
 
+test('Recap with line 0 only: tiles light and stay, no odds chips, last tile keeps glowing', () => {
+  const marks = { dinner: 1.4, bet: 2.6, wall: 5.0, minus: 8.0 };
+  const at = (t: number) => recap.frameState({ markAt: marks }, t, [0.2], 12);
+  assert.ok(at(12).tiles.every((v) => v > 0.9));
+  assert.equal(at(12).odds, 0);
+  assert.equal(at(12).found, 0);
+  assert.ok(at(11).glow[3] > 0.9);
+});
+
 test('DinnerParty tug: every move fixes its card, breaks another, and no list ever meets all three', () => {
   for (let k = 0; k < 12; k++) {
     const before = dinner.tugList(k);

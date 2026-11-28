@@ -61,8 +61,8 @@
 ## Chapter 5 · An identity from 1818 (Claude's route)
 49. Claude's proof stays with the drawing. It bundles the conditions into big dots, so that every two big dots share some friends, and lays the big dots out on a grid. [Big dots on a 4×4 grid; lines between every pair, faint.]
 50. Each big dot keeps its own copy of the answers for its friends. Every line is a check: for the friends two big dots share, their two copies must match. [Zoom on one line: each end shows its copy as yes/no chips; "must match".]
-51. Divide and conquer on a grid means merging each row into one piece, or each column. A line inside a row is free if you merge rows. A line inside a column is free if you merge columns. [Rows merge into bands: lines inside them go grey ("free"); vertical lines stay lit. Then columns merge: lines inside columns go grey.]
-52. But most lines are diagonal: they join a different row and a different column. A diagonal is never free, whichever way you merge. Those are the expensive ones. [Diagonal lines light amber and stay lit in both cases.]
+51. Divide and conquer on a grid means merging each row into one piece, or each column. A line inside a row is free if you merge rows: the merged piece checks it on its own. A line inside a column is free if you merge columns. [Rows merge into bands: lines inside them go grey ("free"); vertical lines stay lit. Then columns merge: lines inside columns go grey.]
+52. But most lines are diagonal: they join a different row and a different column. Whichever way you merge, a diagonal leaves its piece, so the answers it checks have to be carried across. Those are the expensive ones. [Diagonal lines light amber and stay lit in both cases.]
 53. Take one rectangle of the grid. Its two diagonals are two checks across it. [One rectangle: corners x, y (top), u, v (bottom); two diagonal lines.]
 54. The algorithm takes the friends two big dots share three at a time; we'll see why three. Write yes as 1 and no as 0: the top-left corner's copy is a string, x, and it must match v, the bottom-right corner's copy of the same three friends. Likewise y must match u. [yes/no chips at each corner turn into 3-bit strings; "x = v" and "y = u" on the diagonals.]
 55. Merge the rows, and the top row has to pass both strings down: three bits each, six in all, and every bit doubles the work. That's the expensive part. [A row cut; x and y packets travel down; "3 + 3 = 6 bits".]
@@ -119,4 +119,4 @@
 97. So a proof now comes in three layers: 49 pages for people, a Lean file for the checker, and one paragraph for a model. [Three stacked layers.]
 98. Two labs, the same week, the same bound. The bet is false, pending the human review now under way.
 99. The puzzle was a dinner. The bet said its cost would always explode. The wall was the tangle, and the way through was a minus sign: stop deciding, start counting, and let the pieces cancel. [Recap: four tiles with small drawings, lit one by one: the dinner table, the base dial with its floor, the tangled drawing, the minus sign.]
-100. In 2019, one of the field's leading experts put this at seventy to thirty against. Now it's something the models can find.
+100. ~~In 2019, one of the field's leading experts put this at seventy to thirty against. Now it's something the models can find.~~ (cut 28/11: the video ends on "let the pieces cancel")
