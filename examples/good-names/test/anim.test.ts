@@ -202,3 +202,23 @@ test('DrawerStory: the names come back last and turn the labels readable; the ex
   const e = story.frameState({ mode: 'exam', cues: [4] }, 6, [0.1], 6);
   assert.ok(e.view === 'exam' && e.up === 1 && e.read === 1);
 });
+
+test('DrawerStory: the real cards come in on the words that name them', () => {
+  // small: the python-stdnum card on "small" (cue 0), absent before
+  const sm0 = story.frameState({ mode: 'small', cues: [0.6] }, 0.3, [0.15], 4);
+  assert.ok(sm0.view === 'small' && sm0.card === 0);
+  const sm = story.frameState({ mode: 'small', cues: [0.6] }, 1.2, [0.15], 4);
+  assert.ok(sm.view === 'small' && sm.card === 1 && sm.code === 0);
+  // big: the pint card on "big" (cue 2), before the bars
+  const bg0 = story.frameState({ mode: 'big', cues: [4.4, 7, 0.5] }, 0.3, [0.15], 9);
+  assert.ok(bg0.view === 'big' && bg0.card === 0);
+  const bg1 = story.frameState({ mode: 'big', cues: [4.4, 7, 0.5] }, 1.2, [0.15], 9);
+  assert.ok(bg1.view === 'big' && bg1.card === 1 && bg1.clean === 0);
+  // names: the code card on "names" (cue 1), the highlight on "birth" (cue 2); no GitHub card
+  const n0 = story.frameState({ mode: 'names', cues: [2, 6.9, 8.1] }, 6.5, [0.15], 12);
+  assert.ok(n0.view === 'small' && n0.code === 0 && n0.hl === 0 && n0.card === 0);
+  const n1 = story.frameState({ mode: 'names', cues: [2, 6.9, 8.1] }, 7.6, [0.15], 12);
+  assert.ok(n1.view === 'small' && n1.code === 1 && n1.hl === 0);
+  const n2 = story.frameState({ mode: 'names', cues: [2, 6.9, 8.1] }, 8.6, [0.15], 12);
+  assert.ok(n2.view === 'small' && n2.code === 1 && n2.hl === 1);
+});

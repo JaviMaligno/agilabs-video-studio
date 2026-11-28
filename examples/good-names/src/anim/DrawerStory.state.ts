@@ -60,11 +60,13 @@ export function frameState(p: DrawerStoryProps, time: number, beats: number[], d
       // The bet card; the robot among messy drawers looks around, lost; "?" marks.
       return { ...base, view: 'bet' as const, card: E(b0 - 0.1, 0.5), lost: E(cue(0, b0 + 2.5) - 0.2, 0.5), cross: 0, beam: 0, solved: 0, bot: face('puzzled', Math.sin(tc * 2.2) * 0.8, 0.2) };
     case 'small':
-      // The small cabinet: the robot opens one drawer, finds the bug, fixes it ✓; 83% → 81%.
-      return { ...base, view: 'small' as const, open: E(b0 + 0.3, 0.5), fix: E(b0 + 1.2, 0.4), label: E(b0 + 1.4, 0.5), backs: [0, 0, 0], names: 0, ok: E(b0 + 1.2, 0.4), bot: face('happy', 0.3, 0.2) };
+      // The small cabinet: the robot opens one drawer, finds the bug, fixes it ✓; 83% → 81%. The real
+      // GitHub card of python-stdnum on "small" (cue 0).
+      return { ...base, view: 'small' as const, open: E(b0 + 0.3, 0.5), fix: E(b0 + 1.2, 0.4), label: E(b0 + 1.4, 0.5), backs: [0, 0, 0], names: 0, ok: E(b0 + 1.2, 0.4), card: E(cue(0, b0 + 0.3) - 0.1, 0.4), code: 0, hl: 0, beside: 0, bot: face('happy', 0.3, 0.2) };
     case 'big':
-      // The huge wall; the robot hops drawer to drawer; bars: clean 54 on "half", wrecked 24 on "quarter".
-      return { ...base, view: 'big' as const, hop: tc, clean: E(cue(0, b0 + 3) - 0.3, 0.8), wrecked: E(cue(1, b0 + 5) - 0.3, 0.8), bot: face('oops', 0.3, 0.2) };
+      // The huge wall; the robot hops drawer to drawer; the real GitHub card of pint on "big" (cue 2); bars:
+      // clean 54 on "half", wrecked 24 on "quarter".
+      return { ...base, view: 'big' as const, hop: tc, card: E(cue(2, b0 + 0.3) - 0.1, 0.4), clean: E(cue(0, b0 + 3) - 0.3, 0.8), wrecked: E(cue(1, b0 + 5) - 0.3, 0.8), bot: face('oops', 0.3, 0.2) };
     case 'search':
       // The bet card is crossed out on "barely"; a magnifier beam jumps to the right drawer on "searched";
       // "finding wasn't the problem" on "problem".
@@ -74,10 +76,11 @@ export function frameState(p: DrawerStoryProps, time: number, beats: number[], d
       return { ...base, view: 'exam' as const, paper: E(b0 - 0.1, 0.4), read: P(b0, Math.max(1, cue(0, b0 + 5) - b0)), up: E(cue(0, b0 + 5) - 0.1, 0.4), bot: face(t < cue(0, b0 + 5) - 0.1 ? 'focus' : 'oops', 0.2, 0.2) };
     case 'names': {
       // Back to the small wrecked cabinet: notes, folders, formatting come back one at a time (little change);
-      // on "names" the labels turn readable; on "validate" the f2 → validate pair is shown and the robot finds
-      // the bug.
+      // on "names" the labels turn readable and the real code card (python-stdnum's lines with
+      // get_birth_date, and the experiment's renamed copy with f183) comes in; on "birth" the pair is
+      // highlighted and the robot finds the bug.
       const g = cue(0, b0 + 1.5);
-      return { ...base, view: 'small' as const, open: 0, fix: 0, label: 0, backs: [0, 1, 2].map((i) => E(g + i * 0.7, 0.4)), names: E(cue(1, b0 + 4) - 0.1, 0.8), ok: E(cue(2, b0 + 5.5) + 0.2, 0.5), bot: face(t < cue(1, b0 + 4) ? 'puzzled' : 'happy', 0.3, 0.2) };
+      return { ...base, view: 'small' as const, open: 0, fix: 0, label: 0, backs: [0, 1, 2].map((i) => E(g + i * 0.7, 0.4)), names: E(cue(1, b0 + 4) - 0.1, 0.8), ok: E(cue(2, b0 + 5.5) + 0.2, 0.5), card: 0, code: E(cue(1, b0 + 4) - 0.1, 0.5), hl: E(cue(2, b0 + 5.5) - 0.1, 0.4), beside: 1, bot: face(t < cue(1, b0 + 4) ? 'puzzled' : 'happy', 0.3, 0.2) };
     }
     default:
       // The person relabels one drawer on "name"; the robot gives a thumbs up.

@@ -263,6 +263,100 @@ const BetView: React.FC<{ s: S<'bet'> }> = ({ s }) => (
   </>
 );
 
+// ---- real cards (public/real; sources and licences in CREDITS.md) ------------------------------
+
+/** GitHub repo cards: crops of the public repo pages (name, description, commit count), composed. */
+const GITHUB = {
+  stdnum: { src: 'real/github-python-stdnum.png', w: 1362, h: 382 },
+  pint: { src: 'real/github-pint.png', w: 1362, h: 310 },
+} as const;
+const CARD_W = 890;
+
+/** A real GitHub repo card, top-left at (x, y), CARD_W wide; `k` fades and lifts it in; tiny "GitHub" credit. */
+const GitHubCard: React.FC<{ card: (typeof GITHUB)[keyof typeof GITHUB]; x: number; y: number; k: number; id: string }> = ({ card, x, y, k, id }) => {
+  if (k <= 0) return null;
+  const h = (CARD_W * card.h) / card.w;
+  return (
+    <g opacity={c01(k * 2)} transform={`translate(${x} ${y + (1 - ease(k)) * 24})`}>
+      <defs>
+        <clipPath id={`gh-${id}`}>
+          <rect x="0" y="0" width={CARD_W} height={h} rx="18" />
+        </clipPath>
+      </defs>
+      <rect x="0" y="0" width={CARD_W} height={h} rx="18" fill="#ffffff" />
+      <image href={staticFile(card.src)} x="0" y="0" width={CARD_W} height={h} clipPath={`url(#gh-${id})`} preserveAspectRatio="xMidYMid meet" />
+      <rect x="0" y="0" width={CARD_W} height={h} rx="18" fill="none" stroke="#94a3b8" strokeWidth="3" />
+      <Txt x={CARD_W - 22} y={h - 14} size={19} anchor="end" color="#6b7280" weight={700}>GitHub</Txt>
+    </g>
+  );
+};
+
+/**
+ * The real code: python-stdnum's stdnum/ee/ik.py (lines 105-107, verbatim, indent trimmed) and the same lines
+ * in the experiment's renamed copy (its names transform maps get_birth_date → f183, calc_check_digit → f151).
+ */
+const CODE = {
+  file: 'python-stdnum · stdnum/ee/ik.py',
+  licence: 'LGPL-2.1',
+  original: [
+    [['get_birth_date', 'name'], ['(number)', '']],
+    [['if number[-1] != ', ''], ['calc_check_digit', 'name'], ['(number):', '']],
+    [['    raise InvalidChecksum()', '']],
+  ],
+  renamed: [
+    [['f183', 'opaque'], ['(number)', '']],
+    [['if number[-1] != ', ''], ['f151', 'opaque'], ['(number):', '']],
+    [['    raise InvalidChecksum()', '']],
+  ],
+} as const;
+const CODE_FONT = 30;
+const CODE_CW = CODE_FONT * 0.602; // Menlo advance width
+const CODE_MONO = 'Menlo, monospace';
+
+const CodeLine: React.FC<{ x: number; y: number; segs: readonly (readonly [string, string])[] }> = ({ x, y, segs }) => {
+  let col = 0;
+  return (
+    <g>
+      {segs.map(([txt, kind], i) => {
+        const at = col;
+        col += txt.length;
+        const color = kind === 'name' ? GREEN : kind === 'opaque' ? RED_L : '#e2e8f0';
+        return (
+          <text key={i} x={x + at * CODE_CW} y={y} fontFamily={CODE_MONO} fontSize={CODE_FONT} fontWeight={700} fill={color} xmlSpace="preserve">
+            {txt}
+          </text>
+        );
+      })}
+    </g>
+  );
+};
+
+/** The code card (names scene): original above, renamed below; `hl` rings get_birth_date and f183. */
+const CodeCard: React.FC<{ x: number; y: number; w: number; k: number; hl: number }> = ({ x, y, w, k, hl }) => {
+  if (k <= 0) return null;
+  const px = 30;
+  const line = 38;
+  const o = [82, 82 + line, 82 + 2 * line];
+  const r = [254, 254 + line, 254 + 2 * line];
+  const h = r[2] + 22;
+  const ring = (yy: number, chars: number) => (
+    <rect x={px - 8} y={yy - CODE_FONT + 2} width={chars * CODE_CW + 16} height={CODE_FONT + 12} rx="9" fill="rgba(251,191,36,0.16)" stroke={AMB} strokeWidth="4" opacity={c01(hl * 2)} />
+  );
+  return (
+    <g opacity={c01(k * 2)} transform={`translate(${x} ${y + (1 - ease(k)) * 24})`}>
+      <rect x="0" y="0" width={w} height={h} rx="20" fill="#0f172a" stroke="#475569" strokeWidth="4" />
+      <Txt x={px} y={40} size={23} anchor="start" color="#94a3b8" weight={800}>{CODE.file}</Txt>
+      <Txt x={w - px} y={40} size={19} anchor="end" color="#64748b" weight={700}>{CODE.licence}</Txt>
+      {ring(o[0], 14)}
+      {CODE.original.map((segs, i) => <CodeLine key={i} x={px} y={o[i]} segs={segs} />)}
+      <path d={`M ${px} ${o[2] + 22} H ${w - px}`} stroke="#334155" strokeWidth="2" />
+      <Txt x={px} y={o[2] + 52} size={23} anchor="start" color="#94a3b8" weight={800}>the same lines, renamed in my experiment</Txt>
+      {ring(r[0], 4)}
+      {CODE.renamed.map((segs, i) => <CodeLine key={i} x={px} y={r[i]} segs={segs} />)}
+    </g>
+  );
+};
+
 const SmallView: React.FC<{ s: S<'small'> }> = ({ s }) => {
   const backs = ['notes', 'folders', 'formatting'];
   const named = c01(s.names);
@@ -271,46 +365,47 @@ const SmallView: React.FC<{ s: S<'small'> }> = ({ s }) => {
       <Room />
       <Txt x={540} y={170} size={40} color="#e2e8f0">a small project</Txt>
       <Wall x={300} y={250} cols={3} rows={2} w={150} h={120} glitchAt={() => 1 - named} div={0} bugs={[0]} bugK={1} openIdx={0} open={s.open} glowIdx={0} glow={s.ok} />
-      {s.label > 0 && <Txt x={540} y={620} size={40} color="#cbd5e1" opacity={c01(s.label * 2)}>bugs fixed: {SMALL.clean}% clean → {SMALL.wrecked}% wrecked</Txt>}
+      <GitHubCard card={GITHUB.stdnum} x={(W - CARD_W) / 2} y={538} k={s.card} id="stdnum" />
+      {s.label > 0 && <Txt x={540} y={855} size={40} color="#cbd5e1" opacity={c01(s.label * 2)}>bugs fixed: {SMALL.clean}% clean → {SMALL.wrecked}% wrecked</Txt>}
       {backs.map((b, i) => (
         s.backs[i] > 0 ? (
-          <g key={b} transform={`translate(${170 + i * 250} 640)`} opacity={c01(s.backs[i] * 2)}>
+          <g key={b} transform={`translate(${170 + i * 250} 535)`} opacity={c01(s.backs[i] * 2)}>
             <rect x="0" y="0" width="220" height="70" rx="35" fill="#1e293b" stroke="#64748b" strokeWidth="4" />
             <Txt x={110} y={46} size={30} color="#cbd5e1">+ {b}</Txt>
             <Txt x={110} y={110} size={26} color="#94a3b8">~ no real change</Txt>
           </g>
         ) : null
       ))}
-      {s.names > 0 && (
-        <g opacity={c01(s.names * 2)}>
-          <g transform="translate(540 840)">
-            <rect x="-330" y="-60" width="660" height="110" rx="24" fill="#14532d" stroke={GREEN} strokeWidth="5" />
-            <Txt x={-300} y={14} size={44} color="#fca5a5" family={MONO} anchor="start">f183</Txt>
-            <Txt x={-160} y={14} size={44} color="#e2e8f0">→</Txt>
-            <Txt x={-110} y={14} size={44} color={GREEN} family={MONO} anchor="start">get_birth_date</Txt>
-          </g>
-          <Txt x={620} y={950} size={32} color={GREEN}>+ names: the one that made a difference</Txt>
-        </g>
+      {s.names > 0 && <Txt x={540} y={698} size={32} color={GREEN} opacity={c01(s.names * 2)}>+ names: the one that made a difference</Txt>}
+      <CodeCard x={72} y={726} w={936} k={s.code} hl={s.hl} />
+      {/* in the names scene the robot stands beside the cabinet, leaving the bottom to the code card */}
+      {s.beside ? (
+        <Robot x={905} y={505} s={0.75} f={s.bot} l={{ a: 20 }} r={{ a: s.ok > 0 ? 150 : 60 }} />
+      ) : (
+        <Robot x={150} y={1150} s={0.8} f={s.bot} l={{ a: 20 }} r={{ a: s.ok > 0 ? 150 : 60 }} />
       )}
-      <Robot x={150} y={1150} s={0.8} f={s.bot} l={{ a: 20 }} r={{ a: s.ok > 0 ? 150 : 60 }} />
     </>
   );
 };
 
 const BigView: React.FC<{ s: S<'big'> }> = ({ s }) => {
+  // Five rows (was six) and the title on top, to make room for the real pint card above the bars.
   const cols = 9;
-  const rows = 6;
+  const rows = 5;
+  const top = 150;
+  const dh = 52;
   const k = Math.floor(s.hop / 0.45);
   const di = (k * 7) % (cols * rows);
   const dx = 40 + (di % cols) * 110 + 50;
-  const dy = 130 + Math.floor(di / cols) * 72 + 30;
+  const dy = top + Math.floor(di / cols) * (dh + 10) + dh / 2;
   return (
     <>
       <Room />
-      <Wall x={40} y={130} cols={cols} rows={rows} w={100} h={62} glitchAt={() => 1} div={0} openIdx={di} open={0.6} />
-      <circle cx={dx} cy={dy} r="46" fill="none" stroke={AMB} strokeWidth="6" />
-      <Txt x={540} y={620} size={40} color="#e2e8f0">a big project</Txt>
-      <g transform="translate(0 40)">
+      <Txt x={540} y={114} size={40} color="#e2e8f0">a big project</Txt>
+      <Wall x={40} y={top} cols={cols} rows={rows} w={100} h={dh} glitchAt={() => 1} div={0} openIdx={di} open={0.6} />
+      <circle cx={dx} cy={dy} r="40" fill="none" stroke={AMB} strokeWidth="6" />
+      <GitHubCard card={GITHUB.pint} x={(W - CARD_W) / 2} y={482} k={s.card} id="pint" />
+      <g transform="translate(0 62)">
         {[['CLEAN CODE', BIG.clean, s.clean, GREEN], ['WRECKED', BIG.wrecked, s.wrecked, RED]].map(([lb, v, kk, col], i) => (
           <g key={i} transform={`translate(110 ${700 + i * 150})`} opacity={c01((kk as number) * 3)}>
             <Txt x={0} y={-14} size={34} anchor="start" color="#e2e8f0">{lb as string}</Txt>
@@ -321,7 +416,7 @@ const BigView: React.FC<{ s: S<'big'> }> = ({ s }) => {
         ))}
         <Txt x={540} y={1010} size={30} color="#94a3b8" opacity={c01(s.clean * 2)}>bugs fixed</Txt>
       </g>
-      <Robot x={dx} y={dy + 260} s={0.5} f={s.bot} l={{ a: 20 }} r={{ a: 150 }} />
+      <Robot x={dx} y={Math.min(dy + 150, top + rows * (dh + 10) - 2)} s={0.5} f={s.bot} l={{ a: 20 }} r={{ a: 150 }} />
     </>
   );
 };

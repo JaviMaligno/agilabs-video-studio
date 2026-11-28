@@ -1,0 +1,14 @@
+python-stdnum, stdnum/ee/ik.py, validate(), lines 105-107
+Source: https://github.com/arthurdejong/python-stdnum/blob/006192e59be8ed6e08fd680256868a6c31eb2ba9/stdnum/ee/ik.py#L105-L107
+Licence: LGPL-2.1-or-later (python-stdnum)
+
+    get_birth_date(number)
+    if number[-1] != calc_check_digit(number):
+        raise InvalidChecksum()
+
+Same lines after the experiment's names transform (agent-code-practices, acp.transforms.a2_names,
+applied to the same python-stdnum checkout): get_birth_date -> f183, calc_check_digit -> f151.
+
+    f183(number)
+    if number[-1] != f151(number):
+        raise InvalidChecksum()

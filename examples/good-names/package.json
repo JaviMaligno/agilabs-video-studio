@@ -15,7 +15,9 @@
     "music": "node scripts/music.mjs",
     "srt": "node scripts/srt.ts",
     "render": "node scripts/render.mjs",
-    "deliver": "node scripts/deliver.mjs"
+    "deliver": "node scripts/deliver.mjs",
+    "flicker": "node scripts/flicker.mjs",
+    "review-frames": "node scripts/review-frames.ts"
   },
   "devDependencies": {
     "@remotion/bundler": "4.0.534",
