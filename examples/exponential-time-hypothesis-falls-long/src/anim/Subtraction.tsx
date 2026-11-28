@@ -36,6 +36,9 @@ export const Subtraction: React.FC<AnimProps & SubtractionProps> = (p) => {
           {es ? 'la cuenta = ' : 'the count = '}
           <span style={{ color: C.muted }}>{es ? 'unas piezas se suman, otras se restan' : 'some pieces added, some subtracted'}</span>
         </div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 112, textAlign: 'center', fontSize: 32, fontWeight: 700, color: C.accentText, opacity: before * s.name }}>
+          {es ? '(el principio de inclusión–exclusión)' : '(the inclusion–exclusion principle)'}
+        </div>
         <div style={{ position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center', fontSize: 46, fontWeight: 700, color: C.text, opacity: s.rewrite }}>
           {es ? 'reescrita: ' : 'rewritten: '}
           <span style={{ color: C.muted }}>{es ? 'piezas que por sí solas no cuentan listas' : "pieces that don't count lists on their own"}</span>

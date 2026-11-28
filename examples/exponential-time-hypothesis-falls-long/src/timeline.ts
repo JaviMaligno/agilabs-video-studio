@@ -175,8 +175,8 @@ const scenes = (): Scene[] => [
     s(0, 'A list breaks it only when Ana stays home and Bea comes. And an "and" splits cleanly, one friend at a time.'),
     s(0, 'Four lists, one breaks it: four minus one, three.'),
   ], { min: 4 }),
-  anim('expand', 'Subtraction', { mode: 'expand', marks: { head: [0, 'sum'], total: [2, 'total'], far: [2, 'expensive'] } }, [
-    s(0.2, 'Do that for every condition: all the lists, minus the ones that break the first, minus the ones that break the second, then add back the lists subtracted twice and so on. The count becomes a long sum, some pieces added, some subtracted.'),
+  anim('expand', 'Subtraction', { mode: 'expand', marks: { head: [0, 'sum'], name: [0, 'principle'], total: [2, 'total'], far: [2, 'expensive'] } }, [
+    s(0.2, 'Do that for every condition: all the lists, minus the ones that break the first, minus the ones that break the second, then add back the lists subtracted twice and so on. The count becomes a long sum, some pieces added, some subtracted. That is the inclusion–exclusion principle.'),
     s(0, 'Each piece is still a count, and an easy one: breaking a condition pins its friends down, one at a time. But there are far too many pieces.'),
     s(0, "So both papers rewrite the sum into other pieces, ones that don't count guest lists on their own and can even be negative. Only the total has to stay the count. That freedom is what lets the expensive pieces, the ones tying far corners of the drawing together, cancel out."),
   ], { min: 4 }),

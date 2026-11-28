@@ -37,6 +37,7 @@ Divide and conquer: https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm
 
 Counting with minus signs
 Counting solutions (#SAT): https://en.wikipedia.org/wiki/Sharp-SAT
+Inclusion–exclusion principle: https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle
 
 An identity from 1818
 Degen's eight-square identity: https://en.wikipedia.org/wiki/Degen%27s_eight-square_identity
