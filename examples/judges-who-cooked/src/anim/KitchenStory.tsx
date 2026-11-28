@@ -6,7 +6,7 @@ import { staticFile } from 'remotion';
 import { C } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
-import { BIAS, FLIP, JUDGES, RANKS, frameState, type Face, type KitchenStoryProps, type KitchenStoryState } from './KitchenStory.state.ts';
+import { BIAS, FLIP, JUDGES, RANKS, VERDICT, frameState, type Face, type KitchenStoryProps, type KitchenStoryState } from './KitchenStory.state.ts';
 
 export { frameState };
 export type { KitchenStoryProps };
@@ -229,13 +229,41 @@ const BoardsView: React.FC<{ s: S<'boards'> }> = ({ s }) => (
             );
           })}
         </g>
-        <Robot x={x} y={1150} s={0.7} f={s.bots[j]} l={{ a: 20 }} r={{ a: 40 }} />
-        <ChefHat x={x} y={1150} s={0.7} color={JUDGES[j].hat} />
+        <g transform={`translate(0 ${420 * ease(s.verdict)})`} opacity={1 - c01(s.verdict * 1.4)}>
+          <Robot x={x} y={1150} s={0.7} f={s.bots[j]} l={{ a: 20 }} r={{ a: 40 }} />
+          <ChefHat x={x} y={1150} s={0.7} color={JUDGES[j].hat} />
+        </g>
         {s.own > 0 && <Txt x={x} y={680} size={30} color={JUDGES[j].hat} opacity={c01(s.own * 2)}>likes its own more</Txt>}
       </g>
     ))}
+    {s.verdict > 0 && <VerdictCard k={s.verdict} reply={s.reply} own={s.ownTag} />}
   </>
 );
+
+/** The real blind verdict (VERDICT): the judge prompt's two slots and the reply, verbatim, cut to five lines. */
+const VC = { x: 72, y: 714, w: 936, h: 290, pad: 26, top: 102, lh: 40 };
+const VerdictCard: React.FC<{ k: number; reply: number; own: number }> = ({ k, reply, own }) => {
+  const claude = JUDGES[2].hat;
+  const ry = VC.top + VERDICT.reply * VC.lh;
+  return (
+    <g transform={`translate(${VC.x} ${VC.y + 40 * (1 - ease(k))})`} opacity={c01(k * 1.6)}>
+      <rect x="0" y="0" width={VC.w} height={VC.h} rx="16" fill="#0b1020" stroke="#475569" strokeWidth="3" />
+      <Txt x={VC.pad} y={46} size={28} weight={800} anchor="start" color="#e2e8f0">{VERDICT.judge}</Txt>
+      <line x1={VC.pad} x2={VC.w - VC.pad} y1={68} y2={68} stroke="#334155" strokeWidth="2" />
+      {reply > 0 && <rect x={VC.pad - 8} y={ry - 30} width={(VC.w - 2 * VC.pad + 16) * ease(reply)} height={40} rx="6" fill={claude} opacity={0.22} />}
+      {VERDICT.lines.map((l, i) => (
+        <Txt key={i} x={VC.pad} y={VC.top + i * VC.lh} size={26} weight={i === VERDICT.reply ? 800 : 500} anchor="start" family={MONO} color={i === VERDICT.reply ? '#fed7aa' : l.startsWith('##') ? '#94a3b8' : '#cbd5e1'}>{l}</Txt>
+      ))}
+      {own > 0 && (
+        <g transform={`translate(${VC.w - VC.pad} ${20 - 8 * (1 - ease(own))})`} opacity={c01(own * 2)}>
+          <rect x={-300} y={-10} width={300} height={44} rx="22" fill={claude} />
+          <Txt x={-150} y={21} size={26} weight={900} color="#0b1020">{VERDICT.own}</Txt>
+        </g>
+      )}
+      <Txt x={VC.w / 2} y={VC.h + 34} size={20} weight={600} color="#94a3b8">{VERDICT.credit}</Txt>
+    </g>
+  );
+};
 
 const StyleView: React.FC<{ s: S<'style'> }> = ({ s }) => (
   <>

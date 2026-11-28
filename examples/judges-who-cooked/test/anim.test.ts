@@ -201,3 +201,24 @@ test('KitchenStory: the taste bars outgrow the right-answer bars; the diners arr
   const d = story.frameState({ mode: 'diners', cues: [2, 4] }, 6, [0.1], 6);
   assert.ok(d.view === 'diners' && d.aside === 1 && d.diners === 1);
 });
+
+test('KitchenStory boards: the real verdict card rises on "liked", its reply lights after, the own tag on "own"', () => {
+  const cues = [1.4, 3.16, 2.84]; // differently, own, liked
+  const at = (t: number) => story.frameState({ mode: 'boards', cues }, t, [0.15], 8);
+  const before = at(2.6);
+  assert.ok(before.view === 'boards' && before.verdict === 0 && before.reply === 0 && before.ownTag === 0);
+  const onLiked = at(2.84);
+  assert.ok(onLiked.view === 'boards' && onLiked.verdict > 0 && onLiked.ownTag === 0);
+  const onOwn = at(3.2);
+  assert.ok(onOwn.view === 'boards' && onOwn.ownTag > 0 && onOwn.reply > 0);
+  const end = at(8);
+  assert.ok(end.view === 'boards' && end.verdict === 1 && end.reply === 1 && end.ownTag === 1 && end.own === 1);
+  for (const t of [-1, 0, 2.84, 3.16, 8, 20]) {
+    const s = at(t);
+    assert.ok(s.view === 'boards');
+    for (const v of [s.verdict, s.reply, s.ownTag]) assert.ok(v >= 0 && v <= 1, `${t}: ${v}`);
+  }
+  // The card quotes the real record: five lines, the reply is the judge's JSON picking slot A.
+  assert.equal(story.VERDICT.lines.length, 5);
+  assert.match(story.VERDICT.lines[story.VERDICT.reply], /^\{"winner": "A"/);
+});
