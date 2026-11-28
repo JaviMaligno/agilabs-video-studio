@@ -5,15 +5,15 @@ Four friends, three conditions for a dinner: is there one guest list that works?
 Full article, with every source: https://javieraguilar.ai/en/blog/exponential-time-hypothesis-falls
 
 0:00 Intro
-0:46 The dinner party
-1:56 The bet
+0:43 The dinner party
+1:55 The bet
 3:15 The wall
-4:07 Counting with minus signs
-5:16 An identity from 1818
-7:10 Deform, then read back
-8:11 Same wall, same minus sign
-8:42 What changes, and what doesn't
-9:31 A proof that fits in a prompt
+4:18 Counting with minus signs
+5:55 An identity from 1818
+11:25 Deform, then read back
+13:20 Same wall, same minus sign
+13:41 What changes, and what doesn't
+15:09 A proof that fits in a prompt
 
 Links, in the order they come up
 
@@ -28,6 +28,8 @@ Stephen Cook and the Cook–Levin theorem (1971): https://en.wikipedia.org/wiki/
 
 The bet
 Exponential Time Hypothesis (Impagliazzo and Paturi, 1999): https://en.wikipedia.org/wiki/Exponential_time_hypothesis
+Russell Impagliazzo: https://en.wikipedia.org/wiki/Russell_Impagliazzo
+Ramamohan Paturi: https://cseweb.ucsd.edu/~paturi/
 Schöning's algorithm: https://en.wikipedia.org/wiki/WalkSAT
 Ryan Williams: https://en.wikipedia.org/wiki/Ryan_Williams_(computer_scientist)
 
@@ -40,7 +42,11 @@ Counting solutions (#SAT): https://en.wikipedia.org/wiki/Sharp-SAT
 Inclusion–exclusion principle: https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle
 
 An identity from 1818
+Ferdinand Degen: https://en.wikipedia.org/wiki/Carl_Ferdinand_Degen
 Degen's eight-square identity: https://en.wikipedia.org/wiki/Degen%27s_eight-square_identity
+Quaternions: https://en.wikipedia.org/wiki/Quaternion
+Octonions (John Graves, 1843): https://en.wikipedia.org/wiki/Octonion
+The Fano plane, the octonions' rulebook: https://en.wikipedia.org/wiki/Fano_plane
 John Baez, "The Octonions": https://arxiv.org/abs/math/0105155
 Hurwitz's theorem (1, 2, 4 and 8): https://en.wikipedia.org/wiki/Hurwitz%27s_theorem_(composition_algebras)
 
@@ -49,6 +55,7 @@ Polynomial interpolation: https://en.wikipedia.org/wiki/Polynomial_interpolation
 Binomial distribution (the bell curve): https://en.wikipedia.org/wiki/Binomial_distribution
 
 What changes, and what doesn't
+Atoms in the observable universe (about 10^80): https://en.wikipedia.org/wiki/Observable_universe#Matter_content%E2%80%94number_of_atoms
 P versus NP: https://en.wikipedia.org/wiki/P_versus_NP_problem
 Circuit complexity and lower bounds: https://en.wikipedia.org/wiki/Circuit_complexity
 
