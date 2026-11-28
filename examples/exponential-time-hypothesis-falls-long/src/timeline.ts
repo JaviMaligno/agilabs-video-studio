@@ -315,7 +315,7 @@ const scenes = (): Scene[] => [
     marks: { dinner: [0, 'puzzle'], bet: [0, 'bet'], wall: [0, 'wall'], minus: [0, 'minus'] },
   }, [
     s(0.2, 'The puzzle was a dinner. The bet said its cost would always explode. The wall was the tangle, and the way through was a minus sign: stop deciding, start counting, and let the pieces cancel.', CONFIDENT),
-  ], { min: 12 }),
+  ], { min: 13.5 }),
   // YouTube end screen: 18 s without narration (plugin rule), dinner dimmed, avatar pointing at the
   // free upper right, site and credits in a low band.
   anim('endscreen', 'DinnerParty', { mode: 'endtail' }, [], { min: 18 }),
