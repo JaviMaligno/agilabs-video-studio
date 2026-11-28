@@ -25,6 +25,13 @@ export const WEAK_SOLVED = { button: 1, fix: 2, of: 14 } as const;
 export const WEAK_PRESSES = 34;
 /** The 4 strong jobs that needed the button (lost iterating): 3 saved. */
 export const RESCUE = { of: 4, saved: 3 } as const;
+/**
+ * The real post the rule comes from (public/real/karpathy-post.png, CREDITS.md): when that capture is
+ * present it takes the drawn note's place in the rule scene, popping in on "rule" over POST_IN seconds.
+ * Without the file the drawn note stays (the video is unchanged).
+ */
+export const POST = { src: 'real/karpathy-post.png', credit: '@karpathy on X' } as const;
+export const POST_IN = 0.5;
 /** Swing period of the wrecking ball, seconds. */
 export const SWING = 1.7;
 
@@ -71,7 +78,7 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
       // "over" the "?" pops.
       const stuck = cue(0, b0 + 2.6);
       const build = hookBuild(stuck - 0.7);
-      return { ...base, view: 'hook' as const, ...build, attempt: P(stuck - 0.7, 0.6), bumpT: tc - (stuck - 0.1), red: E(stuck - 0.1, 0.35), reach: E(cue(1, b0 + 3.4) - 0.2, 0.6), q: E(cue(2, b0 + 4.4) - 0.2, 0.5), press: 0, swingU: -1, fresh: 0, note: 0, shares: 0, shake: 0, bot: face(t < stuck - 0.1 ? 'focus' : 'puzzled', t < cue(1, b0 + 3.4) - 0.2 ? 0.4 : -0.7, 0.2) };
+      return { ...base, view: 'hook' as const, ...build, attempt: P(stuck - 0.7, 0.6), bumpT: tc - (stuck - 0.1), red: E(stuck - 0.1, 0.35), reach: E(cue(1, b0 + 3.4) - 0.2, 0.6), q: E(cue(2, b0 + 4.4) - 0.2, 0.5), press: 0, swingU: -1, fresh: 0, note: 0, shares: 0, post: 0, shake: 0, bot: face(t < stuck - 0.1 ? 'focus' : 'puzzled', t < cue(1, b0 + 3.4) - 0.2 ? 0.4 : -0.7, 0.2) };
     }
     case 'relate':
       // The viewer's version: the author patching a slide for hours. Sticky patches keep landing on it,
@@ -84,7 +91,7 @@ export function frameState(p: RestartStoryProps, time: number, beats: number[], 
       // The rule applied: the viral note writes itself, counters climb; on "throw" the robot presses
       // RESTART and the wrecking ball flattens the tower; on "fresh" it lays the first block again.
       const th = cue(0, b0 + 2.4);
-      return { ...base, view: 'hook' as const, placed: HOOK_BLOCKS.to, carry: 0, attempt: 0, bumpT: -1, red: 1, reach: 1, q: 0, press: P(th - 0.45, 0.4), swingU: tc - fit(th - 0.1, 0, dur), fresh: E(cue(1, b0 + 4) - 0.2, 0.5), note: P(b0 + 0.2, 1.4), shares: P(b0 + 0.6, Math.max(1, span - 1.2)), shake: 0, bot: face(t < th - 0.35 ? 'puzzled' : t < cue(1, b0 + 4) - 0.2 ? 'oops' : 'focus', -0.5, 0.2) };
+      return { ...base, view: 'hook' as const, placed: HOOK_BLOCKS.to, carry: 0, attempt: 0, bumpT: -1, red: 1, reach: 1, q: 0, press: P(th - 0.45, 0.4), swingU: tc - fit(th - 0.1, 0, dur), fresh: E(cue(1, b0 + 4) - 0.2, 0.5), note: P(b0 + 0.2, 1.4), shares: P(b0 + 0.6, Math.max(1, span - 1.2)), post: E(b0 + 0.2, POST_IN), shake: 0, bot: face(t < th - 0.35 ? 'puzzled' : t < cue(1, b0 + 4) - 0.2 ? 'oops' : 'focus', -0.5, 0.2) };
     }
     case 'test':
       // Two robots; a wall of 29 job cards; on "three" each gets a ×3 stamp.

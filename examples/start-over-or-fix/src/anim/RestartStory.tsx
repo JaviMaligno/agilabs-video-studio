@@ -2,11 +2,11 @@
 // all down and start over?" Classic animation drawn in code: a robot, its tower of blocks, a RESTART
 // button, a scalpel and a wrecking ball. The job on screen is the real one. State in RestartStory.state.ts.
 import React from 'react';
-import { staticFile } from 'remotion';
+import { getStaticFiles, staticFile } from 'remotion';
 import { C } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
-import { HOOK_BLOCKS, RATES, RESCUE, STRONG_TICKS, TASK, WEAK_PRESSES, frameState, oneSwing, swingAt, type Face, type RestartStoryProps, type RestartStoryState } from './RestartStory.state.ts';
+import { HOOK_BLOCKS, POST, RATES, RESCUE, STRONG_TICKS, TASK, WEAK_PRESSES, frameState, oneSwing, swingAt, type Face, type RestartStoryProps, type RestartStoryState } from './RestartStory.state.ts';
 
 export { frameState };
 export type { RestartStoryProps };
@@ -259,6 +259,34 @@ const HOOK_TOWER = { x: 720, y: 1080, n: 10, bad: [4, 6, 8] };
 const CROOKED: Record<number, Off> = { 4: { dx: 18, dy: -4, rot: 9, o: 1 }, 6: { dx: -20, dy: -6, rot: -8, o: 1 }, 8: { dx: 28, dy: -10, rot: 13, o: 1 } };
 const HOOK_BTN = { x: 209, y: 1004, s: 0.55 };
 
+/** True when the real post's capture is in public/ (only then does it replace the drawn note). */
+const hasPost = (): boolean => {
+  try {
+    return getStaticFiles().some((f) => f.name === POST.src);
+  } catch {
+    return false;
+  }
+};
+/** Where the post card sits: the drawn note's box (above the tower, left of the crane). */
+const POST_AT = { x: 110, y: 110, w: 860, h: 310, pad: 18 };
+
+/**
+ * The real post (a cropped capture of the X page, header + the lines that matter), on a white card
+ * that pops in on "rule"; its credit sits small under its left edge (clear of the crane arm, y ≈ 456, x ≥ 900). The image keeps its own aspect, centred
+ * in the card.
+ */
+const PostCard: React.FC<{ k: number }> = ({ k }) => {
+  const b = POST_AT;
+  const sc = 0.9 + 0.1 * ease(c01(k));
+  return (
+    <g opacity={c01(k * 2)} transform={`translate(${b.x + b.w / 2} ${b.y + b.h / 2}) scale(${sc}) rotate(-1.5) translate(${-b.w / 2} ${-b.h / 2})`}>
+      <rect x="0" y="0" width={b.w} height={b.h} rx="18" fill="#ffffff" stroke="#cbd5e1" strokeWidth="4" />
+      <image href={staticFile(POST.src)} x={b.pad} y={b.pad} width={b.w - 2 * b.pad} height={b.h - 2 * b.pad} preserveAspectRatio="xMidYMid meet" />
+      <Txt x={8} y={b.h + 34} size={24} anchor="start" weight={600} color="#cbd5e1">{POST.credit}</Txt>
+    </g>
+  );
+};
+
 /** Frame 0 and the rule: the robot building, getting stuck, then the rule applied with the ball. */
 const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
   const jitter = s.shake > 0 ? Math.sin(s.tc * 55) * 7 * c01(s.shake) : 0;
@@ -338,7 +366,8 @@ const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => {
       )}
       <Robot x={320} y={1100} s={1.35} f={s.bot} l={{ a: armL }} r={{ a: armR }} />
       {s.q > 0 && s.note <= 0 && <Txt x={850} y={420} size={230} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
-      {s.note > 0 && (
+      {s.post > 0 && hasPost() && <PostCard k={s.post} />}
+      {s.note > 0 && !(s.post > 0 && hasPost()) && (
         <g transform="translate(110 120)" opacity={c01(s.note * 3)}>
           <g transform="rotate(-2 430 150)">
             <rect x="0" y="0" width="860" height="300" rx="16" fill="#fefce8" stroke="#a16207" strokeWidth="5" />

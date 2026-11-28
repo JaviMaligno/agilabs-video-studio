@@ -205,3 +205,23 @@ test('RestartStory: the rescue replaces both red blocks and passes; the wrecking
   assert.ok(story.swingAt(story.SWING * 0.5).smash > 0);
   assert.equal(story.swingAt(story.SWING * 0.9).smash, 1);
 });
+
+test('RestartStory: the real post card pops in on "rule" in the rule scene only', () => {
+  const beats = [0.15];
+  const rule = (t: number) => story.frameState({ mode: 'rule', cues: [2, 4] }, t, beats, 6);
+  const before = rule(0.1);
+  assert.ok(before.view === 'hook' && before.post === 0);
+  const half = rule(0.35 + story.POST_IN / 2);
+  assert.ok(half.view === 'hook' && half.post > 0 && half.post < 1);
+  const done = rule(0.35 + story.POST_IN);
+  assert.ok(done.view === 'hook' && done.post === 1);
+  const end = rule(6);
+  assert.ok(end.view === 'hook' && end.post === 1);
+  // The hook (frame 0, the cover) never shows it.
+  for (const t of [0, 2, 5]) {
+    const h = story.frameState({ mode: 'hook' }, t, beats, 5);
+    assert.ok(h.view === 'hook' && h.post === 0);
+  }
+  assert.equal(story.POST.src, 'real/karpathy-post.png');
+  assert.equal(story.POST.credit, '@karpathy on X');
+});
