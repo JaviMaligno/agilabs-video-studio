@@ -64,7 +64,7 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
       // The real first page of the paper (title block) lands on "study"; then it zooms onto the
       // affiliations and "Stanford University" is highlighted; the chip on "social".
       const inAt = cue(1, b0 + 0.1) - 0.1;
-      return { ...base, view: 'study' as const, card: E(inAt, 0.4), zoom: E(inAt + 1.1, 0.6), hl: P(inAt + 1.75, 0.4), chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
+      return { ...base, view: 'study' as const, card: E(inAt, 0.4), zoom: E(inAt + 0.6, 0.5), hl: P(inAt + 1.2, 0.4), chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
     }
     case 'talk':
       // Radios pulse from the start; the real request lands on "request"; the note on "told"; B goes quiet

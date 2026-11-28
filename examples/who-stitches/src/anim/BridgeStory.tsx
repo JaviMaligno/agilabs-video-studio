@@ -311,16 +311,18 @@ const REAL = {
     src: 'real/cooperbench-p1-title.png',
     w: 2080,
     h: 760,
-    /** The title block, then the authors' last lines and the affiliations (same aspect). */
+    /** The title block. */
     top: { x: 0, y: 0, w: 2080, h: 700 },
-    zoom: { x: 0, y: 350, w: 1060, h: 357 },
+    /** The last authors' line and the affiliations, ending in the gap before '**Equal Contribution' (no word cut). */
+    zoom: { x: 20, y: 445, w: 1180, h: 255 },
     /** "Stanford University" (from the PDF's word boxes), with margin. */
     phrase: { x: 48, y: 574, w: 354, h: 48 },
   },
   /** The article's render of the run's log (own capture of javieraguilar.ai, 3x): the delegating request... */
   request: { src: 'real/chat-request.png', w: 1162, h: 324, lines: [{ x: 229, y: 166, w: 842, h: 51 }, { x: 52, y: 231, w: 547, h: 51 }] },
-  /** ...and the line under it with agent 2's own note (the quoted part highlighted). */
-  note: { src: 'real/chat-note.png', w: 1194, h: 245, lines: [{ x: 36, y: 98, w: 1123, h: 48 }, { x: 343, y: 172, w: 268, h: 48 }] },
+  /** ...and agent 2's own note: the two rows of the quote (crop y 92-228 of the line under it). Shown as two
+   * windows, the second ending at 'coordination."' so the article's "It never did." never appears. */
+  note: { src: 'real/chat-note.png', w: 1194, h: 136, rows: [{ x: 0, y: 0, w: 1194, h: 70 }, { x: 330, y: 72, w: 294, h: 64 }], lines: [{ x: 36, y: 6, w: 1123, h: 48 }, { x: 343, y: 80, w: 268, h: 48 }] },
   site: '#0a0a0f',
 };
 
@@ -345,26 +347,28 @@ const Sweep: React.FC<{ lines: { x: number; y: number; w: number; h: number }[];
   );
 };
 
-/** The paper's real first page: title block, then a zoom onto the affiliations, "Stanford University" lit. */
+/** The paper's real first page: title block, then the authors' last line and the affiliations, "Stanford
+ * University" lit. The two views cross-fade and each is scaled whole into the card (never cut at an edge). */
 const PAPER_CARD = { x: 90, y: 250, w: 900, pad: 14, strip: 40 };
 const PaperCard: React.FC<{ k: number; zoom: number; hl: number }> = ({ k, zoom, hl }) => {
   if (k <= 0) return null;
   const pp = REAL.paper;
   const vw = PAPER_CARD.w - 2 * PAPER_CARD.pad;
   const z = ease(zoom);
-  const vx = lerp(pp.top.x, pp.zoom.x, z);
-  const vy = lerp(pp.top.y, pp.zoom.y, z);
-  const vwI = lerp(pp.top.w, pp.zoom.w, z);
-  const vhI = lerp(pp.top.h, pp.zoom.h, z);
-  const vh = (vw * vhI) / vwI;
+  const vh = lerp((vw * pp.top.h) / pp.top.w, (vw * pp.zoom.h) / pp.zoom.w, z);
   const H0 = PAPER_CARD.pad + vh + PAPER_CARD.strip;
+  const view = (b: { x: number; y: number; w: number; h: number }, o: number, lit: boolean) =>
+    o > 0 ? (
+      <svg x={PAPER_CARD.pad} y={PAPER_CARD.pad} width={vw} height={vh} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`} opacity={o}>
+        <image href={staticFile(pp.src)} x="0" y="0" width={pp.w} height={pp.h} />
+        {lit && <Sweep lines={[pp.phrase]} k={hl} />}
+      </svg>
+    ) : null;
   return (
     <g transform={`translate(${PAPER_CARD.x} ${PAPER_CARD.y + (1 - ease(k)) * 40})`} opacity={c01(k * 3)}>
       <rect x="0" y="0" width={PAPER_CARD.w} height={H0} rx="16" fill="#ffffff" stroke="#94a3b8" strokeWidth="3" />
-      <svg x={PAPER_CARD.pad} y={PAPER_CARD.pad} width={vw} height={vh} viewBox={`${vx} ${vy} ${vwI} ${vhI}`} preserveAspectRatio="none">
-        <image href={staticFile(pp.src)} x="0" y="0" width={pp.w} height={pp.h} />
-        <Sweep lines={[pp.phrase]} k={hl} />
-      </svg>
+      {view(pp.top, 1 - c01(zoom * 1.6), false)}
+      {view(pp.zoom, c01(zoom * 1.6 - 0.6), true)}
       <Txt x={PAPER_CARD.w - 20} y={H0 - 13} size={20} anchor="end" color="#555555" weight={600}>{PAPER.credit}</Txt>
     </g>
   );
@@ -378,7 +382,10 @@ const ChatCard: React.FC<{ k: number; hlReq: number; note: number; hlNote: numbe
   const r = REAL.request;
   const n = REAL.note;
   const rh = (vw * r.h) / r.w;
-  const nh = (vw * n.h) / n.w;
+  const sc = vw / n.w;
+  const nh = n.h * sc;
+  const total = n.lines[0].w + n.lines[1].w;
+  const kl = [c01((hlNote * total) / n.lines[0].w), c01((hlNote * total - n.lines[0].w) / n.lines[1].w)];
   // the frame grows to take the note when it arrives (no empty dark space before it)
   const H0 = CHAT_CARD.pad + rh + (CHAT_CARD.gap + nh) * ease(note) + CHAT_CARD.strip;
   return (
@@ -389,10 +396,12 @@ const ChatCard: React.FC<{ k: number; hlReq: number; note: number; hlNote: numbe
         <Sweep lines={r.lines} k={hlReq} dark />
       </svg>
       <g opacity={c01(note * 2)}>
-        <svg x={CHAT_CARD.pad} y={CHAT_CARD.pad + rh + CHAT_CARD.gap} width={vw} height={nh} viewBox={`0 0 ${n.w} ${n.h}`}>
-          <image href={staticFile(n.src)} x="0" y="0" width={n.w} height={n.h} />
-          <Sweep lines={n.lines} k={hlNote} dark />
-        </svg>
+        {n.rows.map((b, i) => (
+          <svg key={i} x={CHAT_CARD.pad + (vw - b.w * sc) / 2} y={CHAT_CARD.pad + rh + CHAT_CARD.gap + b.y * sc} width={b.w * sc} height={b.h * sc} viewBox={`${b.x} ${b.y} ${b.w} ${b.h}`}>
+            <image href={staticFile(n.src)} x="0" y="0" width={n.w} height={n.h} />
+            <Sweep lines={[n.lines[i]]} k={kl[i]} dark />
+          </svg>
+        ))}
       </g>
       <Txt x={CHAT_CARD.w - 20} y={H0 - 12} size={20} anchor="end" color="#94a3b8" weight={600}>My own run · javieraguilar.ai</Txt>
     </g>
