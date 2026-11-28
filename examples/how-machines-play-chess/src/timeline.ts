@@ -76,15 +76,17 @@ const build = (): Cuts => ({
     // the voice pauses so it can be read, then the page leaves on "give" and the sheet fills with
     // ticked rules, a tiny "arXiv 2510.04542" left under it. The sheet and calculator step aside
     // first (0.6 s, after the cross-fade); the page comes in on "DeepMind", holds its title block,
-    // zooms onto whole abstract lines and stays highlighted 2 s before "give".
+    // zooms onto whole abstract lines; "give" follows ~0.8 s after the highlight lands (no long silent hold).
     anim('rules', 'ChessReel', reel('rules', 'fix', [0.6, [0, 'DeepMind'], undefined, undefined, undefined, [1, 'give'], undefined, [1, 'chatbot'], [1, 'rules'], [2, 'writes'], [2, 'program']]), [
       say(0.9, "It's a trick from DeepMind:", ''),
-      say(6.32, 'give the chatbot the rules,', ''),
+      say(4.9, 'give the chatbot the rules,', ''),
       say(0, 'and it writes them out as a small program.', ''),
-    ], { min: 11.2 }),
+    ], { min: 10.9 }),
     // Row 11: the calculator's small look-ahead tree on the board; Deep Blue's photo (labelled) from "program".
     anim('lookahead', 'ChessReel', reel('lookahead', 'rules', [[0, 'tries'], [0, 'program']]), [
-      say(0.2, 'Then a calculator tries moves ahead with that program, a bit like Deep Blue, only smaller.', ''),
+      // split at the comma so no caption cue reads over 17 characters a second (words unchanged)
+      say(0.2, 'Then a calculator tries moves ahead with that program,', ''),
+      say(0, 'a bit like Deep Blue, only smaller.', ''),
     ], { min: 6 }),
     // Row 12: on "huge" the board shrinks into the 3x3 grid (no frame without one), Connect Four on "so".
     anim('small', 'ChessReel', reel('small', 'lookahead', [[0, 'huge'], [0, 'huge'], [0, 'so']]), [

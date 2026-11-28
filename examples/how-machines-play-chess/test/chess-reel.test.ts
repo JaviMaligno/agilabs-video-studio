@@ -204,7 +204,7 @@ test('real images: the AlphaZero chart is up from the first frame, "≈4 hours" 
   assert.equal(frameState({ mode: 'alone', from: 'alphazero' }, 0, [], 3).real.chart, 0);
 });
 
-test('real images: the sheet steps aside, DeepMind\'s page comes in, holds, zooms, highlights, and is gone before the rules are written', () => {
+test('real images: the sheet dims, DeepMind\'s page comes in, holds, zooms, highlights, and is gone before the rules are written', () => {
   // clear, paper, hold, zoom, hl, leave, back, write, l1, l2, l3
   const at = [0.6, 1.85, undefined, undefined, undefined, 6.2, undefined, 6.6, 7.3, 8.4, 9.6];
   const st = (t: number) => frameState({ mode: 'rules', from: 'fix', at }, t, [0.9, 6.15, 8.0], 11.2);
@@ -234,7 +234,8 @@ test('the timeline: Kasparov on "champion", the page before its voice, and its z
   assert.equal(r[0], 0.6, 'sheet steps aside once the cross-fade is over');
   assert.ok(r[1]! > rules.lines[0].start, 'page comes in on "DeepMind", not before the voice');
   const hlEnd = r[1]! + STEPS.rules.slice(1, 5).reduce((a, s) => a + s.len, 0);
-  assert.ok(r[5]! - hlEnd >= 2, `highlight held for ${(r[5]! - hlEnd).toFixed(2)} s`);
+  const hold = r[5]! - hlEnd;
+  assert.ok(hold >= 0.6 && hold <= 1.2, `"give" ${hold.toFixed(2)} s after the highlight lands (about 0.8 s)`);
   assert.ok(r[8]! >= r[5]! + STEPS.rules[5].len, 'the first rule after the page has gone');
   // row 2's first caption waits for the hook card to fade (18-frame cross-fade)
   assert.ok(TIMELINE.find((s) => s.id === 'illegal')!.lines[0].start >= 0.6);
