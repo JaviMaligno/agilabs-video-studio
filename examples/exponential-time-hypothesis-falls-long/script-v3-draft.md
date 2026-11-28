@@ -45,7 +45,7 @@
 36. That's the wall. However you plan the cuts, you pay for every crossing friend, and the cost stays exponential. Earlier ideas only lowered the base.
 37. To get through, you'd have to stop paying for every crossing friend: some costs would have to cancel out instead of adding up. And as long as every number you handle counts guest lists, nothing can cancel: a count is never negative.
 
-## Chapter 4 · Count, don't decide
+## Chapter 4 · Counting with minus signs
 38. So both papers do something that sounds backwards. [The dinner, still tugging.]
 39. They don't ask whether a guest list works. They ask how many guest lists work, exactly. [Banner on the table: "stop deciding · start counting".]
 40. That's more than you need: a count tells you whether a list exists, and much more. But a count is a sum, and you can rearrange a sum: nothing forces the pieces in the middle to be positive.

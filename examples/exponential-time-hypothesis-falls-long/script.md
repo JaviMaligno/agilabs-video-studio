@@ -38,7 +38,7 @@ every cut crosses many links) · **the minus sign** (signed terms that cancel).
 
 ## Chapters (YouTube)
 
-0:00 Intro · 1 · The dinner party · 2 · The bet · 3 · The wall · 4 · Count, don't decide ·
+0:00 Intro · 1 · The dinner party · 2 · The bet · 3 · The wall · 4 · Counting with minus signs ·
 5 · An identity from 1818 · 6 · Deform, then read back · 7 · Same wall, same minus sign ·
 8 · What changes, and what doesn't · 9 · A proof that fits in a prompt
 (times recomputed after TTS)
@@ -90,7 +90,7 @@ amazed (row 56), sceptical (row 69), laptop (row 5).
 | 34 | 3 | That's the wall. However you plan the cuts, the cost stays exponential. Earlier ideas only lowered the base. | "THE WALL" | `ExpanderCut` wall | "any algorithm that fixes one tree of cuts in advance … takes time 2^Ω(n). Thus earlier divide and conquer ideas only improved the constant in the exponent." |
 | 35 | 3 | To get through, some of those costs would have to cancel out. And as long as every number you handle counts guest lists, they can't: a count is never negative. | Counts as "+" tokens piling up, none cancels | `ExpanderCut` wall | "there is no way to do that if every quantity you handle means "number of solutions of something", because counts of solutions are non-negative and cannot cancel." |
 | 36 | 4 | So both papers do something that sounds backwards. | Dinner again | `KeyQuote` (S2) | "So both papers do something that sounds backwards." |
-| 37 | 4 | They don't ask whether a guest list works. They ask how many guest lists work, exactly. | "Count, don't decide." | `KeyQuote` | "They don't ask "is there a valid guest list?". They ask "how many valid guest lists are there?" and compute the exact number" |
+| 37 | 4 | They don't ask whether a guest list works. They ask how many guest lists work, exactly. | "Counting with minus signs." | `KeyQuote` | "They don't ask "is there a valid guest list?". They ask "how many valid guest lists are there?" and compute the exact number" |
 | 38 | 4 | That's a harder problem. But a count is a sum, and you can rearrange a sum: nothing forces the pieces in the middle to be positive. | | `KeyQuote` | "in principle much harder"; "a count is a sum, and a sum is algebra"; "nothing forces the intermediate terms to be 0 or 1 or even positive" |
 | 39 | 4 | Where would a negative number come from? From subtraction, the same as at school. | Ana and Bea alone, their four lists | bespoke `Subtraction` | "Where do negative numbers come from …? From subtraction, the same as at school." |
 | 40 | 4 | Take "Ana comes, or Bea doesn't". Counting the lists that meet it is awkward: an "or" ties the two friends together. | The card, "or" highlighted | `Subtraction` | "Counting the lists that meet it directly is awkward, because an or ties the two friends together." |
@@ -141,7 +141,7 @@ amazed (row 56), sceptical (row 69), laptop (row 5).
 
 - Everything both shorts showed: the three condition cards and their ticks; the yes/no chips; the
   3-SAT stamp; the 1,024 / ≈ 1 billion / 31-digit tiles; the bases bars; 800+ papers; the tangled
-  ring with the cut lighting crossing links; "Count, don't decide."; the rectangle x, y / u, v,
+  ring with the cut lighting crossing links; "Counting with minus signs."; the rectangle x, y / u, v,
   6 bits → row choice 3 bits + column choice 3 bits; the exponent bars 1, 0.94, 0.72, 0.47; the
   deform → easy points → read back flow; 10^10,000 variables / P vs NP untouched; "Two labs, the
   same week, the same bound."
