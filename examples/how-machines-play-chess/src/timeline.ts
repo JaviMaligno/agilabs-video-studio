@@ -43,14 +43,15 @@ const build = (): Cuts => ({
     anim('deepblue', 'ChessReel', reel('deepblue', 'seats', [[0, 'Deep'], [0, 'handed'], [1, 'checked'], [1, 'millions']]), [
       say(0.3, 'Deep Blue was handed the rules by people,', ''),
       say(0, 'and checked millions of moves before each one.', ''),
-    ], { min: 7 }),
-    // Row 5: AlphaZero against its mirror copy, the game counter spinning, "≈4 hours", the crown over
+    ], { min: 6.6 }),
+    // Row 5 (voice waits 1.2 s: AlphaZero's layout is in before its name is said or captioned):
+    // AlphaZero against its mirror copy, the game counter spinning, "≈4 hours", the crown over
     // the Stockfish box from "beat", taken by AlphaZero on "day".
     anim('alphazero', 'ChessReel', reel('alphazero', 'deepblue', [[0, 'AlphaZero'], [0, 'rules'], [0, 'played'], [0, 'hours'], [0, 'beat'], [0, 'day']]), [
-      say(0.3, 'AlphaZero got only the rules, played itself for a few hours, and beat the strongest chess program of the day.', ''),
-    ], { min: 8.5 }),
-    // Row 6: the phone alone at its seat.
-    anim('alone', 'ChessReel', reel('alone', 'alphazero', [[0, 'neither']]), [say(0.3, 'The chatbot did neither.', '')], { min: 2.8 }),
+      say(1.2, 'AlphaZero got only the rules, played itself for a few hours, and beat the strongest chess program of the day.', ''),
+    ], { min: 9.4 }),
+    // Row 6: the phone alone at its seat (voice waits until the robots are gone and the phone is in).
+    anim('alone', 'ChessReel', reel('alone', 'alphazero', [[0, 'neither']]), [say(1.2, 'The chatbot did neither.', '')], { min: 2.8 }),
     // Row 7: books and game scores pour into the phone.
     anim('read', 'ChessReel', reel('read', 'alone', [[0, 'read'], [0, 'never']]), [say(0.2, 'It has read millions of games, but never really played one.', '')], { min: 4.6 }),
     // Row 8: the blurry board in its head; the bishop ghosts through the pawn; ✕.
@@ -79,11 +80,11 @@ const build = (): Cuts => ({
       say(0.2, 'A small chatbot set up like this', ''),
       say(0, 'beat a much bigger one playing on its own.', ''),
     ], { min: 7.2 }),
-    // Row 14: two ✕ tallies, "tic-tac-toe, 30 games": the small phone's stays empty, the big one's fills to 5–6.
+    // Row 14: two ✕ tallies, "tic-tac-toe" (and "30 games" on "thirty"): the small phone's stays empty, the big one's fills to 5–6.
     anim('tally', 'ChessReel', reel('tally', 'match', [[0, 'small'], [0, 'never'], [1, 'did'], [1, 'thirty']]), [
       say(0.2, 'The small one never made an illegal move.', ''),
       say(0, 'The big one did, five or six times in thirty games.', ''),
-    ], { min: 7 }),
+    ], { min: 7.6 }),
     // Row 15: the three seats again, the phone now with its sheet; all three lit; a legal move.
     anim('close', 'ChessReel', reel('close', 'tally', [[1, 'rule'], [2, 'think'], [2, 'plays'], [2, 'plays']]), [
       say(0.3, "Reading about a game isn't knowing it.", ''),

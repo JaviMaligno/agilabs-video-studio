@@ -148,7 +148,7 @@ export const POSES: Record<Mode, Pose> = {
   small: { ...BASE, boardO: 0, bx: 540, by: 980, bs: 0.5, phX: 640, phY: 300, phW: 300, shX: 110, shY: 300, shW: 180, shO: 1, caX: 320, caY: 400, caW: 170, caO: 1, gridO: 1 },
   match: { ...BASE, ...MATCH },
   tally: { ...BASE, ...MATCH },
-  close: { ...BASE, ...SEATS, robCx: 490, phX: 700, phY: 400, phW: 270, shX: 880, shY: 580, shW: 140, shO: 1, caX: 640, caY: 640, caW: 95, caO: 1 },
+  close: { ...BASE, ...SEATS, robCx: 490, phX: 700, phY: 400, phW: 270, shX: 860, shY: 684, shW: 140, shO: 1, caX: 640, caY: 640, caW: 95, caO: 1 },
 };
 
 /** Steps of each mode, in order: name and length in seconds. */
@@ -231,6 +231,10 @@ export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[
   ],
 };
 
+/** Modes whose outgoing things leave with the cross-fade instead of easing out with the layout. */
+export const CUT_OUT: Mode[] = ['alphazero', 'alone', 'close'];
+export const OPACITY: (keyof Pose)[] = ['boardO', 'phO', 'cabO', 'robO', 'shO', 'caO', 'handO', 'gridO', 'spO', 'bpO'];
+
 /** Seconds a scene takes to ease from the previous layout into its own. */
 export const ENTER = 0.9;
 /**
@@ -298,6 +302,12 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
 
   const enter = from === mode ? 1 : easeInOut(progress(T, Math.min(ENTER_LEAD, Math.max(0, (Number.isFinite(dur) ? dur : ENTER_LEAD + ENTER) - ENTER)), Math.min(ENTER, Number.isFinite(dur) && dur > 0 ? dur : ENTER)));
   const pose = lerpPose(POSES[from], POSES[mode], enter);
+  // In these scenes what leaves is gone from the incoming picture at once, so it fades out with the
+  // cross-fade (the outgoing scene underneath) instead of lingering half-transparent over what
+  // arrives: Deep Blue's cabinet under AlphaZero, the robots under the phone, the match phones.
+  if (CUT_OUT.includes(mode)) {
+    for (const key of OPACITY) if (POSES[mode][key] < POSES[from][key]) pose[key] = POSES[mode][key];
+  }
   // Things that arrive on a word, not with the layout change.
   if (mode === 'seats') {
     pose.lit0 = step.seat0;

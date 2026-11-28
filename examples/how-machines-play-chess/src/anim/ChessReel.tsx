@@ -33,7 +33,7 @@ const TXT = {
   stockfish: 'Stockfish',
   rules: ['legal moves', 'what happens next', 'who won'],
   credit: 'idea: Google DeepMind, 2025',
-  tally: 'tic-tac-toe, 30 games',
+  tally: ['tic-tac-toe', '30 games'],
   big: '5–6',
 };
 
@@ -440,17 +440,19 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
   const treeTop = 480;
   const treeHalf = 270;
   const treeD = mode === 'deepblue' ? g('tree') : 0;
-  const treeO = mode === 'deepblue' ? 1 : mode === 'alphazero' ? 1 - s.enter : 0;
+  const treeO = mode === 'deepblue' ? 1 : 0;
   const treeDraw = mode === 'alphazero' ? 1 : treeD;
 
   // --- AlphaZero --------------------------------------------------------------------------------
   const az = mode === 'alphazero';
   const selfK = az ? g('self') : 0;
   const crownK = az ? easeOutCubic(g('crown')) : 0;
-  const stockO = az ? g('stock') : mode === 'alone' ? 1 - s.enter : 0;
+  const stockO = az ? g('stock') : 0;
   const crownFrom = { x: 790, y: 880 };
   const crownTo = { x: robL.x + P.robW / 2, y: P.robY - 10 };
-  const crownPos = { x: lerp(crownFrom.x, crownTo.x, crownK), y: lerp(crownFrom.y, crownTo.y, crownK) - 160 * Math.sin(Math.PI * crownK) };
+  const crownPos = { x: lerp(crownFrom.x, crownTo.x, crownK), y: lerp(crownFrom.y, crownTo.y, crownK) - 40 * Math.sin(Math.PI * crownK) };
+  /** Stockfish beaten: as the crown leaves it, the box greys out and tips over. */
+  const beaten = crownK;
   const games = Math.floor(1300 * Math.max(0, s.clock - 1) ** 2.3 + 40 * s.clock);
 
   // --- reading: books and score sheets pour into the phone --------------------------------------
@@ -602,7 +604,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
         {/* row 5: AlphaZero */}
         {az && (
           <>
-            <Label x={540} y={760} text={TXT.alphaZero} o={g('label')} size={40} />
+            <Label x={540} y={760} text={TXT.alphaZero} o={g('label') * clamp01((s.enter - 0.5) * 2)} size={40} />
             {/* the rules, a small sheet slipped to the robot */}
             {g('rules') > 0 && <Sheet x={lerp(-60, robL.x - 40, easeOutCubic(g('rules')))} y={P.robY + P.robW * 0.75} w={90} o={g('rules')} tilt={-8} />}
             {/* game counter */}
@@ -637,7 +639,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
             )}
             {/* Stockfish, the strongest program of the day, wearing the crown until AlphaZero takes it */}
             {stockO > 0 && (
-              <g opacity={stockO} transform="translate(790 1000)">
+              <g opacity={stockO * (1 - 0.55 * beaten)} transform={`translate(790 ${1000 + 30 * beaten}) rotate(${-14 * beaten})`} style={{ filter: beaten > 0 ? `grayscale(${beaten})` : undefined }}>
                 <rect x={-150} y={-70} width={300} height={130} rx={22} fill={K.bg1} stroke={alpha(K.muted, 0.8)} strokeWidth={5} />
                 <rect x={-128} y={-50} width={256} height={90} rx={10} fill={alpha(K.accent, 0.22)} />
                 <PieceGlyph kind="N" side="w" x={-100} y={22} s={0.55} shadow={false} />
@@ -650,8 +652,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
             {stockO > 0 && <Crown x={crownPos.x} y={crownPos.y} s={lerp(1, 0.75, crownK)} o={stockO} />}
           </>
         )}
-        {mode === 'alone' && stockO > 0 && <Crown x={robL.x + P.robW / 2} y={P.robY - 10} s={0.75} o={stockO} />}
-
+        
         {/* row 8: the board in the chatbot's head */}
         {bubbleO > 0 && <ThoughtBubble o={bubbleO} s={s} phone={{ x: P.phX, y: P.phY, w: P.phW }} />}
 
@@ -688,7 +689,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
                 const x = 125 + i * 75;
                 const y = 1130;
                 const pop = 0.6 + 0.4 * easeOutCubic(a);
-                return r === 'w' ? <Tick key={i} x={x} y={y} r={28 * pop} o={a} /> : r === 'l' ? <Cross key={i} x={x} y={y} r={28 * pop} o={a} /> : <DrawChip key={i} x={x} y={y} r={28 * pop} o={a} />;
+                return r === 'w' ? <Tick key={i} x={x} y={y} r={28 * pop} o={a} /> : r === 'l' ? <LossChip key={i} x={x} y={y} r={28 * pop} o={a} /> : <DrawChip key={i} x={x} y={y} r={28 * pop} o={a} />;
               })}
             {mode === 'match' && <Crown x={P.spX + P.spW / 2} y={P.spY - 46 - 30 * (1 - easeOutCubic(g('crown')))} s={0.8} o={g('crown')} />}
           </>
@@ -707,6 +708,16 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
     </AbsoluteFill>
   );
 };
+
+/** A lost game in the match row: grey with an L (the red ✕ means an illegal move in this reel). */
+const LossChip: React.FC<{ x: number; y: number; r: number; o: number }> = ({ x, y, r, o }) => (
+  <g opacity={clamp01(o)} transform={`translate(${x} ${y})`}>
+    <circle r={r} fill={alpha(K.muted, 0.55)} stroke={alpha(K.bg0, 0.8)} strokeWidth={3} />
+    <text x={0} y={r * 0.36} fontSize={r * 1.05} fontWeight={800} fill={K.bg0} textAnchor="middle" style={{ fontFamily }}>
+      L
+    </text>
+  </g>
+);
 
 const DrawChip: React.FC<{ x: number; y: number; r: number; o: number }> = ({ x, y, r, o }) => (
   <g opacity={clamp01(o)} transform={`translate(${x} ${y})`}>
@@ -894,7 +905,9 @@ const Tallies: React.FC<{ s: ChessReelState }> = ({ s }) => {
   const num = clamp01(st.num ?? 0);
   return (
     <g>
-      <Label x={540} y={300} text={TXT.tally} o={st.label ?? 0} size={44} />
+      {/* left of the big phone (x 620-940 from y 340), so the second line clears it */}
+      <Label x={380} y={300} text={TXT.tally[0]} o={st.label ?? 0} size={44} />
+      <Label x={380} y={356} text={TXT.tally[1]} o={num} size={40} />
       {box(70, sm)}
       {slots(70, 0, sm)}
       {box(610, bg > 0 ? 1 : 0)}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENTER, ENTER_LEAD, MODES, POSES, STEPS, coldSlide, frameState, type Mode } from '../src/anim/ChessReel.state.ts';
+import { CUT_OUT, ENTER, ENTER_LEAD, MODES, OPACITY, POSES, STEPS, coldSlide, frameState, type Mode } from '../src/anim/ChessReel.state.ts';
 import { GAMES, ILLEGAL, POS_MID, TALLY, alongSquares, fanTree, project, sq } from '../src/anim/chessGeo.ts';
 import { TIMELINE } from '../src/timeline.ts';
 import { STAGE } from '../src/layout.ts';
@@ -47,6 +47,11 @@ test('a scene opens in the layout of the one before and ends in its own (blend c
     for (const k of Object.keys(POSES[mode]) as (keyof typeof start)[]) {
       // step-driven fields (seats lights, the sheet and calculator arriving, phones) start at 0 by design
       if (['lit0', 'lit1', 'lit2', 'shO', 'caO', 'spO', 'bpO', 'boardO'].includes(k)) continue;
+      // in CUT_OUT scenes what leaves is already gone (it fades out with the old scene underneath)
+      if (CUT_OUT.includes(mode) && OPACITY.includes(k) && POSES[mode][k] < prevEnd[k]) {
+        assert.ok(close(start[k], POSES[mode][k]), `${from}->${mode}: ${k} should be cut out`);
+        continue;
+      }
       assert.ok(close(start[k], prevEnd[k]), `${from}->${mode}: ${k} starts at ${start[k]}, previous ended at ${prevEnd[k]}`);
     }
     assert.ok(frameState({ mode, from }, ENTER_LEAD + ENTER + 0.01, [], 6).enter === 1);
@@ -57,6 +62,14 @@ test('a scene opens in the layout of the one before and ends in its own (blend c
       assert.ok(close(end[k], POSES[mode][k]), `${mode}: ${k}`);
     }
   }
+});
+
+test('what leaves is gone from the incoming picture: cabinet under AlphaZero, robots under the phone, match phones in close', () => {
+  assert.equal(frameState({ mode: 'alphazero', from: 'deepblue' }, 0, [], 9).pose.cabO, 0);
+  assert.equal(frameState({ mode: 'alone', from: 'alphazero' }, 0, [], 3).pose.robO, 0);
+  const c = frameState({ mode: 'close', from: 'tally' }, 0.3, [], 9).pose;
+  assert.equal(c.spO, 0);
+  assert.equal(c.bpO, 0);
 });
 
 test('frame 0 already shows the illegal move: the bishop on its pawn, the cross up, the hand laughing', () => {
