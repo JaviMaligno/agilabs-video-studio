@@ -208,16 +208,23 @@ test('BenchStage: the best card is raised and the rest hidden by the end of show
   assert.ok(s.view === 'show' && s.hide === 1 && s.raise === 1);
 });
 
-test('BenchStage meta: the Leaderboard Illusion page comes in on "twenty-seven", zooms, highlights, and is gone before the curtain closes', () => {
+test('BenchStage meta: the Leaderboard Illusion card comes in on "twenty-seven", highlights the phrase, and is gone before the curtain closes', () => {
   // cues: twenty, ranking, allowed, line 2 ("You saw one"), Meta, twenty-seven
   const cues = [NaN, 4.11, 6.19, 6.98, 1.47, 2.11];
   const st = (t: number) => bench.frameState({ mode: 'meta', cues }, t, [0.15, 6.98], 8.67);
   const before = st(2.0);
   assert.ok(before.view === 'meta' && before.paper === 0, 'nothing before the word');
-  const s = st(2.7);
-  assert.ok(s.view === 'meta' && s.paper > 0.9 && s.zoom === 0 && s.hl === 0, 'title block first');
-  const z = st(4.6);
-  assert.ok(z.view === 'meta' && z.zoom === 1 && z.hl === 1 && z.paperOut === 0, 'zoomed and highlighted');
+  const s = st(2.55);
+  assert.ok(s.view === 'meta' && s.paper > 0.9 && s.hl === 0, 'card in, phrase not yet highlighted');
+  const z = st(3.4);
+  assert.ok(z.view === 'meta' && z.hl === 1 && z.paperOut === 0, 'phrase highlighted');
+  // the highlighted phrase stays on screen long enough to read (6 words: >= 3 s)
+  let shown = 0;
+  for (let t = 0; t <= 8.67; t += 0.01) {
+    const q = st(t);
+    if (q.view === 'meta' && q.hl === 1 && q.paperOut === 0) shown += 0.01;
+  }
+  assert.ok(shown >= 3, `highlighted phrase readable for ${shown.toFixed(2)} s`);
   const c = st(6.88);
   assert.ok(c.view === 'meta' && c.paperOut === 1 && c.close === 0, 'the page has left as the curtain starts to close');
   const end = st(8.67);

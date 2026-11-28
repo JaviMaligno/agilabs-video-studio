@@ -398,7 +398,13 @@ const MetaView: React.FC<{ s: S<'meta'> }> = ({ s }) => {
       ))}
       <rect x="0" y="360" width={W} height="40" fill="#7f1d1d" />
       {s.close > 0.5 && <Robot x={540} y={1150} s={0.9 + 0.2 * c01(s.close)} f={{ mood: 'proud', blink: 0, look: 0 }} r={{ a: 150, hold: <Trophy s={0.8} /> }} />}
-      {s.close > 0.7 && <Txt x={540} y={1210} size={40} opacity={c01((s.close - 0.7) * 3)}>the one you saw</Txt>}
+      {/* Label beside the winner, on the curtain and above the caption band (frame y ~1170-1230). */}
+      {s.close > 0.7 && (
+        <g opacity={c01((s.close - 0.7) * 3)}>
+          <rect x="650" y="970" width="330" height="64" rx="32" fill="#0b1024" stroke={GOLD} strokeWidth="4" />
+          <Txt x={815} y={1015} size={36}>the one you saw</Txt>
+        </g>
+      )}
     </>
   );
 };
@@ -453,16 +459,10 @@ const REAL = {
     estimate: { x: 1132, y: 287 },
     credit: 'METR, 2025 · arXiv:2507.09089',
   },
-  /** Singh et al., 2025, arXiv:2504.20879, page 1 at 300 dpi cropped to its top 520 pt; boxes in PDF points. */
+  /** Singh et al., 2025, arXiv:2504.20879, page 1 at 300 dpi: the title, and the abstract's phrase cut on word boundaries. */
   illusion: {
-    src: 'real/leaderboard-illusion-p1.png',
-    w: 612,
-    h: 520,
-    /** Title, authors and affiliations; then the abstract lines around the sentence. */
-    top: { x: 66, y: 58, w: 480, h: 192 },
-    zoom: { x: 138, y: 419, w: 250, h: 44 },
-    /** "27 private LLM variants tested by Meta" (from the PDF's word boxes). */
-    phrase: { x: 169.4, y: 432.6, w: 191.9, h: 16.6 },
+    title: { src: 'real/leaderboard-illusion-title.png', w: 1062, h: 89 },
+    phrase: { src: 'real/leaderboard-illusion-27.png', w: 808, h: 59 },
     credit: 'Singh et al., 2025 · arXiv:2504.20879',
   },
 };
@@ -515,20 +515,20 @@ const MetrCard: React.FC<{ s: S<'metr'> }> = ({ s }) => {
   );
 };
 
-/** S6: The Leaderboard Illusion's first page, zooming from the title block onto the sentence about Meta's 27 variants. */
-const PAPER_AT = { x: 74, y: 412, w: 932, pad: 14, strip: 38 };
+/**
+ * S6: The Leaderboard Illusion as a card on the free floor under the robots (frame y ~1115-1295, above
+ * the caption band): the paper's title, then its phrase "27 private LLM variants tested by Meta",
+ * highlighted as it is read. The robots being counted stay visible above it.
+ */
+const PAPER_AT = { x: 72, y: 915, w: 936, pad: 14, titleW: 620, gap: 10, strip: 30 };
 const PaperCard: React.FC<{ s: S<'meta'> }> = ({ s }) => {
   const k = c01(s.paper);
   const leave = c01(s.paperOut);
   if (k <= 0 || leave >= 1) return null;
   const pp = REAL.illusion;
-  const z = c01(s.zoom);
   const vw = PAPER_AT.w - 2 * PAPER_AT.pad;
-  const rx = lerp(pp.top.x, pp.zoom.x, z);
-  const ry = lerp(pp.top.y, pp.zoom.y, z);
-  const sc = vw / lerp(pp.top.w, pp.zoom.w, z);
-  const vh = lerp(pp.top.h, pp.zoom.h, z) * sc;
-  const ph = pp.phrase;
+  const th = (pp.title.h * PAPER_AT.titleW) / pp.title.w;
+  const ph = (pp.phrase.h * vw) / pp.phrase.w;
   const hl = c01(s.hl);
   return (
     <div
@@ -537,9 +537,11 @@ const PaperCard: React.FC<{ s: S<'meta'> }> = ({ s }) => {
         left: PAPER_AT.x,
         top: PAPER_AT.y,
         width: PAPER_AT.w,
-        // slides in from the left and off to the right, opaque until the last third, so it never ghosts
+        // grows in place and shrinks away (scale <= 1 about its centre), so it never leaves its box
+        // and never reaches the caption band; opaque until the last third, so it never ghosts
         opacity: c01(k * 4) * c01((1 - leave) * 3),
-        transform: `translateX(${-700 * (1 - k) + 620 * leave * leave}px) rotate(${-1 + 6 * leave}deg)`,
+        transform: `scale(${(0.9 + 0.1 * k) * (1 - 0.1 * leave)})`,
+        transformOrigin: '50% 50%',
         background: CARD.bg,
         borderRadius: 14,
         padding: PAPER_AT.pad,
@@ -549,24 +551,24 @@ const PaperCard: React.FC<{ s: S<'meta'> }> = ({ s }) => {
         fontFamily,
       }}
     >
-      <div style={{ position: 'relative', width: vw, height: vh, overflow: 'hidden', borderRadius: 6 }}>
-        <Img src={staticFile(pp.src)} style={{ position: 'absolute', left: -rx * sc, top: -ry * sc, width: pp.w * sc, height: pp.h * sc, maxWidth: 'none' }} />
+      <Img src={staticFile(pp.title.src)} style={{ display: 'block', width: PAPER_AT.titleW, height: th, margin: '0 auto' }} />
+      <div style={{ position: 'relative', width: vw, height: ph, marginTop: PAPER_AT.gap }}>
         {hl > 0 && (
           <div
             style={{
               position: 'absolute',
-              left: (ph.x - rx) * sc,
-              top: (ph.y - ry) * sc,
-              width: ph.w * sc * hl,
-              height: ph.h * sc,
-              background: 'rgba(255, 212, 0, 0.5)',
-              mixBlendMode: 'multiply',
-              borderRadius: 4,
+              left: -6,
+              top: 2,
+              width: (vw + 12) * hl,
+              height: ph - 4,
+              background: 'rgba(255, 212, 0, 0.55)',
+              borderRadius: 6,
             }}
           />
         )}
+        <Img src={staticFile(pp.phrase.src)} style={{ position: 'absolute', left: 0, top: 0, width: vw, height: ph, mixBlendMode: 'multiply' }} />
       </div>
-      <div style={{ height: PAPER_AT.strip, lineHeight: `${PAPER_AT.strip}px`, fontSize: 19, fontWeight: 600, color: CARD.credit, textAlign: 'right' }}>{pp.credit}</div>
+      <div style={{ height: PAPER_AT.strip, lineHeight: `${PAPER_AT.strip}px`, fontSize: 18, fontWeight: 600, color: CARD.credit, textAlign: 'right' }}>{pp.credit}</div>
     </div>
   );
 };

@@ -73,12 +73,12 @@ export function frameState(p: BenchStageProps, time: number, beats: number[], du
         ranking: E(cue(1, n + 1.4) - 0.2, 0.4),
         allowed: E(cue(2, n + 3) - 0.1, 0.35),
         close: E(cue(3, b1) - 0.1, 0.8),
-        // The real source (2026-11-28): The Leaderboard Illusion's first page slides in on
-        // "twenty-seven" (title block), zooms onto the abstract's "27 private LLM variants tested by
-        // Meta", the highlight sweeps it, and it slides off before the curtain closes.
+        // The real source (2026-11-28): a card with The Leaderboard Illusion's title and the
+        // abstract's "27 private LLM variants tested by Meta" rises onto the free floor under the
+        // robots on "twenty-seven", the highlight sweeps the phrase, and it leaves before the
+        // curtain closes.
         paper: E(cue(5, n) - 0.05, 0.45),
-        zoom: easeInOut(P(cue(5, n) + 0.85, 0.8)),
-        hl: P(cue(5, n) + 1.7, 0.6),
+        hl: P(cue(5, n) + 0.55, 0.6),
         paperOut: P(Math.max(cue(3, b1) - 0.7, cue(5, n) + 3.2), 0.55),
       };
     }
