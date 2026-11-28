@@ -308,6 +308,29 @@ what they said:
   source, fix that (or use a general agent with read access in the same role) rather than reviewing
   in its place. It flags only errors that change the conclusion; narrative rounding is fine.
 
+**A retelling is not understanding.** A viewer that repeats a line back ("it is expensive because
+it crosses between rooms") may only be echoing the wording; the author then watches the video and
+understands nothing. Whenever a passage explains a mechanism (why something costs, why a step
+works, what an operation means), the cold read has to prove understanding, not agreement:
+
+- **Context, not an excerpt.** Give the viewer the narration from the start of the video up to the
+  passage, inline in the prompt (`reel-viewer` has no tools: a file path reaches it as nothing).
+  Never an excerpt with a summary of what came before, and never your own explanation of it.
+- **Transfer questions.** Ask about a case the script does not state literally, whose answer only
+  follows if the mechanism was understood (the other kind of line, the other way of splitting, the
+  opposite input). Keep the right answers to yourself and grade them.
+- **Own words.** Ask it to explain the mechanism to a friend without reusing the script's phrasing.
+- **On faith.** Ask for every statement it accepted only because the video said so.
+- **"No lo sé" is the useful answer.** Tell it so: a lucky guess hides the gap.
+
+The passage passes only when the transfer answers are right for the video's reasons. An answer that
+restates the line, a wrong transfer, or a key step on the on-faith list means the passage fails:
+rewrite and ask a fresh viewer, not the same one.
+
+**New text in an approved video** (a line you write after the author approved the cut) goes
+through this read and then to the author, in writing, before any Cartesia call or render: voicing
+an explanation nobody has checked spends the voice budget on text that may not survive.
+
 Read them as signals, not votes: one viewer run varies. Iterate until the viewer stays to the end
 (or close) and names something non-obvious as its takeaway. Lessons that came out of these reads:
 
