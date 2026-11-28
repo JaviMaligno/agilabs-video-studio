@@ -32,15 +32,14 @@ const reel = (mode: Mode, from: Mode, atMarks: Marks, fadeOut = false) => ({ mod
 
 const build = (): Cuts => ({
   main: finish([
-    // Row 1, cold open: the phone's bishop slides straight through its own pawn, a huge red ✕,
-    // the hand on the table shaking with laughter, all already moving on frame 0. Kasparov's real
-    // photo pops in next to the board on "champion" (never on frame 0).
+    // Row 1, cold open: the phone's bishop slides straight through its own pawn under a huge red ✕,
+    // already moving on frame 0 (one subject, no hand). Kasparov's real photo pops in next to the
+    // board on "champion" (never on frame 0).
     intro('cold', [say(0.1, 'In 1997, a computer beat the world chess champion.', '')], 3.4, { name: 'ChessReel', props: { mode: 'cold', atMarks: [[0, 'champion']] } }),
-    // Row 2 (voice waits 0.65 s: the hook card has faded out before the first caption appears): a second ✕, the knight jumping to a square no knight can reach (once the cross-fade is
-    // over); Kasparov's photo leaves on "chatbots". Then the real chat slides in as a phone screen
-    // on "still": Mistral Small 4 answering the illegal "Kd7"; zoom onto it on "rules", red stamp
-    // right after, held to the scene end so it can be read.
-    anim('illegal', 'ChessReel', reel('illegal', 'cold', [0.6, undefined, [0, 'chatbots'], [1, 'still'], [1, 'rules']]), [say(0.65, 'So why do chatbots', ''), say(2, 'still break the rules of chess?', '')], { min: 6.2 }),
+    // Row 2 (voice waits 0.65 s: the hook card has faded out before the first caption appears): a
+    // second ✕, the knight jumping to a square no knight can reach; Kasparov's photo leaves on
+    // "chatbots".
+    anim('illegal', 'ChessReel', reel('illegal', 'cold', [[1, 'break'], [1, 'rules'], [0, 'chatbots']]), [say(0.65, 'So why do chatbots', ''), say(0, 'still break the rules of chess?', '')], { min: 4.1 }),
     // Row 3: three seats round the board light up; a "?" over the phone.
     anim('seats', 'ChessReel', reel('seats', 'illegal', [[0, 'more'], [0, 'way'], [0, 'machine'], [0, 'play']]), [say(0.3, "Because there's more than one way for a machine to play.", '')], { min: 4.2 }),
     // Row 4: Deep Blue (the real machine's photo, framed on the table, big and centred; it slides
@@ -97,10 +96,11 @@ const build = (): Cuts => ({
       say(0.2, 'A small chatbot set up like this', ''),
       say(0, 'beat a much bigger one playing on its own.', ''),
     ], { min: 7.2 }),
-    // Row 14: two ✕ tallies, "tic-tac-toe" (and "30 games" on "thirty"): the small phone's stays empty, the big one's fills to 5–6.
-    anim('tally', 'ChessReel', reel('tally', 'match', [[0, 'small'], [0, 'never'], [1, 'did'], [1, 'thirty']], true), [
+    // Row 14: two ✕ tallies, "tic-tac-toe" (and "30 games" on "games"): the small phone's stays empty
+    // ("0"), the big one's fills (an illegal move forfeits the game: 6 and 5 of 30, "up to 20% of games").
+    anim('tally', 'ChessReel', reel('tally', 'match', [[0, 'small'], [0, 'never'], [1, 'did'], [1, 'games']], true), [
       say(0.2, 'The small one never made an illegal move.', ''),
-      say(0, 'The big one did, five or six times in thirty games.', ''),
+      say(0, 'The big one did, in up to 20% of the games.', '', { en: 'The big one did, in up to twenty percent of the games.' }),
     ], { min: 7.6 }),
     // Row 15: the three seats again, the phone now with its sheet; all three lit; a legal move.
     anim('close', 'ChessReel', reel('close', 'tally', [[1, 'rule'], [2, 'think'], [2, 'plays'], [2, 'plays']]), [

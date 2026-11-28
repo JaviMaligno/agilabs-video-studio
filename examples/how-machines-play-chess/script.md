@@ -1,4 +1,6 @@
-# How machines play chess (reel, vertical) — script v0.3
+# How machines play chess (reel, vertical) — script v0.4
+
+v0.4: row 14 says "in up to 20% of the games" (an illegal move forfeits the game, so 6/30 and 5/30 games = 20% and 17%) instead of "five or six times in thirty games".
 
 Kind: **concept** (history + one line of my own experiment as the fix). Target ~70 s.
 Sources: `personal-website/src/content/blog/en/verified-world-model-still-loses.md` (the fix) and the
@@ -27,9 +29,9 @@ the fruit bowl. A hand and a sleeve only (the person at home is a minor: never a
 | 11 | Then a calculator tries moves ahead with that program, a bit like Deep Blue, only smaller. | The calculator robot: a small look-ahead tree fans out from the board. |
 | 12 | Chess is huge, so I tried it on tic-tac-toe and Connect Four. | The board shrinks into a 3×3 grid and a Connect Four rack, same table. |
 | 13 | A small chatbot set up like this beat a much bigger one playing on its own. | A small phone with its sheet and calculator vs a big phone; the small one wins game after game; crown. |
-| 14 | The small one never made an illegal move. The big one did, five or six times in thirty games. | Two tallies of ✕: the small phone's stays empty; the big phone's fills to 5–6 ("tic-tac-toe, 30 games"). |
+| 14 | The small one never made an illegal move. The big one did, in up to 20% of the games. | Two tallies of ✕: the small phone's stays empty ("0"); the big phone's fills, "up to 20% of games" ("tic-tac-toe, 30 games"). |
 | 15 | Reading about a game isn't knowing it. Give it every rule, written down, and a way to think ahead, and it plays. | The three seats again, the phone now with its sheet; all three lit. |
 | 16 | More at javieraguilar.ai. | Outro card. |
 
 Must show: the illegal move with a ✕ on frame 0; the three ways; "read, never played"; the fix on the same
-table (sheet + calculator next to the phone); the small chatbot beating the big one, with an empty ✕ tally next to the big one's 5–6.
+table (sheet + calculator next to the phone); the small chatbot beating the big one, with an empty ✕ tally next to the big one's "up to 20% of games".

@@ -33,7 +33,7 @@ export const SETTINGS: Settings = {
   music: { src: 'music/bed.wav', volume: 0.2, duck: 0.3 },
   // Script v0.3 aims at ~70 s; the Kokoro draft runs about 80 s.
   targetSeconds: 75,
-  // The cold open: the bishop through its pawn, the red cross, the hand shaking with laughter.
+  // The cold open: the bishop through its pawn under the big red cross.
   poster: { scene: 'cold', second: 0.4 },
   articleTitle: { en: 'When a Verified World Model Still Loses', es: '' },
   articleUrl: { en: 'https://javieraguilar.ai/en/blog/verified-world-model-still-loses', es: '' },

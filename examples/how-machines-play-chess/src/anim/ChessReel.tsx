@@ -36,7 +36,7 @@ const TXT = {
   rules: ['legal moves', 'what happens next', 'who won'],
   arxiv: 'arXiv 2510.04542',
   tally: ['tic-tac-toe', '30 games'],
-  big: '5–6',
+  big: 'up to 20% of games',
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -104,19 +104,12 @@ const REAL = {
 };
 const CREAM = '#fbf3df';
 
-/** The real chat (own capture, duck.ai, Nov 2026): crop 1400x864; boxes in capture pixels. */
+/** The real chat (own capture, duck.ai, Nov 2026): crop 1400x864; boxes in capture pixels. Used in row 8. */
 const CHAT = {
   src: 'real/chatbot-illegal-move.png',
   w: 1400,
   h: 864,
   bg: '#131313',
-  credit: 'real chat, Mistral Small 4 (duck.ai), Nov 2026',
-  /** View at rest (from the "Mistral Small 4" header down) and zoomed onto the last lines. */
-  rest: { x: 0, y: 190, w: 760 },
-  /** Whole lines only: from the boundary above rank 3 down, with margin either side of "Your move as White: 29. Rxe4+". */
-  zoom: { x: 10, y: 578, w: 430 },
-  /** "Kd7" in "My move as Black: Kd7". */
-  kd7: { x: 262, y: 803, w: 52, h: 34 },
   /** The ASCII board it drew (ranks 8-1 and the file letters), and its "p" on b7. */
   ascii: { x: 55, y: 418, w: 365, h: 287 },
   b7: { x: 168, y: 469 },
@@ -241,50 +234,6 @@ const ChartCard: React.FC<{ k: number; hours: number; stockLine: number; clock: 
         </svg>
       </div>
       <div style={{ fontSize: 19, fontWeight: 600, color: '#555', textAlign: 'right', marginTop: 4 }}>{c.credit}</div>
-    </div>
-  );
-};
-
-/** Row 2: the real chat on a phone screen; zoom onto its illegal "Kd7" and stamp it. */
-const PHONE_AT = { x: 230, y: 330, w: 620, h: 700, bezel: 18 };
-const ChatPhone: React.FC<{ k: number; zoom: number; stamp: number; clock: number }> = ({ k, zoom, stamp, clock }) => {
-  if (k <= 0) return null;
-  const sw = PHONE_AT.w - 2 * PHONE_AT.bezel;
-  const sh = PHONE_AT.h - 2 * PHONE_AT.bezel;
-  const vx = lerp(CHAT.rest.x, CHAT.zoom.x, zoom);
-  const vy = lerp(CHAT.rest.y, CHAT.zoom.y, zoom);
-  const sc = sw / lerp(CHAT.rest.w, CHAT.zoom.w, zoom);
-  const sx = PHONE_AT.x + PHONE_AT.bezel;
-  const sy = PHONE_AT.y + PHONE_AT.bezel;
-  const kd = CHAT.kd7;
-  const kx = sx + (kd.x + kd.w / 2 - vx) * sc;
-  const ky = sy + (kd.y + kd.h / 2 - vy) * sc;
-  const slide = 1 - k;
-  return (
-    <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: clamp01(k * 1.5), transform: `translateY(${120 * slide}px)` }}>
-      <div
-        style={{
-          position: 'absolute',
-          left: PHONE_AT.x,
-          top: PHONE_AT.y,
-          width: PHONE_AT.w,
-          height: PHONE_AT.h,
-          borderRadius: 64,
-          background: '#0b0b0d',
-          border: '4px solid #3a3a40',
-          boxSizing: 'border-box',
-          boxShadow: '0 22px 44px rgba(0,0,0,0.55)',
-        }}
-      />
-      <div style={{ position: 'absolute', left: sx, top: sy, width: sw, height: sh, overflow: 'hidden', borderRadius: 48, background: CHAT.bg }}>
-        <Img src={staticFile(CHAT.src)} style={{ position: 'absolute', left: -vx * sc, top: -vy * sc, width: CHAT.w * sc, height: CHAT.h * sc, maxWidth: 'none' }} />
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 18, textAlign: 'center', fontFamily, fontSize: 19, fontWeight: 600, color: alpha(K.text, 0.7) }}>{CHAT.credit}</div>
-      </div>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
-        {zoom > 0.6 && <rect x={kx - (kd.w / 2 + 6) * sc} y={ky + (kd.h / 2 - 2) * sc} width={(kd.w + 12) * sc * clamp01((zoom - 0.6) / 0.4)} height={6} rx={3} fill={K.rose} />}
-        {/* stamped just right of "Kd7", so the move itself stays readable */}
-        {stamp > 0 && <Cross x={kx + (kd.w / 2) * sc + 84} y={ky + 20} r={50 * (1.5 - 0.5 * easeOutCubic(stamp)) * (1 + 0.04 * Math.sin(clock * 8))} o={clamp01(stamp * 2)} />}
-      </svg>
     </div>
   );
 };
@@ -701,49 +650,6 @@ const PhoneScreen2: React.FC<{ x: number; y: number; w: number; o: number; small
 };
 
 // ---------------------------------------------------------------------------------------------
-// The hand and sleeve (public/kitchen/hand-reach.png, 1000x500, fingertip at 885,290).
-
-const HAND = { src: 'kitchen/hand-reach.png', tip: { x: 885, y: 290 }, w: 1000, h: 500 };
-const HAND_AT = { tip: { x: 236, y: 1012 }, width: 560, rot: -10 };
-
-const Hand: React.FC<{ o: number; laugh: number; clock: number }> = ({ o, laugh, clock }) => {
-  if (o <= 0) return null;
-  const k = HAND_AT.width / HAND.w;
-  const ph = clock * Math.PI * 2 * 6.5;
-  const rot = HAND_AT.rot + laugh * 3.2 * Math.sin(ph);
-  const dy = laugh * 9 * Math.sin(ph + 0.6);
-  const dx = laugh * 4 * Math.sin(ph * 0.5);
-  return (
-    <>
-      <Img
-        src={staticFile(HAND.src)}
-        style={{
-          position: 'absolute',
-          left: HAND_AT.tip.x - HAND.tip.x * k + dx,
-          top: HAND_AT.tip.y - HAND.tip.y * k + dy,
-          width: HAND.w * k,
-          height: HAND.h * k,
-          opacity: o,
-          transformOrigin: `${HAND.tip.x * k * 0.55}px ${HAND.tip.y * k}px`,
-          transform: `rotate(${rot}deg)`,
-          filter: 'drop-shadow(0 16px 16px rgba(0,0,0,0.45))',
-        }}
-      />
-      {/* shaking with laughter: little motion strokes around the hand */}
-      {laugh > 0 && (
-        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
-          {[0, 1, 2].map((i) => {
-            const a = clamp01(laugh) * (0.55 + 0.45 * Math.abs(Math.sin(ph * 0.5 + i)));
-            const x0 = 150 + i * 46;
-            return <path key={i} d={`M ${x0} ${905 - i * 6} q 10 -22 22 -34`} stroke={alpha(K.text, a * o)} strokeWidth={6} fill="none" strokeLinecap="round" />;
-          })}
-        </svg>
-      )}
-    </>
-  );
-};
-
-// ---------------------------------------------------------------------------------------------
 
 export const ChessReel: React.FC<AnimProps & ChessReelProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
@@ -1043,9 +949,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
           </svg>
         </>
       )}
-      <Hand o={P.handO} laugh={s.laugh} clock={s.clock} />
       <KasparovCard k={s.real.kas} />
-      <ChatPhone k={s.real.chat} zoom={s.real.chatZoom} stamp={s.real.stamp} clock={s.clock} />
       <Compare s={s} phone={{ x: P.phX, y: P.phY, w: P.phW }} />
       </AbsoluteFill>
       <PaperCard k={s.real.paper} zoom={s.real.zoom} hl={s.real.hl} leave={s.real.paperOut} />
@@ -1179,7 +1083,7 @@ const Tallies: React.FC<{ s: ChessReelState }> = ({ s }) => {
       {box(610, bg > 0 ? 1 : 0)}
       {slots(610, bg * TALLY.big, bg > 0 ? 1 : 0)}
       <Label x={270} y={1262} text={String(TALLY.small)} o={sm} size={60} color={K.ok} />
-      <Label x={810} y={1262} text={TXT.big} o={clamp01((bg - 0.6) / 0.3)} size={60} color={K.roseText} />
+      <Label x={810} y={1258} text={TXT.big} o={clamp01((bg - 0.6) / 0.3)} size={38} color={K.roseText} />
     </g>
   );
 };

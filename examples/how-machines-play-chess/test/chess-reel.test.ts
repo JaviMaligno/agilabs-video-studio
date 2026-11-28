@@ -23,7 +23,7 @@ test('every mode is total: finite numbers, steps and opacities within [0, 1]', (
           if (k.endsWith('O') || k.startsWith('lit')) assert.ok(v >= -1e-9 && v <= 1 + 1e-9, `${mode} pose ${k}=${v}`);
         }
         for (const p of s.pieces) assert.ok(Number.isFinite(p.u) && Number.isFinite(p.v) && Number.isFinite(p.h), `${mode} piece ${p.id}`);
-        for (const v of [s.enter, s.crossB, s.crossN, s.laugh, s.sceneO]) assert.ok(v >= 0 && v <= 1, `${mode} ${v}`);
+        for (const v of [s.enter, s.crossB, s.crossN, s.sceneO]) assert.ok(v >= 0 && v <= 1, `${mode} ${v}`);
         for (const [k, v] of Object.entries(s.real)) assert.ok(v >= 0 && v <= 1, `${mode} real.${k}=${v}`);
         assert.ok(s.clock >= 0 && Number.isFinite(s.clock));
       }
@@ -86,14 +86,13 @@ test('what leaves is gone from the incoming picture: cabinet under AlphaZero, ro
   assert.equal(c.bpO, 0);
 });
 
-test('frame 0 already shows the illegal move: the bishop on its pawn, the cross up, the hand laughing', () => {
+test('frame 0 already shows the illegal move: the bishop on its pawn, the cross up (one subject, no hand)', () => {
   const s = frameState({ mode: 'cold' }, 0, [0.1], 3.4);
   const bishop = s.pieces.find((p) => p.id === ILLEGAL.bishop.id)!;
   const pawn = sq(ILLEGAL.bishop.through);
   assert.ok(Math.hypot(bishop.u - pawn.u, bishop.v - pawn.v) < 0.05, 'bishop on b7 at frame 0');
   assert.equal(s.crossB, 1);
-  assert.equal(s.laugh, 1);
-  assert.equal(s.pose.handO, 1);
+  assert.ok(!('handO' in s.pose) && !('laugh' in s), 'no hand anywhere in the reel');
   assert.ok(coldSlide(0) > 0 && coldSlide(3) === 1);
   // Kasparov's photo is not on frame 0, with or without its mark, even in a very short scene
   assert.equal(s.real.kas, 0);
@@ -242,23 +241,6 @@ test('the timeline: Kasparov on "champion", the page before its voice, and its z
   // row 13: the big phone is in during the first line
   const m = props('match').at;
   assert.ok(m[1]! < TIMELINE.find((s) => s.id === 'match')!.lines[1].start);
-});
-
-test('real chat in row 2: after the knight, the phone slides in, zooms onto "Kd7", then the stamp; it leaves as row 3 comes in', () => {
-  const at = [0.6, undefined, 1, 2.1, 2.6];
-  const st = (t: number) => frameState({ mode: 'illegal', from: 'cold', at }, t, [0.2, 2], 5.8);
-  assert.equal(st(0).real.chat, 0, 'not on the first frame of row 2');
-  assert.equal(st(1.2).step.jump, 1, 'knight has jumped');
-  assert.equal(st(2.05).real.chat, 0);
-  assert.equal(st(2.75).real.chat, 1);
-  assert.equal(st(2.55).real.chatZoom, 0);
-  assert.equal(st(3.4).real.chatZoom, 1);
-  assert.equal(st(3.35).real.stamp, 0, 'stamp follows the zoom');
-  assert.equal(st(5.8).real.stamp, 1);
-  const seats0 = frameState({ mode: 'seats', from: 'illegal' }, 0, [0.3], 4.2).real;
-  assert.deepEqual([seats0.chat, seats0.chatZoom, seats0.stamp], [1, 1, 1], 'row 3 opens on the stamped chat');
-  assert.equal(frameState({ mode: 'seats', from: 'illegal' }, 4.2, [0.3], 4.2).real.chat, 0);
-  for (const mode of MODES.filter((m) => m !== 'illegal' && m !== 'seats')) assert.equal(frameState({ mode }, 99, [], 5).real.chat, 0, mode);
 });
 
 test('row 8: "what it thinks" then "the real board", ring on b7 then the cross; both leave as row 9 comes in', () => {

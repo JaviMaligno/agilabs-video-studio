@@ -77,8 +77,6 @@ export type Pose = {
   caY: number;
   caW: number;
   caO: number;
-  /** The hand and sleeve of the person at home. */
-  handO: number;
   /** Spotlights under the three seats: cabinet, robots, phone. */
   lit0: number;
   lit1: number;
@@ -122,7 +120,6 @@ const BASE: Pose = {
   caY: 560,
   caW: 190,
   caO: 0,
-  handO: 0,
   lit0: 0,
   lit1: 0,
   lit2: 0,
@@ -145,8 +142,8 @@ const MATCH: Partial<Pose> = { boardO: 0, bx: 540, by: 1000, bs: 0.5, phO: 0, sh
 export const DB_LEFT = { cabX: 60, cabY: 300, cabW: 320 };
 
 export const POSES: Record<Mode, Pose> = {
-  cold: { ...BASE, by: 845, bs: 0.95, handO: 1 },
-  illegal: { ...BASE, by: 845, bs: 0.95, handO: 1 },
+  cold: { ...BASE, by: 845, bs: 0.95 },
+  illegal: { ...BASE, by: 845, bs: 0.95 },
   seats: { ...BASE, ...SEATS },
   // Deep Blue's photo opens big and centred; it slides to DB_LEFT when the tree comes in (step 'slide').
   deepblue: { ...BASE, ...SEATS, cabX: 330, cabY: 300, cabW: 420, robO: 0, phO: 0, bx: 680, by: 1110, bs: 0.46, lit1: 0.15, lit2: 0.15 },
@@ -168,15 +165,10 @@ export const POSES: Record<Mode, Pose> = {
 export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[]> = {
   // Kasparov's photo pops in on "champion" (never on frame 0) and leaves early in row 2.
   cold: [{ name: 'kas', len: 0.45 }],
-  // Then the real chat (Mistral Small 4) slides in as a phone screen, zooms onto its "Kd7" and
-  // gets the red stamp.
   illegal: [
     { name: 'jump', len: 0.6 },
-    { name: 'cross', len: 0.45, chain: true },
+    { name: 'cross', len: 0.45 },
     { name: 'kasOut', len: 0.5 },
-    { name: 'chat', len: 0.6 },
-    { name: 'chatZoom', len: 0.8 },
-    { name: 'stamp', len: 0.45, chain: true },
   ],
   seats: [
     { name: 'seat0', len: 0.45 },
@@ -272,7 +264,7 @@ export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[
 
 /** Modes whose outgoing things leave with the cross-fade instead of easing out with the layout. */
 export const CUT_OUT: Mode[] = ['alphazero', 'alone', 'close'];
-export const OPACITY: (keyof Pose)[] = ['boardO', 'phO', 'cabO', 'robO', 'shO', 'caO', 'handO', 'gridO', 'spO', 'bpO'];
+export const OPACITY: (keyof Pose)[] = ['boardO', 'phO', 'cabO', 'robO', 'shO', 'caO', 'gridO', 'spO', 'bpO'];
 
 /**
  * Scenes that dissolve: the incoming picture is already in its own layout while the outgoing one
@@ -315,8 +307,6 @@ export type ChessReelState = {
   /** Red crosses: the bishop through its pawn (b7), the knight's jump (e4). */
   crossB: number;
   crossN: number;
-  /** How hard the hand shakes with laughter, 0..1. */
-  laugh: number;
   /** Opacity of everything but the table (staggered dissolves), 0..1. */
   sceneO: number;
   /** The real images, 0..1 each (see REAL in ChessReel.tsx for the files and credits). */
@@ -326,10 +316,6 @@ export type ChessReelState = {
 export type RealState = {
   /** Garry Kasparov's photo card next to the board (row 1 from "champion", gone early in row 2). */
   kas: number;
-  /** Row 2: the real chat on a phone screen, its zoom onto "Kd7", the red stamp (all leave as row 3 comes in). */
-  chat: number;
-  chatZoom: number;
-  stamp: number;
   /** Row 8: "what it thinks" (the board it drew), "the real board", the ring on b7, the cross on its pawn. */
   think: number;
   truth: number;
@@ -454,8 +440,6 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
   const crossB = mode === 'cold' ? 1 : leave;
   const crossN = mode === 'illegal' ? step.cross : mode === 'seats' ? leave : 0;
 
-  // --- the hand laughs from frame 0, and again when the second cross lands ------------------------
-  const laugh = mode === 'cold' ? 1 : mode === 'illegal' ? clamp01(0.55 + 0.45 * step.cross) : 0;
 
   // --- real images -------------------------------------------------------------------------------
   const zero = (k: string) => step[k] ?? 0;
@@ -464,9 +448,6 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
   const sceneO = (DISSOLVE.includes(mode) && from !== mode ? progress(T, FADE_IN_START, FADE_IN_END - FADE_IN_START) : 1) * (p.fadeOut ? cardsOut : 1);
   const real: RealState = {
     kas: mode === 'cold' ? easeOutCubic(zero('kas')) : mode === 'illegal' ? 1 - zero('kasOut') : 0,
-    chat: mode === 'illegal' ? easeOutCubic(zero('chat')) : mode === 'seats' ? 1 - enter : 0,
-    chatZoom: mode === 'illegal' ? easeInOut(zero('chatZoom')) : mode === 'seats' ? 1 : 0,
-    stamp: mode === 'illegal' ? zero('stamp') : mode === 'seats' ? 1 : 0,
     // row 8's two boards leave before row 9 fades in (gone by the hand-over), not under it
     think: mode === 'blurry' ? easeOutCubic(zero('think')) * cardsOut : 0,
     truth: mode === 'blurry' ? easeOutCubic(zero('truth')) * cardsOut : 0,
@@ -484,5 +465,5 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
     arxiv: mode === 'rules' ? clamp01(zero('leave') * 2 - 1) : 0,
   };
 
-  return { mode, clock, enter, pose, step, pieces, crossB, crossN, laugh, sceneO, real };
+  return { mode, clock, enter, pose, step, pieces, crossB, crossN, sceneO, real };
 }

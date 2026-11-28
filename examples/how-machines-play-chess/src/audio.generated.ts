@@ -23,7 +23,7 @@ export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
     "match-01": 1.792,
     "match-02": 2.325,
     "tally-01": 2.603,
-    "tally-02": 3.157,
+    "tally-02": 2.88,
     "close-01": 2.027,
     "close-02": 1.92,
     "close-03": 2.091,
