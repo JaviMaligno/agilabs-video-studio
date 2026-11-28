@@ -7,7 +7,7 @@ import { staticFile } from 'remotion';
 import { C } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
-import { HIDDEN, TODO, frameState, type PageStoryProps, type PageStoryState, type Face } from './PageStory.state.ts';
+import { HIDDEN, TODO, frameState, type PageStoryProps, type PageStoryState, type Face, type RealCard } from './PageStory.state.ts';
 
 export { frameState };
 export type { PageStoryProps };
@@ -435,8 +435,109 @@ const TrioView: React.FC<{ s: S<'trio'> }> = ({ s }) => {
       {!hopping && s.hop >= 1 && <Cross i={2} k={s.cross} />}
       <Robot x={TB.x} y={TB.y} s={TB.s} f={s.bot} l={{ a: 25 }} r={{ a: 25 }} />
       {s.mail > 0 && <Envelope x={TB.x} y={lerp(TB.y - 600, TB.y - 120 * TB.s, c01(s.mail))} s={0.9} />}
-      <Txt x={540} y={150} size={32} weight={600} color="#94a3b8" opacity={c01(s.credit)}>Rule: Simon Willison's "lethal trifecta"</Txt>
+      <RealCardView id="will" c={s.will} />
+      <RealCardView id="nvd" c={s.nvd} />
     </>
+  );
+};
+
+// ---- real cards (captures of public pages; files and licences in CREDITS.md) -----------------------
+
+type Box = { x: number; y: number; w: number; h: number };
+type RealSpec = {
+  src: string;
+  /** Pixel size of the capture. */
+  iw: number;
+  ih: number;
+  /** Highlight boxes, in the capture's pixels. */
+  hl: Box[];
+  /** The big card (width; centred), its top, and the small docked card at the top (height, left). */
+  big: { w: number; y: number };
+  small: { h: number; x: number; y: number };
+  /** Docked text: the title line and the source credit. */
+  title: string;
+  credit: string;
+};
+
+export const REAL: Record<'will' | 'nvd', RealSpec> = {
+  will: {
+    src: 'real/willison-lethal-trifecta.png',
+    iw: 1600,
+    ih: 1170,
+    // The three bold items of the list ("Access to your private data", "Exposure to untrusted content",
+    // "The ability to externally communicate").
+    hl: [
+      { x: 66, y: 727, w: 546, h: 64 },
+      { x: 66, y: 845, w: 604, h: 64 },
+      { x: 66, y: 965, w: 738, h: 64 },
+    ],
+    big: { w: 940, y: 110 },
+    small: { h: 100, x: 80, y: 84 },
+    title: 'Simon Willison\u2019s \u201clethal trifecta\u201d',
+    credit: 'simonwillison.net',
+  },
+  nvd: {
+    src: 'real/nvd-cve-2025-32711.png',
+    iw: 1680,
+    ih: 700,
+    // The description: "Ai command injection in M365 Copilot allows an unauthorized attacker to
+    // disclose information over a network."
+    hl: [{ x: 58, y: 512, w: 1436, h: 156 }],
+    big: { w: 940, y: 250 },
+    small: { h: 90, x: 80, y: 89 },
+    title: 'EchoLeak \u00b7 Microsoft 365 Copilot',
+    credit: 'NVD \u00b7 CVE-2025-32711',
+  },
+};
+
+/** Where a card sits for a dock value: the big centred card at 0, the small one at the top at 1. */
+export const cardBox = (r: RealSpec, dock: number): Box => {
+  const d = c01(dock);
+  const e = d * d * (3 - 2 * d);
+  const bw = r.big.w;
+  const bh = (bw * r.ih) / r.iw;
+  const sh = r.small.h;
+  const sw = (sh * r.iw) / r.ih;
+  return { x: lerp((W - bw) / 2, r.small.x, e), y: lerp(r.big.y, r.small.y, e), w: lerp(bw, sw, e), h: lerp(bh, sh, e) };
+};
+
+const RealCardView: React.FC<{ id: 'will' | 'nvd'; c: RealCard }> = ({ id, c }) => {
+  if (c.k <= 0) return null;
+  const r = REAL[id];
+  const b = cardBox(r, c.dock);
+  const sc = b.w / r.iw;
+  const d = c01(c.dock);
+  const k = c01(c.k);
+  const clip = `real-clip-${id}`;
+  return (
+    <g opacity={k}>
+      {/* A scrim while the card is big, so the drawing behind steps back. */}
+      <rect x="0" y="0" width={W} height={H} fill="#0b1020" opacity={0.62 * (1 - d)} />
+      <g transform={`translate(0 ${(1 - k) * 30})`}>
+        <defs>
+          <clipPath id={clip}>
+            <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={lerp(18, 8, d)} />
+          </clipPath>
+        </defs>
+        <rect x={b.x - 4} y={b.y - 4} width={b.w + 8} height={b.h + 8} rx={lerp(22, 10, d)} fill="#ffffff" style={{ filter: 'drop-shadow(0 10px 28px rgba(0,0,0,0.55))' }} />
+        <g clipPath={`url(#${clip})`}>
+          <image href={staticFile(r.src)} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="none" />
+          {r.hl.map((h, i) => {
+            const q = c01(c.hl[i] ?? 0);
+            return q > 0 ? <rect key={i} x={b.x + h.x * sc} y={b.y + h.y * sc} width={h.w * sc * q} height={h.h * sc} rx={6 * sc + 2} fill="#fde047" opacity={0.5} style={{ mixBlendMode: 'multiply' }} /> : null;
+          })}
+        </g>
+        {/* Big: a tiny source credit under the card. Docked: the title and the credit beside it. */}
+        <g opacity={1 - c01(d * 3)}>
+          <rect x={b.x + b.w - r.credit.length * 13.4 - 36} y={b.y + b.h - 2} width={r.credit.length * 13.4 + 36} height={44} rx="10" fill="#0b1020" stroke="#334155" strokeWidth="2" />
+          <Txt x={b.x + b.w - 18} y={b.y + b.h + 29} size={24} weight={600} anchor="end" color="#cbd5e1">{r.credit}</Txt>
+        </g>
+        <g opacity={c01(d * 2 - 1)}>
+          <Txt x={b.x + b.w + 22} y={b.y + b.h / 2 - 4} size={30} weight={800} anchor="start" color={C.text}>{r.title}</Txt>
+          <Txt x={b.x + b.w + 22} y={b.y + b.h / 2 + 32} size={22} weight={600} anchor="start" color="#94a3b8">{r.credit}</Txt>
+        </g>
+      </g>
+    </g>
   );
 };
 

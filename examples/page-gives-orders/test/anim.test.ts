@@ -56,7 +56,7 @@ const CASES: Case[] = [
   },
   ...(['hook', 'order', 'list', 'slots', 'one', 'two', 'three', 'cut', 'mail', 'close'] as const).flatMap((mode) => [
     { name: `PageStory ${mode}`, state: (t: number, b: number[], d: number) => page.frameState({ mode }, t, b, d) },
-    { name: `PageStory ${mode} (cues)`, state: (t: number, b: number[], d: number) => page.frameState({ mode, cues: [0.5, NaN, 2, 3] }, t, b, d) },
+    { name: `PageStory ${mode} (cues)`, state: (t: number, b: number[], d: number) => page.frameState({ mode, cues: [0.5, NaN, 2, 3, 1] }, t, b, d) },
   ]),
 ];
 
@@ -213,5 +213,37 @@ test('PageStory: blended joins keep the same picture', () => {
     assert.equal(end.view, start.view, `${a} → ${b}`);
     if (end.view === 'trio' && start.view === 'trio') assert.deepEqual(end.fill, start.fill, `${a} → ${b}`);
     if (end.view === 'desk' && start.view === 'desk') assert.equal(end.reveal >= start.reveal, true, `${a} → ${b}`);
+  }
+});
+
+test('PageStory real cards: Willison on "Never", items on "all three", docked by "any"; NVD on "plugged", docked before the slots light', () => {
+  // cut: cues [any, never, all, take] (scene seconds of the spoken words).
+  const cues = [3.47, 0.27, 1.63, 2.96];
+  const before = page.frameState({ mode: 'cut', cues }, 0.1, [0.15], 6.23);
+  assert.equal(before.view === 'trio' && before.will.k, 0, 'no card before "Never"');
+  const big = page.frameState({ mode: 'cut', cues }, 2.6, [0.15], 6.23);
+  assert.ok(big.view === 'trio' && big.will.k === 1 && big.will.dock === 0, 'big card while the rule is said');
+  assert.deepEqual(big.view === 'trio' && big.will.hl, [1, 1, 1], 'all three items lit by the end of "all three at once"');
+  const hop = page.frameState({ mode: 'cut', cues }, 3.37, [0.15], 6.23);
+  assert.ok(hop.view === 'trio' && hop.will.dock > 0.95, 'docked when the cross starts hopping');
+  // mail: cues [private, strangers, send, plugged, it].
+  const mc = [4.35, 5.79, 7.39, 1.55, 3.87];
+  const m0 = page.frameState({ mode: 'mail', cues: mc }, 1.4, [0.15], 8.63);
+  assert.equal(m0.view === 'trio' && m0.nvd.k, 0, 'no NVD card before "plugged"');
+  const m1 = page.frameState({ mode: 'mail', cues: mc }, 3, [0.15], 8.63);
+  assert.ok(m1.view === 'trio' && m1.nvd.k === 1 && m1.nvd.dock === 0 && m1.nvd.hl[0] === 1, 'big NVD card, description lit');
+  const m2 = page.frameState({ mode: 'mail', cues: mc }, 4.15, [0.15], 8.63);
+  assert.ok(m2.view === 'trio' && m2.nvd.dock === 1 && m2.lit[0] === 0, 'docked before "private" lights its slot');
+  const end = page.frameState({ mode: 'mail', cues: mc }, 8.63, [0.15], 8.63);
+  assert.ok(end.view === 'trio' && end.nvd.k === 1 && end.nvd.dock === 1 && end.will.k === 0);
+});
+
+test('PageStory real cards: the cut → mail join keeps Willison docked (then it leaves)', () => {
+  const end = page.frameState({ mode: 'cut', cues: [3.47, 0.27, 1.63, 2.96] }, 6.23, [0.15], 6.23);
+  const start = page.frameState({ mode: 'mail', cues: [4.35, 5.79, 7.39, 1.55, 3.87] }, 0, [0.15], 8.63);
+  assert.ok(end.view === 'trio' && start.view === 'trio');
+  if (end.view === 'trio' && start.view === 'trio') {
+    assert.deepEqual(end.will, start.will);
+    assert.equal(start.nvd.k, 0);
   }
 });
