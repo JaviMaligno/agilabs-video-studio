@@ -239,9 +239,9 @@ test('the timeline: Kasparov on "champion", the page before its voice, and its z
   assert.ok(r[8]! >= r[5]! + STEPS.rules[5].len, 'the first rule after the page has gone');
   // row 2's first caption waits for the hook card to fade (18-frame cross-fade)
   assert.ok(TIMELINE.find((s) => s.id === 'illegal')!.lines[0].start >= 0.6);
-  // row 13: the big phone is in during the first line
+  // row 13 (one voiced line): the big phone is in before the games start on "beat"
   const m = props('match').at;
-  assert.ok(m[1]! < TIMELINE.find((s) => s.id === 'match')!.lines[1].start);
+  assert.ok(m[1]! < m[2]!);
 });
 
 test('row 8: "what it thinks" then "the real board", ring on b7 then the cross; both leave as row 9 comes in', () => {

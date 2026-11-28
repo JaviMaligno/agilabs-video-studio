@@ -85,8 +85,9 @@ const build = (): Cuts => ({
     // Row 11: the calculator's small look-ahead tree on the board; Deep Blue's photo (labelled) from "program".
     anim('lookahead', 'ChessReel', reel('lookahead', 'rules', [[0, 'tries'], [0, 'program']]), [
       // split at the comma so no caption cue reads over 17 characters a second (words unchanged)
-      say(0.2, 'Then a calculator tries moves ahead with that program,', ''),
-      say(0, 'a bit like Deep Blue, only smaller.', ''),
+      // spoken with a full stop after "program": with the comma the voice rose there as if it went on
+      say(0.2, 'Then a calculator tries moves ahead with that program,', '', { en: 'Then a calculator tries moves ahead with that program.' }),
+      say(0, 'a bit like Deep Blue, only smaller.', '', { en: 'A bit like Deep Blue, only smaller.' }),
     ], { min: 6 }),
     // Row 12: on "huge" the board shrinks into the 3x3 grid (no frame without one), Connect Four on "so".
     anim('small', 'ChessReel', reel('small', 'lookahead', [[0, 'huge'], [0, 'huge'], [0, 'so']]), [
@@ -94,9 +95,9 @@ const build = (): Cuts => ({
     ], { min: 5.4 }),
     // Row 13: small phone (with its sheet and calculator) against the big phone, which comes in on
     // "chatbot" so the stage is full from the first line; game after game from "beat"; crown.
-    anim('match', 'ChessReel', reel('match', 'small', [[0, 'small'], [0, 'chatbot'], [1, 'beat']]), [
-      say(0.2, 'A small chatbot set up like this', ''),
-      say(0, 'beat a much bigger one playing on its own.', ''),
+    anim('match', 'ChessReel', reel('match', 'small', [[0, 'small'], [0, 'chatbot'], [0, 'beat']]), [
+      // one voiced line: split after "this", the voice closed the sentence there
+      say(0.2, 'A small chatbot set up like this beat a much bigger one playing on its own.', ''),
     ], { min: 7.2 }),
     // Row 14: two ✕ tallies, "tic-tac-toe" (and "30 games" on "games"): the small phone's stays empty
     // ("0"), the big one's fills (an illegal move forfeits the game: 6 and 5 of 30, "up to 20% of games").
