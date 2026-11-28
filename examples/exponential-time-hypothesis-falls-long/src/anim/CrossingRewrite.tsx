@@ -186,8 +186,8 @@ export const CrossingRewrite: React.FC<AnimProps & CrossingRewriteProps> = (p) =
     const isZoom = (q: { a: number; b: number }) => pts[q.a].i === A.i && pts[q.a].j === A.j && pts[q.b].i === B.i && pts[q.b].j === B.j;
     const R = { i: 1, j: 1 };
     const LEGEND = es
-      ? ['punto grande = un grupo de condiciones', 'cada línea: dos copias que deben coincidir', 'filas fundidas: lo de dentro de una fila, gratis', 'columnas fundidas: lo de dentro de una columna, gratis', 'diagonal: nunca gratis']
-      : ['big dot = a bundle of conditions', 'each line: two copies that must match', 'merge rows: lines inside a row are free', 'merge columns: lines inside a column are free', 'a diagonal is never free'];
+      ? ['punto grande = un grupo de condiciones', 'cada línea: dos copias que deben coincidir', 'filas fundidas: lo de dentro de una fila no cruza', 'columnas fundidas: lo de dentro de una columna no cruza', 'diagonal: cruza siempre']
+      : ['big dot = a bundle of conditions', 'each line: two copies that must match', 'merge rows: lines inside a row cross nothing', 'merge columns: lines inside a column cross nothing', 'a diagonal always crosses'];
     const COPY = ['yes', 'no', 'yes'];
     const chip = (x: number, y: number, w: string, k: number) => (
       <g key={k}>

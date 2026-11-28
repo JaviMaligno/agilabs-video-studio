@@ -10,10 +10,10 @@ Full article, with every source: https://javieraguilar.ai/en/blog/exponential-ti
 3:15 The wall
 4:17 Counting with minus signs
 5:55 An identity from 1818
-11:29 Deform, then read back
-13:24 Same wall, same minus sign
-13:45 What changes, and what doesn't
-15:14 A proof that fits in a prompt
+11:36 Deform, then read back
+13:31 Same wall, same minus sign
+13:52 What changes, and what doesn't
+15:20 A proof that fits in a prompt
 
 Links, in the order they come up
 

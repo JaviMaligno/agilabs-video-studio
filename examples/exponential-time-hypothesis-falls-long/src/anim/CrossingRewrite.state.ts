@@ -1,7 +1,7 @@
 // Pure state of the CrossingRewrite scenes (Claude's route, the eight-square identity).
 //   grid  (4 beats) big dots on a 4x4 grid with a faint line between every pair (0); one line
 //         highlighted, each end showing its copy as yes/no chips, "must match" (1); the rows merge
-//         into bands and the lines inside a row fade ("free"), then, from mid-line ("...columns"), the
+//         into bands and the lines inside a row fade ("free"), then, on "Merge the columns" (~82 % of the line), the
 //         columns merge and the lines inside a column fade (2); the diagonals light amber and stay lit
 //         while the merge switches back to rows: never free (3). A legend on the right builds one
 //         item per step. (The rectangle is introduced by the next scene, on "Take one rectangle".)
@@ -61,8 +61,8 @@ export function frameState(props: CrossingRewriteProps, t: number, beats: number
     const off = (a: number) => 1 - pop(st, a, 0.5);
     // Rows merge in the first half of line 2, columns in the second half; on line 3 the merge
     // switches back to rows while the diagonals stay lit: whichever way, they cross.
-    const rows = Math.max(pop(st, g[2] + 0.3, 0.6) * off(at(2, 0.5)), pop(st, at(3, 0.45), 0.6));
-    const cols = pop(st, at(2, 0.5), 0.6) * off(at(3, 0.4));
+    const rows = Math.max(pop(st, g[2] + 0.3, 0.6) * off(at(2, 0.82)), pop(st, at(3, 0.45), 0.6));
+    const cols = pop(st, at(2, 0.82), 0.6) * off(at(3, 0.4));
     return {
       mode: 'grid',
       grid: {
@@ -77,7 +77,7 @@ export function frameState(props: CrossingRewriteProps, t: number, beats: number
           pop(st, g[0] + 1.2, 0.5),
           pop(st, at(1, 0.5), 0.5),
           pop(st, at(2, 0.25), 0.5),
-          pop(st, at(2, 0.62), 0.5),
+          pop(st, at(2, 0.84), 0.5),
           pop(st, at(3, 0.6), 0.5),
         ],
         // No rectangle here: "Take one rectangle" is the next scene's first line.

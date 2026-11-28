@@ -189,8 +189,8 @@ const scenes = (): Scene[] => [
   anim('grid', 'CrossingRewrite', { mode: 'grid' }, [
     s(0.2, "Claude's proof stays with the drawing. It bundles the conditions into big dots, so that every two big dots share some friends, and lays the big dots out on a grid."),
     s(0, 'Each big dot keeps its own copy of the answers for its friends. Every line is a check: for the friends two big dots share, their two copies must match.'),
-    s(0, 'Divide and conquer on a grid means merging each row into one piece, or each column. A line inside a row is free if you merge rows: the merged piece checks it on its own. A line inside a column is free if you merge columns.'),
-    s(0, 'But most lines are diagonal: they join a different row and a different column. Whichever way you merge, a diagonal leaves its piece, so the answers it checks have to be carried across. Those are the expensive ones.'),
+    s(0, "The grid isn't a map of anything. It just gives two ways to split the drawing: merge each row into one part, or each column. Merge the rows, and a line between two big dots in the same row stays inside one part: it crosses nothing and adds nothing to the bill. Merge the columns, and the same goes for a line inside a column."),
+    s(0, 'But most lines are diagonal: they join a different row and a different column. They cross the split whichever way you cut, and every crossing friend doubles the work. Those are the expensive ones.'),
   ], { chapter: 'An identity from 1818' }),
   anim('rect', 'CrossingRewrite', { mode: 'rect' }, [
     s(0.2, 'Take one rectangle of the grid. Its two diagonals are two checks across it.'),

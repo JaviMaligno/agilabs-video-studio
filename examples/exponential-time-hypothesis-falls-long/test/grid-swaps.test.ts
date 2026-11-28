@@ -22,7 +22,7 @@ test('grid: nothing before the first line, every step lit by the end', () => {
 test('grid: rows merge first, then columns, then rows again with the diagonals lit', () => {
   const rows = crossing.frameState({ mode: 'grid' }, 19, B4, D4).grid;
   assert.ok(rows.rows > 0.9 && rows.cols < 0.1, JSON.stringify(rows));
-  const cols = crossing.frameState({ mode: 'grid' }, 25, B4, D4).grid;
+  const cols = crossing.frameState({ mode: 'grid' }, 26.4, B4, D4).grid;
   assert.ok(cols.cols > 0.9 && cols.rows < 0.1, JSON.stringify(cols));
   const back = crossing.frameState({ mode: 'grid' }, D4 - 0.5, B4, D4).grid;
   assert.ok(back.rows > 0.9 && back.cols < 0.1 && back.diagonals === 1, JSON.stringify(back));
