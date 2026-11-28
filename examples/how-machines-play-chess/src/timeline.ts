@@ -1,0 +1,100 @@
+// How machines play chess: vertical reel, EN only. Narration from script.md v0.3, one say() per
+// script row, in order and verbatim. Rows 14 and 15 are split into their sentences, and rows 2, 4,
+// 8, 10, 13 and 15 at a comma or colon, so no caption cue reads faster than 17 characters a second
+// (the words are the script's, unchanged). Row 16 is the outro card.
+//
+// One picture from start to finish: the kitchen table of the long video ("It Passed Every Test.
+// It Still Lost."), its board, the phone on the fruit bowl, a hand and a sleeve (never a face or a
+// name). Every scene is the ChessReel component in another mode; each starts in the layout of the
+// one before (`from`), and Video.tsx cross-fades consecutive ChessReel scenes instead of dipping.
+// `atMarks` put each thing on the word that names it (word timestamps once TTS has run).
+import type { Cuts, Scene } from './types.ts';
+import { anim, intro, outro, say, videos, voice } from './narrate.ts';
+import { WORDS } from './audio.generated.ts';
+import { resolveMark, type MarkSpec } from './marks.ts';
+import type { Mode } from './anim/ChessReel.state.ts';
+
+type Marks = (MarkSpec | number | undefined)[];
+
+/** `atMarks` in an anim scene's props, resolved to the step start times (`at`) the component reads. */
+const finish = (scenes: Scene[]): Scene[] => {
+  const words = WORDS[voice()];
+  return scenes.map((s) => {
+    const marks = s.anim?.props.atMarks as Marks | undefined;
+    if (!s.anim || !Array.isArray(marks)) return s;
+    const { atMarks: _drop, ...rest } = s.anim.props;
+    const at = marks.map((m) => (m === undefined ? undefined : typeof m === 'number' ? m : resolveMark(s.lines, m, words, voice())));
+    return { ...s, anim: { ...s.anim, props: { ...rest, at } } };
+  });
+};
+
+const reel = (mode: Mode, from: Mode, atMarks: Marks) => ({ mode, from, atMarks, blend: true });
+
+const build = (): Cuts => ({
+  main: finish([
+    // Row 1, cold open: the phone's bishop slides straight through its own pawn, a huge red ✕,
+    // the hand on the table shaking with laughter, all already moving on frame 0.
+    intro('cold', [say(0.1, 'In 1997, a computer beat the world chess champion.', '')], 3.4, { name: 'ChessReel', props: { mode: 'cold' } }),
+    // Row 2: a second ✕, the knight jumping to a square no knight can reach.
+    anim('illegal', 'ChessReel', reel('illegal', 'cold', [[1, 'break'], [1, 'rules']]), [say(0.2, 'So why do chatbots', ''), say(0, 'still break the rules of chess?', '')], { min: 3.6 }),
+    // Row 3: three seats round the board light up; a "?" over the phone.
+    anim('seats', 'ChessReel', reel('seats', 'illegal', [[0, 'more'], [0, 'way'], [0, 'machine'], [0, 'play']]), [say(0.3, "Because there's more than one way for a machine to play.", '')], { min: 4.2 }),
+    // Row 4: Deep Blue, its move tree fanning out; "200 million positions a second" (not spoken).
+    anim('deepblue', 'ChessReel', reel('deepblue', 'seats', [[0, 'Deep'], [0, 'handed'], [1, 'checked'], [1, 'millions']]), [
+      say(0.3, 'Deep Blue was handed the rules by people,', ''),
+      say(0, 'and checked millions of moves before each one.', ''),
+    ], { min: 7 }),
+    // Row 5: AlphaZero against its mirror copy, the game counter spinning, "≈4 hours", the crown over
+    // the Stockfish box from "beat", taken by AlphaZero on "day".
+    anim('alphazero', 'ChessReel', reel('alphazero', 'deepblue', [[0, 'AlphaZero'], [0, 'rules'], [0, 'played'], [0, 'hours'], [0, 'beat'], [0, 'day']]), [
+      say(0.3, 'AlphaZero got only the rules, played itself for a few hours, and beat the strongest chess program of the day.', ''),
+    ], { min: 8.5 }),
+    // Row 6: the phone alone at its seat.
+    anim('alone', 'ChessReel', reel('alone', 'alphazero', [[0, 'neither']]), [say(0.3, 'The chatbot did neither.', '')], { min: 2.8 }),
+    // Row 7: books and game scores pour into the phone.
+    anim('read', 'ChessReel', reel('read', 'alone', [[0, 'read'], [0, 'never']]), [say(0.2, 'It has read millions of games, but never really played one.', '')], { min: 4.6 }),
+    // Row 8: the blurry board in its head; the bishop ghosts through the pawn; ✕.
+    anim('blurry', 'ChessReel', reel('blurry', 'read', [[0, 'board'], [0, 'blurry'], [1, 'bishop'], [1, 'pawn']]), [
+      say(0.2, 'So the board in its head is blurry,', ''),
+      say(0, 'and a bishop can slip through a pawn.', ''),
+    ], { min: 5.4 }),
+    // Row 9: a sheet of paper and the small calculator robot set next to the phone.
+    anim('fix', 'ChessReel', reel('fix', 'blurry', [[0, 'fix'], [0, 'retrain']]), [say(0.2, "The fix doesn't retrain it at all.", '')], { min: 3.2 }),
+    // Row 10: the sheet fills with ticked rules; credit "idea: Google DeepMind, 2025".
+    anim('rules', 'ChessReel', reel('rules', 'fix', [[0, 'DeepMind'], [1, 'give'], [1, 'rules'], [2, 'writes'], [2, 'program']]), [
+      say(0.2, "It's a trick from DeepMind:", ''),
+      say(0, 'give the chatbot the rules,', ''),
+      say(0, 'and it writes them out as a small program.', ''),
+    ], { min: 7 }),
+    // Row 11: the calculator's small look-ahead tree on the board.
+    anim('lookahead', 'ChessReel', reel('lookahead', 'rules', [[0, 'tries'], [0, 'Deep']]), [
+      say(0.2, 'Then a calculator tries moves ahead with that program, a bit like Deep Blue, only smaller.', ''),
+    ], { min: 6 }),
+    // Row 12: the board shrinks into a 3x3 grid and a Connect Four rack, same table.
+    anim('small', 'ChessReel', reel('small', 'lookahead', [[0, 'huge'], [0, 'tic-tac-toe'], [0, 'Connect']]), [
+      say(0.2, 'Chess is huge, so I tried it on tic-tac-toe and Connect Four.', ''),
+    ], { min: 5.4 }),
+    // Row 13: small phone (with its sheet and calculator) against the big phone; game after game; crown.
+    anim('match', 'ChessReel', reel('match', 'small', [[0, 'small'], [1, 'beat'], [1, 'bigger']]), [
+      say(0.2, 'A small chatbot set up like this', ''),
+      say(0, 'beat a much bigger one playing on its own.', ''),
+    ], { min: 7.2 }),
+    // Row 14: two ✕ tallies, "tic-tac-toe, 30 games": the small phone's stays empty, the big one's fills to 5–6.
+    anim('tally', 'ChessReel', reel('tally', 'match', [[0, 'small'], [0, 'never'], [1, 'did'], [1, 'thirty']]), [
+      say(0.2, 'The small one never made an illegal move.', ''),
+      say(0, 'The big one did, five or six times in thirty games.', ''),
+    ], { min: 7 }),
+    // Row 15: the three seats again, the phone now with its sheet; all three lit; a legal move.
+    anim('close', 'ChessReel', reel('close', 'tally', [[1, 'rule'], [2, 'think'], [2, 'plays'], [2, 'plays']]), [
+      say(0.3, "Reading about a game isn't knowing it.", ''),
+      say(0, 'Give it every rule, written down,', ''),
+      say(0, 'and a way to think ahead, and it plays.', ''),
+    ], { min: 9 }),
+    // Row 16.
+    outro('outro', [say(0.4, 'More at javieraguilar.ai.', '')]),
+  ]),
+});
+
+export const VIDEOS = videos(build);
+/** The English main cut. */
+export const TIMELINE = VIDEOS.en.main;

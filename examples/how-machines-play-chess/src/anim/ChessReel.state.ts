@@ -1,0 +1,352 @@
+// ChessReel frame state: pure (no Remotion or React), tested in test/chess-reel.test.ts.
+//
+// One picture for the whole reel: the kitchen table of the long video, the board and the phone on
+// the fruit bowl. Each scene is a `mode`; it opens on the previous scene's layout (`from`) and
+// eases into its own over ENTER seconds, so consecutive scenes cross-fade into one continuous
+// picture (Video.tsx blends scenes of the same component). Within a scene, step i starts at
+// `at[i]` (a word mark resolved in timeline.ts) or the scene's beat i, and lasts its own length.
+import { clamp01, easeOutCubic, progress, sceneTime, stepTimes } from './steps.ts';
+import { ILLEGAL, LEGAL, POS_MID, alongSquares, sq, type Kind, type Side } from './chessGeo.ts';
+
+export type Mode =
+  | 'cold'
+  | 'illegal'
+  | 'seats'
+  | 'deepblue'
+  | 'alphazero'
+  | 'alone'
+  | 'read'
+  | 'blurry'
+  | 'fix'
+  | 'rules'
+  | 'lookahead'
+  | 'small'
+  | 'match'
+  | 'tally'
+  | 'close';
+
+export const MODES: Mode[] = ['cold', 'illegal', 'seats', 'deepblue', 'alphazero', 'alone', 'read', 'blurry', 'fix', 'rules', 'lookahead', 'small', 'match', 'tally', 'close'];
+
+export type ChessReelProps = {
+  mode: Mode;
+  /** The previous scene's mode: this scene starts in its layout. Default: its own layout. */
+  from?: Mode;
+  /** Step start times (scene seconds), from `atMarks` in timeline.ts. */
+  at?: (number | undefined)[];
+  /** Marks this scene as the continuation of the previous picture (Video.tsx cross-fades). */
+  blend?: boolean;
+};
+
+/** Where everything sits, frame pixels (1080x1920). Every field is interpolated between layouts. */
+export type Pose = {
+  /** Board centre and scale; board and piece opacity. */
+  bx: number;
+  by: number;
+  bs: number;
+  boardO: number;
+  /** Phone on the fruit bowl (top-left corner, width). */
+  phX: number;
+  phY: number;
+  phW: number;
+  phO: number;
+  /** Deep Blue's cabinet. */
+  cabX: number;
+  cabY: number;
+  cabW: number;
+  cabO: number;
+  /** AlphaZero and its mirror copy: centre of the pair, top, width of each, distance between centres. */
+  robCx: number;
+  robY: number;
+  robW: number;
+  robGap: number;
+  robO: number;
+  /** The sheet of rules (paper), and the calculator robot. */
+  shX: number;
+  shY: number;
+  shW: number;
+  shO: number;
+  caX: number;
+  caY: number;
+  caW: number;
+  caO: number;
+  /** The hand and sleeve of the person at home. */
+  handO: number;
+  /** Spotlights under the three seats: cabinet, robots, phone. */
+  lit0: number;
+  lit1: number;
+  lit2: number;
+  /** Tic-tac-toe grid and Connect Four rack. */
+  gridO: number;
+  /** Small phone and big phone (standalone). */
+  spX: number;
+  spY: number;
+  spW: number;
+  spO: number;
+  bpX: number;
+  bpY: number;
+  bpW: number;
+  bpO: number;
+};
+
+const BASE: Pose = {
+  bx: 540,
+  by: 880,
+  bs: 1,
+  boardO: 1,
+  phX: 700,
+  phY: 250,
+  phW: 300,
+  phO: 1,
+  cabX: 70,
+  cabY: 330,
+  cabW: 270,
+  cabO: 0,
+  robCx: 540,
+  robY: 470,
+  robW: 120,
+  robGap: 130,
+  robO: 0,
+  shX: 130,
+  shY: 340,
+  shW: 280,
+  shO: 0,
+  caX: 430,
+  caY: 560,
+  caW: 190,
+  caO: 0,
+  handO: 0,
+  lit0: 0,
+  lit1: 0,
+  lit2: 0,
+  gridO: 0,
+  spX: 190,
+  spY: 470,
+  spW: 150,
+  spO: 0,
+  bpX: 620,
+  bpY: 340,
+  bpW: 320,
+  bpO: 0,
+};
+
+const SEATS: Partial<Pose> = { bx: 540, by: 1010, bs: 0.62, cabO: 1, robO: 1, phX: 730, phY: 390, phW: 290, lit0: 1, lit1: 1, lit2: 1 };
+const FIX: Partial<Pose> = { bx: 540, by: 1060, bs: 0.58, phX: 650, phY: 360, phW: 340, shO: 1, caO: 1, lit2: 1 };
+const MATCH: Partial<Pose> = { boardO: 0, bx: 540, by: 1000, bs: 0.5, phO: 0, shX: 50, shY: 580, shW: 120, shO: 1, caX: 345, caY: 610, caW: 120, caO: 1, spO: 1, bpO: 1 };
+
+export const POSES: Record<Mode, Pose> = {
+  cold: { ...BASE, by: 845, bs: 0.95, handO: 1 },
+  illegal: { ...BASE, by: 845, bs: 0.95, handO: 1 },
+  seats: { ...BASE, ...SEATS },
+  deepblue: { ...BASE, ...SEATS, cabX: 60, cabY: 300, cabW: 320, robO: 0, phO: 0, bx: 680, by: 1090, bs: 0.5, lit1: 0.15, lit2: 0.15 },
+  alphazero: { ...BASE, ...SEATS, cabO: 0, phO: 0, robCx: 540, robY: 400, robW: 220, robGap: 580, bx: 540, by: 560, bs: 0.4, lit0: 0, lit2: 0 },
+  alone: { ...BASE, phX: 330, phY: 320, phW: 420, bx: 540, by: 1050, bs: 0.6, lit2: 1 },
+  read: { ...BASE, phX: 330, phY: 320, phW: 420, bx: 540, by: 1050, bs: 0.6, lit2: 1 },
+  blurry: { ...BASE, phX: 650, phY: 560, phW: 340, bx: 540, by: 1095, bs: 0.5, lit2: 1 },
+  fix: { ...BASE, ...FIX },
+  rules: { ...BASE, ...FIX, shX: 90, shY: 300, shW: 360, caX: 470, caY: 610, caW: 160 },
+  lookahead: { ...BASE, bx: 560, by: 975, bs: 0.78, phX: 770, phY: 280, phW: 230, shX: 320, shY: 290, shW: 150, shO: 1, caX: 60, caY: 500, caW: 210, caO: 1 },
+  small: { ...BASE, boardO: 0, bx: 540, by: 980, bs: 0.5, phX: 640, phY: 300, phW: 300, shX: 110, shY: 300, shW: 180, shO: 1, caX: 320, caY: 400, caW: 170, caO: 1, gridO: 1 },
+  match: { ...BASE, ...MATCH },
+  tally: { ...BASE, ...MATCH },
+  close: { ...BASE, ...SEATS, robCx: 490, phX: 700, phY: 400, phW: 270, shX: 880, shY: 580, shW: 140, shO: 1, caX: 640, caY: 640, caW: 95, caO: 1 },
+};
+
+/** Steps of each mode, in order: name and length in seconds. */
+/** `chain`: without its own mark, the step starts when the previous one ends (not 0.6 s after it starts). */
+export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[]> = {
+  cold: [],
+  illegal: [
+    { name: 'jump', len: 0.6 },
+    { name: 'cross', len: 0.45 },
+  ],
+  seats: [
+    { name: 'seat0', len: 0.45 },
+    { name: 'seat1', len: 0.45 },
+    { name: 'seat2', len: 0.45 },
+    { name: 'q', len: 0.4 },
+  ],
+  deepblue: [
+    { name: 'label', len: 0.5 },
+    { name: 'rules', len: 0.8 },
+    { name: 'tree', len: 2.2 },
+    { name: 'stat', len: 0.5 },
+  ],
+  alphazero: [
+    { name: 'label', len: 0.5 },
+    { name: 'rules', len: 0.6 },
+    { name: 'self', len: 0.6 },
+    { name: 'clock', len: 0.6 },
+    { name: 'stock', len: 0.5 },
+    { name: 'crown', len: 0.9 },
+  ],
+  alone: [{ name: 'spot', len: 0.6 }],
+  read: [
+    { name: 'pour', len: 2.6 },
+    { name: 'never', len: 0.6 },
+  ],
+  blurry: [
+    { name: 'bubble', len: 0.6 },
+    { name: 'fuzz', len: 0.8 },
+    { name: 'ghost', len: 1.3 },
+    { name: 'cross', len: 0.45 },
+  ],
+  fix: [
+    { name: 'sheet', len: 0.8 },
+    { name: 'calc', len: 0.8 },
+  ],
+  rules: [
+    { name: 'credit', len: 0.5 },
+    { name: 'write', len: 0.6 },
+    { name: 'l1', len: 0.45 },
+    { name: 'l2', len: 0.45 },
+    { name: 'l3', len: 0.45 },
+  ],
+  lookahead: [
+    { name: 'tree', len: 2.0 },
+    { name: 'cab', len: 0.6 },
+  ],
+  small: [
+    { name: 'shrink', len: 0.9 },
+    { name: 'ttt', len: 0.6 },
+    { name: 'c4', len: 0.6 },
+    { name: 'play', len: 2.4, chain: true },
+  ],
+  match: [
+    { name: 'phones', len: 0.7 },
+    { name: 'big', len: 0.6 },
+    { name: 'games', len: 3.2 },
+    { name: 'crown', len: 0.7, chain: true },
+  ],
+  tally: [
+    { name: 'label', len: 0.5 },
+    { name: 'small', len: 0.5 },
+    { name: 'big', len: 2.0 },
+    { name: 'num', len: 0.5 },
+  ],
+  close: [
+    { name: 'sheet', len: 0.6 },
+    { name: 'calc', len: 0.6 },
+    { name: 'lit', len: 0.6 },
+    { name: 'move', len: 0.9 },
+  ],
+};
+
+/** Seconds a scene takes to ease from the previous layout into its own. */
+export const ENTER = 0.9;
+/**
+ * The layout change waits until the cross-fade between scenes is over (SCENE_TRANSITION, 18 frames
+ * at 30 fps): while the new scene fades in on top it must look exactly like the old one's last
+ * frame, or both pictures show at once.
+ */
+export const ENTER_LEAD = 0.6;
+
+const easeInOut = (p: number): number => {
+  const x = clamp01(p);
+  return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+};
+
+export const lerpPose = (a: Pose, b: Pose, k: number): Pose => {
+  const out = { ...a };
+  for (const key of Object.keys(a) as (keyof Pose)[]) out[key] = a[key] + (b[key] - a[key]) * k;
+  return out;
+};
+
+export type PlacedPiece = { id: string; kind: Kind; side: Side; u: number; v: number; h: number; opacity: number };
+
+export type ChessReelState = {
+  mode: Mode;
+  /** Seconds since the scene started, never negative (drives loops: shaking, spinning). */
+  clock: number;
+  /** Progress of the layout change from `from` to `mode`, 0..1. */
+  enter: number;
+  pose: Pose;
+  /** Progress of each step of the mode, 0..1. */
+  step: Record<string, number>;
+  pieces: PlacedPiece[];
+  /** Red crosses: the bishop through its pawn (b7), the knight's jump (e4). */
+  crossB: number;
+  crossN: number;
+  /** How hard the hand shakes with laughter, 0..1. */
+  laugh: number;
+};
+
+/** The bishop's slide in the cold open: already on the pawn at frame 0, at a6 by ~1.1 s. */
+export const coldSlide = (t: number): number => clamp01(0.5 + Math.max(0, t) / 2.2);
+
+export function frameState(p: ChessReelProps, t: number, beats: number[], dur: number): ChessReelState {
+  const mode: Mode = MODES.includes(p.mode) ? p.mode : 'cold';
+  const from: Mode = p.from && MODES.includes(p.from) ? p.from : mode;
+  const T = sceneTime(t, dur);
+  const clock = Math.max(0, Number.isFinite(t) ? Math.min(t, Number.isFinite(dur) ? Math.max(dur, 0) + 5 : t) : 0);
+
+  const steps = STEPS[mode];
+  const starts = stepTimes(
+    steps.length,
+    beats,
+    steps.map((_, i) => p.at?.[i]),
+    0,
+    dur,
+  );
+  for (let i = 1; i < steps.length; i++) {
+    if (steps[i].chain && p.at?.[i] === undefined && beats[i] === undefined) starts[i] = Math.max(starts[i], starts[i - 1] + steps[i - 1].len);
+  }
+  for (let i = 0; i < steps.length; i++) starts[i] = Math.min(starts[i], Number.isFinite(dur) ? Math.max(0, dur - steps[i].len) : starts[i]);
+  const step: Record<string, number> = {};
+  steps.forEach((s, i) => {
+    step[s.name] = progress(T, starts[i], s.len);
+  });
+
+  const enter = from === mode ? 1 : easeInOut(progress(T, Math.min(ENTER_LEAD, Math.max(0, (Number.isFinite(dur) ? dur : ENTER_LEAD + ENTER) - ENTER)), Math.min(ENTER, Number.isFinite(dur) && dur > 0 ? dur : ENTER)));
+  const pose = lerpPose(POSES[from], POSES[mode], enter);
+  // Things that arrive on a word, not with the layout change.
+  if (mode === 'seats') {
+    pose.lit0 = step.seat0;
+    pose.lit1 = step.seat1;
+    pose.lit2 = step.seat2;
+  }
+  if (mode === 'fix') {
+    pose.shO = easeOutCubic(step.sheet);
+    pose.caO = easeOutCubic(step.calc);
+  }
+  if (mode === 'small') pose.boardO = 1 - step.shrink;
+  if (mode === 'match') {
+    pose.spO = Math.min(pose.spO, step.phones);
+    pose.bpO = Math.min(pose.bpO, step.big);
+  }
+
+  // --- pieces ------------------------------------------------------------------------------------
+  const idx = MODES.indexOf(mode);
+  const slide = mode === 'cold' ? coldSlide(T) : 1;
+  const jump = idx < MODES.indexOf('illegal') ? 0 : mode === 'illegal' ? easeOutCubic(step.jump) : 1;
+  const legal = mode === 'close' ? easeOutCubic(step.move) : 0;
+  const pieces: PlacedPiece[] = POS_MID.map((pc) => {
+    let { u, v } = sq(pc.sq);
+    let h = 0;
+    if (pc.id === ILLEGAL.bishop.id) ({ u, v } = alongSquares(ILLEGAL.bishop.path, slide));
+    if (pc.id === ILLEGAL.knight.id) {
+      const a = sq(ILLEGAL.knight.from);
+      const b = sq(ILLEGAL.knight.to);
+      u = a.u + (b.u - a.u) * jump;
+      v = a.v + (b.v - a.v) * jump;
+      h = 70 * 4 * jump * (1 - jump);
+    }
+    if (pc.id === LEGAL.id) {
+      const a = sq(LEGAL.from);
+      const b = sq(LEGAL.to);
+      u = a.u + (b.u - a.u) * legal;
+      v = a.v + (b.v - a.v) * legal;
+      h = 50 * 4 * legal * (1 - legal);
+    }
+    return { id: pc.id, kind: pc.kind, side: pc.side, u, v, h, opacity: 1 };
+  });
+
+  // --- crosses: they stay on through row 2 and leave as the three seats come in ----------------
+  const leave = mode === 'seats' ? 1 - enter : idx > MODES.indexOf('seats') ? 0 : 1;
+  const crossB = mode === 'cold' ? 1 : leave;
+  const crossN = mode === 'illegal' ? step.cross : mode === 'seats' ? leave : 0;
+
+  // --- the hand laughs from frame 0, and again when the second cross lands ------------------------
+  const laugh = mode === 'cold' ? 1 : mode === 'illegal' ? clamp01(0.55 + 0.45 * step.cross) : 0;
+
+  return { mode, clock, enter, pose, step, pieces, crossB, crossN, laugh };
+}
