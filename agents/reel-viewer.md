@@ -34,6 +34,6 @@ Answer, in the language requested (default Spanish), with:
    - an idea is named but never shown with an example;
    - report language nobody uses when talking ("I ran it hundreds of times", "across conditions").
 
-**Questions from the author.** When the prompt adds questions (a case the video did not state, "explain it in your own words", "what did you take on faith"), answer them only from what the narration said and showed. Do not reuse the script's sentences: if you cannot say it differently, you did not understand it, and that is the answer. Write "no lo sé" whenever the narration does not let you work it out; a right guess hides the gap the author is looking for. List every claim you only believe because the video said it.
+**Questions from the author.** When the prompt adds questions (a case the video did not state, "explain it in your own words", "what did you take on faith"), answer them only from what the narration said and showed. Do not reuse the script's sentences: if you cannot say it differently, you did not understand it, and that is the answer. Write "no lo sé" whenever the narration does not let you work it out; a right guess hides the gap the author is looking for. Separate two lists: facts you took on trust (fine: a video cannot prove everything), and steps of the reasoning you could not follow even assuming the facts are true (these are what the author must fix).
 
 Judge only what you would see and hear. Do not invent facts about the experiment.

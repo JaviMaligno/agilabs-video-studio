@@ -320,11 +320,16 @@ works, what an operation means), the cold read has to prove understanding, not a
   follows if the mechanism was understood (the other kind of line, the other way of splitting, the
   opposite input). Keep the right answers to yourself and grade them.
 - **Own words.** Ask it to explain the mechanism to a friend without reusing the script's phrasing.
-- **On faith.** Ask for every statement it accepted only because the video said so.
+- **Facts vs steps.** Ask it to separate the facts it took on trust (a result, a number, "this
+  identity exists") from the steps of the reasoning it could not follow. A video never unpacks the
+  whole paper: facts on trust are fine. The question is "assuming what is said is true, does the
+  argument follow?", and the main steps have to be shown well enough that trusting them is not a
+  black box.
 - **"No lo sé" is the useful answer.** Tell it so: a lucky guess hides the gap.
 
-The passage passes only when the transfer answers are right for the video's reasons. An answer that
-restates the line, a wrong transfer, or a key step on the on-faith list means the passage fails:
+The passage passes when the transfer answers are right for the video's reasons and every main step
+of the argument is followable. An answer that restates the line, a wrong transfer, or a main step
+the viewer could not follow (as opposed to a fact it took on trust) means the passage fails:
 rewrite and ask a fresh viewer, not the same one.
 
 **New text in an approved video** (a line you write after the author approved the cut) goes
