@@ -36,6 +36,8 @@ export type Scene = {
   id: string;
   kind: SceneKind;
   chapter?: Label;
+  /** Seconds the chapter card stays up (default CHAPTER_CARD), for a card that needs longer to read. */
+  card?: number;
   anim?: { name: string; props: Record<string, unknown> };
   lines: Line[];
   /** Scene seconds at which each line starts; animations key off these. */

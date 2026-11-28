@@ -9,7 +9,7 @@
 //           the rows 1 real, 2 complex (i² = −1), 4 quaternions (i j = k, j i = −k) (2); row 8
 //           octonions, "1843 · Graves", the Fano plane on "this triangle", the marker running
 //           e₁ → e₂ → e₄ and "e₁·e₂ = e₄", then back and "e₂·e₁ = −e₄" (3).
-//   table   (1 beat) the 8×8 multiplication table fills and its minus signs glow; "Degen's signs =
+//   table   (2 beats; second: one cell lit as a row tie) the 8×8 multiplication table fills and its minus signs glow; "Degen's signs =
 //           this table" (0.13); the paper's quote (0.67).
 //   bill    (1 beat) six groups of three friends tagged row/column (0.13); under a row merge the
 //           row ones cost 3 bits, the column ones 6 (0.45, 0.56), bookkeeping +1 +1 (0.62); the
@@ -130,6 +130,8 @@ export type OctonionsState = {
   signs: number;
   key: number;
   quote: number;
+  /** table: one cell lit as the row piece's tie (second line). */
+  tie: number;
   // bridge
   bits: number;
   values: number[];
@@ -163,7 +165,7 @@ export function frameState(props: OctonionsProps, t: number, beats: number[], du
     mode,
     identity: 0, pairs: 0, mixed: zeros(4), cancel: zeros(4), rulebook: 0, twoSq: 0, twoMinus: 0,
     dates: zeros(2), rows: zeros(4), minusC: 0, minus: 0, fano: 0, line: 0, run: 0, marker: 0, eq: 0, eqNeg: 0,
-    tableRows: zeros(8), signs: 0, key: 0, quote: 0,
+    tableRows: zeros(8), signs: 0, key: 0, quote: 0, tie: 0,
     bits: 0, values: zeros(8), sum: 0, lit: 0, product: 0,
     groups: zeros(6), merge: 0, cheap: 0, full: 0, books: 0, twelve: 0, eleven: 0,
     hurwitz: 0, boxes: zeros(4), none: 0, save: 0, three: 0,
@@ -195,6 +197,7 @@ export function frameState(props: OctonionsProps, t: number, beats: number[], du
       signs: pop(st, b[0] + 1.4, 0.6),
       key: pop(st, w(0, 0.12, 'key'), 0.5),
       quote: pop(st, w(0, 0.66, 'quote'), 0.6),
+      tie: beats.length > 1 ? pop(st, beatsN(beats, 2, d)[1] + 0.3, 0.5) : 0,
     };
   }
   if (mode === 'bill') {

@@ -96,8 +96,8 @@ export const ANSWER_LINES = 6;
 export const IN = 0.9;
 /** The scene transition (18 frames) lasts 0.6 s: both scenes must show the same picture during it. */
 export const SETTLE = 0.6;
-/** The chapter card covers the first seconds of the lean scene (CHAPTER_CARD = 2.6 s). */
-export const CARD_CLEAR = 2.5;
+/** The chapter card covers the first seconds of the lean scene (its card: 2.9 s in the timeline). */
+export const CARD_CLEAR = 2.8;
 
 const boxLerp = (a: Box, b: Box, k: number): Box => ({
   x: lerp(a.x, b.x, k),

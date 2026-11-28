@@ -23,6 +23,7 @@ const AMAZED: Tone = { emotion: 'amazed' };
 const SPOKEN: [RegExp, string][] = [
   [/3-SAT/g, 'three-SAT'],
   [/10\^10,000|10¹⁰⁰⁰⁰/g, 'ten to the ten thousand'],
+  [/2¹⁰⁰/g, 'two to the hundred'],
   [/\bOn 26 October\b/g, 'On the twenty-sixth of October'],
   [/\b1818\b/g, 'eighteen eighteen'],
   [/\b1843\b/g, 'eighteen forty-three'],
@@ -157,11 +158,11 @@ const scenes = (): Scene[] => [
   anim('wall', 'ExpanderCut', { mode: 'wall' }, [
     s(0.2, 'In the hard puzzles, the drawing is tangled everywhere: every way of cutting it in half crosses a big share of all the lines.'),
     s(0, "That's the wall. However you plan the cuts, you pay for every crossing friend, and the cost stays exponential. Earlier ideas only lowered the base."),
-    s(0, "To get through, you'd have to stop paying for every crossing friend: some costs would have to cancel out instead of adding up. And as long as every number you handle counts guest lists, nothing can cancel: a count is never negative."),
+    s(0, "To get through, you'd have to stop paying for every crossing friend: some costs would have to cancel out instead of adding up. And as long as an algorithm only tries answers and checks them, every answer it tries adds to the bill: nothing can cancel."),
   ], {}),
 
   // ── 4 · Count, don't decide
-  anim('backwards', 'DinnerParty', { mode: 'cold', enter: 2.2 }, [s(0.2, 'So both papers do something that sounds backwards.')], { chapter: "Count, don't decide", min: 4 }),
+  anim('backwards', 'DinnerParty', { mode: 'cold', enter: 2.7 }, [s(0.2, 'So both papers do something that sounds backwards.')], { chapter: 'Counting with minus signs', card: 3.1, min: 4.5 }),
   // The dinner carries on (no text-only card): the tug goes on and "stop deciding · start counting" lands.
   anim('count', 'DinnerParty', { mode: 'count' }, [
     s(0.2, "They don't ask whether a guest list works. They ask how many guest lists work, exactly."),
@@ -174,9 +175,10 @@ const scenes = (): Scene[] => [
     s(0, 'A list breaks it only when Ana stays home and Bea comes. And an "and" splits cleanly, one friend at a time.'),
     s(0, 'Four lists, one breaks it: four minus one, three.'),
   ], { min: 4 }),
-  anim('expand', 'Subtraction', { mode: 'expand' }, [
-    s(0.2, 'Do that for every condition and multiply out, and the count becomes a long sum of pieces with plus and minus signs. Only the total is the number of guest lists.'),
-    s(0, 'But each piece splits easily. The whole work is choosing the pieces so that the ones tying far corners of the drawing together cancel out.'),
+  anim('expand', 'Subtraction', { mode: 'expand', marks: { total: [2, 'total'], far: [2, 'expensive'] } }, [
+    s(0.2, 'Do that for every condition: all the lists, minus the ones that break the first, minus the ones that break the second, then add back the lists subtracted twice and so on. The count becomes a long sum, some pieces added, some subtracted.'),
+    s(0, 'Each piece is still a count, and an easy one: breaking a condition pins its friends down, one at a time. But there are far too many pieces.'),
+    s(0, "So both papers rewrite the sum into other pieces, ones that don't count guest lists on their own and can even be negative. Only the total has to stay the count. That freedom is what lets the expensive pieces, the ones tying far corners of the drawing together, cancel out."),
   ], { min: 4 }),
   anim('doors', 'TwoPapers', { mode: 'doors' }, [s(0.2, "That's the move both labs share. Then each one made it in its own way.")], { min: 7 }),
 
@@ -194,9 +196,9 @@ const scenes = (): Scene[] => [
     s(0, "The algorithm takes the friends two big dots share three at a time; we'll see why three. Write yes as 1 and no as 0: the top-left corner's copy is a string, x, and it must match v, the bottom-right corner's copy of the same three friends. Likewise y must match u."),
     s(0, "Merge the rows, and the top row has to pass both strings down: three bits each, six in all, and every bit doubles the work. That's the expensive part."),
     s(0, 'Here comes the identity. Score a match as 1 and a mismatch as 0. It rewrites the two diagonal checks as two pieces added together: a row piece plus a column piece.'),
-    s(0, 'In the row piece, the corners are tied only along the rows, by ties worth plus one or minus one, plus one three-bit check of all four corners together. Merge rows, and only those three bits cross.'),
+    s(0, "In the row piece, the two corners of each row get a tie, worth plus one or minus one depending on their two strings, read from a table of signs we'll meet in a moment. Then one three-bit check of all four corners together. Merge rows, and only those three bits cross."),
     s(0, 'The column piece is tied only along the columns, with the same four-corner check. Merge columns, and only those three bits cross.'),
-    s(0, "Neither piece is a count. They can be negative. Only their sum is. That's where the minus sign does its work: it lets the expensive diagonal checks split into pieces that are each cheap in one direction."),
+    s(0, "Neither piece counts guest lists: with ties of minus one inside, either can come out negative. Only the two together give the count back. That's the freedom from the last chapter at work: it lets the expensive diagonal checks split into pieces that are each cheap in one direction."),
   ], { min: 4 }),
   // bridge (1 beat): 3 bits → the eight values 000…111; a match as a sum of eight; two sums of eight multiplied.
   anim('bridge', 'Octonions', { mode: 'bridge' }, [
@@ -210,7 +212,8 @@ const scenes = (): Scene[] => [
   ], { min: 4 }),
   anim('octonions', 'Octonions', { mode: 'table' }, [
     s(0.2, 'Degen\'s signs are that same table, before anyone had named the octonions. Claude\'s signs are, in the paper\'s words, "the table of signs of the multiplication of the octonions".'),
-  ], { min: 6 }),
+    s(0, "And that's the table the row piece's ties come from: read a row's two strings as two of these units, multiply them, and the sign in that cell is the tie."),
+  ], { min: 4 }),
   // bill (1 beat): groups of three friends marked row/column; the paper's count 6 + 6 = 12 → 3 + 6 + 1 + 1 = 11.
   anim('bill', 'Octonions', { mode: 'bill', marks: { eleven: [0, 'eleven'], twelve: [0, 'twelve'] } }, [
     s(0.2, "But halving a piece doesn't halve the bill. A real term mixes the two kinds of piece, one group of three friends at a time, so whichever way you merge, some groups are cheap, some still pay full price, and the bookkeeping costs a little extra. Per group of three friends, the paper counts eleven bits where two crossings used to cost twelve."),
@@ -271,7 +274,7 @@ const scenes = (): Scene[] => [
   ], { chapter: "What changes, and what doesn't", min: 6 }),
   anim('faster', 'Ruler', { marks: { far: [1, 'past'], atoms: [1, 'atoms'], hundred: [1, 'impossible'] } }, [
     s(0.2, "No. Anthropic's paper is blunt."),
-    s(0, 'Its bound only beats trying every list past 10¹⁰⁰⁰⁰ friends. The whole observable universe has about 10⁸⁰ atoms. Trying every list is already impossible at 100.'),
+    s(0, 'Its bound only beats trying every list past 10¹⁰⁰⁰⁰ friends. The whole observable universe has about 10⁸⁰ atoms. With just 100 friends, trying all 2¹⁰⁰ lists is already impossible.'),
   ]),
   anim('pvsnp', 'Growth', {}, [
     s(0.2, 'P versus NP, the million-dollar question, is untouched.'),
@@ -290,7 +293,7 @@ const scenes = (): Scene[] => [
   // ── 9 · A proof that fits in a prompt
   // Chapter 9 is one picture (ProofLayers): the Lean files, the gap people check, the paragraph for
   // models, the prompt, and the three layers a proof now comes in.
-  anim('lean', 'ProofLayers', { mode: 'lean' }, [s(0.2, 'Both proofs are checked line by line by Lean, a program that verifies mathematics mechanically.')], { chapter: 'A proof that fits in a prompt', min: 6 }),
+  anim('lean', 'ProofLayers', { mode: 'lean' }, [s(0.2, 'Both proofs are checked line by line by Lean, a program that verifies mathematics mechanically.')], { chapter: 'A proof that fits in a prompt', card: 2.9, min: 6 }),
   anim('review', 'ProofLayers', { mode: 'review' }, [
     s(0.2, 'But no machine checks that the file states what the paper claims. People check that, and OpenAI reportedly handed its result to reviewers including Impagliazzo and Paturi, the two who made the bet in 1999.'),
   ]),

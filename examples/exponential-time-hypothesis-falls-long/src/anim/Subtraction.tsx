@@ -2,7 +2,7 @@ import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { C, alpha } from '../brand.ts';
 import type { AnimProps } from './types.ts';
-import { BROKEN, LISTS, PIECES, frameState, type SubtractionProps } from './Subtraction.state.ts';
+import { BROKEN, IE, LISTS, PIECES, frameState, type SubtractionProps } from './Subtraction.state.ts';
 import { LandStage } from './land.tsx';
 import { gradientText } from './Stage.tsx';
 import { GREEN, RED } from './DinnerParty.tsx';
@@ -26,12 +26,65 @@ export const Subtraction: React.FC<AnimProps & SubtractionProps> = (p) => {
   if (s.mode === 'expand') {
     const W = 118;
     const x0 = (1600 - PIECES.length * W) / 2;
+    const TW = 196;
+    const tx0 = (1600 - (IE.length + 1) * (TW + 16) + 16) / 2;
+    const before = 1 - s.rewrite;
+    const circ = ['', '①', '②', '③'];
     return (
       <LandStage vertical={p.vertical}>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 60, textAlign: 'center', fontSize: 46, fontWeight: 700, color: C.text }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center', fontSize: 46, fontWeight: 700, color: C.text, opacity: before * s.ie[0] }}>
           {es ? 'la cuenta = ' : 'the count = '}
-          <span style={{ color: C.muted }}>{es ? 'una larga suma con signos' : 'a long sum with signs'}</span>
+          <span style={{ color: C.muted }}>{es ? 'unas piezas se suman, otras se restan' : 'some pieces added, some subtracted'}</span>
         </div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center', fontSize: 46, fontWeight: 700, color: C.text, opacity: s.rewrite }}>
+          {es ? 'reescrita: ' : 'rewritten: '}
+          <span style={{ color: C.muted }}>{es ? 'piezas que por sí solas no cuentan listas' : "pieces that don't count lists on their own"}</span>
+        </div>
+        {/* Inclusion–exclusion: every piece a count of lists, with a sign in front. */}
+        {[...IE, null].map((pc, i) => {
+          const color = pc === null ? C.muted : pc.sign > 0 ? C.accentText : '#fbbf24';
+          return (
+            <div
+              key={`ie${i}`}
+              style={{
+                position: 'absolute',
+                left: tx0 + i * (TW + 16),
+                top: 190,
+                width: TW,
+                height: 150,
+                boxSizing: 'border-box',
+                borderRadius: 22,
+                border: `4px solid ${pc === null ? 'transparent' : color}`,
+                background: pc === null ? 'transparent' : alpha(C.card, 0.95),
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 4,
+                opacity: s.ie[i] * before,
+                transform: `translateY(${(1 - s.ie[i]) * 24}px)`,
+              }}
+            >
+              {pc === null ? (
+                <div style={{ fontSize: 64, fontWeight: 900, color }}>…</div>
+              ) : (
+                <>
+                  <div style={{ fontSize: 50, fontWeight: 900, color, lineHeight: 1 }}>{i === 0 ? '' : pc.sign > 0 ? '+' : '−'}</div>
+                  <div style={{ fontSize: 27, fontWeight: 700, color: C.text, textAlign: 'center', lineHeight: 1.15 }}>
+                    {pc.breaks.length === 0 ? (es ? 'todas las listas' : 'all the lists') : `${es ? 'rompen' : 'break'} ${pc.breaks.map((k) => circ[k]).join('')}`}
+                  </div>
+                </>
+              )}
+              {pc !== null ? (
+                <div style={{ position: 'absolute', top: 160, fontSize: 30, fontWeight: 800, color: '#34d399', opacity: s.easy }}>✓ {es ? 'fácil' : 'easy'}</div>
+              ) : null}
+            </div>
+          );
+        })}
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 440, textAlign: 'center', fontSize: 48, fontWeight: 800, color: '#fbbf24', opacity: s.many * before }}>
+          {es ? 'pero hay demasiadas piezas' : 'but far too many pieces'}
+        </div>
+        {/* The rewritten sum: signed pieces, the pairs tying far corners cancel. */}
         {PIECES.map((pc, i) => {
           const meet = pc.partner >= 0 ? (x0 + (i + pc.partner) * W / 2) : x0 + i * W;
           const x = x0 + i * W + (meet - (x0 + i * W)) * s.cancel;
@@ -43,7 +96,7 @@ export const Subtraction: React.FC<AnimProps & SubtractionProps> = (p) => {
               style={{
                 position: 'absolute',
                 left: x,
-                top: 250 + (pc.partner >= 0 ? -30 * Math.sin(Math.PI * s.cancel) : 0),
+                top: 230 + (pc.partner >= 0 ? -30 * Math.sin(Math.PI * s.cancel) : 0),
                 width: 100,
                 height: 100,
                 borderRadius: 22,
@@ -63,10 +116,10 @@ export const Subtraction: React.FC<AnimProps & SubtractionProps> = (p) => {
             </div>
           );
         })}
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 440, textAlign: 'center', fontSize: 40, fontWeight: 600, color: C.muted, opacity: s.note * (1 - s.cancel) }}>
-          {es ? 'ninguna pieza cuenta nada · solo la suma' : 'no single piece counts anything · only the total does'}
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 400, textAlign: 'center', fontSize: 40, fontWeight: 600, color: C.muted, opacity: s.note }}>
+          {es ? 'pueden ser negativas · solo el total es la cuenta' : 'they can be negative · only the total is the count'}
         </div>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 430, textAlign: 'center', fontSize: 56, fontWeight: 800, opacity: s.cancel, ...gradientText }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 480, textAlign: 'center', fontSize: 56, fontWeight: 800, opacity: s.cancel, ...gradientText }}>
           {es ? 'las piezas que atan esquinas lejanas se cancelan' : 'the pieces tying far corners cancel'}
         </div>
       </LandStage>

@@ -64,10 +64,10 @@ export const CHAPTER_FADE = 0.4;
 export const CHAPTER_LEAD = 1;
 
 /** Opacity of the chapter card (and the scrim behind it) at scene second `t`. */
-export const chapterCardOpacity = (t: number): number => {
-  if (!Number.isFinite(t) || t >= CHAPTER_CARD) return 0;
-  if (t <= CHAPTER_CARD - CHAPTER_FADE) return 1;
-  return (CHAPTER_CARD - t) / CHAPTER_FADE;
+export const chapterCardOpacity = (t: number, card: number = CHAPTER_CARD): number => {
+  if (!Number.isFinite(t) || t >= card) return 0;
+  if (t <= card - CHAPTER_FADE) return 1;
+  return (card - t) / CHAPTER_FADE;
 };
 
 /** Chapter number of each scene that shows a card (anim scenes with `chapter`), 1-based in order. */

@@ -116,7 +116,7 @@ const SceneView: React.FC<{ scene: Scene; p: ArticleVideoProps; chapterNo?: numb
             <Badge size={p.vertical ? 1.1 : 0.9} />
           </div>
           {!p.noSubs && <Cameos scene={scene} vertical={p.vertical} />}
-          {chapterNo !== undefined && scene.chapter !== undefined && <ChapterCard n={chapterNo} label={scene.chapter} lang={p.subs} vertical={p.vertical} />}
+          {chapterNo !== undefined && scene.chapter !== undefined && <ChapterCard n={chapterNo} label={scene.chapter} lang={p.subs} vertical={p.vertical} seconds={scene.card} />}
         </>
       )}
       {!p.noSubs && <Captions lines={captioned} lang={p.subs} vertical={p.vertical} until={handOverAt(scene)} />}

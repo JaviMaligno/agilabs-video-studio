@@ -78,15 +78,21 @@ export const Ruler: React.FC<AnimProps & RulerProps> = (p) => {
       </div>
       <div style={{ position: 'absolute', left: RX0 + 56, top: RY + 128, opacity: s.atoms, fontSize: 34, fontWeight: 800, color: C.accentText, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
         <Pow e={80} />
-        <span style={{ fontSize: 28, fontWeight: 600, color: C.text }}> · {es ? 'átomos en el universo observable' : 'atoms in the observable universe'}</span>
+        <span style={{ fontSize: 28, fontWeight: 600, color: C.text }}> {es ? 'amigos · tantos como átomos en el universo observable' : 'friends · as many as the atoms in the observable universe'}</span>
       </div>
       <div style={{ position: 'absolute', left: 880, width: 600, top: RY - 230, textAlign: 'right', opacity: s.far, fontSize: 34, fontWeight: 800, color: AMBER, lineHeight: 1.25 }}>
         <Pow e={10000} />
         <div style={{ fontSize: 28, fontWeight: 600, color: C.text }}>{es ? 'solo a partir de aquí gana la nueva cota' : 'only past here does the new bound beat trying every list'}</div>
       </div>
       <div style={{ position: 'absolute', left: Math.max(RX0 - 20, x100 - 20), top: RY - 190, width: 520, opacity: s.hundred, fontSize: 34, fontWeight: 800, color: TEAL, lineHeight: 1.25 }}>
-        100
-        <div style={{ fontSize: 28, fontWeight: 600, color: C.text }}>{es ? 'probar todas las listas ya es imposible' : 'trying every list is already impossible'}</div>
+        {es ? '100 amigos' : '100 friends'}
+        <div style={{ fontSize: 28, fontWeight: 600, color: C.text }}>
+          {es ? 'probar las ' : 'trying all '}
+          <span style={{ fontWeight: 800, color: TEAL }}>
+            2<sup style={{ fontSize: '0.62em' }}>100</sup>
+          </span>
+          {es ? ' listas ya es imposible' : ' lists is already impossible'}
+        </div>
       </div>
     </LandStage>
   );

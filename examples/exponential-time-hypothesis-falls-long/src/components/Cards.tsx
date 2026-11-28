@@ -244,11 +244,11 @@ const ChapterMap: React.FC<{ n: number; lang: Lang; vertical: boolean }> = ({ n,
  * scene (timing.ts). On from the first frame, then it fades out and the scene shows through.
  * Same design in both formats, sized for each.
  */
-export const ChapterCard: React.FC<{ n: number; label: Label; lang: Lang; vertical: boolean }> = ({ n, label, lang, vertical }) => {
+export const ChapterCard: React.FC<{ n: number; label: Label; lang: Lang; vertical: boolean; seconds?: number }> = ({ n, label, lang, vertical, seconds }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const opacity = chapterCardOpacity(t);
+  const opacity = chapterCardOpacity(t, seconds);
   if (opacity <= 0) return null;
   const rise = interpolate(t, [0.3, 0.8], [18, 0], clamp);
   const num = vertical ? 150 : 130;

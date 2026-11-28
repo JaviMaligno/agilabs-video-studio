@@ -14,6 +14,8 @@ const TEAL = '#2dd4bf';
 const MONO = "ui-monospace, 'JetBrains Mono', monospace";
 const SUB = ['', '₁', '₂', '₃', '₄', '₅', '₆', '₇'];
 const el = (i: number) => (i === 0 ? '1' : `e${SUB[i]}`);
+/** The cell lit as a row tie in the table: e₂ · e₁ = −e₄ (against the arrow). */
+const TIE: [number, number] = [2, 1];
 
 // Fano plane on the right half of the board.
 const T = { x: 1240, y: 172 };
@@ -272,8 +274,10 @@ const Table: React.FC<{ s: ReturnType<typeof frameState>; es: boolean }> = ({ s,
           const [sg, c] = mul(a, b);
           const neg = sg < 0;
           const glow = neg ? s.signs : 0;
+          const tie = a === TIE[0] && b === TIE[1] ? s.tie : 0;
           return (
-            <g key={k} opacity={s.tableRows[a]}>
+            <g key={k} opacity={s.tableRows[a] * (1 - 0.55 * s.tie * (1 - tie))}>
+              {tie > 0 ? <rect x={x0 + cell * (b + 1) - 4} y={y0 + cell * (a + 1) - 4} width={cell + 8} height={cell + 8} rx={12} fill="none" stroke={C.text} strokeWidth={5} opacity={tie} /> : null}
               <rect x={x0 + cell * (b + 1) + 2} y={y0 + cell * (a + 1) + 2} width={cell - 4} height={cell - 4} rx={8} fill={neg ? alpha(AMBER, 0.08 + 0.3 * glow) : alpha(TEAL, 0.07)} stroke={neg ? alpha(AMBER, 0.3 + 0.7 * glow) : alpha(TEAL, 0.25)} strokeWidth={2} />
               <text x={x0 + cell * (b + 1.5)} y={y0 + cell * (a + 1.62)} textAnchor="middle" fontSize={24} fontWeight={700} fill={neg ? (glow > 0.5 ? AMBER : C.text) : C.text} fontFamily={MONO}>
                 {(neg ? '−' : '') + el(c)}
@@ -287,6 +291,14 @@ const Table: React.FC<{ s: ReturnType<typeof frameState>; es: boolean }> = ({ s,
         <div>
           = <span style={gradientText}>{es ? 'esta tabla' : 'this table'}</span>
         </div>
+      </div>
+      <div style={{ position: 'absolute', left: 720, top: 545, width: 860, opacity: s.tie, fontSize: 36, fontWeight: 700, color: C.text, lineHeight: 1.3 }}>
+        {es ? 'fila con ' : 'a row with '}
+        <span style={{ fontFamily: MONO, color: C.accentText }}>{el(TIE[0])}</span>
+        {es ? ' y ' : ' and '}
+        <span style={{ fontFamily: MONO, color: C.accentText }}>{el(TIE[1])}</span>
+        {es ? ' → lazo = ' : ' → its tie = '}
+        <span style={{ fontFamily: MONO, color: AMBER, fontWeight: 900 }}>{mul(TIE[0], TIE[1])[0] < 0 ? '−1' : '+1'}</span>
       </div>
       <div style={{ position: 'absolute', left: 720, top: 340, width: 840, opacity: s.quote, fontSize: 38, fontWeight: 600, color: C.muted, lineHeight: 1.35 }}>
         {es ? '“la tabla de signos de la multiplicación de los octoniones”' : '“the table of signs of the multiplication of the octonions”'}
