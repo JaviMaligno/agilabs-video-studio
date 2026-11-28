@@ -101,7 +101,7 @@ export const anim = (
   name: string,
   props: Record<string, unknown>,
   specs: Spec[],
-  opts: { chapter?: Label; min?: number } = {},
+  opts: { chapter?: Label; min?: number; tail?: number } = {},
 ): Scene => {
   const chaptered = opts.chapter !== undefined;
   const lead = chaptered ? CHAPTER_LEAD : 0;
@@ -109,7 +109,7 @@ export const anim = (
   return scene(id, 'anim', specs.map((s) => ({ ...s, at: s.at + lead })), min, {
     anim: { name, props },
     ...(chaptered ? { chapter: opts.chapter } : {}),
-  });
+  }, opts.tail ?? TAIL);
 };
 
 export const outro = (id: string, specs: Spec[], min = OUTRO_SECONDS): Scene => scene(id, 'outro', specs, min, {}, OUTRO_TAIL);

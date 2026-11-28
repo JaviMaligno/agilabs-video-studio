@@ -80,7 +80,7 @@ const chapterSeven = (): Scene[] => [
   anim('price', 'TerminalForget', { mode: 'price', atMarks: [[1, 'measure']] }, [
     say(0.2, 'Teaching the game into the AI has a price too.', ''),
     say(0, 'How big depends on how you train it, and you have to measure it.', ''),
-  ], { min: 8 }),
+  ], { min: 8, tail: 1.8 }),
 ];
 
 const build = (): Cuts => ({
@@ -113,7 +113,7 @@ const build = (): Cuts => ({
     // Row 6: the robot's king tips on "lost", the glow crosses the board, the patch turns rose on "missing".
     anim('lose', 'KitchenChess', { mode: 'lose', atMarks: [[0, 'games'], [0, 'missing'], [0, 'lost']] }, [
       say(0.2, 'And it still lost. Not because it failed a test. Because the test games almost never reach the one rule it was missing.', ''),
-    ], { min: 3.6 }),
+    ], { min: 3.6, tail: 2.0 }),
     // Row 7: the title card, no voice.
     anim('title', 'TitleCard', {}, [], { min: 3.6 }),
 
@@ -150,7 +150,7 @@ const build = (): Cuts => ({
       'KitchenChess',
       { mode: 'scoreboard', cameos: [{ pose: 'laptop', at: [0, 'reproduced'], dur: 2.6, side: 'right' }] },
       [say(0.2, 'It works. I reproduced it: a small AI with a calculator beat the same AI playing on its own.', '')],
-      { min: 5.4 },
+      { min: 5.4, tail: 2.2 },
     ),
     anim('question1', 'KitchenChess', { mode: 'question' }, [
       say(0.2, 'But before the calculator trusts the rulebook, someone has to check it.', ''),
@@ -208,7 +208,7 @@ const build = (): Cuts => ({
     ], { min: 9 }),
     anim('accuracy', 'FiveByFive', { mode: 'accuracy', atMarks: [[0, 'right']] }, [
       say(0.2, 'Even on the positions it meets in real play, it was right almost every time.', ''),
-    ], { min: 5 }),
+    ], { min: 5, tail: 2.6 }),
     anim(
       'winmeter',
       'WinMeter',
@@ -262,7 +262,7 @@ const build = (): Cuts => ({
     ]),
     anim('gapback', 'RobotFence', { mode: 'gapback' }, [
       say(0.2, "Move that gap round the back, and it's worse than random again.", ''),
-    ], { min: 5.4 }),
+    ], { min: 5.4, tail: 2.4 }),
     anim('question4', 'RobotFence', { mode: 'question', atMarks: [0.2, [0, 'question'], [1, "It's"]] }, [
       say(0.2, 'So the question is not "is the rulebook right?"', ''),
       say(0, 'It\'s "is it wrong anywhere the game actually goes?"', ''),
@@ -300,7 +300,7 @@ const build = (): Cuts => ({
     anim('fit', 'CartWall', { mode: 'fit', atMarks: [[0, 'maths'], [1, 'Spread'], [1, 'never']] }, [
       say(0.2, 'It saw enough. A few lines of simple maths find the circle from the same bumps more often than not.', ''),
       say(0, 'Spread the bumps out until the maths gets it every time, and the AI still never does.', ''),
-    ]),
+    ], { tail: 2.8 }),
     anim('radius', 'CartWall', { mode: 'radius', atMarks: [[0, 'where'], [0, 'size'], [0, 'twenty']] }, [
       say(0.2, 'And it can do the maths. Tell it where the circle is, and it works out the size exactly, twenty times out of twenty.', ''),
     ]),
@@ -332,7 +332,7 @@ const build = (): Cuts => ({
     // Rows 60-61: back in the kitchen, the hand sets up a long game; the spreadsheet card follows
     // line 1 (formula on "spreadsheet", the real data on "real", the tidy rows on "tidy") and leaves
     // as line 2 starts; the glow fires on line 2.
-    anim('kitchen', 'KitchenChess', { mode: 'recipe-kitchen', setupLen: 7, sheet: true, atMarks: [undefined, [0, 'spreadsheet'], [0, 'real'], [0, 'tidy'], undefined, undefined] }, [
+    anim('kitchen', 'KitchenChess', { mode: 'recipe-kitchen', setupLen: 7, sheet: true, atMarks: [undefined, [0, 'spreadsheet'], [0, 'real'], [0, 'tidy'], [1, 'tests'], undefined] }, [
       say(0.2, 'You can try the first one today: if an AI writes you a spreadsheet formula, try it on your real, messy data, not the three tidy rows it made up.', ''),
       say(0, "Passing every test only tells you the tests were happy. It doesn't tell you where the game is won.", '', undefined, CONFIDENT),
     ]),
