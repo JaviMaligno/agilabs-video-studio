@@ -12,7 +12,7 @@ import { C, alpha } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
 import { clamp01, easeOutCubic } from './steps.ts';
-import { frameState, type ChessReelProps, type ChessReelState, type PlacedPiece } from './ChessReel.state.ts';
+import { POSES, frameState, type ChessReelProps, type ChessReelState, type PlacedPiece } from './ChessReel.state.ts';
 import { GAMES, ILLEGAL, LEGAL, TALLY, TREE, fanTree, project, rng, sq, squarePoints, type Kind, type Side, type UV } from './chessGeo.ts';
 
 export { frameState };
@@ -95,8 +95,9 @@ const REAL = {
   paper: {
     src: 'real/cwm-p1-01.png',
     w: 1275,
-    top: { x: 215, y: 140, w: 845 },
-    zoom: { x: 500, y: 532, w: 490 },
+    /** Title block; then whole abstract lines 1-11 (text x 300-975, lines every 23 px from 561), with margin. */
+    top: { x: 215, y: 140, w: 845, h: 376 },
+    zoom: { x: 286, y: 557, w: 703, h: 254 },
     /** "frequent illegal moves" in the abstract (from the PDF's word boxes). */
     phrase: { x: 781, y: 626, w: 198, h: 27 },
   },
@@ -112,7 +113,8 @@ const CHAT = {
   credit: 'real chat, Mistral Small 4 (duck.ai), Nov 2026',
   /** View at rest (from the "Mistral Small 4" header down) and zoomed onto the last lines. */
   rest: { x: 0, y: 190, w: 760 },
-  zoom: { x: 0, y: 532, w: 400 },
+  /** Whole lines only: from the boundary above rank 3 down, with margin either side of "Your move as White: 29. Rxe4+". */
+  zoom: { x: 10, y: 578, w: 430 },
   /** "Kd7" in "My move as Black: Kd7". */
   kd7: { x: 262, y: 803, w: 52, h: 34 },
   /** The ASCII board it drew (ranks 8-1 and the file letters), and its "p" on b7. */
@@ -281,7 +283,7 @@ const ChatPhone: React.FC<{ k: number; zoom: number; stamp: number; clock: numbe
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
         {zoom > 0.6 && <rect x={kx - (kd.w / 2 + 6) * sc} y={ky + (kd.h / 2 - 2) * sc} width={(kd.w + 12) * sc * clamp01((zoom - 0.6) / 0.4)} height={6} rx={3} fill={K.rose} />}
         {/* stamped just right of "Kd7", so the move itself stays readable */}
-        {stamp > 0 && <Cross x={kx + (kd.w / 2) * sc + 64} y={ky} r={50 * (1.5 - 0.5 * easeOutCubic(stamp)) * (1 + 0.04 * Math.sin(clock * 8))} o={clamp01(stamp * 2)} />}
+        {stamp > 0 && <Cross x={kx + (kd.w / 2) * sc + 84} y={ky + 20} r={50 * (1.5 - 0.5 * easeOutCubic(stamp)) * (1 + 0.04 * Math.sin(clock * 8))} o={clamp01(stamp * 2)} />}
       </svg>
     </div>
   );
@@ -302,11 +304,20 @@ const Compare: React.FC<{ s: ChessReelState; phone: { x: number; y: number; w: n
   const crossAt = { x: THINK_AT.x + THINK_AT.pad + (CHAT.b7.x - a.x) * tsc, y: THINK_AT.y + THINK_AT.pad + (CHAT.b7.y - a.y) * tsc };
   const ringAt = { x: TRUTH_AT.x + TRUTH_AT.pad + TRUE_BOARD.b7.x * bsc, y: TRUTH_AT.y + TRUTH_AT.pad + TRUE_BOARD.b7.y * bsc };
   const labelY = 800;
+  // the trail rises from where the phone settles in row 8, not from where it is mid-move
+  const ph = POSES.blurry;
+  void phone;
   const trail = [
-    { x: phone.x + phone.w * 0.3, y: phone.y + 6, r: 11 },
-    { x: phone.x + phone.w * 0.22, y: phone.y - 40, r: 16 },
-    { x: phone.x + phone.w * 0.16, y: phone.y - 96, r: 21 },
+    { x: ph.phX + ph.phW * 0.3, y: ph.phY + 6, r: 11 },
+    { x: ph.phX + ph.phW * 0.22, y: ph.phY - 40, r: 16 },
+    { x: ph.phX + ph.phW * 0.16, y: ph.phY - 96, r: 21 },
   ];
+  // a ghost bishop glides c8 -> b7 -> a6 on its drawn board, straight through the "p" on b7
+  const asq = (f: number, rank: number) => ({ x: THINK_AT.x + THINK_AT.pad + (130 + f * 38.0 - a.x) * tsc, y: THINK_AT.y + THINK_AT.pad + (438 + (8 - rank) * 31 - a.y) * tsc });
+  const gFrom = asq(2, 8);
+  const gTo = asq(0, 6);
+  const gk = clamp01(r.ghost);
+  const gPos = { x: lerp(gFrom.x, gTo.x, gk), y: lerp(gFrom.y, gTo.y, gk) };
   return (
     <>
       {r.think > 0 && (
@@ -362,6 +373,14 @@ const Compare: React.FC<{ s: ChessReelState; phone: { x: number; y: number; w: n
           <circle cx={ringAt.x} cy={ringAt.y} r={TRUE_BOARD.sq * bsc * 0.62} fill="none" stroke={K.gold} strokeWidth={7} strokeDasharray={`${(2 * Math.PI * TRUE_BOARD.sq * bsc * 0.62 * r.ringB7).toFixed(1)} 999`} opacity={Math.min(r.truth, 1)} />
         )}
         {r.ringB7 > 0 && <circle cx={crossAt.x} cy={crossAt.y} r={20} fill="none" stroke={K.gold} strokeWidth={5} opacity={r.ringB7 * r.think} />}
+        {gk > 0 && (
+          <g opacity={r.think * clamp01(gk * 4)}>
+            <line x1={gFrom.x} y1={gFrom.y} x2={gPos.x} y2={gPos.y} stroke={K.roseText} strokeWidth={5} strokeDasharray="2 10" strokeLinecap="round" />
+            <g style={{ filter: `drop-shadow(0 0 8px ${K.accentText})` }}>
+              <PieceGlyph kind="B" side="w" x={gPos.x} y={gPos.y + 22} s={0.62} opacity={0.9} shadow={false} />
+            </g>
+          </g>
+        )}
         {/* below-right of its "p", on an empty square of its own drawing, so the ring stays visible */}
         {r.crossB7 > 0 && <Cross x={crossAt.x + 32} y={crossAt.y + 34} r={24 * (0.6 + 0.4 * easeOutCubic(r.crossB7))} o={r.crossB7 * r.think} />}
       </svg>
@@ -370,27 +389,28 @@ const Compare: React.FC<{ s: ChessReelState; phone: { x: number; y: number; w: n
 };
 
 /** Row 10: DeepMind's first page as a card, zooming from the title block onto "frequent illegal moves". */
-const PAPER_AT = { x: 74, y: 292, w: 932, pad: 14, viewH: 436, strip: 40 };
+const PAPER_AT = { x: 74, y: 292, w: 932, pad: 14, strip: 40 };
 const PaperCard: React.FC<{ k: number; zoom: number; hl: number; leave: number }> = ({ k, zoom, hl, leave }) => {
   if (k <= 0) return null;
   const pp = REAL.paper;
   const vw = PAPER_AT.w - 2 * PAPER_AT.pad;
-  const vh = PAPER_AT.viewH;
   const rx = lerp(pp.top.x, pp.zoom.x, zoom);
   const ry = lerp(pp.top.y, pp.zoom.y, zoom);
   const rw = lerp(pp.top.w, pp.zoom.w, zoom);
   const sc = vw / rw;
+  const vh = lerp(pp.top.h, pp.zoom.h, zoom) * sc;
   const ph = pp.phrase;
   return (
     <div
       style={{
         position: 'absolute',
         left: PAPER_AT.x,
-        top: PAPER_AT.y + 40 * (1 - Math.min(1, k + leave)),
+        top: PAPER_AT.y,
         width: PAPER_AT.w,
-        // it leaves by sliding off to the right, fading fast, rather than ghosting over the sheet
-        opacity: clamp01(k) * clamp01(1 - leave * 1.6),
-        transform: `translateX(${520 * easeOutCubic(leave) * leave}px) rotate(${-1 + 6 * leave}deg)`,
+        // it slides in from the left and off to the right, opaque almost at once, so it never
+        // ghosts over what is under it
+        opacity: clamp01(k * 4) * clamp01(1 - leave * 1.6),
+        transform: `translateX(${-640 * (1 - k) + 520 * easeOutCubic(leave) * leave}px) rotate(${-1 + 6 * leave}deg)`,
         background: '#ffffff',
         borderRadius: 14,
         padding: PAPER_AT.pad,
@@ -1014,7 +1034,12 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
       {P.caO > 0 && <Img src={staticFile('kitchen/robot-calculator.png')} style={{ position: 'absolute', left: P.caX, top: P.caY + 80 * calcSlide, width: P.caW, opacity: P.caO }} />}
       {/* row 11: a bit like Deep Blue, only smaller */}
       {mode === 'lookahead' && g('cab') > 0 && (
-        <PhotoCard src={REAL.deepBlue.src} x={120} y={300} w={120} h={160} o={0.9 * g('cab')} scale={0.7 + 0.3 * g('cab')} pos="50% 35%" border={5} />
+        <>
+          <PhotoCard src={REAL.deepBlue.src} x={505} y={290} w={240} h={320} o={g('cab')} scale={0.8 + 0.2 * g('cab')} rot={2} pos="50% 35%" border={6} />
+          <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
+            <Label x={625} y={660} text="Deep Blue" o={g('cab')} size={36} />
+          </svg>
+        </>
       )}
       <Hand o={P.handO} laugh={s.laugh} clock={s.clock} />
       <KasparovCard k={s.real.kas} />

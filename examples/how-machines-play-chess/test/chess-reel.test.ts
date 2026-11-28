@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CUT_OUT, ENTER, ENTER_LEAD, KAS_EARLIEST, MODES, OPACITY, POSES, STEPS, coldSlide, frameState, type Mode } from '../src/anim/ChessReel.state.ts';
+import { CUT_OUT, DB_LEFT, DISSOLVE, ENTER, ENTER_LEAD, KAS_EARLIEST, MODES, OPACITY, POSES, STEPS, coldSlide, frameState, type Mode } from '../src/anim/ChessReel.state.ts';
 import { GAMES, ILLEGAL, POS_MID, TALLY, alongSquares, fanTree, project, sq } from '../src/anim/chessGeo.ts';
 import { TIMELINE } from '../src/timeline.ts';
 import { STAGE } from '../src/layout.ts';
@@ -45,6 +45,14 @@ test('a scene opens in the layout of the one before and ends in its own (blend c
     const start = frameState({ mode, from }, 0, [], 6).pose;
     const end = frameState({ mode, from }, 6, [], 6).pose;
     const prevEnd = frameState({ mode: from, from: MODES[Math.max(0, i - 2)] }, 6, [], 6).pose;
+    if (DISSOLVE.includes(mode)) {
+      // a dissolve: the incoming picture is in its own layout from the first frame
+      for (const k of Object.keys(POSES[mode]) as (keyof typeof start)[]) {
+        if (['lit0', 'lit1', 'lit2', 'shO', 'caO', 'spO', 'bpO', 'boardO'].includes(k)) continue;
+        assert.ok(close(start[k], POSES[mode][k]), `${from}->${mode} (dissolve): ${k}`);
+      }
+      continue;
+    }
     for (const k of Object.keys(POSES[mode]) as (keyof typeof start)[]) {
       // step-driven fields (seats lights, the sheet and calculator arriving, phones) start at 0 by design
       if (['lit0', 'lit1', 'lit2', 'shO', 'caO', 'spO', 'bpO', 'boardO'].includes(k)) continue;
@@ -60,6 +68,11 @@ test('a scene opens in the layout of the one before and ends in its own (blend c
     assert.equal(frameState({ mode, from }, ENTER_LEAD - 0.01, [], 6).enter, 0);
     for (const k of Object.keys(end) as (keyof typeof end)[]) {
       if (['lit0', 'lit1', 'lit2', 'shO', 'caO', 'spO', 'bpO', 'boardO'].includes(k)) continue;
+      // Deep Blue's photo ends slid to the left (it opens big and centred)
+      if (mode === 'deepblue' && k in DB_LEFT) {
+        assert.ok(close(end[k], DB_LEFT[k as keyof typeof DB_LEFT]), `${mode}: ${k} slid`);
+        continue;
+      }
       assert.ok(close(end[k], POSES[mode][k]), `${mode}: ${k}`);
     }
   }
@@ -193,19 +206,24 @@ test('real images: the AlphaZero chart comes in on "played", "≈4 hours" on "ho
   assert.equal(frameState({ mode: 'alone', from: 'alphazero' }, 0, [], 3).real.chart, 0);
 });
 
-test('real images: DeepMind\'s page comes in after the cross-fade, zooms, highlights, and is gone before the rules are written', () => {
-  const at = [0.6, 1.9, undefined, 4.35, 4.7, 5.3, 6.4, 7.6];
-  const st = (t: number) => frameState({ mode: 'rules', from: 'fix', at }, t, [0.9, 4.3, 6.2], 9.4);
-  assert.equal(st(ENTER_LEAD - 0.01).real.paper, 0, 'not during the cross-fade');
-  assert.equal(st(1.5).real.paper, 1);
-  assert.equal(st(1.5).real.zoom, 0, 'title block first');
-  assert.equal(st(2.9).real.zoom, 1);
-  assert.equal(st(2.75).real.hl, 0, 'highlight follows the zoom');
-  assert.equal(st(3.5).real.hl, 1);
-  assert.equal(st(4.9).real.paper, 0, 'gone');
-  assert.equal(st(4.9).step.l1, 0, 'before the first rule');
-  assert.equal(st(9.4).real.arxiv, 1, 'tiny arXiv label stays');
-  assert.equal(frameState({ mode: 'rules', from: 'fix' }, 9.4, [0.9, 4.3, 6.2], 9.4).real.paper, 0);
+test('real images: the sheet steps aside, DeepMind\'s page comes in, holds, zooms, highlights, and is gone before the rules are written', () => {
+  // clear, paper, hold, zoom, hl, leave, back, write, l1, l2, l3
+  const at = [0.6, 1.85, undefined, undefined, undefined, 6.2, undefined, 6.6, 7.3, 8.4, 9.6];
+  const st = (t: number) => frameState({ mode: 'rules', from: 'fix', at }, t, [0.9, 6.15, 8.0], 11.2);
+  assert.equal(st(0.5).pose.shO, 1, 'sheet still there during the cross-fade');
+  assert.equal(st(1.3).pose.shO, 0, 'sheet out before the page comes in');
+  assert.equal(st(1.8).real.paper, 0, 'page waits for "DeepMind"');
+  assert.equal(st(2.5).real.paper, 1);
+  assert.equal(st(2.7).real.zoom, 0, 'title block held');
+  assert.equal(st(3.6).real.zoom, 1);
+  assert.equal(st(3.5).real.hl, 0);
+  assert.equal(st(4.2).real.hl, 1);
+  assert.ok(6.2 - (1.85 + 0.6 + 0.3 + 0.8 + 0.6) >= 2, 'highlight held 2 s');
+  assert.equal(st(6.0).real.paper, 1, 'still up just before "give"');
+  assert.equal(st(6.75).real.paper, 0, 'gone');
+  assert.equal(st(7.3).pose.shO, 1, 'sheet back');
+  assert.equal(st(7.25).step.l1, 0, 'before the first rule');
+  assert.equal(st(11.2).real.arxiv, 1, 'tiny arXiv label stays');
 });
 
 test('the timeline: Kasparov on "champion", the page before its voice, and its zoom readable before "give"', () => {
@@ -214,11 +232,16 @@ test('the timeline: Kasparov on "champion", the page before its voice, and its z
   assert.ok(cold[0]! >= KAS_EARLIEST, `Kasparov at ${cold[0]}`);
   const r = props('rules').at;
   const rules = TIMELINE.find((s) => s.id === 'rules')!;
-  assert.equal(r[0], 0.6);
-  assert.ok(r[0]! < rules.lines[0].start, 'page in before the voice');
-  const hlEnd = r[1]! + STEPS.rules[1].len + STEPS.rules[2].len;
-  assert.ok(r[3]! - hlEnd >= 0.6, `highlight readable for ${(r[3]! - hlEnd).toFixed(2)} s`);
-  assert.ok(r[5]! >= r[3]! + STEPS.rules[3].len, 'the first rule after the page has gone');
+  assert.equal(r[0], 0.6, 'sheet steps aside once the cross-fade is over');
+  assert.ok(r[1]! > rules.lines[0].start, 'page comes in on "DeepMind", not before the voice');
+  const hlEnd = r[1]! + STEPS.rules.slice(1, 5).reduce((a, s) => a + s.len, 0);
+  assert.ok(r[5]! - hlEnd >= 2, `highlight held for ${(r[5]! - hlEnd).toFixed(2)} s`);
+  assert.ok(r[8]! >= r[5]! + STEPS.rules[5].len, 'the first rule after the page has gone');
+  // row 2's first caption waits for the hook card to fade (18-frame cross-fade)
+  assert.ok(TIMELINE.find((s) => s.id === 'illegal')!.lines[0].start >= 0.6);
+  // row 13: the big phone is in during the first line
+  const m = props('match').at;
+  assert.ok(m[1]! < TIMELINE.find((s) => s.id === 'match')!.lines[1].start);
 });
 
 test('real chat in row 2: after the knight, the phone slides in, zooms onto "Kd7", then the stamp; it leaves as row 3 comes in', () => {
@@ -239,16 +262,38 @@ test('real chat in row 2: after the knight, the phone slides in, zooms onto "Kd7
 });
 
 test('row 8: "what it thinks" then "the real board", ring on b7 then the cross; both leave as row 9 comes in', () => {
-  const at = [0.6, 1.5, 3.2, 4.2];
+  const at = [0.6, 1.75, 2.8, 3.4, 4.0];
   const st = (t: number) => frameState({ mode: 'blurry', from: 'read', at }, t, [0.2, 2.5], 5.4).real;
-  assert.equal(st(0.55).think, 0);
-  assert.equal(st(1.4).think, 1);
-  assert.equal(st(1.4).truth, 0);
-  assert.equal(st(2.2).truth, 1);
-  assert.equal(st(3.1).ringB7, 0);
-  assert.equal(st(4.1).crossB7, 0);
+  assert.equal(st(ENTER_LEAD + ENTER - 0.01).think, 0, 'waits until the phone has settled');
+  assert.equal(st(2.1).think, 1);
+  assert.equal(st(1.7).truth, 0);
+  assert.equal(st(2.4).truth, 1);
+  assert.equal(st(2.75).ringB7, 0);
+  assert.equal(st(3.35).ghost, 0);
+  assert.ok(st(3.7).ghost > 0 && st(3.7).ghost < 1, 'the ghost bishop moves during "slip through"');
+  assert.equal(st(4.0).ghost, 1);
+  assert.equal(st(3.95).crossB7, 0);
   assert.equal(st(5.4).crossB7, 1);
   const fix0 = frameState({ mode: 'fix', from: 'blurry' }, 0, [0.2], 3.2).real;
-  assert.deepEqual([fix0.think, fix0.truth, fix0.ringB7, fix0.crossB7], [1, 1, 1, 1], 'row 9 opens on row 8\'s last picture');
+  assert.deepEqual([fix0.think, fix0.truth, fix0.ringB7, fix0.crossB7, fix0.ghost], [1, 1, 1, 1, 1], 'row 9 opens on row 8\'s last picture');
   assert.equal(frameState({ mode: 'fix', from: 'blurry' }, 3.2, [0.2], 3.2).real.think, 0);
+});
+
+test('row 4: Deep Blue opens big and centred, slides left for the tree', () => {
+  const at = [0.3, 1.1, 3.2, 3.6, 2.9];
+  const p0 = frameState({ mode: 'deepblue', from: 'seats', at }, 2.0, [0.3, 2.9], 6.6).pose;
+  assert.equal(p0.cabW, POSES.deepblue.cabW);
+  assert.ok(p0.cabX + p0.cabW / 2 > 500 && p0.cabX + p0.cabW / 2 < 580, 'centred');
+  const p1 = frameState({ mode: 'deepblue', from: 'seats', at }, 6.6, [0.3, 2.9], 6.6).pose;
+  assert.deepEqual([p1.cabX, p1.cabY, p1.cabW], [DB_LEFT.cabX, DB_LEFT.cabY, DB_LEFT.cabW]);
+  assert.ok(at[4]! <= at[2]!, 'slides before the tree draws');
+});
+
+test('dissolves: AlphaZero, the phone alone and the closing seats are in their layout from the first frame', () => {
+  for (const [mode, from] of [['alphazero', 'deepblue'], ['alone', 'alphazero'], ['close', 'tally']] as [Mode, Mode][]) {
+    const s = frameState({ mode, from }, 0, [], 6);
+    assert.equal(s.enter, 1, mode);
+  }
+  const c = frameState({ mode: 'close', from: 'tally' }, 0, [], 9).pose;
+  assert.deepEqual([c.cabO, c.robO, c.phO], [1, 1, 1], 'three seats built while the tally leaves');
 });

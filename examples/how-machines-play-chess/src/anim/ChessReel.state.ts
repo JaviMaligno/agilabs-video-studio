@@ -133,11 +133,15 @@ const SEATS: Partial<Pose> = { bx: 540, by: 1010, bs: 0.62, cabO: 1, robO: 1, ph
 const FIX: Partial<Pose> = { bx: 540, by: 1060, bs: 0.58, phX: 650, phY: 360, phW: 340, shO: 1, caO: 1, lit2: 1 };
 const MATCH: Partial<Pose> = { boardO: 0, bx: 540, by: 1000, bs: 0.5, phO: 0, shX: 50, shY: 580, shW: 120, shO: 1, caX: 345, caY: 610, caW: 120, caO: 1, spO: 1, bpO: 1 };
 
+/** Where Deep Blue's photo goes in row 4 once the move tree comes in. */
+export const DB_LEFT = { cabX: 60, cabY: 300, cabW: 320 };
+
 export const POSES: Record<Mode, Pose> = {
   cold: { ...BASE, by: 845, bs: 0.95, handO: 1 },
   illegal: { ...BASE, by: 845, bs: 0.95, handO: 1 },
   seats: { ...BASE, ...SEATS },
-  deepblue: { ...BASE, ...SEATS, cabX: 60, cabY: 300, cabW: 320, robO: 0, phO: 0, bx: 680, by: 1090, bs: 0.5, lit1: 0.15, lit2: 0.15 },
+  // Deep Blue's photo opens big and centred; it slides to DB_LEFT when the tree comes in (step 'slide').
+  deepblue: { ...BASE, ...SEATS, cabX: 330, cabY: 300, cabW: 420, robO: 0, phO: 0, bx: 680, by: 1110, bs: 0.46, lit1: 0.15, lit2: 0.15 },
   alphazero: { ...BASE, ...SEATS, cabO: 0, phO: 0, robCx: 540, robY: 420, robW: 190, robGap: 560, bx: 540, by: 530, bs: 0.36, lit0: 0, lit2: 0 },
   alone: { ...BASE, phX: 330, phY: 320, phW: 420, bx: 540, by: 1050, bs: 0.6, lit2: 1 },
   read: { ...BASE, phX: 330, phY: 320, phW: 420, bx: 540, by: 1050, bs: 0.6, lit2: 1 },
@@ -177,6 +181,7 @@ export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[
     { name: 'rules', len: 0.8 },
     { name: 'tree', len: 2.2 },
     { name: 'stat', len: 0.5 },
+    { name: 'slide', len: 0.7 },
   ],
   // self: the robots play and the paper's Elo chart (Silver et al. 2017, Fig. 1) comes in;
   // clock: the "≈4 hours" marker where AlphaZero's line meets Stockfish's; stock: the crown sits
@@ -197,10 +202,12 @@ export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[
   // think: the board the chatbot drew in the real chat ("what it thinks"); truth: the real
   // position ("the real board"); ring: its own bishop on b7 on the real board; cross: the pawn it
   // drew on that same square.
+  // slide: a ghost bishop glides c8-b7-a6 on its drawn board, straight through the pawn it drew on b7.
   blurry: [
     { name: 'think', len: 0.6 },
     { name: 'truth', len: 0.6 },
     { name: 'ring', len: 0.6 },
+    { name: 'slide', len: 0.6 },
     { name: 'cross', len: 0.45 },
   ],
   fix: [
@@ -210,11 +217,16 @@ export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[
   // paper: the first page of DeepMind's paper (title, authors, "Google DeepMind"); zoom: onto the
   // abstract's "frequent illegal moves"; hl: the highlight sweeps it; leave: the page goes and the
   // sheet of rules fills (with a tiny "arXiv 2510.04542" left under it).
+  // clear: the sheet and the calculator step aside before the page comes in; hold: the title block
+  // is read; back: they return once the page has gone.
   rules: [
+    { name: 'clear', len: 0.6 },
     { name: 'paper', len: 0.6 },
-    { name: 'zoom', len: 0.9 },
-    { name: 'hl', len: 0.7, chain: true },
+    { name: 'hold', len: 0.3, chain: true },
+    { name: 'zoom', len: 0.8, chain: true },
+    { name: 'hl', len: 0.6, chain: true },
     { name: 'leave', len: 0.5 },
+    { name: 'back', len: 0.6, chain: true },
     { name: 'write', len: 0.6 },
     { name: 'l1', len: 0.45 },
     { name: 'l2', len: 0.45 },
@@ -253,6 +265,12 @@ export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[
 /** Modes whose outgoing things leave with the cross-fade instead of easing out with the layout. */
 export const CUT_OUT: Mode[] = ['alphazero', 'alone', 'close'];
 export const OPACITY: (keyof Pose)[] = ['boardO', 'phO', 'cabO', 'robO', 'shO', 'caO', 'handO', 'gridO', 'spO', 'bpO'];
+
+/**
+ * Scenes that dissolve: the incoming picture is already in its own layout while the outgoing one
+ * fades away underneath, so the stage never stops on a lone small board between two pictures.
+ */
+export const DISSOLVE: Mode[] = ['alphazero', 'alone', 'close'];
 
 /** Seconds a scene takes to ease from the previous layout into its own. */
 export const ENTER = 0.9;
@@ -307,6 +325,8 @@ export type RealState = {
   truth: number;
   ringB7: number;
   crossB7: number;
+  /** Row 8: the ghost bishop's slide along c8-b7-a6 on its drawn board, 0..1. */
+  ghost: number;
   /** AlphaZero's Elo chart card, its "≈4 hours" marker, and Stockfish's line lit under the crown. */
   chart: number;
   hours: number;
@@ -351,11 +371,13 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
     starts[0] = Math.max(KAS_EARLIEST, a !== undefined && Number.isFinite(a) ? a : (Number.isFinite(dur) ? dur : 3) - 1.2);
   }
   const step: Record<string, number> = {};
-  steps.forEach((s, i) => {
-    step[s.name] = progress(T, starts[i], s.len);
+  // Row 8's comparison waits until the layout change is over (the phone crosses the stage first).
+  if (mode === 'blurry' && from !== mode) starts[0] = Math.max(starts[0], Math.min(ENTER_LEAD + ENTER, Number.isFinite(dur) ? Math.max(0, dur - steps[0].len) : ENTER_LEAD + ENTER));
+  steps.forEach((st, i) => {
+    step[st.name] = progress(T, starts[i], st.len);
   });
 
-  const enter = from === mode ? 1 : easeInOut(progress(T, Math.min(ENTER_LEAD, Math.max(0, (Number.isFinite(dur) ? dur : ENTER_LEAD + ENTER) - ENTER)), Math.min(ENTER, Number.isFinite(dur) && dur > 0 ? dur : ENTER)));
+  const enter = from === mode || DISSOLVE.includes(mode) ? 1 : easeInOut(progress(T, Math.min(ENTER_LEAD, Math.max(0, (Number.isFinite(dur) ? dur : ENTER_LEAD + ENTER) - ENTER)), Math.min(ENTER, Number.isFinite(dur) && dur > 0 ? dur : ENTER)));
   const pose = lerpPose(POSES[from], POSES[mode], enter);
   // In these scenes what leaves is gone from the incoming picture at once, so it fades out with the
   // cross-fade (the outgoing scene underneath) instead of lingering half-transparent over what
@@ -374,6 +396,17 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
     pose.caO = easeOutCubic(step.calc);
   }
   if (mode === 'small') pose.boardO = 1 - step.shrink;
+  if (mode === 'deepblue') {
+    const k = easeInOut(step.slide);
+    pose.cabX = pose.cabX + (DB_LEFT.cabX - pose.cabX) * k;
+    pose.cabY = pose.cabY + (DB_LEFT.cabY - pose.cabY) * k;
+    pose.cabW = pose.cabW + (DB_LEFT.cabW - pose.cabW) * k;
+  }
+  if (mode === 'rules') {
+    const away = easeOutCubic(step.clear) * (1 - easeOutCubic(step.back));
+    pose.shO = pose.shO * (1 - away);
+    pose.caO = pose.caO * (1 - away);
+  }
   if (mode === 'match') {
     pose.spO = Math.min(pose.spO, step.phones);
     pose.bpO = Math.min(pose.bpO, step.big);
@@ -424,6 +457,7 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
     truth: mode === 'blurry' ? easeOutCubic(zero('truth')) : mode === 'fix' ? 1 - enter : 0,
     ringB7: mode === 'blurry' ? zero('ring') : mode === 'fix' ? 1 : 0,
     crossB7: mode === 'blurry' ? zero('cross') : mode === 'fix' ? 1 : 0,
+    ghost: mode === 'blurry' ? zero('slide') : mode === 'fix' ? 1 : 0,
     chart: mode === 'alphazero' ? easeOutCubic(zero('self')) : 0,
     hours: mode === 'alphazero' ? zero('clock') : 0,
     stockLine: mode === 'alphazero' ? zero('stock') * (1 - zero('crown')) : 0,
