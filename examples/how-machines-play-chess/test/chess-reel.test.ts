@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CUT_OUT, ENTER, ENTER_LEAD, MODES, OPACITY, POSES, STEPS, coldSlide, frameState, type Mode } from '../src/anim/ChessReel.state.ts';
+import { CUT_OUT, ENTER, ENTER_LEAD, KAS_EARLIEST, MODES, OPACITY, POSES, STEPS, coldSlide, frameState, type Mode } from '../src/anim/ChessReel.state.ts';
 import { GAMES, ILLEGAL, POS_MID, TALLY, alongSquares, fanTree, project, sq } from '../src/anim/chessGeo.ts';
 import { TIMELINE } from '../src/timeline.ts';
 import { STAGE } from '../src/layout.ts';
@@ -24,6 +24,7 @@ test('every mode is total: finite numbers, steps and opacities within [0, 1]', (
         }
         for (const p of s.pieces) assert.ok(Number.isFinite(p.u) && Number.isFinite(p.v) && Number.isFinite(p.h), `${mode} piece ${p.id}`);
         for (const v of [s.enter, s.crossB, s.crossN, s.laugh]) assert.ok(v >= 0 && v <= 1, `${mode} ${v}`);
+        for (const [k, v] of Object.entries(s.real)) assert.ok(v >= 0 && v <= 1, `${mode} real.${k}=${v}`);
         assert.ok(s.clock >= 0 && Number.isFinite(s.clock));
       }
     }
@@ -81,6 +82,10 @@ test('frame 0 already shows the illegal move: the bishop on its pawn, the cross 
   assert.equal(s.laugh, 1);
   assert.equal(s.pose.handO, 1);
   assert.ok(coldSlide(0) > 0 && coldSlide(3) === 1);
+  // Kasparov's photo is not on frame 0, with or without its mark, even in a very short scene
+  assert.equal(s.real.kas, 0);
+  assert.equal(frameState({ mode: 'cold', at: [0] }, 0, [0.1], 3.4).real.kas, 0);
+  assert.equal(frameState({ mode: 'cold' }, 0, [0.1], 0.4).real.kas, 0);
   const end = frameState({ mode: 'cold' }, 3.4, [0.1], 3.4).pieces.find((p) => p.id === ILLEGAL.bishop.id)!;
   assert.deepEqual({ u: end.u, v: end.v }, sq('a6'));
 });
@@ -157,4 +162,93 @@ test('the timeline: one ChessReel picture, each scene starting from the one befo
   });
   assert.equal(TIMELINE[0].kind, 'intro');
   assert.equal(TIMELINE.at(-1)!.kind, 'outro');
+});
+
+test('real images: Kasparov from "champion" into row 2, then gone; the cards meet across the cut', () => {
+  const champion = 3.2;
+  assert.equal(frameState({ mode: 'cold', at: [champion] }, champion - 0.05, [0.1], 4.4).real.kas, 0);
+  assert.ok(KAS_EARLIEST > 0);
+  const endCold = frameState({ mode: 'cold', at: [champion] }, 4.4, [0.1], 4.4).real.kas;
+  assert.equal(endCold, 1);
+  const at = [2, 2.6, 1.2];
+  assert.equal(frameState({ mode: 'illegal', from: 'cold', at }, 0, [0.2, 1.5], 3.6).real.kas, endCold, 'row 2 opens with the card still up');
+  assert.ok(frameState({ mode: 'illegal', from: 'cold', at }, 1.3, [0.2, 1.5], 3.6).real.kas < 1);
+  assert.equal(frameState({ mode: 'illegal', from: 'cold', at }, 1.8, [0.2, 1.5], 3.6).real.kas, 0);
+  for (const mode of MODES.filter((m) => m !== 'cold' && m !== 'illegal')) assert.equal(frameState({ mode }, 99, [], 5).real.kas, 0, mode);
+});
+
+test('real images: the AlphaZero chart comes in on "played", "≈4 hours" on "hours", crown leaves Stockfish on "day"', () => {
+  const at = [1.3, 2, 3, 4.2, 5.6, 7.4];
+  const st = (t: number) => frameState({ mode: 'alphazero', from: 'deepblue', at }, t, [1.2], 9.4).real;
+  assert.equal(st(2.9).chart, 0);
+  assert.ok(st(3.3).chart > 0);
+  assert.equal(st(4.1).hours, 0);
+  assert.equal(st(4.9).hours, 1);
+  assert.equal(st(5.5).stockLine, 0);
+  assert.ok(st(6.5).stockLine > 0, 'Stockfish line lit while it holds the crown');
+  assert.equal(st(9.4).stockLine, 0, 'unlit once AlphaZero has taken the crown');
+  assert.equal(st(9.4).chart, 1);
+  assert.equal(st(9.4).hours, 1);
+  // only in its own scene
+  assert.equal(frameState({ mode: 'alone', from: 'alphazero' }, 0, [], 3).real.chart, 0);
+});
+
+test('real images: DeepMind\'s page comes in after the cross-fade, zooms, highlights, and is gone before the rules are written', () => {
+  const at = [0.6, 1.9, undefined, 4.35, 4.7, 5.3, 6.4, 7.6];
+  const st = (t: number) => frameState({ mode: 'rules', from: 'fix', at }, t, [0.9, 4.3, 6.2], 9.4);
+  assert.equal(st(ENTER_LEAD - 0.01).real.paper, 0, 'not during the cross-fade');
+  assert.equal(st(1.5).real.paper, 1);
+  assert.equal(st(1.5).real.zoom, 0, 'title block first');
+  assert.equal(st(2.9).real.zoom, 1);
+  assert.equal(st(2.75).real.hl, 0, 'highlight follows the zoom');
+  assert.equal(st(3.5).real.hl, 1);
+  assert.equal(st(4.9).real.paper, 0, 'gone');
+  assert.equal(st(4.9).step.l1, 0, 'before the first rule');
+  assert.equal(st(9.4).real.arxiv, 1, 'tiny arXiv label stays');
+  assert.equal(frameState({ mode: 'rules', from: 'fix' }, 9.4, [0.9, 4.3, 6.2], 9.4).real.paper, 0);
+});
+
+test('the timeline: Kasparov on "champion", the page before its voice, and its zoom readable before "give"', () => {
+  const props = (id: string) => TIMELINE.find((s) => s.id === id)!.anim!.props as { at: (number | undefined)[] };
+  const cold = props('cold').at;
+  assert.ok(cold[0]! >= KAS_EARLIEST, `Kasparov at ${cold[0]}`);
+  const r = props('rules').at;
+  const rules = TIMELINE.find((s) => s.id === 'rules')!;
+  assert.equal(r[0], 0.6);
+  assert.ok(r[0]! < rules.lines[0].start, 'page in before the voice');
+  const hlEnd = r[1]! + STEPS.rules[1].len + STEPS.rules[2].len;
+  assert.ok(r[3]! - hlEnd >= 0.6, `highlight readable for ${(r[3]! - hlEnd).toFixed(2)} s`);
+  assert.ok(r[5]! >= r[3]! + STEPS.rules[3].len, 'the first rule after the page has gone');
+});
+
+test('real chat in row 2: after the knight, the phone slides in, zooms onto "Kd7", then the stamp; it leaves as row 3 comes in', () => {
+  const at = [0.6, undefined, 1, 2.1, 2.6];
+  const st = (t: number) => frameState({ mode: 'illegal', from: 'cold', at }, t, [0.2, 2], 5.8);
+  assert.equal(st(0).real.chat, 0, 'not on the first frame of row 2');
+  assert.equal(st(1.2).step.jump, 1, 'knight has jumped');
+  assert.equal(st(2.05).real.chat, 0);
+  assert.equal(st(2.75).real.chat, 1);
+  assert.equal(st(2.55).real.chatZoom, 0);
+  assert.equal(st(3.4).real.chatZoom, 1);
+  assert.equal(st(3.35).real.stamp, 0, 'stamp follows the zoom');
+  assert.equal(st(5.8).real.stamp, 1);
+  const seats0 = frameState({ mode: 'seats', from: 'illegal' }, 0, [0.3], 4.2).real;
+  assert.deepEqual([seats0.chat, seats0.chatZoom, seats0.stamp], [1, 1, 1], 'row 3 opens on the stamped chat');
+  assert.equal(frameState({ mode: 'seats', from: 'illegal' }, 4.2, [0.3], 4.2).real.chat, 0);
+  for (const mode of MODES.filter((m) => m !== 'illegal' && m !== 'seats')) assert.equal(frameState({ mode }, 99, [], 5).real.chat, 0, mode);
+});
+
+test('row 8: "what it thinks" then "the real board", ring on b7 then the cross; both leave as row 9 comes in', () => {
+  const at = [0.6, 1.5, 3.2, 4.2];
+  const st = (t: number) => frameState({ mode: 'blurry', from: 'read', at }, t, [0.2, 2.5], 5.4).real;
+  assert.equal(st(0.55).think, 0);
+  assert.equal(st(1.4).think, 1);
+  assert.equal(st(1.4).truth, 0);
+  assert.equal(st(2.2).truth, 1);
+  assert.equal(st(3.1).ringB7, 0);
+  assert.equal(st(4.1).crossB7, 0);
+  assert.equal(st(5.4).crossB7, 1);
+  const fix0 = frameState({ mode: 'fix', from: 'blurry' }, 0, [0.2], 3.2).real;
+  assert.deepEqual([fix0.think, fix0.truth, fix0.ringB7, fix0.crossB7], [1, 1, 1, 1], 'row 9 opens on row 8\'s last picture');
+  assert.equal(frameState({ mode: 'fix', from: 'blurry' }, 3.2, [0.2], 3.2).real.think, 0);
 });

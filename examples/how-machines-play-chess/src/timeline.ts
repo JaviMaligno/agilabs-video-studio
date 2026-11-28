@@ -33,20 +33,27 @@ const reel = (mode: Mode, from: Mode, atMarks: Marks) => ({ mode, from, atMarks,
 const build = (): Cuts => ({
   main: finish([
     // Row 1, cold open: the phone's bishop slides straight through its own pawn, a huge red ✕,
-    // the hand on the table shaking with laughter, all already moving on frame 0.
-    intro('cold', [say(0.1, 'In 1997, a computer beat the world chess champion.', '')], 3.4, { name: 'ChessReel', props: { mode: 'cold' } }),
-    // Row 2: a second ✕, the knight jumping to a square no knight can reach.
-    anim('illegal', 'ChessReel', reel('illegal', 'cold', [[1, 'break'], [1, 'rules']]), [say(0.2, 'So why do chatbots', ''), say(0, 'still break the rules of chess?', '')], { min: 3.6 }),
+    // the hand on the table shaking with laughter, all already moving on frame 0. Kasparov's real
+    // photo pops in next to the board on "champion" (never on frame 0).
+    intro('cold', [say(0.1, 'In 1997, a computer beat the world chess champion.', '')], 3.4, { name: 'ChessReel', props: { mode: 'cold', atMarks: [[0, 'champion']] } }),
+    // Row 2: a second ✕, the knight jumping to a square no knight can reach (once the cross-fade is
+    // over); Kasparov's photo leaves on "chatbots". Then the real chat slides in as a phone screen
+    // on "still": Mistral Small 4 answering the illegal "Kd7"; zoom onto it on "rules", red stamp
+    // right after, held to the scene end so it can be read.
+    anim('illegal', 'ChessReel', reel('illegal', 'cold', [0.6, undefined, [0, 'chatbots'], [1, 'still'], [1, 'rules']]), [say(0.2, 'So why do chatbots', ''), say(2, 'still break the rules of chess?', '')], { min: 5.8 }),
     // Row 3: three seats round the board light up; a "?" over the phone.
     anim('seats', 'ChessReel', reel('seats', 'illegal', [[0, 'more'], [0, 'way'], [0, 'machine'], [0, 'play']]), [say(0.3, "Because there's more than one way for a machine to play.", '')], { min: 4.2 }),
-    // Row 4: Deep Blue, its move tree fanning out; "200 million positions a second" (not spoken).
+    // Row 4: Deep Blue (the real machine's photo, framed on the table), its move tree fanning out;
+    // "200 million positions a second" (not spoken).
     anim('deepblue', 'ChessReel', reel('deepblue', 'seats', [[0, 'Deep'], [0, 'handed'], [1, 'checked'], [1, 'millions']]), [
       say(0.3, 'Deep Blue was handed the rules by people,', ''),
       say(0, 'and checked millions of moves before each one.', ''),
     ], { min: 6.6 }),
     // Row 5 (voice waits 1.2 s: AlphaZero's layout is in before its name is said or captioned):
-    // AlphaZero against its mirror copy, the game counter spinning, "≈4 hours", the crown over
-    // the Stockfish box from "beat", taken by AlphaZero on "day".
+    // AlphaZero against its mirror copy, the game counter spinning; on "played" the paper's real
+    // Elo chart (Silver et al. 2017, Fig. 1) comes in as a clipping, "≈4 hours" marked where its
+    // line meets Stockfish's on "hours", the crown on Stockfish's line from "beat", taken by
+    // AlphaZero on "day".
     anim('alphazero', 'ChessReel', reel('alphazero', 'deepblue', [[0, 'AlphaZero'], [0, 'rules'], [0, 'played'], [0, 'hours'], [0, 'beat'], [0, 'day']]), [
       say(1.2, 'AlphaZero got only the rules, played itself for a few hours, and beat the strongest chess program of the day.', ''),
     ], { min: 9.4 }),
@@ -54,19 +61,25 @@ const build = (): Cuts => ({
     anim('alone', 'ChessReel', reel('alone', 'alphazero', [[0, 'neither']]), [say(1.2, 'The chatbot did neither.', '')], { min: 2.8 }),
     // Row 7: books and game scores pour into the phone.
     anim('read', 'ChessReel', reel('read', 'alone', [[0, 'read'], [0, 'never']]), [say(0.2, 'It has read millions of games, but never really played one.', '')], { min: 4.6 }),
-    // Row 8: the blurry board in its head; the bishop ghosts through the pawn; ✕.
+    // Row 8: the board in its head is the one it drew in the real chat ("what it thinks"), next to
+    // the real position ("the real board"); on "bishop" its own bishop on b7 is ringed on the real
+    // board, on "pawn" the pawn it drew on that square gets the ✕.
     anim('blurry', 'ChessReel', reel('blurry', 'read', [[0, 'board'], [0, 'blurry'], [1, 'bishop'], [1, 'pawn']]), [
       say(0.2, 'So the board in its head is blurry,', ''),
       say(0, 'and a bishop can slip through a pawn.', ''),
     ], { min: 5.4 }),
     // Row 9: a sheet of paper and the small calculator robot set next to the phone.
     anim('fix', 'ChessReel', reel('fix', 'blurry', [[0, 'fix'], [0, 'retrain']]), [say(0.2, "The fix doesn't retrain it at all.", '')], { min: 3.2 }),
-    // Row 10: the sheet fills with ticked rules; credit "idea: Google DeepMind, 2025".
-    anim('rules', 'ChessReel', reel('rules', 'fix', [[0, 'DeepMind'], [1, 'give'], [1, 'rules'], [2, 'writes'], [2, 'program']]), [
-      say(0.2, "It's a trick from DeepMind:", ''),
-      say(0, 'give the chatbot the rules,', ''),
+    // Row 10: the real first page of DeepMind's paper (title, authors, "Google DeepMind") as a
+    // card; on "DeepMind" it zooms onto the abstract's "frequent illegal moves" and highlights it;
+    // the voice pauses so it can be read, then the page leaves on "give" and the sheet fills with
+    // ticked rules, a tiny "arXiv 2510.04542" left under it. The page is in before the voice (0.6 s,
+    // once the cross-fade is over).
+    anim('rules', 'ChessReel', reel('rules', 'fix', [0.6, [0, 'DeepMind'], undefined, [1, 'give'], [1, 'chatbot'], [1, 'rules'], [2, 'writes'], [2, 'program']]), [
+      say(0.9, "It's a trick from DeepMind:", ''),
+      say(4.3, 'give the chatbot the rules,', ''),
       say(0, 'and it writes them out as a small program.', ''),
-    ], { min: 7 }),
+    ], { min: 9.4 }),
     // Row 11: the calculator's small look-ahead tree on the board.
     anim('lookahead', 'ChessReel', reel('lookahead', 'rules', [[0, 'tries'], [0, 'Deep']]), [
       say(0.2, 'Then a calculator tries moves ahead with that program, a bit like Deep Blue, only smaller.', ''),

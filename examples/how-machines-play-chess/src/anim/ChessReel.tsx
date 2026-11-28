@@ -4,6 +4,8 @@
 // (1080x1920; everything inside x 72-1008, y 280-1280). See ChessReel.state.ts for the modes.
 // Illustrated layers (public/kitchen, public/reel) carry the things; the board, pieces, trees,
 // crosses, counters, grids and tallies are drawn here so they can move with the narration.
+// What the video names that is real is shown as the real image (public/real, credits in
+// CREDITS.md and on screen): Kasparov, Deep Blue, AlphaZero's Elo chart, DeepMind's paper.
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { C, alpha } from '../brand.ts';
@@ -32,7 +34,7 @@ const TXT = {
   hours: '≈4 hours',
   stockfish: 'Stockfish',
   rules: ['legal moves', 'what happens next', 'who won'],
-  credit: 'idea: Google DeepMind, 2025',
+  arxiv: 'arXiv 2510.04542',
   tally: ['tic-tac-toe', '30 games'],
   big: '5–6',
 };
@@ -80,6 +82,345 @@ const PieceGlyph: React.FC<{ kind: Kind; side: Side; x: number; y: number; s: nu
 };
 
 const PIECE = 0.78;
+
+// ---------------------------------------------------------------------------------------------
+// Real images (public/real; sources and licences in CREDITS.md).
+
+const REAL = {
+  kasparov: { src: 'real/kasparov.jpg', name: 'Garry Kasparov', credit: ['Photo: David Monniaux', 'CC BY-SA 3.0'] },
+  deepBlue: { src: 'real/deep-blue.jpg', credit: 'Photo: James the photographer, CC BY 2.0' },
+  /** Fig. 1 (chess) of Silver et al. 2017, 725x419. Axes measured on the image: x = 0 at px 156, 700k steps at 674; Stockfish's line at y 134; x axis at y 312. */
+  chart: { src: 'real/alphazero-chess-curve.png', w: 725, h: 419, x0: 156, x700: 674, stockY: 134, axisY: 312, credit: 'Silver et al., 2017 · arXiv 1712.01815' },
+  /** First page of Lehrach et al. 2025 (arXiv 2510.04542), rendered at 2550x3300; boxes in 1275-px page units. */
+  paper: {
+    src: 'real/cwm-p1-01.png',
+    w: 1275,
+    top: { x: 215, y: 140, w: 845 },
+    zoom: { x: 500, y: 532, w: 490 },
+    /** "frequent illegal moves" in the abstract (from the PDF's word boxes). */
+    phrase: { x: 781, y: 626, w: 198, h: 27 },
+  },
+};
+const CREAM = '#fbf3df';
+
+/** The real chat (own capture, duck.ai, Nov 2026): crop 1400x864; boxes in capture pixels. */
+const CHAT = {
+  src: 'real/chatbot-illegal-move.png',
+  w: 1400,
+  h: 864,
+  bg: '#131313',
+  credit: 'real chat, Mistral Small 4 (duck.ai), Nov 2026',
+  /** View at rest (from the "Mistral Small 4" header down) and zoomed onto the last lines. */
+  rest: { x: 0, y: 190, w: 760 },
+  zoom: { x: 0, y: 532, w: 400 },
+  /** "Kd7" in "My move as Black: Kd7". */
+  kd7: { x: 262, y: 803, w: 52, h: 34 },
+  /** The ASCII board it drew (ranks 8-1 and the file letters), and its "p" on b7. */
+  ascii: { x: 55, y: 418, w: 365, h: 287 },
+  b7: { x: 168, y: 469 },
+};
+/** The real position after 29. Rxe4+ (800x800 diagram, a8 square from 30,30, squares 92.5 px). */
+const TRUE_BOARD = { src: 'real/real-position.png', w: 800, b7: { x: 169, y: 169 }, sq: 92.5 };
+const TXT_REAL = { think: 'what it thinks', truth: 'the real board' };
+const INK = '#2a1d14';
+
+/** A framed photo on the table: cream border, rounded corners, a soft shadow. */
+const PhotoCard: React.FC<{ src: string; x: number; y: number; w: number; h: number; o: number; rot?: number; scale?: number; pos?: string; border?: number }> = ({
+  src,
+  x,
+  y,
+  w,
+  h,
+  o,
+  rot = 0,
+  scale = 1,
+  pos = '50% 50%',
+  border = 8,
+}) =>
+  o > 0 ? (
+    <div
+      style={{
+        position: 'absolute',
+        left: x,
+        top: y,
+        width: w,
+        height: h,
+        opacity: clamp01(o),
+        transform: `rotate(${rot}deg) scale(${scale})`,
+        background: CREAM,
+        borderRadius: 14,
+        padding: border,
+        boxSizing: 'border-box',
+        boxShadow: '0 14px 28px rgba(0,0,0,0.45)',
+      }}
+    >
+      <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: pos, borderRadius: 8, display: 'block' }} />
+    </div>
+  ) : null;
+
+/** Row 1: Kasparov's photo, a small polaroid next to the board (between the cross and the bowl). */
+const KasparovCard: React.FC<{ k: number }> = ({ k }) => {
+  if (k <= 0) return null;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 462,
+        top: 286,
+        width: 228,
+        opacity: clamp01(k * 1.6),
+        transform: `rotate(${3 - 3 * (1 - k)}deg) scale(${0.6 + 0.4 * k})`,
+        transformOrigin: '50% 60%',
+        background: CREAM,
+        borderRadius: 14,
+        padding: 9,
+        boxSizing: 'border-box',
+        boxShadow: '0 14px 28px rgba(0,0,0,0.5)',
+        textAlign: 'center',
+        fontFamily,
+        color: INK,
+      }}
+    >
+      <Img src={staticFile(REAL.kasparov.src)} style={{ width: '100%', height: 176, objectFit: 'cover', objectPosition: '38% 30%', borderRadius: 8, display: 'block' }} />
+      <div style={{ fontSize: 25, fontWeight: 800, marginTop: 7, lineHeight: 1.1 }}>{REAL.kasparov.name}</div>
+      <div style={{ fontSize: 12, fontWeight: 600, marginTop: 4, opacity: 0.75, lineHeight: 1.15 }}>
+        {REAL.kasparov.credit[0]}
+        <br />
+        {REAL.kasparov.credit[1]}
+      </div>
+    </div>
+  );
+};
+
+/** Row 5: the paper's Elo chart as a clipping, with the "≈4 hours" marker and Stockfish's line lit. */
+const CHART_AT = { x: 131, y: 744, w: 818, pad: 14 };
+const chartScale = () => (CHART_AT.w - 2 * CHART_AT.pad) / REAL.chart.w;
+/** Frame pixels of a point given in chart-image pixels. */
+const chartPt = (x: number, y: number) => ({ x: CHART_AT.x + CHART_AT.pad + x * chartScale(), y: CHART_AT.y + CHART_AT.pad + y * chartScale() });
+/** 300k steps (≈4 hours, as the paper says), where AlphaZero's line reaches Stockfish's. */
+const HOURS_X = REAL.chart.x0 + (300 / 700) * (REAL.chart.x700 - REAL.chart.x0);
+
+const ChartCard: React.FC<{ k: number; hours: number; stockLine: number; clock: number }> = ({ k, hours, stockLine, clock }) => {
+  if (k <= 0) return null;
+  const c = REAL.chart;
+  const iw = CHART_AT.w - 2 * CHART_AT.pad;
+  const ih = c.h * chartScale();
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: CHART_AT.x,
+        top: CHART_AT.y + 60 * (1 - k),
+        width: CHART_AT.w,
+        opacity: clamp01(k * 1.4),
+        transform: `rotate(${-1.2 * k}deg)`,
+        background: '#ffffff',
+        borderRadius: 12,
+        padding: CHART_AT.pad,
+        paddingBottom: 8,
+        boxSizing: 'border-box',
+        boxShadow: '0 16px 32px rgba(0,0,0,0.5)',
+        fontFamily,
+      }}
+    >
+      <div style={{ position: 'relative', width: iw, height: ih }}>
+        <Img src={staticFile(c.src)} style={{ width: iw, height: ih, display: 'block' }} />
+        <svg width={iw} height={ih} viewBox={`0 0 ${c.w} ${c.h}`} style={{ position: 'absolute', left: 0, top: 0 }}>
+          {stockLine > 0 && <line x1={c.x0 + 2} x2={c.x700} y1={c.stockY + 1} y2={c.stockY + 1} stroke="#3fae5a" strokeWidth={9} strokeLinecap="round" opacity={0.45 * stockLine * (0.75 + 0.25 * Math.sin(clock * 9))} />}
+          {hours > 0 && (
+            <g opacity={clamp01(hours)}>
+              <line x1={HOURS_X} x2={HOURS_X} y1={c.stockY} y2={c.stockY + (c.axisY - c.stockY) * easeOutCubic(hours)} stroke={K.rose} strokeWidth={3.5} strokeDasharray="7 7" />
+              <circle cx={HOURS_X} cy={c.stockY + 1} r={9 * (0.5 + 0.5 * easeOutCubic(hours))} fill={K.rose} stroke="#ffffff" strokeWidth={3} />
+              <text x={HOURS_X + 14} y={c.stockY + 54} fontSize={29} fontWeight={800} fill={K.rose} style={{ fontFamily, paintOrder: 'stroke', stroke: '#ffffff', strokeWidth: 6, strokeLinejoin: 'round' }}>
+                {TXT.hours}
+              </text>
+            </g>
+          )}
+        </svg>
+      </div>
+      <div style={{ fontSize: 19, fontWeight: 600, color: '#555', textAlign: 'right', marginTop: 4 }}>{c.credit}</div>
+    </div>
+  );
+};
+
+/** Row 2: the real chat on a phone screen; zoom onto its illegal "Kd7" and stamp it. */
+const PHONE_AT = { x: 230, y: 330, w: 620, h: 700, bezel: 18 };
+const ChatPhone: React.FC<{ k: number; zoom: number; stamp: number; clock: number }> = ({ k, zoom, stamp, clock }) => {
+  if (k <= 0) return null;
+  const sw = PHONE_AT.w - 2 * PHONE_AT.bezel;
+  const sh = PHONE_AT.h - 2 * PHONE_AT.bezel;
+  const vx = lerp(CHAT.rest.x, CHAT.zoom.x, zoom);
+  const vy = lerp(CHAT.rest.y, CHAT.zoom.y, zoom);
+  const sc = sw / lerp(CHAT.rest.w, CHAT.zoom.w, zoom);
+  const sx = PHONE_AT.x + PHONE_AT.bezel;
+  const sy = PHONE_AT.y + PHONE_AT.bezel;
+  const kd = CHAT.kd7;
+  const kx = sx + (kd.x + kd.w / 2 - vx) * sc;
+  const ky = sy + (kd.y + kd.h / 2 - vy) * sc;
+  const slide = 1 - k;
+  return (
+    <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: clamp01(k * 1.5), transform: `translateY(${120 * slide}px)` }}>
+      <div
+        style={{
+          position: 'absolute',
+          left: PHONE_AT.x,
+          top: PHONE_AT.y,
+          width: PHONE_AT.w,
+          height: PHONE_AT.h,
+          borderRadius: 64,
+          background: '#0b0b0d',
+          border: '4px solid #3a3a40',
+          boxSizing: 'border-box',
+          boxShadow: '0 22px 44px rgba(0,0,0,0.55)',
+        }}
+      />
+      <div style={{ position: 'absolute', left: sx, top: sy, width: sw, height: sh, overflow: 'hidden', borderRadius: 48, background: CHAT.bg }}>
+        <Img src={staticFile(CHAT.src)} style={{ position: 'absolute', left: -vx * sc, top: -vy * sc, width: CHAT.w * sc, height: CHAT.h * sc, maxWidth: 'none' }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 18, textAlign: 'center', fontFamily, fontSize: 19, fontWeight: 600, color: alpha(K.text, 0.7) }}>{CHAT.credit}</div>
+      </div>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
+        {zoom > 0.6 && <rect x={kx - (kd.w / 2 + 6) * sc} y={ky + (kd.h / 2 - 2) * sc} width={(kd.w + 12) * sc * clamp01((zoom - 0.6) / 0.4)} height={6} rx={3} fill={K.rose} />}
+        {/* stamped just right of "Kd7", so the move itself stays readable */}
+        {stamp > 0 && <Cross x={kx + (kd.w / 2) * sc + 64} y={ky} r={50 * (1.5 - 0.5 * easeOutCubic(stamp)) * (1 + 0.04 * Math.sin(clock * 8))} o={clamp01(stamp * 2)} />}
+      </svg>
+    </div>
+  );
+};
+
+/** Row 8: the board it drew in the chat ("what it thinks") beside the real position, with a thought trail from the phone. */
+const THINK_AT = { x: 76, y: 344, w: 440, pad: 16 };
+const TRUTH_AT = { x: 564, y: 300, w: 440, pad: 8 };
+const Compare: React.FC<{ s: ChessReelState; phone: { x: number; y: number; w: number } }> = ({ s, phone }) => {
+  const r = s.real;
+  if (r.think <= 0 && r.truth <= 0) return null;
+  const a = CHAT.ascii;
+  const ti = THINK_AT.w - 2 * THINK_AT.pad;
+  const tsc = ti / a.w;
+  const th = a.h * tsc + 2 * THINK_AT.pad;
+  const bi = TRUTH_AT.w - 2 * TRUTH_AT.pad;
+  const bsc = bi / TRUE_BOARD.w;
+  const crossAt = { x: THINK_AT.x + THINK_AT.pad + (CHAT.b7.x - a.x) * tsc, y: THINK_AT.y + THINK_AT.pad + (CHAT.b7.y - a.y) * tsc };
+  const ringAt = { x: TRUTH_AT.x + TRUTH_AT.pad + TRUE_BOARD.b7.x * bsc, y: TRUTH_AT.y + TRUTH_AT.pad + TRUE_BOARD.b7.y * bsc };
+  const labelY = 800;
+  const trail = [
+    { x: phone.x + phone.w * 0.3, y: phone.y + 6, r: 11 },
+    { x: phone.x + phone.w * 0.22, y: phone.y - 40, r: 16 },
+    { x: phone.x + phone.w * 0.16, y: phone.y - 96, r: 21 },
+  ];
+  return (
+    <>
+      {r.think > 0 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: THINK_AT.x,
+            top: THINK_AT.y + 40 * (1 - r.think),
+            width: THINK_AT.w,
+            height: th,
+            opacity: clamp01(r.think),
+            padding: THINK_AT.pad,
+            boxSizing: 'border-box',
+            background: CHAT.bg,
+            border: `3px solid ${alpha(K.accentText, 0.7)}`,
+            borderRadius: 28,
+            boxShadow: '0 16px 32px rgba(0,0,0,0.5)',
+            overflow: 'hidden',
+          }}
+        >
+          <div style={{ position: 'relative', width: ti, height: a.h * tsc, overflow: 'hidden' }}>
+            <Img src={staticFile(CHAT.src)} style={{ position: 'absolute', left: -a.x * tsc, top: -a.y * tsc, width: CHAT.w * tsc, height: CHAT.h * tsc, maxWidth: 'none' }} />
+          </div>
+        </div>
+      )}
+      {r.truth > 0 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: TRUTH_AT.x,
+            top: TRUTH_AT.y + 40 * (1 - r.truth),
+            width: TRUTH_AT.w,
+            height: TRUTH_AT.w,
+            opacity: clamp01(r.truth),
+            padding: TRUTH_AT.pad,
+            boxSizing: 'border-box',
+            background: CREAM,
+            borderRadius: 14,
+            boxShadow: '0 16px 32px rgba(0,0,0,0.5)',
+          }}
+        >
+          <Img src={staticFile(TRUE_BOARD.src)} style={{ width: bi, height: bi, display: 'block', borderRadius: 6 }} />
+        </div>
+      )}
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
+        {/* the thought trail: the left board is the one in its head */}
+        {trail.map((c, i) => (
+          <circle key={i} cx={c.x} cy={c.y} r={c.r} fill={CREAM} stroke={INK} strokeWidth={4} opacity={clamp01(r.think * 3 - i)} />
+        ))}
+        <Label x={THINK_AT.x + THINK_AT.w / 2} y={labelY} text={TXT_REAL.think} o={r.think} size={38} color={K.accentText} />
+        <Label x={TRUTH_AT.x + TRUTH_AT.w / 2} y={labelY} text={TXT_REAL.truth} o={r.truth} size={38} />
+        {r.ringB7 > 0 && (
+          <circle cx={ringAt.x} cy={ringAt.y} r={TRUE_BOARD.sq * bsc * 0.62} fill="none" stroke={K.gold} strokeWidth={7} strokeDasharray={`${(2 * Math.PI * TRUE_BOARD.sq * bsc * 0.62 * r.ringB7).toFixed(1)} 999`} opacity={Math.min(r.truth, 1)} />
+        )}
+        {r.ringB7 > 0 && <circle cx={crossAt.x} cy={crossAt.y} r={20} fill="none" stroke={K.gold} strokeWidth={5} opacity={r.ringB7 * r.think} />}
+        {/* below-right of its "p", on an empty square of its own drawing, so the ring stays visible */}
+        {r.crossB7 > 0 && <Cross x={crossAt.x + 32} y={crossAt.y + 34} r={24 * (0.6 + 0.4 * easeOutCubic(r.crossB7))} o={r.crossB7 * r.think} />}
+      </svg>
+    </>
+  );
+};
+
+/** Row 10: DeepMind's first page as a card, zooming from the title block onto "frequent illegal moves". */
+const PAPER_AT = { x: 74, y: 292, w: 932, pad: 14, viewH: 436, strip: 40 };
+const PaperCard: React.FC<{ k: number; zoom: number; hl: number; leave: number }> = ({ k, zoom, hl, leave }) => {
+  if (k <= 0) return null;
+  const pp = REAL.paper;
+  const vw = PAPER_AT.w - 2 * PAPER_AT.pad;
+  const vh = PAPER_AT.viewH;
+  const rx = lerp(pp.top.x, pp.zoom.x, zoom);
+  const ry = lerp(pp.top.y, pp.zoom.y, zoom);
+  const rw = lerp(pp.top.w, pp.zoom.w, zoom);
+  const sc = vw / rw;
+  const ph = pp.phrase;
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: PAPER_AT.x,
+        top: PAPER_AT.y + 40 * (1 - Math.min(1, k + leave)),
+        width: PAPER_AT.w,
+        // it leaves by sliding off to the right, fading fast, rather than ghosting over the sheet
+        opacity: clamp01(k) * clamp01(1 - leave * 1.6),
+        transform: `translateX(${520 * easeOutCubic(leave) * leave}px) rotate(${-1 + 6 * leave}deg)`,
+        background: '#ffffff',
+        borderRadius: 14,
+        padding: PAPER_AT.pad,
+        paddingBottom: 0,
+        boxSizing: 'border-box',
+        boxShadow: '0 16px 32px rgba(0,0,0,0.5)',
+        fontFamily,
+      }}
+    >
+      <div style={{ position: 'relative', width: vw, height: vh, overflow: 'hidden', borderRadius: 6 }}>
+        <Img src={staticFile(pp.src)} style={{ position: 'absolute', left: -rx * sc, top: -ry * sc, width: pp.w * sc, height: (pp.w * 3300 / 2550) * sc, maxWidth: 'none' }} />
+        {hl > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: (ph.x - rx) * sc,
+              top: (ph.y - ry) * sc,
+              width: ph.w * sc * clamp01(hl),
+              height: ph.h * sc,
+              background: 'rgba(255, 212, 0, 0.5)',
+              mixBlendMode: 'multiply',
+              borderRadius: 4,
+            }}
+          />
+        )}
+      </div>
+      <div style={{ height: PAPER_AT.strip, lineHeight: `${PAPER_AT.strip}px`, fontSize: 19, fontWeight: 600, color: '#555', textAlign: 'right' }}>{TXT.arxiv}</div>
+    </div>
+  );
+};
 
 const PiecesOnBoard: React.FC<{ pieces: PlacedPiece[] }> = ({ pieces }) => (
   <g>
@@ -448,11 +789,9 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
   const selfK = az ? g('self') : 0;
   const crownK = az ? easeOutCubic(g('crown')) : 0;
   const stockO = az ? g('stock') : 0;
-  const crownFrom = { x: 790, y: 880 };
+  const crownFrom = chartPt(600, 84);
   const crownTo = { x: robL.x + P.robW / 2, y: P.robY - 10 };
   const crownPos = { x: lerp(crownFrom.x, crownTo.x, crownK), y: lerp(crownFrom.y, crownTo.y, crownK) - 40 * Math.sin(Math.PI * crownK) };
-  /** Stockfish beaten: as the crown leaves it, the box greys out and tips over. */
-  const beaten = crownK;
   const games = Math.floor(1300 * Math.max(0, s.clock - 1) ** 2.3 + 40 * s.clock);
 
   // --- reading: books and score sheets pour into the phone --------------------------------------
@@ -489,8 +828,6 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
   // the pile they came from, at rest on the table by the bowl
   const pileO = mode === 'read' ? clamp01(g('pour') * 3) : mode === 'blurry' ? 1 - s.enter : 0;
 
-  // --- thought bubble -------------------------------------------------------------------------------
-  const bubbleO = mode === 'blurry' ? easeOutCubic(g('bubble')) : mode === 'fix' ? 1 - s.enter : 0;
 
   // --- grids -------------------------------------------------------------------------------------------
   const gT = mode === 'small' ? g('ttt') : mode === 'match' ? P.gridO : 0;
@@ -532,8 +869,8 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
           </g>
         )}
       </svg>
-      {/* Deep Blue's cabinet */}
-      {P.cabO > 0 && <Img src={staticFile('reel/deep-blue.png')} style={{ position: 'absolute', left: P.cabX, top: P.cabY, width: P.cabW, opacity: P.cabO }} />}
+      {/* Deep Blue: the real machine (photo card) where the drawn cabinet stood */}
+      <PhotoCard src={REAL.deepBlue.src} x={P.cabX} y={P.cabY} w={P.cabW} h={cabH} o={P.cabO} rot={-1.5} pos="50% 35%" />
       {/* AlphaZero facing its mirror copy */}
       {P.robO > 0 && (
         <>
@@ -560,6 +897,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
       {P.spO > 0 && <Img src={staticFile('reel/phone.png')} style={{ position: 'absolute', left: P.spX, top: P.spY, width: P.spW, opacity: P.spO }} />}
       {P.bpO > 0 && <Img src={staticFile('reel/phone.png')} style={{ position: 'absolute', left: P.bpX, top: P.bpY, width: P.bpW, opacity: P.bpO }} />}
       {pourItems}
+      {az && <ChartCard k={s.real.chart} hours={s.real.hours} stockLine={s.real.stockLine} clock={s.clock} />}
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
         <BowlScreen x={P.phX} y={P.phY} w={P.phW} o={P.phO} s={s} />
         <PhoneScreen2 x={P.spX} y={P.spY} w={P.spW} o={P.spO} small />
@@ -592,6 +930,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
         {mode === 'deepblue' && (
           <>
             <Label x={P.cabX + P.cabW / 2} y={P.cabY + cabH + 56} text={TXT.deepBlue} o={g('label')} size={40} />
+            <Label x={P.cabX + P.cabW / 2} y={P.cabY + cabH + 92} text={REAL.deepBlue.credit} o={g('label') * 0.85} size={16} weight={600} />
             <Label x={treeRoot.x} y={350} text={TXT.positions[0]} o={g('stat')} size={44} color={'#a5d8ff'} />
             <Label x={treeRoot.x} y={402} text={TXT.positions[1]} o={g('stat')} size={36} color={'#a5d8ff'} weight={700} />
             {/* the rules people wrote, handed in to the cabinet */}
@@ -604,7 +943,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
         {/* row 5: AlphaZero */}
         {az && (
           <>
-            <Label x={540} y={760} text={TXT.alphaZero} o={g('label') * clamp01((s.enter - 0.5) * 2)} size={40} />
+            <Label x={540} y={714} text={TXT.alphaZero} o={g('label') * clamp01((s.enter - 0.5) * 2)} size={40} />
             {/* the rules, a small sheet slipped to the robot */}
             {g('rules') > 0 && <Sheet x={lerp(-60, robL.x - 40, easeOutCubic(g('rules')))} y={P.robY + P.robW * 0.75} w={90} o={g('rules')} tilt={-8} />}
             {/* game counter */}
@@ -624,37 +963,10 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
                 <Label x={540} y={396} text={TXT.games} o={1} size={28} weight={700} color={K.muted} />
               </g>
             )}
-            {/* the clock */}
-            {g('clock') > 0 && (
-              <g opacity={g('clock')} transform="translate(230 975)">
-                <circle r={92} fill="#fbf3df" stroke="#2a1d14" strokeWidth={8} />
-                {Array.from({ length: 12 }, (_, i) => (
-                  <line key={i} x1={0} y1={-74} x2={0} y2={-62} stroke="#2a1d14" strokeWidth={5} transform={`rotate(${i * 30})`} />
-                ))}
-                <line x1={0} y1={0} x2={0} y2={-46} stroke="#2a1d14" strokeWidth={9} strokeLinecap="round" transform={`rotate(${s.clock * 90})`} />
-                <line x1={0} y1={0} x2={0} y2={-66} stroke={K.rose} strokeWidth={6} strokeLinecap="round" transform={`rotate(${s.clock * 1080})`} />
-                <circle r={8} fill="#2a1d14" />
-                <Label x={0} y={160} text={TXT.hours} o={1} size={46} />
-              </g>
-            )}
-            {/* Stockfish, the strongest program of the day, wearing the crown until AlphaZero takes it */}
-            {stockO > 0 && (
-              <g opacity={stockO * (1 - 0.55 * beaten)} transform={`translate(790 ${1000 + 30 * beaten}) rotate(${-14 * beaten})`} style={{ filter: beaten > 0 ? `grayscale(${beaten})` : undefined }}>
-                <rect x={-150} y={-70} width={300} height={130} rx={22} fill={K.bg1} stroke={alpha(K.muted, 0.8)} strokeWidth={5} />
-                <rect x={-128} y={-50} width={256} height={90} rx={10} fill={alpha(K.accent, 0.22)} />
-                <PieceGlyph kind="N" side="w" x={-100} y={22} s={0.55} shadow={false} />
-                <text x={22} y={10} fontSize={42} fontWeight={800} fill={K.text} textAnchor="middle" style={{ fontFamily }}>
-                  {TXT.stockfish}
-                </text>
-                <rect x={-60} y={60} width={120} height={14} rx={6} fill={alpha(K.muted, 0.6)} />
-              </g>
-            )}
-            {stockO > 0 && <Crown x={crownPos.x} y={crownPos.y} s={lerp(1, 0.75, crownK)} o={stockO} />}
+            {stockO > 0 && <Crown x={crownPos.x} y={crownPos.y} s={0.7} o={stockO} />}
           </>
         )}
         
-        {/* row 8: the board in the chatbot's head */}
-        {bubbleO > 0 && <ThoughtBubble o={bubbleO} s={s} phone={{ x: P.phX, y: P.phY, w: P.phW }} />}
 
         {/* rows 9-10: the sheet and the calculator */}
         <Sheet x={P.shX - 520 * fixSlide} y={P.shY} w={P.shW * sheetPulse} o={P.shO} lines={sheetLines} tilt={-3} />
@@ -670,7 +982,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
               strokeLinecap="round"
               opacity={g('write') * (1 - 0.6 * g('l3'))}
             />
-            <Label x={P.shX + P.shW / 2} y={P.shY + P.shW * SHEET_RATIO + 58} text={TXT.credit} o={g('credit')} size={30} weight={700} color={K.text} />
+            <Label x={P.shX + P.shW / 2} y={P.shY + P.shW * SHEET_RATIO + 52} text={TXT.arxiv} o={s.real.arxiv} size={22} weight={700} color={K.text} />
           </>
         )}
 
@@ -702,9 +1014,13 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
       {P.caO > 0 && <Img src={staticFile('kitchen/robot-calculator.png')} style={{ position: 'absolute', left: P.caX, top: P.caY + 80 * calcSlide, width: P.caW, opacity: P.caO }} />}
       {/* row 11: a bit like Deep Blue, only smaller */}
       {mode === 'lookahead' && g('cab') > 0 && (
-        <Img src={staticFile('reel/deep-blue.png')} style={{ position: 'absolute', left: 120, top: 300, width: 120, opacity: 0.85 * g('cab'), transform: `scale(${0.7 + 0.3 * g('cab')})` }} />
+        <PhotoCard src={REAL.deepBlue.src} x={120} y={300} w={120} h={160} o={0.9 * g('cab')} scale={0.7 + 0.3 * g('cab')} pos="50% 35%" border={5} />
       )}
       <Hand o={P.handO} laugh={s.laugh} clock={s.clock} />
+      <KasparovCard k={s.real.kas} />
+      <ChatPhone k={s.real.chat} zoom={s.real.chatZoom} stamp={s.real.stamp} clock={s.clock} />
+      <Compare s={s} phone={{ x: P.phX, y: P.phY, w: P.phW }} />
+      <PaperCard k={s.real.paper} zoom={s.real.zoom} hl={s.real.hl} leave={s.real.paperOut} />
     </AbsoluteFill>
   );
 };
@@ -725,84 +1041,6 @@ const DrawChip: React.FC<{ x: number; y: number; r: number; o: number }> = ({ x,
     <line x1={-r * 0.45} x2={r * 0.45} y1={0} y2={0} stroke={K.bg0} strokeWidth={r * 0.24} strokeLinecap="round" />
   </g>
 );
-
-/** Row 8: the board the chatbot imagines, in a thought bubble rising from the phone. */
-const ThoughtBubble: React.FC<{ o: number; s: ChessReelState; phone: { x: number; y: number; w: number } }> = ({ o, s, phone }) => {
-  const st = s.step;
-  const fuzz = s.mode === 'blurry' ? clamp01(st.fuzz ?? 0) : 1;
-  const ghost = s.mode === 'blurry' ? clamp01(st.ghost ?? 0) : 1;
-  const cross = s.mode === 'blurry' ? clamp01(st.cross ?? 0) : 1;
-  const bx = 100;
-  const by = 300;
-  const bw = 520;
-  const bh = 500;
-  const size = 380;
-  const x0 = bx + (bw - size) / 2;
-  const y0 = by + (bh - size) / 2 + 10;
-  const c = size / 8;
-  const cells: React.ReactNode[] = [];
-  for (let r = 0; r < 8; r++)
-    for (let f = 0; f < 8; f++) {
-      if (fuzz > 0.3 && (r * 7 + f * 3) % 9 === 0) continue;
-      cells.push(<rect key={`${f}-${r}`} x={x0 + f * c} y={y0 + r * c} width={c} height={c} fill={(r + f) % 2 === 0 ? alpha(K.text, 0.6) : alpha(K.muted, 0.28)} />);
-    }
-  const flat = (name: string) => {
-    const q = sq(name);
-    return { x: x0 + q.u * c, y: y0 + q.v * c };
-  };
-  const pcs: { k: Kind; s: Side; at: string }[] = [
-    { k: 'R', s: 'b', at: 'a8' },
-    { k: 'P', s: 'b', at: 'a7' },
-    { k: 'P', s: 'b', at: 'b7' },
-    { k: 'P', s: 'b', at: 'c7' },
-    { k: 'K', s: 'b', at: 'g8' },
-    { k: 'N', s: 'b', at: 'c6' },
-    { k: 'Q', s: 'b', at: 'd6' },
-    { k: 'P', s: 'w', at: 'd4' },
-    { k: 'N', s: 'w', at: 'f3' },
-    { k: 'K', s: 'w', at: 'g1' },
-    { k: 'P', s: 'w', at: 'c3' },
-  ];
-  const along = (k: number) => {
-    const a = flat('c8');
-    const b = flat('a6');
-    return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) };
-  };
-  const gb = along(ghost);
-  const tail = [phone.x + phone.w * 0.2, phone.y + phone.w * 0.15];
-  return (
-    <g opacity={o}>
-      {/* cloud trail from the phone */}
-      <circle cx={tail[0] - 10} cy={tail[1] - 10} r={16} fill="#fbf3df" stroke="#2a1d14" strokeWidth={5} />
-      <circle cx={tail[0] - 50} cy={tail[1] - 60} r={26} fill="#fbf3df" stroke="#2a1d14" strokeWidth={5} />
-      <rect x={bx} y={by} width={bw} height={bh} rx={150} fill="#fbf3df" stroke="#2a1d14" strokeWidth={7} />
-      <g style={{ filter: `blur(${(2.6 * fuzz).toFixed(2)}px)` }}>
-        {cells}
-        {pcs.map((p, i) => {
-          const q = flat(p.at);
-          const dx = Math.sin(s.clock * 1.3 + i * 1.7) * c * 0.25 * fuzz;
-          const dy = Math.cos(s.clock * 1.1 + i * 2.3) * c * 0.2 * fuzz;
-          return (
-            <g key={i}>
-              {fuzz > 0 && <PieceGlyph kind={p.k} side={p.s} x={q.x + c * 0.7 + dx} y={q.y + c * 0.3 - c * 0.6} s={0.42} opacity={0.3 * fuzz} shadow={false} />}
-              <PieceGlyph kind={p.k} side={p.s} x={q.x + dx} y={q.y + c * 0.35 + dy} s={0.46} shadow={false} />
-            </g>
-          );
-        })}
-      </g>
-      {/* the bishop ghosting straight through its own pawn on b7 */}
-      {ghost > 0 && (
-        <g>
-          <line x1={flat('c8').x} y1={flat('c8').y} x2={gb.x} y2={gb.y} stroke={K.roseText} strokeWidth={6} strokeDasharray="2 12" strokeLinecap="round" />
-          <g style={{ filter: `drop-shadow(0 0 10px ${K.accentText})` }}>
-            <PieceGlyph kind="B" side="b" x={gb.x} y={gb.y + c * 0.35} s={0.5} opacity={0.75} shadow={false} />
-          </g>
-        </g>
-      )}
-      {cross > 0 && <Cross x={flat('b7').x} y={flat('b7').y - 6} r={34 * (0.6 + 0.4 * easeOutCubic(cross))} o={cross} />}
-    </g>
-  );
-};
 
 /** Row 12: a tic-tac-toe grid, marks played in turn. */
 const TicTacToeBoard: React.FC<{ x: number; y: number; s: number; o: number; play: number }> = ({ x, y, s, o, play }) => {
