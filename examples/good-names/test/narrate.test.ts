@@ -95,3 +95,16 @@ test('a spoken form drives the TTS length estimate and is kept on the line', () 
   assert.equal(say(0, 'a', 'b').spoken, undefined);
   assert.equal(intro('plain', [say(0, 'Plain line.', 'Línea.')]).lines[0].spoken, undefined);
 });
+
+test('reel 37 reading time: the small-project figure and the code card stay long enough to be read', () => {
+  const sc = (id: string) => TIMELINE.find((s) => s.id === id)!;
+  // small: "bugs fixed: 83% clean → 81% wrecked" appears at beat + 1.4 s and needs ~2.7 s, plus the GitHub card
+  const small = sc('small');
+  assert.ok((small.minSeconds ?? 0) - (small.beats[0] + 1.4) >= 3.5);
+  // names: the code card (~20 words) lands on "names" and needs ~6.5 s before the cut
+  const names = sc('names');
+  const w = (names.lines[0] as { key: string }).key;
+  assert.equal(w, 'names-01');
+  const namesAt = names.beats[0] + 6.76; // "names." in the approved Cartesia word timings
+  assert.ok((names.minSeconds ?? 0) - namesAt >= 6.4);
+});

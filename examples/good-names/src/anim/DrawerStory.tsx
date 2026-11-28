@@ -312,17 +312,19 @@ const CODE = {
 const CODE_FONT = 30;
 const CODE_CW = CODE_FONT * 0.602; // Menlo advance width
 const CODE_MONO = 'Menlo, monospace';
+const RING_GAP = 16; // space after a ringed identifier: ring edge at +6 (+2 stroke), next glyph at +16
 
-const CodeLine: React.FC<{ x: number; y: number; segs: readonly (readonly [string, string])[] }> = ({ x, y, segs }) => {
+/** `gap`: extra px after the first segment, so a highlight ring around it never covers the next glyph. */
+const CodeLine: React.FC<{ x: number; y: number; segs: readonly (readonly [string, string])[]; gap?: number }> = ({ x, y, segs, gap = 0 }) => {
   let col = 0;
   return (
     <g>
       {segs.map(([txt, kind], i) => {
-        const at = col;
+        const at = col * CODE_CW + (i > 0 ? gap : 0);
         col += txt.length;
         const color = kind === 'name' ? GREEN : kind === 'opaque' ? RED_L : '#e2e8f0';
         return (
-          <text key={i} x={x + at * CODE_CW} y={y} fontFamily={CODE_MONO} fontSize={CODE_FONT} fontWeight={700} fill={color} xmlSpace="preserve">
+          <text key={i} x={x + at} y={y} fontFamily={CODE_MONO} fontSize={CODE_FONT} fontWeight={700} fill={color} xmlSpace="preserve">
             {txt}
           </text>
         );
@@ -340,7 +342,7 @@ const CodeCard: React.FC<{ x: number; y: number; w: number; k: number; hl: numbe
   const r = [254, 254 + line, 254 + 2 * line];
   const h = r[2] + 22;
   const ring = (yy: number, chars: number) => (
-    <rect x={px - 8} y={yy - CODE_FONT + 2} width={chars * CODE_CW + 16} height={CODE_FONT + 12} rx="9" fill="rgba(251,191,36,0.16)" stroke={AMB} strokeWidth="4" opacity={c01(hl * 2)} />
+    <rect x={px - 8} y={yy - CODE_FONT + 2} width={chars * CODE_CW + 14} height={CODE_FONT + 12} rx="9" fill="rgba(251,191,36,0.16)" stroke={AMB} strokeWidth="4" opacity={c01(hl * 2)} />
   );
   return (
     <g opacity={c01(k * 2)} transform={`translate(${x} ${y + (1 - ease(k)) * 24})`}>
@@ -348,11 +350,11 @@ const CodeCard: React.FC<{ x: number; y: number; w: number; k: number; hl: numbe
       <Txt x={px} y={40} size={23} anchor="start" color="#94a3b8" weight={800}>{CODE.file}</Txt>
       <Txt x={w - px} y={40} size={19} anchor="end" color="#64748b" weight={700}>{CODE.licence}</Txt>
       {ring(o[0], 14)}
-      {CODE.original.map((segs, i) => <CodeLine key={i} x={px} y={o[i]} segs={segs} />)}
+      {CODE.original.map((segs, i) => <CodeLine key={i} x={px} y={o[i]} segs={segs} gap={i === 0 ? RING_GAP : 0} />)}
       <path d={`M ${px} ${o[2] + 22} H ${w - px}`} stroke="#334155" strokeWidth="2" />
       <Txt x={px} y={o[2] + 52} size={23} anchor="start" color="#94a3b8" weight={800}>the same lines, renamed in my experiment</Txt>
       {ring(r[0], 4)}
-      {CODE.renamed.map((segs, i) => <CodeLine key={i} x={px} y={r[i]} segs={segs} />)}
+      {CODE.renamed.map((segs, i) => <CodeLine key={i} x={px} y={r[i]} segs={segs} gap={i === 0 ? RING_GAP : 0} />)}
     </g>
   );
 };
