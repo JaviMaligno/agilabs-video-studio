@@ -1,4 +1,6 @@
-// BenchStage: reel 27 (2026-11-16), "Number one… at what?". Classic animation drawn entirely in code:
+// BenchStage: reel 27 (2026-11-16), "Number one… at what?". Classic animation drawn in code, except
+// the two real sources (2026-11-28): The Leaderboard Illusion's page in S6 and METR's Figure 1 in S7.
+// Otherwise:
 // the robots, the podium, the exam desks, the flying practice sheets, the curtain on 27 versions, the
 // clock and the drafts are SVG; the author appears as his avatar cut-outs. 1080 x 1230 under the
 // badge, like the picture scenes of the other reels. State in BenchStage.state.ts.
@@ -414,27 +416,158 @@ const Clock: React.FC<{ x: number; y: number; r: number; k: number }> = ({ x, y,
 
 const MetrView: React.FC<{ s: S<'metr'> }> = ({ s }) => {
   const k = c01(s.clock);
+  const L = c01(s.lift);
+  // Line 1: programmer and clock centred; on "study" they move up to make room for METR's figure.
+  const av = { x: lerp(40, 60, L), y: lerp(330, 215, L), w: lerp(460, 420, L) };
   return (
     <>
       <Stage spot={0} />
       <Txt x={540} y={140} size={40} color={C.muted}>experienced programmers · with AI</Txt>
       <g opacity={c01(s.desk)}>
-        <Clock x={800} y={420} r={150} k={k} />
-        <Bar x={110} y={800} w={860} v={0.7} label="Expected time" color="#64748b" />
-        <Bar x={110} y={960} w={860} v={0.7 * (1 + 0.19 * c01(s.over))} label="Real time" color={RED} />
-        {s.over > 0 && <Txt x={110 + 860 * 0.833 + 20} y={1002} size={44} color="#fecaca" anchor="start" opacity={c01(s.over)}>+19%</Txt>}
+        <Clock x={800} y={lerp(540, 410, L)} r={lerp(150, 135, L)} k={k} />
       </g>
-      <foreignObject x="40" y="230" width="460" height="460">
-        <Img src={staticFile('avatar/avatar-laptop.png')} style={{ width: 460, height: 460 }} />
+      <foreignObject x={av.x} y={av.y} width={av.w} height={av.w}>
+        <Img src={staticFile('avatar/avatar-laptop.png')} style={{ width: av.w, height: av.w }} />
       </foreignObject>
       {s.felt > 0 && (
-        <g transform={`translate(330 230) scale(${0.6 + 0.4 * c01(s.felt)})`} opacity={c01(s.felt * 2)}>
+        <g transform={`translate(320 228) scale(${0.6 + 0.4 * c01(s.felt)})`} opacity={c01(s.felt * 2)}>
           <ellipse cx="0" cy="0" rx="150" ry="70" fill={PAPER} stroke="#334155" strokeWidth="5" />
           <circle cx="-110" cy="80" r="16" fill={PAPER} stroke="#334155" strokeWidth="4" />
           <Txt x={0} y={18} size={52} color={GREEN}>faster! ⚡</Txt>
         </g>
       )}
     </>
+  );
+};
+
+// ---- real sources (2026-11-28; files in public/real, sources and licences in CREDITS.md) -------
+
+const REAL = {
+  /** METR (Becker et al., 2025), arXiv:2507.09089, Figure 1, cropped from page 2 at 300 dpi: 1595 x 782. */
+  metr: {
+    src: 'real/metr-fig1.png',
+    w: 1595,
+    h: 782,
+    /** Dot centres measured on the image: the observed result (+19%) and the developers' after-study estimate. */
+    observed: { x: 1444, y: 561 },
+    estimate: { x: 1132, y: 287 },
+    credit: 'METR, 2025 · arXiv:2507.09089',
+  },
+  /** Singh et al., 2025, arXiv:2504.20879, page 1 at 300 dpi cropped to its top 520 pt; boxes in PDF points. */
+  illusion: {
+    src: 'real/leaderboard-illusion-p1.png',
+    w: 612,
+    h: 520,
+    /** Title, authors and affiliations; then the abstract lines around the sentence. */
+    top: { x: 66, y: 58, w: 480, h: 192 },
+    zoom: { x: 138, y: 419, w: 250, h: 44 },
+    /** "27 private LLM variants tested by Meta" (from the PDF's word boxes). */
+    phrase: { x: 169.4, y: 432.6, w: 191.9, h: 16.6 },
+    credit: 'Singh et al., 2025 · arXiv:2504.20879',
+  },
+};
+
+const CARD = { bg: '#ffffff', shadow: '0 16px 32px rgba(0,0,0,0.5)', credit: '#555555' };
+
+/** S7: METR's headline figure as a card under the programmer; rings on the observed result and on the developers' estimate. */
+const METR_AT = { x: 138, y: 650, w: 804, pad: 12, strip: 34 };
+const MetrCard: React.FC<{ s: S<'metr'> }> = ({ s }) => {
+  const k = c01(s.card);
+  if (k <= 0) return null;
+  const m = REAL.metr;
+  const iw = METR_AT.w - 2 * METR_AT.pad;
+  const ih = (m.h * iw) / m.w;
+  const o = c01(s.over);
+  const d = c01(s.dev);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: METR_AT.x,
+        top: METR_AT.y + 90 * (1 - k),
+        width: METR_AT.w,
+        opacity: c01(k * 3),
+        background: CARD.bg,
+        borderRadius: 12,
+        padding: METR_AT.pad,
+        paddingBottom: 0,
+        boxSizing: 'border-box',
+        boxShadow: CARD.shadow,
+        fontFamily,
+      }}
+    >
+      <div style={{ position: 'relative', width: iw, height: ih }}>
+        <Img src={staticFile(m.src)} style={{ width: iw, height: ih, display: 'block' }} />
+        <svg width={iw} height={ih} viewBox={`0 0 ${m.w} ${m.h}`} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+          {o > 0 && (
+            <g opacity={o}>
+              <circle cx={m.observed.x} cy={m.observed.y} r={30 + 34 * o} fill="none" stroke={RED} strokeWidth={9} />
+              <text x={m.observed.x - 78} y={m.observed.y + 26} fontSize={78} fontWeight={900} fill={RED} textAnchor="end" style={{ fontFamily, paintOrder: 'stroke', stroke: '#ffffff', strokeWidth: 12, strokeLinejoin: 'round' }}>
+                +19%
+              </text>
+            </g>
+          )}
+          {d > 0 && <circle cx={m.estimate.x} cy={m.estimate.y} r={30 + 34 * d} fill="none" stroke={GREEN} strokeWidth={9} opacity={d} />}
+        </svg>
+      </div>
+      <div style={{ height: METR_AT.strip, lineHeight: `${METR_AT.strip}px`, fontSize: 18, fontWeight: 600, color: CARD.credit, textAlign: 'right' }}>{m.credit}</div>
+    </div>
+  );
+};
+
+/** S6: The Leaderboard Illusion's first page, zooming from the title block onto the sentence about Meta's 27 variants. */
+const PAPER_AT = { x: 74, y: 412, w: 932, pad: 14, strip: 38 };
+const PaperCard: React.FC<{ s: S<'meta'> }> = ({ s }) => {
+  const k = c01(s.paper);
+  const leave = c01(s.paperOut);
+  if (k <= 0 || leave >= 1) return null;
+  const pp = REAL.illusion;
+  const z = c01(s.zoom);
+  const vw = PAPER_AT.w - 2 * PAPER_AT.pad;
+  const rx = lerp(pp.top.x, pp.zoom.x, z);
+  const ry = lerp(pp.top.y, pp.zoom.y, z);
+  const sc = vw / lerp(pp.top.w, pp.zoom.w, z);
+  const vh = lerp(pp.top.h, pp.zoom.h, z) * sc;
+  const ph = pp.phrase;
+  const hl = c01(s.hl);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: PAPER_AT.x,
+        top: PAPER_AT.y,
+        width: PAPER_AT.w,
+        // slides in from the left and off to the right, opaque until the last third, so it never ghosts
+        opacity: c01(k * 4) * c01((1 - leave) * 3),
+        transform: `translateX(${-700 * (1 - k) + 620 * leave * leave}px) rotate(${-1 + 6 * leave}deg)`,
+        background: CARD.bg,
+        borderRadius: 14,
+        padding: PAPER_AT.pad,
+        paddingBottom: 0,
+        boxSizing: 'border-box',
+        boxShadow: CARD.shadow,
+        fontFamily,
+      }}
+    >
+      <div style={{ position: 'relative', width: vw, height: vh, overflow: 'hidden', borderRadius: 6 }}>
+        <Img src={staticFile(pp.src)} style={{ position: 'absolute', left: -rx * sc, top: -ry * sc, width: pp.w * sc, height: pp.h * sc, maxWidth: 'none' }} />
+        {hl > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: (ph.x - rx) * sc,
+              top: (ph.y - ry) * sc,
+              width: ph.w * sc * hl,
+              height: ph.h * sc,
+              background: 'rgba(255, 212, 0, 0.5)',
+              mixBlendMode: 'multiply',
+              borderRadius: 4,
+            }}
+          />
+        )}
+      </div>
+      <div style={{ height: PAPER_AT.strip, lineHeight: `${PAPER_AT.strip}px`, fontSize: 19, fontWeight: 600, color: CARD.credit, textAlign: 'right' }}>{pp.credit}</div>
+    </div>
   );
 };
 
@@ -548,6 +681,8 @@ export const BenchStage: React.FC<AnimProps & BenchStageProps> = ({ t, beats, du
         {s.view === 'task' && <TaskView s={s} />}
         {s.view === 'close' && <CloseView s={s} />}
       </svg>
+      {s.view === 'meta' && <PaperCard s={s} />}
+      {s.view === 'metr' && <MetrCard s={s} />}
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 70, background: `linear-gradient(${C.bg0}, transparent)` }} />
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110, background: `linear-gradient(transparent, ${alpha(C.bg0, 1)})` }} />
     </div>

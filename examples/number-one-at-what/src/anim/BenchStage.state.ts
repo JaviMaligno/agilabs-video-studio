@@ -9,6 +9,9 @@ export type BenchStageProps = { mode: BenchMode; cues?: number[]; blend?: boolea
 export type Mood = 'smile' | 'smug' | 'puzzled' | 'happy' | 'proud' | 'oops' | 'focus';
 export type Face = { mood: Mood; blink: number; look: number };
 
+/** Smooth start and stop, for zooms and camera moves. */
+const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
+
 export const blinkAt = (t: number, every = 3.2, phase = 0) => {
   if (!Number.isFinite(t)) return 0;
   const k = (((t + phase) % every) + every) % every;
@@ -70,13 +73,34 @@ export function frameState(p: BenchStageProps, time: number, beats: number[], du
         ranking: E(cue(1, n + 1.4) - 0.2, 0.4),
         allowed: E(cue(2, n + 3) - 0.1, 0.35),
         close: E(cue(3, b1) - 0.1, 0.8),
+        // The real source (2026-11-28): The Leaderboard Illusion's first page slides in on
+        // "twenty-seven" (title block), zooms onto the abstract's "27 private LLM variants tested by
+        // Meta", the highlight sweeps it, and it slides off before the curtain closes.
+        paper: E(cue(5, n) - 0.05, 0.45),
+        zoom: easeInOut(P(cue(5, n) + 0.85, 0.8)),
+        hl: P(cue(5, n) + 1.7, 0.6),
+        paperOut: P(Math.max(cue(3, b1) - 0.7, cue(5, n) + 3.2), 0.55),
       };
     }
     case 'metr': {
       // A programmer at a laptop: line 1 sets the job; on "nineteen" the real clock overruns by 19 %;
       // on "felt" his thought bubble says "faster!".
+      // The real source (2026-11-28): METR's Figure 1 (arXiv:2507.09089) rises in on "study" as the
+      // programmer and the clock move up; on "nineteen" the observed result is ringed (+19%); on
+      // "felt" the developers' own after-study estimate is ringed, next to the "faster!" bubble.
       const ln2 = cue(0, b1);
-      return { ...base, view: 'metr' as const, desk: E(b0 - 0.1, 0.4), clock: P(ln2 - 0.2, Math.max(1, cue(1, ln2 + 2) - ln2 + 0.8)), over: E(cue(1, ln2 + 2) - 0.1, 0.5), felt: E(cue(2, ln2 + 3.4) - 0.15, 0.35) };
+      const study = cue(3, ln2 + 0.4);
+      return {
+        ...base,
+        view: 'metr' as const,
+        desk: E(b0 - 0.1, 0.4),
+        clock: P(ln2 - 0.2, Math.max(1, cue(1, ln2 + 2) - ln2 + 0.8)),
+        over: E(cue(1, ln2 + 2) - 0.1, 0.5),
+        felt: E(cue(2, ln2 + 3.4) - 0.15, 0.35),
+        lift: easeInOut(P(study - 0.25, 0.6)),
+        card: E(study - 0.1, 0.5),
+        dev: E(cue(2, ln2 + 3.4) - 0.1, 0.4),
+      };
     }
     case 'lie': {
       // The trophy, close: on "lie" a tick (not a lie); on "exam" a tag "for THIS exam" swings on it.

@@ -2,8 +2,9 @@
 // Explains what a benchmark is and what benchmaxing is, from the article "Benchmaxing: Winning the
 // Exam Is Not Doing Better Work": familiarity with the test, selective reporting (27 private Meta
 // variants on LMArena, The Leaderboard Illusion) and, as the other side, the METR gap (19% longer,
-// felt faster), which is not presented as benchmaxing. Classic animation drawn entirely in code
-// (BenchStage): characters, props and motion as SVG, no still images.
+// felt faster), which is not presented as benchmaxing. Classic animation drawn in code (BenchStage):
+// characters, props and motion as SVG. Since 2026-11-28 the two real sources are shown as they are:
+// The Leaderboard Illusion's page in "meta" and METR's Figure 1 in "metr" (public/real, CREDITS.md).
 import type { Cuts, Scene } from './types.ts';
 import { WORDS } from './audio.generated.ts';
 import { anim, outro, say, videos, voice } from './narrate.ts';
@@ -65,7 +66,7 @@ const build = (): Cuts => ({
         say(0.15, 'Before one launch, Meta tried twenty-seven private versions on a ranking where people vote, as the rules allowed.', ''),
         say(0, 'You saw one.', ''),
       ]),
-      (s) => [at(s, 0, 'twenty'), at(s, 0, 'ranking'), at(s, 0, 'allowed'), start(s, 1), at(s, 0, 'meta')],
+      (s) => [at(s, 0, 'twenty'), at(s, 0, 'ranking'), at(s, 0, 'allowed'), start(s, 1), at(s, 0, 'meta'), at(s, 0, 'twenty-seven')],
     ),
     cued(
       anim('metr', 'BenchStage', { mode: 'metr' }, [
@@ -74,7 +75,7 @@ const build = (): Cuts => ({
           en: 'in one study, experienced programmers using AI took nineteen percent longer... and felt faster.',
         }),
       ]),
-      (s) => [start(s, 1), at(s, 1, 'nineteen'), at(s, 1, 'felt')],
+      (s) => [start(s, 1), at(s, 1, 'nineteen'), at(s, 1, 'felt'), at(s, 1, 'study')],
     ),
     cued(
       anim('lie', 'BenchStage', { mode: 'lie' }, [say(0.15, "A high score isn't a lie. It just tells you about that exam.", '')]),

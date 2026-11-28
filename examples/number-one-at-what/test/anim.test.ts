@@ -207,3 +207,33 @@ test('BenchStage: the best card is raised and the rest hidden by the end of show
   const s = bench.frameState({ mode: 'show', cues: [0.4, 1.2] }, 2.6, [0.1], 2.6);
   assert.ok(s.view === 'show' && s.hide === 1 && s.raise === 1);
 });
+
+test('BenchStage meta: the Leaderboard Illusion page comes in on "twenty-seven", zooms, highlights, and is gone before the curtain closes', () => {
+  // cues: twenty, ranking, allowed, line 2 ("You saw one"), Meta, twenty-seven
+  const cues = [NaN, 4.11, 6.19, 6.98, 1.47, 2.11];
+  const st = (t: number) => bench.frameState({ mode: 'meta', cues }, t, [0.15, 6.98], 8.67);
+  const before = st(2.0);
+  assert.ok(before.view === 'meta' && before.paper === 0, 'nothing before the word');
+  const s = st(2.7);
+  assert.ok(s.view === 'meta' && s.paper > 0.9 && s.zoom === 0 && s.hl === 0, 'title block first');
+  const z = st(4.6);
+  assert.ok(z.view === 'meta' && z.zoom === 1 && z.hl === 1 && z.paperOut === 0, 'zoomed and highlighted');
+  const c = st(6.88);
+  assert.ok(c.view === 'meta' && c.paperOut === 1 && c.close === 0, 'the page has left as the curtain starts to close');
+  const end = st(8.67);
+  assert.ok(end.view === 'meta' && end.paperOut === 1);
+});
+
+test('BenchStage metr: METR\'s figure rises on "study", rings the observed result on "nineteen" and the estimate on "felt"', () => {
+  // cues: line 2, nineteen, felt, study
+  const cues = [3.78, 7.26, 9.18, 4.3];
+  const st = (t: number) => bench.frameState({ mode: 'metr', cues }, t, [0.15, 3.78], 10.9);
+  const a = st(3.9);
+  assert.ok(a.view === 'metr' && a.card === 0 && a.lift === 0, 'nothing before "study"');
+  const b = st(5);
+  assert.ok(b.view === 'metr' && b.card === 1 && b.lift === 1 && b.over === 0 && b.dev === 0);
+  const c = st(7.9);
+  assert.ok(c.view === 'metr' && c.over === 1 && c.dev === 0, 'observed ringed on "nineteen"');
+  const d = st(9.8);
+  assert.ok(d.view === 'metr' && d.dev === 1 && d.felt === 1, 'estimate ringed with the bubble on "felt"');
+});
