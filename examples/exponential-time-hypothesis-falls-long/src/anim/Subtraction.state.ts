@@ -11,7 +11,7 @@
 import { beatsN, clamp01, durOr, fin, pop, progress, sceneTime } from './ease.ts';
 
 export type SubtractionMode = 'subtract' | 'expand';
-export type SubtractionProps = { mode?: SubtractionMode; markAt?: Partial<Record<'total' | 'far', number>> };
+export type SubtractionProps = { mode?: SubtractionMode; markAt?: Partial<Record<'head' | 'total' | 'far', number>> };
 
 /** The four lists of Ana and Bea; index 2 (Ana no, Bea yes) is the one that breaks the condition. */
 export const LISTS = [
@@ -62,6 +62,8 @@ export type SubtractionState = {
   note: number;
   /** expand: the inclusion–exclusion pieces, "easy" ticks, "far too many", the rewrite crossfade. */
   ie: number[];
+  /** expand: the headline "the count = some added, some subtracted", on its word. */
+  head: number;
   easy: number;
   many: number;
   rewrite: number;
@@ -85,8 +87,9 @@ export function frameState(props: SubtractionProps, t: number, beats: number[], 
       equation: 0,
       broken: 0,
       result: 0,
-      // The headline and the first piece ("all the lists") are up from the first word.
+      // The first piece ("all the lists") is up from the first word; the headline waits for "sum".
       ie: [...IE.map((_, i) => pop(st, b[0] + 0.1 + i * ieStep, 0.4)), pop(st, b[0] + 0.1 + IE.length * ieStep, 0.4)],
+      head: pop(st, (m.head ?? b[0] + (b[1] - b[0]) * 0.85) - 0.1, 0.5),
       easy: pop(st, b[1] + 0.3, 0.5),
       many: pop(st, b[1] + (b[2] - b[1]) * 0.6, 0.5),
       rewrite: clamp01(progress(st, rw, 0.8)),
@@ -108,6 +111,7 @@ export function frameState(props: SubtractionProps, t: number, beats: number[], 
     cancel: 0,
     note: 0,
     ie: [...IE.map(() => 0), 0],
+    head: 0,
     easy: 0,
     many: 0,
     rewrite: 0,

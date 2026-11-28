@@ -32,7 +32,7 @@ export const Subtraction: React.FC<AnimProps & SubtractionProps> = (p) => {
     const circ = ['', '①', '②', '③'];
     return (
       <LandStage vertical={p.vertical}>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center', fontSize: 46, fontWeight: 700, color: C.text, opacity: before * s.ie[0] }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 50, textAlign: 'center', fontSize: 46, fontWeight: 700, color: C.text, opacity: before * s.head }}>
           {es ? 'la cuenta = ' : 'the count = '}
           <span style={{ color: C.muted }}>{es ? 'unas piezas se suman, otras se restan' : 'some pieces added, some subtracted'}</span>
         </div>

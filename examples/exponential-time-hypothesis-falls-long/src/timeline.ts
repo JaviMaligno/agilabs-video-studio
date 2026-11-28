@@ -162,7 +162,7 @@ const scenes = (): Scene[] => [
   ], {}),
 
   // ── 4 · Count, don't decide
-  anim('backwards', 'DinnerParty', { mode: 'cold', enter: 2.7 }, [s(0.2, 'So both papers do something that sounds backwards.')], { chapter: 'Counting with minus signs', card: 3.1, min: 4.5 }),
+  anim('backwards', 'DinnerParty', { mode: 'cold', enter: 3.1 }, [s(0.2, 'So both papers do something that sounds backwards.')], { chapter: 'Counting with minus signs', card: 3.1, min: 4.5 }),
   // The dinner carries on (no text-only card): the tug goes on and "stop deciding · start counting" lands.
   anim('count', 'DinnerParty', { mode: 'count' }, [
     s(0.2, "They don't ask whether a guest list works. They ask how many guest lists work, exactly."),
@@ -175,7 +175,7 @@ const scenes = (): Scene[] => [
     s(0, 'A list breaks it only when Ana stays home and Bea comes. And an "and" splits cleanly, one friend at a time.'),
     s(0, 'Four lists, one breaks it: four minus one, three.'),
   ], { min: 4 }),
-  anim('expand', 'Subtraction', { mode: 'expand', marks: { total: [2, 'total'], far: [2, 'expensive'] } }, [
+  anim('expand', 'Subtraction', { mode: 'expand', marks: { head: [0, 'sum'], total: [2, 'total'], far: [2, 'expensive'] } }, [
     s(0.2, 'Do that for every condition: all the lists, minus the ones that break the first, minus the ones that break the second, then add back the lists subtracted twice and so on. The count becomes a long sum, some pieces added, some subtracted.'),
     s(0, 'Each piece is still a count, and an easy one: breaking a condition pins its friends down, one at a time. But there are far too many pieces.'),
     s(0, "So both papers rewrite the sum into other pieces, ones that don't count guest lists on their own and can even be negative. Only the total has to stay the count. That freedom is what lets the expensive pieces, the ones tying far corners of the drawing together, cancel out."),
@@ -272,7 +272,7 @@ const scenes = (): Scene[] => [
   anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'], at: 2.0 }, [
     s(1.8, 'So, does your software get any faster?', CURIOUS),
   ], { chapter: "What changes, and what doesn't", min: 6 }),
-  anim('faster', 'Ruler', { marks: { far: [1, 'past'], atoms: [1, 'atoms'], hundred: [1, 'impossible'] } }, [
+  anim('faster', 'Ruler', { marks: { far: [1, 'past'], atoms: [1, 'atoms'], hundred: [1, 'just'] } }, [
     s(0.2, "No. Anthropic's paper is blunt."),
     s(0, 'Its bound only beats trying every list past 10¹⁰⁰⁰⁰ friends. The whole observable universe has about 10⁸⁰ atoms. With just 100 friends, trying all 2¹⁰⁰ lists is already impossible.'),
   ]),
