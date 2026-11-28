@@ -95,9 +95,9 @@ const REAL = {
   paper: {
     src: 'real/cwm-p1-01.png',
     w: 1275,
-    /** Title block; then whole abstract lines 1-11 (text x 300-975, lines every 23 px from 561), with margin. */
-    top: { x: 215, y: 140, w: 845, h: 376 },
-    zoom: { x: 286, y: 557, w: 703, h: 254 },
+    /** Title block down to the e-mails (above "ABSTRACT"); then whole abstract lines 1-13 (text x 300-975, lines every 23 px from 561), with margin. */
+    top: { x: 215, y: 140, w: 845, h: 350 },
+    zoom: { x: 286, y: 557, w: 703, h: 299 },
     /** "frequent illegal moves" in the abstract (from the PDF's word boxes). */
     phrase: { x: 781, y: 626, w: 198, h: 27 },
   },
@@ -850,7 +850,8 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
 
 
   // --- grids -------------------------------------------------------------------------------------------
-  const gT = mode === 'small' ? g('ttt') : mode === 'match' ? P.gridO : 0;
+  // the board shrinks into the grids: the 3x3 grid fades in as the board fades out, Connect Four right after
+  const gT = mode === 'small' ? Math.max(g('ttt'), g('shrink')) : mode === 'match' ? P.gridO : 0;
   const gC = mode === 'small' ? g('c4') : mode === 'match' ? P.gridO : 0;
   const play = mode === 'small' ? g('play') : mode === 'match' ? 1 : 0;
 
@@ -863,6 +864,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
   return (
     <AbsoluteFill>
       <Img src={staticFile('kitchen/kitchen-table.png')} style={{ position: 'absolute', left: -300, top: 0, width: (1920 * H) / 1080, height: H }} />
+      <AbsoluteFill style={{ opacity: s.sceneO }}>
       {/* spotlights and the board */}
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
         <Spot cx={P.cabX + P.cabW / 2} cy={P.cabY + cabH - 10} rx={P.cabW * 0.75} o={P.lit0 * P.cabO} />
@@ -1045,6 +1047,7 @@ const Scene: React.FC<{ s: ChessReelState }> = ({ s }) => {
       <KasparovCard k={s.real.kas} />
       <ChatPhone k={s.real.chat} zoom={s.real.chatZoom} stamp={s.real.stamp} clock={s.clock} />
       <Compare s={s} phone={{ x: P.phX, y: P.phY, w: P.phW }} />
+      </AbsoluteFill>
       <PaperCard k={s.real.paper} zoom={s.real.zoom} hl={s.real.hl} leave={s.real.paperOut} />
     </AbsoluteFill>
   );
@@ -1176,7 +1179,7 @@ const Tallies: React.FC<{ s: ChessReelState }> = ({ s }) => {
       {box(610, bg > 0 ? 1 : 0)}
       {slots(610, bg * TALLY.big, bg > 0 ? 1 : 0)}
       <Label x={270} y={1262} text={String(TALLY.small)} o={sm} size={60} color={K.ok} />
-      <Label x={810} y={1262} text={TXT.big} o={num} size={60} color={K.roseText} />
+      <Label x={810} y={1262} text={TXT.big} o={clamp01((bg - 0.6) / 0.3)} size={60} color={K.roseText} />
     </g>
   );
 };

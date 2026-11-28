@@ -28,7 +28,7 @@ const finish = (scenes: Scene[]): Scene[] => {
   });
 };
 
-const reel = (mode: Mode, from: Mode, atMarks: Marks) => ({ mode, from, atMarks, blend: true });
+const reel = (mode: Mode, from: Mode, atMarks: Marks, fadeOut = false) => ({ mode, from, atMarks, blend: true, ...(fadeOut ? { fadeOut } : {}) });
 
 const build = (): Cuts => ({
   main: finish([
@@ -46,7 +46,7 @@ const build = (): Cuts => ({
     // Row 4: Deep Blue (the real machine's photo, framed on the table, big and centred; it slides
     // left on "and" to make room), its move tree fanning out;
     // "200 million positions a second" (not spoken).
-    anim('deepblue', 'ChessReel', reel('deepblue', 'seats', [[0, 'Deep'], [0, 'handed'], [1, 'checked'], [1, 'millions'], [1, 'and']]), [
+    anim('deepblue', 'ChessReel', reel('deepblue', 'seats', [[0, 'Deep'], [0, 'handed'], [1, 'checked'], [1, 'millions'], [1, 'and']], true), [
       say(0.3, 'Deep Blue was handed the rules by people,', ''),
       say(0, 'and checked millions of moves before each one.', ''),
     ], { min: 6.6 }),
@@ -55,7 +55,7 @@ const build = (): Cuts => ({
     // Elo chart (Silver et al. 2017, Fig. 1) comes in as a clipping, "≈4 hours" marked where its
     // line meets Stockfish's on "hours", the crown on Stockfish's line from "beat", taken by
     // AlphaZero on "day".
-    anim('alphazero', 'ChessReel', reel('alphazero', 'deepblue', [[0, 'AlphaZero'], [0, 'rules'], [0, 'played'], [0, 'hours'], [0, 'beat'], [0, 'day']]), [
+    anim('alphazero', 'ChessReel', reel('alphazero', 'deepblue', [[0, 'AlphaZero'], [0, 'rules'], [0, 'played'], [0, 'hours'], [0, 'beat'], [0, 'day']], true), [
       say(1.2, 'AlphaZero got only the rules, played itself for a few hours, and beat the strongest chess program of the day.', ''),
     ], { min: 9.4 }),
     // Row 6: the phone alone at its seat (voice waits until the robots are gone and the phone is in).
@@ -69,7 +69,7 @@ const build = (): Cuts => ({
     anim('blurry', 'ChessReel', reel('blurry', 'read', [[0, 'head'], [0, 'blurry'], [1, 'bishop'], [1, 'can'], [1, 'pawn']]), [
       say(0.2, 'So the board in its head is blurry,', ''),
       say(0, 'and a bishop can slip through a pawn.', ''),
-    ], { min: 5.4 }),
+    ], { min: 5.8 }),
     // Row 9: a sheet of paper and the small calculator robot set next to the phone.
     anim('fix', 'ChessReel', reel('fix', 'blurry', [[0, 'fix'], [0, 'retrain']]), [say(0.2, "The fix doesn't retrain it at all.", '')], { min: 3.2 }),
     // Row 10: the real first page of DeepMind's paper (title, authors, "Google DeepMind") as a
@@ -83,12 +83,12 @@ const build = (): Cuts => ({
       say(6.32, 'give the chatbot the rules,', ''),
       say(0, 'and it writes them out as a small program.', ''),
     ], { min: 11.2 }),
-    // Row 11: the calculator's small look-ahead tree on the board.
-    anim('lookahead', 'ChessReel', reel('lookahead', 'rules', [[0, 'tries'], [0, 'Deep']]), [
+    // Row 11: the calculator's small look-ahead tree on the board; Deep Blue's photo (labelled) from "program".
+    anim('lookahead', 'ChessReel', reel('lookahead', 'rules', [[0, 'tries'], [0, 'program']]), [
       say(0.2, 'Then a calculator tries moves ahead with that program, a bit like Deep Blue, only smaller.', ''),
     ], { min: 6 }),
-    // Row 12: the board shrinks into a 3x3 grid and a Connect Four rack, same table.
-    anim('small', 'ChessReel', reel('small', 'lookahead', [[0, 'huge'], [0, 'tic-tac-toe'], [0, 'Connect']]), [
+    // Row 12: on "huge" the board shrinks into the 3x3 grid (no frame without one), Connect Four on "so".
+    anim('small', 'ChessReel', reel('small', 'lookahead', [[0, 'huge'], [0, 'huge'], [0, 'so']]), [
       say(0.2, 'Chess is huge, so I tried it on tic-tac-toe and Connect Four.', ''),
     ], { min: 5.4 }),
     // Row 13: small phone (with its sheet and calculator) against the big phone, which comes in on
@@ -98,7 +98,7 @@ const build = (): Cuts => ({
       say(0, 'beat a much bigger one playing on its own.', ''),
     ], { min: 7.2 }),
     // Row 14: two ✕ tallies, "tic-tac-toe" (and "30 games" on "thirty"): the small phone's stays empty, the big one's fills to 5–6.
-    anim('tally', 'ChessReel', reel('tally', 'match', [[0, 'small'], [0, 'never'], [1, 'did'], [1, 'thirty']]), [
+    anim('tally', 'ChessReel', reel('tally', 'match', [[0, 'small'], [0, 'never'], [1, 'did'], [1, 'thirty']], true), [
       say(0.2, 'The small one never made an illegal move.', ''),
       say(0, 'The big one did, five or six times in thirty games.', ''),
     ], { min: 7.6 }),

@@ -35,7 +35,15 @@ export type ChessReelProps = {
   at?: (number | undefined)[];
   /** Marks this scene as the continuation of the previous picture (Video.tsx cross-fades). */
   blend?: boolean;
+  /** The next scene dissolves in: everything but the table fades out over the scene's last moments, before the next picture fades in (no double exposure). */
+  fadeOut?: boolean;
 };
+
+/** Stagger at a dissolve: the outgoing picture is gone by FADE_OUT_END before its end, the incoming one fades in from FADE_IN_START. */
+export const FADE_OUT_START = 0.65;
+export const FADE_OUT_END = 0.3;
+export const FADE_IN_START = 0.25;
+export const FADE_IN_END = 0.6;
 
 /** Where everything sits, frame pixels (1080x1920). Every field is interpolated between layouts. */
 export type Pose = {
@@ -251,7 +259,7 @@ export const STEPS: Record<Mode, { name: string; len: number; chain?: boolean }[
   tally: [
     { name: 'label', len: 0.5 },
     { name: 'small', len: 0.5 },
-    { name: 'big', len: 2.0 },
+    { name: 'big', len: 1.4 },
     { name: 'num', len: 0.5 },
   ],
   close: [
@@ -309,6 +317,8 @@ export type ChessReelState = {
   crossN: number;
   /** How hard the hand shakes with laughter, 0..1. */
   laugh: number;
+  /** Opacity of everything but the table (staggered dissolves), 0..1. */
+  sceneO: number;
   /** The real images, 0..1 each (see REAL in ChessReel.tsx for the files and credits). */
   real: RealState;
 };
@@ -403,9 +413,10 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
     pose.cabW = pose.cabW + (DB_LEFT.cabW - pose.cabW) * k;
   }
   if (mode === 'rules') {
+    // they stay on the table, dimmed, while the page is up (it lies on top of them)
     const away = easeOutCubic(step.clear) * (1 - easeOutCubic(step.back));
-    pose.shO = pose.shO * (1 - away);
-    pose.caO = pose.caO * (1 - away);
+    pose.shO = pose.shO * (1 - 0.7 * away);
+    pose.caO = pose.caO * (1 - 0.7 * away);
   }
   if (mode === 'match') {
     pose.spO = Math.min(pose.spO, step.phones);
@@ -448,17 +459,22 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
 
   // --- real images -------------------------------------------------------------------------------
   const zero = (k: string) => step[k] ?? 0;
+  const fadeOutAt = Number.isFinite(dur) ? dur - FADE_OUT_START : Infinity;
+  const cardsOut = 1 - progress(T, fadeOutAt, FADE_OUT_START - FADE_OUT_END);
+  const sceneO = (DISSOLVE.includes(mode) && from !== mode ? progress(T, FADE_IN_START, FADE_IN_END - FADE_IN_START) : 1) * (p.fadeOut ? cardsOut : 1);
   const real: RealState = {
     kas: mode === 'cold' ? easeOutCubic(zero('kas')) : mode === 'illegal' ? 1 - zero('kasOut') : 0,
     chat: mode === 'illegal' ? easeOutCubic(zero('chat')) : mode === 'seats' ? 1 - enter : 0,
     chatZoom: mode === 'illegal' ? easeInOut(zero('chatZoom')) : mode === 'seats' ? 1 : 0,
     stamp: mode === 'illegal' ? zero('stamp') : mode === 'seats' ? 1 : 0,
-    think: mode === 'blurry' ? easeOutCubic(zero('think')) : mode === 'fix' ? 1 - enter : 0,
-    truth: mode === 'blurry' ? easeOutCubic(zero('truth')) : mode === 'fix' ? 1 - enter : 0,
-    ringB7: mode === 'blurry' ? zero('ring') : mode === 'fix' ? 1 : 0,
-    crossB7: mode === 'blurry' ? zero('cross') : mode === 'fix' ? 1 : 0,
-    ghost: mode === 'blurry' ? zero('slide') : mode === 'fix' ? 1 : 0,
-    chart: mode === 'alphazero' ? easeOutCubic(zero('self')) : 0,
+    // row 8's two boards leave before row 9 fades in (gone by the hand-over), not under it
+    think: mode === 'blurry' ? easeOutCubic(zero('think')) * cardsOut : 0,
+    truth: mode === 'blurry' ? easeOutCubic(zero('truth')) * cardsOut : 0,
+    ringB7: mode === 'blurry' ? zero('ring') : 0,
+    crossB7: mode === 'blurry' ? zero('cross') : 0,
+    ghost: mode === 'blurry' ? zero('slide') : 0,
+    // the chart is on the table from the scene's first frame (its marker and crown still keyed to words)
+    chart: mode === 'alphazero' ? 1 : 0,
     hours: mode === 'alphazero' ? zero('clock') : 0,
     stockLine: mode === 'alphazero' ? zero('stock') * (1 - zero('crown')) : 0,
     paper: mode === 'rules' && zero('leave') < 1 ? easeOutCubic(zero('paper')) : 0,
@@ -468,5 +484,5 @@ export function frameState(p: ChessReelProps, t: number, beats: number[], dur: n
     arxiv: mode === 'rules' ? clamp01(zero('leave') * 2 - 1) : 0,
   };
 
-  return { mode, clock, enter, pose, step, pieces, crossB, crossN, laugh, real };
+  return { mode, clock, enter, pose, step, pieces, crossB, crossN, laugh, sceneO, real };
 }

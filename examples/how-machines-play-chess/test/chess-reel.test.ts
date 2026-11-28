@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CUT_OUT, DB_LEFT, DISSOLVE, ENTER, ENTER_LEAD, KAS_EARLIEST, MODES, OPACITY, POSES, STEPS, coldSlide, frameState, type Mode } from '../src/anim/ChessReel.state.ts';
+import { CUT_OUT, DB_LEFT, DISSOLVE, ENTER, FADE_IN_END, FADE_IN_START, FADE_OUT_END, FADE_OUT_START, ENTER_LEAD, KAS_EARLIEST, MODES, OPACITY, POSES, STEPS, coldSlide, frameState, type Mode } from '../src/anim/ChessReel.state.ts';
 import { GAMES, ILLEGAL, POS_MID, TALLY, alongSquares, fanTree, project, sq } from '../src/anim/chessGeo.ts';
 import { TIMELINE } from '../src/timeline.ts';
 import { STAGE } from '../src/layout.ts';
@@ -23,7 +23,7 @@ test('every mode is total: finite numbers, steps and opacities within [0, 1]', (
           if (k.endsWith('O') || k.startsWith('lit')) assert.ok(v >= -1e-9 && v <= 1 + 1e-9, `${mode} pose ${k}=${v}`);
         }
         for (const p of s.pieces) assert.ok(Number.isFinite(p.u) && Number.isFinite(p.v) && Number.isFinite(p.h), `${mode} piece ${p.id}`);
-        for (const v of [s.enter, s.crossB, s.crossN, s.laugh]) assert.ok(v >= 0 && v <= 1, `${mode} ${v}`);
+        for (const v of [s.enter, s.crossB, s.crossN, s.laugh, s.sceneO]) assert.ok(v >= 0 && v <= 1, `${mode} ${v}`);
         for (const [k, v] of Object.entries(s.real)) assert.ok(v >= 0 && v <= 1, `${mode} real.${k}=${v}`);
         assert.ok(s.clock >= 0 && Number.isFinite(s.clock));
       }
@@ -190,11 +190,10 @@ test('real images: Kasparov from "champion" into row 2, then gone; the cards mee
   for (const mode of MODES.filter((m) => m !== 'cold' && m !== 'illegal')) assert.equal(frameState({ mode }, 99, [], 5).real.kas, 0, mode);
 });
 
-test('real images: the AlphaZero chart comes in on "played", "≈4 hours" on "hours", crown leaves Stockfish on "day"', () => {
+test('real images: the AlphaZero chart is up from the first frame, "≈4 hours" on "hours", crown leaves Stockfish on "day"', () => {
   const at = [1.3, 2, 3, 4.2, 5.6, 7.4];
   const st = (t: number) => frameState({ mode: 'alphazero', from: 'deepblue', at }, t, [1.2], 9.4).real;
-  assert.equal(st(2.9).chart, 0);
-  assert.ok(st(3.3).chart > 0);
+  assert.equal(st(0).chart, 1, 'chart on the table from the first frame');
   assert.equal(st(4.1).hours, 0);
   assert.equal(st(4.9).hours, 1);
   assert.equal(st(5.5).stockLine, 0);
@@ -211,7 +210,8 @@ test('real images: the sheet steps aside, DeepMind\'s page comes in, holds, zoom
   const at = [0.6, 1.85, undefined, undefined, undefined, 6.2, undefined, 6.6, 7.3, 8.4, 9.6];
   const st = (t: number) => frameState({ mode: 'rules', from: 'fix', at }, t, [0.9, 6.15, 8.0], 11.2);
   assert.equal(st(0.5).pose.shO, 1, 'sheet still there during the cross-fade');
-  assert.equal(st(1.3).pose.shO, 0, 'sheet out before the page comes in');
+  assert.ok(Math.abs(st(1.3).pose.shO - 0.3) < 1e-9, 'sheet stays on the table, dimmed, under the page');
+  assert.ok(st(1.3).pose.caO > 0, 'calculator too');
   assert.equal(st(1.8).real.paper, 0, 'page waits for "DeepMind"');
   assert.equal(st(2.5).real.paper, 1);
   assert.equal(st(2.7).real.zoom, 0, 'title block held');
@@ -275,8 +275,11 @@ test('row 8: "what it thinks" then "the real board", ring on b7 then the cross; 
   assert.equal(st(3.95).crossB7, 0);
   assert.equal(st(5.4).crossB7, 1);
   const fix0 = frameState({ mode: 'fix', from: 'blurry' }, 0, [0.2], 3.2).real;
-  assert.deepEqual([fix0.think, fix0.truth, fix0.ringB7, fix0.crossB7, fix0.ghost], [1, 1, 1, 1, 1], 'row 9 opens on row 8\'s last picture');
-  assert.equal(frameState({ mode: 'fix', from: 'blurry' }, 3.2, [0.2], 3.2).real.think, 0);
+  assert.deepEqual([fix0.think, fix0.truth], [0, 0], 'row 9 opens without them');
+  // they leave in row 8's last moments, gone before row 9 fades in over it
+  const end = (t: number) => frameState({ mode: 'blurry', from: 'read', at }, t, [0.2, 2.5], 5.4).real;
+  assert.equal(end(5.4 - FADE_OUT_START - 0.01).think, 1);
+  assert.equal(end(5.4 - FADE_OUT_END + 0.001).think, 0);
 });
 
 test('row 4: Deep Blue opens big and centred, slides left for the tree', () => {
@@ -296,4 +299,28 @@ test('dissolves: AlphaZero, the phone alone and the closing seats are in their l
   }
   const c = frameState({ mode: 'close', from: 'tally' }, 0, [], 9).pose;
   assert.deepEqual([c.cabO, c.robO, c.phO], [1, 1, 1], 'three seats built while the tally leaves');
+});
+
+test('staggered dissolves: the outgoing picture is gone before the incoming one shows (overlap under 0.3 s)', () => {
+  const dur = 9.4;
+  const out = (t: number) => frameState({ mode: 'alphazero', from: 'deepblue', fadeOut: true }, t, [], dur).sceneO;
+  const inn = (t: number) => frameState({ mode: 'alone', from: 'alphazero' }, t, [], 3.4).sceneO;
+  assert.equal(out(dur - FADE_OUT_START - 0.01), 1);
+  assert.ok(out(dur - FADE_OUT_END) < 1e-9);
+  assert.equal(inn(FADE_IN_START), 0);
+  assert.equal(inn(FADE_IN_END), 1);
+  // overlap: incoming starts showing at FADE_IN_START after the hand-over (0.6 s before the end); outgoing gone 0.3 s before the end
+  const overlap = (0.6 - FADE_OUT_END) - FADE_IN_START;
+  assert.ok(overlap <= 0.3, `overlap ${overlap}`);
+  for (const id of ['deepblue', 'alphazero', 'tally']) {
+    const sc = TIMELINE.find((s) => s.id === id)!;
+    assert.equal((sc.anim!.props as { fadeOut?: boolean }).fadeOut, true, id);
+  }
+});
+
+test('row 12: the board never leaves without the grid there', () => {
+  for (let t = 0; t <= 5.4; t += 0.05) {
+    const s = frameState({ mode: 'small', from: 'lookahead', at: [0.8, 0.8, 1.6] }, t, [0.2], 5.4);
+    assert.ok(s.pose.boardO + Math.max(s.step.ttt, s.step.shrink) >= 0.99, `t=${t.toFixed(2)}`);
+  }
 });
