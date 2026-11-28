@@ -202,3 +202,28 @@ test('BridgeStory: the boss finishes its own half and leaves B on the ground; th
   const relay = story.frameState({ mode: 'turns', cues: [1, 3] }, 5, [0.1], 5);
   assert.ok(relay.view === 'relay' && relay.deck === 1 && relay.done === 1);
 });
+
+test('BridgeStory: the real paper card lands on "study", zooms, then lights Stanford; chip on "social"', () => {
+  const cues = [1.39, 0.27]; // social, study (scene seconds, from the TTS word timings)
+  const st = (t: number) => story.frameState({ mode: 'study', cues }, t, [0.15], 3.6);
+  const before = st(0.1);
+  assert.ok(before.view === 'study' && before.card === 0 && before.zoom === 0 && before.hl === 0);
+  const read = st(1.2); // card in, title block still whole, chip not yet before "social"
+  assert.ok(read.view === 'study' && read.card === 1 && read.zoom === 0 && read.hl === 0);
+  const end = st(3.6);
+  assert.ok(end.view === 'study' && end.card === 1 && end.zoom === 1 && end.hl === 1 && end.chip === 1);
+  // the highlight starts only once the zoom has settled
+  const mid = st(1.9);
+  assert.ok(mid.view === 'study' && mid.zoom === 1 && mid.hl < 0.1);
+});
+
+test('BridgeStory: the real request card lands on "request", the note joins on "told"', () => {
+  const cues = [3.95, 4.9, 7.23]; // request, told, never
+  const st = (t: number) => story.frameState({ mode: 'talk', cues }, t, [0.15], 8.71);
+  const early = st(3.0);
+  assert.ok(early.view === 'bridge' && early.bubble === 0 && early.hlReq === 0 && early.think === 0);
+  const req = st(4.6);
+  assert.ok(req.view === 'bridge' && req.bubble === 1 && req.hlReq === 1 && req.think === 0 && req.hlNote === 0);
+  const end = st(8.71);
+  assert.ok(end.view === 'bridge' && end.think === 1 && end.hlNote === 1 && end.walk === 1);
+});

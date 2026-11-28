@@ -6,7 +6,7 @@ import { staticFile } from 'remotion';
 import { C } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
-import { PAPER, RATES, REQUEST, WEAK, frameState, type Face, type BridgeStoryProps, type BridgeStoryState } from './BridgeStory.state.ts';
+import { PAPER, RATES, WEAK, frameState, type Face, type BridgeStoryProps, type BridgeStoryState } from './BridgeStory.state.ts';
 
 export { frameState };
 export type { BridgeStoryProps };
@@ -29,7 +29,6 @@ const AMB = '#fbbf24';
 const BLUE = '#60a5fa';
 const BLUE_D = '#1e3a8a';
 const BG = '#1b2145';
-const MONO = 'ui-monospace, Menlo, monospace';
 
 // ---- the robot --------------------------------------------------------------------------------
 
@@ -179,22 +178,6 @@ const Crown: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) =>
     </g>
   ) : null;
 
-const Bubble: React.FC<{ x: number; y: number; w: number; h?: number; k: number; children: React.ReactNode; think?: boolean }> = ({ x, y, w, h = 100, k, children, think }) =>
-  k > 0 ? (
-    <g transform={`translate(${x} ${y}) scale(${0.7 + 0.3 * ease(k)})`} opacity={c01(k * 2)}>
-      {think ? (
-        <>
-          <circle cx={w * 0.72} cy={h + 50} r="12" fill="#ffffff" />
-          <circle cx={w * 0.7} cy={h + 22} r="18" fill="#ffffff" />
-        </>
-      ) : (
-        <path d={`M ${w * 0.6} ${h - 4} L ${w * 0.66} ${h + 40} L ${w * 0.72} ${h - 4} Z`} fill="#ffffff" />
-      )}
-      <rect x="0" y="0" width={w} height={h} rx={think ? 50 : 20} fill="#ffffff" stroke="#cbd5e1" strokeWidth="3" />
-      {children}
-    </g>
-  ) : null;
-
 const BridgeView: React.FC<{ s: S<'bridge'> }> = ({ s }) => {
   const ly = BANK_Y - s.drift;
   const ry = BANK_Y + s.drift;
@@ -268,15 +251,7 @@ const BridgeView: React.FC<{ s: S<'bridge'> }> = ({ s }) => {
           <Txt x={RX + 95} y={BANK_Y + 70} size={30} color="#f8fafc">B's half</Txt>
         </g>
       )}
-      <Bubble x={270} y={420} w={760} h={110} k={s.bubble}>
-        <Txt x={24} y={38} size={22} anchor="start" color="#64748b" weight={700}>A asks B (real message)</Txt>
-        <Txt x={24} y={84} size={30} anchor="start" color={INK} weight={800}>{REQUEST}</Txt>
-      </Bubble>
-      <Bubble x={240} y={130} w={800} h={170} k={s.think} think>
-        <Txt x={34} y={44} size={22} anchor="start" color="#64748b" weight={700}>B's own note (real)</Txt>
-        <Txt x={34} y={92} size={30} anchor="start" color={INK} weight={800} family={MONO}>{'We do overlap. I should inspect'}</Txt>
-        <Txt x={34} y={136} size={30} anchor="start" color={INK} weight={800} family={MONO}>{'and respond with precise coordination.'}</Txt>
-      </Bubble>
+      <ChatCard k={s.bubble} hlReq={s.hlReq} note={s.think} hlNote={s.hlNote} />
       {s.walk > 0.6 && <Txt x={RX + 60} y={BANK_Y - 180} size={40} color="#94a3b8" opacity={c01((s.walk - 0.6) * 3)}>…</Txt>}
       {s.q > 0 && <Txt x={MID} y={BANK_Y - 260} size={200} color={AMB} opacity={c01(s.q * 2) * (0.75 + 0.25 * Math.abs(Math.sin(s.tc * 2.5)))}>?</Txt>}
       {s.bars > 0 && (
@@ -328,19 +303,106 @@ const RelateView: React.FC<{ s: S<'relate'> }> = ({ s }) => {
   );
 };
 
+// ---- real images (public/real; sources and licences in CREDITS.md) ------------------------------
+
+const REAL = {
+  /** Page 1 of Khatua et al. 2026 (arXiv 2601.13295) at 300 dpi, cropped at (220, 300): 2080x760. */
+  paper: {
+    src: 'real/cooperbench-p1-title.png',
+    w: 2080,
+    h: 760,
+    /** The title block, then the authors' last lines and the affiliations (same aspect). */
+    top: { x: 0, y: 0, w: 2080, h: 700 },
+    zoom: { x: 0, y: 350, w: 1060, h: 357 },
+    /** "Stanford University" (from the PDF's word boxes), with margin. */
+    phrase: { x: 48, y: 574, w: 354, h: 48 },
+  },
+  /** The article's render of the run's log (own capture of javieraguilar.ai, 3x): the delegating request... */
+  request: { src: 'real/chat-request.png', w: 1162, h: 324, lines: [{ x: 229, y: 166, w: 842, h: 51 }, { x: 52, y: 231, w: 547, h: 51 }] },
+  /** ...and the line under it with agent 2's own note (the quoted part highlighted). */
+  note: { src: 'real/chat-note.png', w: 1194, h: 245, lines: [{ x: 36, y: 98, w: 1123, h: 48 }, { x: 343, y: 172, w: 268, h: 48 }] },
+  site: '#0a0a0f',
+};
+
+/** A highlighter sweeping left to right over a set of text lines (in image pixels), `k` 0..1 over all of them. */
+const Sweep: React.FC<{ lines: { x: number; y: number; w: number; h: number }[]; k: number; dark?: boolean }> = ({ lines, k, dark }) => {
+  if (k <= 0) return null;
+  const total = lines.reduce((a, l) => a + l.w, 0);
+  let left = c01(k) * total;
+  return (
+    <g>
+      {lines.map((l, i) => {
+        const w = Math.max(0, Math.min(l.w, left));
+        left -= l.w;
+        return w > 0 ? (
+          <g key={i}>
+            <rect x={l.x - 6} y={l.y - 2} width={w + 12} height={l.h + 4} rx={8} fill={dark ? 'rgba(251,191,36,0.22)' : 'rgba(255,212,0,0.45)'} style={dark ? undefined : { mixBlendMode: 'multiply' }} />
+            {dark && <rect x={l.x - 6} y={l.y + l.h + 2} width={w + 12} height={6} rx={3} fill={AMB} />}
+          </g>
+        ) : null;
+      })}
+    </g>
+  );
+};
+
+/** The paper's real first page: title block, then a zoom onto the affiliations, "Stanford University" lit. */
+const PAPER_CARD = { x: 90, y: 250, w: 900, pad: 14, strip: 40 };
+const PaperCard: React.FC<{ k: number; zoom: number; hl: number }> = ({ k, zoom, hl }) => {
+  if (k <= 0) return null;
+  const pp = REAL.paper;
+  const vw = PAPER_CARD.w - 2 * PAPER_CARD.pad;
+  const z = ease(zoom);
+  const vx = lerp(pp.top.x, pp.zoom.x, z);
+  const vy = lerp(pp.top.y, pp.zoom.y, z);
+  const vwI = lerp(pp.top.w, pp.zoom.w, z);
+  const vhI = lerp(pp.top.h, pp.zoom.h, z);
+  const vh = (vw * vhI) / vwI;
+  const H0 = PAPER_CARD.pad + vh + PAPER_CARD.strip;
+  return (
+    <g transform={`translate(${PAPER_CARD.x} ${PAPER_CARD.y + (1 - ease(k)) * 40})`} opacity={c01(k * 3)}>
+      <rect x="0" y="0" width={PAPER_CARD.w} height={H0} rx="16" fill="#ffffff" stroke="#94a3b8" strokeWidth="3" />
+      <svg x={PAPER_CARD.pad} y={PAPER_CARD.pad} width={vw} height={vh} viewBox={`${vx} ${vy} ${vwI} ${vhI}`} preserveAspectRatio="none">
+        <image href={staticFile(pp.src)} x="0" y="0" width={pp.w} height={pp.h} />
+        <Sweep lines={[pp.phrase]} k={hl} />
+      </svg>
+      <Txt x={PAPER_CARD.w - 20} y={H0 - 13} size={20} anchor="end" color="#555555" weight={600}>{PAPER.credit}</Txt>
+    </g>
+  );
+};
+
+/** The real exchange from the run (the article's render): the request, then agent 2's own note. */
+const CHAT_CARD = { x: 90, y: 94, w: 900, pad: 14, gap: 8, strip: 36 };
+const ChatCard: React.FC<{ k: number; hlReq: number; note: number; hlNote: number }> = ({ k, hlReq, note, hlNote }) => {
+  if (k <= 0) return null;
+  const vw = CHAT_CARD.w - 2 * CHAT_CARD.pad;
+  const r = REAL.request;
+  const n = REAL.note;
+  const rh = (vw * r.h) / r.w;
+  const nh = (vw * n.h) / n.w;
+  // the frame grows to take the note when it arrives (no empty dark space before it)
+  const H0 = CHAT_CARD.pad + rh + (CHAT_CARD.gap + nh) * ease(note) + CHAT_CARD.strip;
+  return (
+    <g transform={`translate(${CHAT_CARD.x} ${CHAT_CARD.y + (1 - ease(k)) * 40})`} opacity={c01(k * 3)}>
+      <rect x="0" y="0" width={CHAT_CARD.w} height={H0} rx="16" fill={REAL.site} stroke="#475569" strokeWidth="3" />
+      <svg x={CHAT_CARD.pad} y={CHAT_CARD.pad} width={vw} height={rh} viewBox={`0 0 ${r.w} ${r.h}`}>
+        <image href={staticFile(r.src)} x="0" y="0" width={r.w} height={r.h} />
+        <Sweep lines={r.lines} k={hlReq} dark />
+      </svg>
+      <g opacity={c01(note * 2)}>
+        <svg x={CHAT_CARD.pad} y={CHAT_CARD.pad + rh + CHAT_CARD.gap} width={vw} height={nh} viewBox={`0 0 ${n.w} ${n.h}`}>
+          <image href={staticFile(n.src)} x="0" y="0" width={n.w} height={n.h} />
+          <Sweep lines={n.lines} k={hlNote} dark />
+        </svg>
+      </g>
+      <Txt x={CHAT_CARD.w - 20} y={H0 - 12} size={20} anchor="end" color="#94a3b8" weight={600}>My own run · javieraguilar.ai</Txt>
+    </g>
+  );
+};
+
 const StudyView: React.FC<{ s: S<'study'> }> = ({ s }) => (
   <>
     <Room />
-    {s.card > 0 && (
-      <g transform={`translate(90 ${260 + (1 - ease(s.card)) * 40})`} opacity={c01(s.card * 2)}>
-        <rect x="0" y="0" width="900" height="380" rx="20" fill="#f8fafc" stroke="#94a3b8" strokeWidth="6" />
-        <rect x="0" y="0" width="900" height="70" rx="20" fill="#7f1d1d" />
-        <Txt x={40} y={48} size={30} anchor="start" color="#fecaca" weight={800}>STUDY</Txt>
-        <Txt x={40} y={160} size={52} anchor="start" color={INK}>Why Coding Agents Cannot</Txt>
-        <Txt x={40} y={225} size={52} anchor="start" color={INK}>be Your Teammates Yet</Txt>
-        <Txt x={40} y={310} size={32} anchor="start" color="#64748b" weight={700}>{PAPER.src}</Txt>
-      </g>
-    )}
+    <PaperCard k={s.card} zoom={s.zoom} hl={s.hl} />
     {s.chip > 0 && (
       <g transform={`translate(540 760) scale(${0.6 + 0.4 * ease(s.chip)})`} opacity={c01(s.chip * 2)}>
         <rect x="-300" y="-56" width="600" height="100" rx="50" fill="#1e293b" stroke={RED} strokeWidth="6" />

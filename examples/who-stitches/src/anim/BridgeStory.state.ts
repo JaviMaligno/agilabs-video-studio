@@ -19,7 +19,7 @@ export const WEAK = { alone: 14, turns: 26 } as const;
 /** Real messages from the article's log: the request agent 2 never answered, and its own note. */
 export const REQUEST = 'Could you add the IsMac re-export there?' as const;
 export const NOTE = 'We do overlap. I should inspect and respond with precise coordination.' as const;
-export const PAPER = { title: 'Why Coding Agents Cannot be Your Teammates Yet', src: 'CooperBench · Stanford · 2026' } as const;
+export const PAPER = { title: 'Why Coding Agents Cannot be Your Teammates Yet', src: 'CooperBench · Stanford · 2026', credit: 'CooperBench · arXiv:2601.13295' } as const;
 
 export const blinkAt = (t: number, every = 3.2, phase = 0) => {
   if (!Number.isFinite(t)) return 0;
@@ -42,7 +42,7 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
   const base = { tc, t, dur, span };
   // The bridge: how far each half has been laid (0..1), how far apart the halves end in height (px),
   // the jam spark, and who stands where.
-  const bridge = { kl: 0, kr: 0, drift: 0, jam: 0, radio: 0, bubble: 0, think: 0, walk: 0, crown: 0, ground: 0, stamp: 0, owner: 0, q: 0, bars: 0, alone: 0, pair: 0, cross: 0, solo: 0, soloOn: 0 };
+  const bridge = { kl: 0, kr: 0, drift: 0, jam: 0, radio: 0, bubble: 0, hlReq: 0, think: 0, hlNote: 0, walk: 0, crown: 0, ground: 0, stamp: 0, owner: 0, q: 0, bars: 0, alone: 0, pair: 0, cross: 0, solo: 0, soloOn: 0 };
 
   switch (p.mode) {
     case 'hook':
@@ -60,12 +60,18 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
       const k = P(0.1, 1.6);
       return { ...base, view: 'bridge' as const, ...bridge, kl: 0.15 + 0.85 * k, kr: 0.15 + 0.85 * k, drift: 46 * k, jam: E(1.7, 0.4), bars: 1, alone: 1, pair: E(Math.max(1.8, cue(0, 2) - 0.2), 0.8), a: face(t < 1.7 ? 'focus' : 'oops', 0.5, 0.2), b: face(t < 1.7 ? 'focus' : 'oops', -0.5, 1.2) };
     }
-    case 'study':
-      return { ...base, view: 'study' as const, card: E(b0 - 0.1, 0.5), chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
+    case 'study': {
+      // The real first page of the paper (title block) lands on "study"; then it zooms onto the
+      // affiliations and "Stanford University" is highlighted; the chip on "social".
+      const inAt = cue(1, b0 + 0.1) - 0.1;
+      return { ...base, view: 'study' as const, card: E(inAt, 0.4), zoom: E(inAt + 1.1, 0.6), hl: P(inAt + 1.75, 0.4), chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
+    }
     case 'talk':
       // Radios pulse from the start; the real request lands on "request"; the note on "told"; B goes quiet
       // and walks back to its half on "never".
-      return { ...base, view: 'bridge' as const, ...bridge, kl: 0.8, kr: 0.8, drift: 30, radio: 1, bubble: E(cue(0, b0 + 2) - 0.2, 0.4), think: E(cue(1, b0 + 3) - 0.1, 0.4), walk: E(cue(2, b0 + 5) - 0.1, 0.8), q: 0, bars: 0, a: face('smile', 0.5, 0.2), b: face(t < cue(2, b0 + 5) - 0.1 ? 'focus' : 'smug', -0.5, 1.2) };
+      // The real capture (the article's render of the run's log): the request card lands on "request" and
+      // its line is highlighted; B's own note joins it on "told", highlighted in turn.
+      return { ...base, view: 'bridge' as const, ...bridge, kl: 0.8, kr: 0.8, drift: 30, radio: 1, bubble: E(cue(0, b0 + 2) - 0.2, 0.4), hlReq: P(cue(0, b0 + 2), 0.5), think: E(cue(1, b0 + 3) - 0.1, 0.4), hlNote: P(cue(1, b0 + 3) + 0.1, 0.7), walk: E(cue(2, b0 + 5) - 0.1, 0.8), q: 0, bars: 0, a: face('smile', 0.5, 0.2), b: face(t < cue(2, b0 + 5) - 0.1 ? 'focus' : 'smug', -0.5, 1.2) };
     case 'boss':
       // A gets a crown and a clipboard and finishes its half; B's half lies on the far bank, untouched;
       // "0%" on "zero".
