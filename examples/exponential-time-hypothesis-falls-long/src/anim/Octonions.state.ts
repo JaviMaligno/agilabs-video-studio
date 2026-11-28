@@ -183,7 +183,8 @@ export function frameState(props: OctonionsProps, t: number, beats: number[], du
   if (mode === 'bridge') {
     return {
       ...blank,
-      bits: pop(st, w(0, 0.2, 'bits'), 0.5),
+      // The three-bit string (met in the rectangle) is up as the scene opens: no empty stage under the voice.
+      bits: pop(st, Math.min(b[0], w(0, 0.2, 'bits')) - 0.1, 0.5),
       values: zeros(8).map((_, k) => pop(st, w(0, 0.27, 'values') + k * 0.12, 0.35)),
       sum: pop(st, w(0, 0.45, 'sum'), 0.5),
       lit: pop(st, w(0, 0.58, 'lit'), 0.4),
@@ -219,7 +220,8 @@ export function frameState(props: OctonionsProps, t: number, beats: number[], du
     return {
       ...blank,
       hurwitz: pop(st, w(0, 0.03, 'hurwitz'), 0.5),
-      boxes: zeros(4).map((_, k) => pop(st, w(0, 0.33, 'boxes') + k * 0.35, 0.4)),
+      // The 8 box answers "Why eight?" from the first word; 1, 2 and 4 join it on their words.
+      boxes: zeros(4).map((_, k) => (k === 3 ? Math.max(pop(st, b[0] - 0.1, 0.5), pop(st, w(0, 0.33, 'boxes') + k * 0.35, 0.4)) : pop(st, w(0, 0.33, 'boxes') + k * 0.35, 0.4))),
       none: pop(st, w(0, 0.53, 'none'), 0.4),
       save: pop(st, w(0, 0.63, 'save'), 0.5),
       three: pop(st, w(0, 0.79, 'three'), 0.4),

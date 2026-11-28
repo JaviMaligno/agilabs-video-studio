@@ -88,7 +88,7 @@ const scenes = (): Scene[] => [
   ]),
 
   // ── 1 · The dinner party
-  anim('dinner', 'DinnerParty', { mode: 'intro' }, [
+  anim('dinner', 'DinnerParty', { mode: 'intro', enter: 2.6 }, [
     s(0.2, "Say you're organising a dinner, and your friends have sent conditions."),
     s(0, '"Ana comes, or Bea doesn\'t."'),
     s(0, '"Carlos or Diego, at least one."'),
@@ -266,10 +266,10 @@ const scenes = (): Scene[] => [
   anim('bounds', 'Rhyme', { mode: 'bounds' }, [
     s(0.2, "Side by side, the two proofs land on the same form of running time, the same formula. Either that's a coincidence, or a hint about where this family of tricks runs out."),
   ], { chapter: 'Same wall, same minus sign', min: 6 }),
-  anim('held', 'Rhyme', { mode: 'held' }, [s(0.2, 'Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, nobody broke the bet.')], { min: 6 }),
+  anim('held', 'Rhyme', { mode: 'held' }, [s(0.2, 'Both solve a harder problem so they can use signed numbers. In the world where every number counts guest lists, nobody broke the bet.')], { min: 10 }),
 
   // ── 8 · What changes, and what doesn't
-  anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'], at: 2.0 }, [
+  anim('faster-q', 'KeyQuote', { text: 'Does your software get any faster?', emphasis: ['faster'], at: 2.6 }, [
     s(1.8, 'So, does your software get any faster?', CURIOUS),
   ], { chapter: "What changes, and what doesn't", min: 6 }),
   anim('faster', 'Ruler', { marks: { far: [1, 'past'], atoms: [1, 'atoms'], hundred: [1, 'just'] } }, [
