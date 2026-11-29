@@ -240,8 +240,8 @@ const BoardsView: React.FC<{ s: S<'boards'> }> = ({ s }) => (
   </>
 );
 
-/** The real blind verdict (VERDICT): the judge prompt's two slots and the reply, verbatim, cut to five lines. */
-const VC = { x: 72, y: 714, w: 936, h: 290, pad: 26, top: 102, lh: 40 };
+/** The real blind verdict (VERDICT): who judged, blind, and its reply, verbatim, cut to one line. */
+const VC = { x: 72, y: 760, w: 936, h: 130, pad: 26, top: 106, lh: 40 };
 const VerdictCard: React.FC<{ k: number; reply: number; own: number }> = ({ k, reply, own }) => {
   const claude = JUDGES[2].hat;
   const ry = VC.top + VERDICT.reply * VC.lh;

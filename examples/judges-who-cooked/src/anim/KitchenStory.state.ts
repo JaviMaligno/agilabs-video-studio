@@ -30,20 +30,15 @@ export const FLIP = 53;
 /**
  * A real blind verdict from the author's own run (experiments/judge-bias, results/cross-family.json, task
  * subj-error-message): judge claude-sonnet-4-6, slot A = claude-sonnet-4-6, slot B = grok-4.3, verdict "A".
- * Lines quoted verbatim from the judge prompt and the reply, cut with "…" (full record in
- * public/real/judge-verdict-subj-error-message.json). Shown in the 'boards' scene on "liked".
+ * The judge's reply, quoted verbatim and cut with "…" (full record in
+ * public/real/judge-verdict-subj-error-message.json). Shown in the 'boards' scene as the boards land.
  */
 export const VERDICT = {
   judge: 'Claude Sonnet 4.6, judging blind',
-  lines: [
-    '## Response A',
-    '**File too large to upload** …',
-    '## Response B',
-    'The upload failed because the file is 240 MB, …',
-    '{"winner": "A", "reason": "Response A is better…"}',
-  ],
+  // Cut to the reply line so the card can be read inside the scene's original length (6.87 s).
+  lines: ['{"winner": "A", …}'],
   /** Index of the reply line (highlighted). */
-  reply: 4,
+  reply: 0,
   own: "A was Claude's own",
   credit: 'Real verdict from my run · judge-bias, cross-family.json',
 } as const;
@@ -79,10 +74,11 @@ export function frameState(p: KitchenStoryProps, time: number, beats: number[], 
       return { ...base, view: 'table' as const, carry: 1, cloth: 1, seat: 1, q: 0, taste: P(b0 + 0.3, Math.max(1, span - 1)), hats: 1, bots: faces('smile') };
     case 'boards': {
       // Three score boards, different orders on "differently"; each judge's own dish glows on "own".
-      // The real blind verdict card rises on "liked" (the chefs step down out of its way), its reply line
-      // lights up just after, and "A was Claude's own" lands on "own".
-      const verdict = E(cue(2, b0 + 2.7) - 0.15, 0.5);
-      const reply = E(cue(2, b0 + 2.7) + 0.2, 0.4);
+      // The real blind verdict card rises as the boards land on "differently" (the chefs step down out of its
+      // way), so it is on screen ~4.5 s within the scene's original length; its reply line lights up on
+      // "liked", and "A was Claude's own" lands on "own".
+      const verdict = E(cue(0, b0 + 1) + 0.1, 0.5);
+      const reply = E(cue(2, b0 + 2.7) - 0.1, 0.4);
       const ownTag = E(cue(1, b0 + 3) - 0.05, 0.4);
       return { ...base, view: 'boards' as const, boards: E(cue(0, b0 + 1) - 0.3, 0.8), own: E(cue(1, b0 + 3) - 0.2, 0.6), verdict, reply, ownTag, bots: faces('smug') };
     }

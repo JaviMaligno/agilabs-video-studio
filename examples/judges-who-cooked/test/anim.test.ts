@@ -202,23 +202,25 @@ test('KitchenStory: the taste bars outgrow the right-answer bars; the diners arr
   assert.ok(d.view === 'diners' && d.aside === 1 && d.diners === 1);
 });
 
-test('KitchenStory boards: the real verdict card rises on "liked", its reply lights after, the own tag on "own"', () => {
-  const cues = [1.4, 3.16, 2.84]; // differently, own, liked
-  const at = (t: number) => story.frameState({ mode: 'boards', cues }, t, [0.15], 8);
-  const before = at(2.6);
+test('KitchenStory boards: the real verdict card rises as the boards land, its reply lights on "liked", the own tag on "own"', () => {
+  const cues = [1.55, 3.31, 2.99]; // differently, own, liked
+  const at = (t: number) => story.frameState({ mode: 'boards', cues }, t, [0.15], 6.87);
+  const before = at(1.5);
   assert.ok(before.view === 'boards' && before.verdict === 0 && before.reply === 0 && before.ownTag === 0);
-  const onLiked = at(2.84);
-  assert.ok(onLiked.view === 'boards' && onLiked.verdict > 0 && onLiked.ownTag === 0);
-  const onOwn = at(3.2);
+  const landed = at(2.2);
+  assert.ok(landed.view === 'boards' && landed.verdict === 1 && landed.reply === 0 && landed.ownTag === 0);
+  const onLiked = at(2.99);
+  assert.ok(onLiked.view === 'boards' && onLiked.reply > 0 && onLiked.ownTag === 0);
+  const onOwn = at(3.4);
   assert.ok(onOwn.view === 'boards' && onOwn.ownTag > 0 && onOwn.reply > 0);
-  const end = at(8);
+  const end = at(6.87);
   assert.ok(end.view === 'boards' && end.verdict === 1 && end.reply === 1 && end.ownTag === 1 && end.own === 1);
-  for (const t of [-1, 0, 2.84, 3.16, 8, 20]) {
+  for (const t of [-1, 0, 1.55, 2.99, 3.31, 6.87, 20]) {
     const s = at(t);
     assert.ok(s.view === 'boards');
     for (const v of [s.verdict, s.reply, s.ownTag]) assert.ok(v >= 0 && v <= 1, `${t}: ${v}`);
   }
-  // The card quotes the real record: five lines, the reply is the judge's JSON picking slot A.
-  assert.equal(story.VERDICT.lines.length, 5);
+  // The card quotes the real record: the reply line, the judge's JSON picking slot A.
+  assert.equal(story.VERDICT.lines.length, 1);
   assert.match(story.VERDICT.lines[story.VERDICT.reply], /^\{"winner": "A"/);
 });
