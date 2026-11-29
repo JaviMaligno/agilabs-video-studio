@@ -366,6 +366,7 @@ const PaperCard: React.FC<{ k: number; zoom: number; hl: number }> = ({ k, zoom,
     ) : null;
   return (
     <g transform={`translate(${PAPER_CARD.x} ${PAPER_CARD.y + (1 - ease(k)) * 40})`} opacity={c01(k * 3)}>
+      <Txt x={PAPER_CARD.w / 2} y={-22} size={44} anchor="middle" color="#ffffff" weight={800}>CooperBench</Txt>
       <rect x="0" y="0" width={PAPER_CARD.w} height={H0} rx="16" fill="#ffffff" stroke="#94a3b8" strokeWidth="3" />
       {view(pp.top, 1 - c01(zoom * 1.6), false)}
       {view(pp.zoom, c01(zoom * 1.6 - 0.6), true)}

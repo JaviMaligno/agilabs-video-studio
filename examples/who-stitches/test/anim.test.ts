@@ -203,33 +203,15 @@ test('BridgeStory: the boss finishes its own half and leaves B on the ground; th
   assert.ok(relay.view === 'relay' && relay.deck === 1 && relay.done === 1);
 });
 
-test('BridgeStory: the real paper card lands on "study", zooms, then lights Stanford; chip on "social"', () => {
+test('BridgeStory: the real paper card lands on "study" and stays still on its title (no zoom, no Stanford highlight); chip on "social"', () => {
   const cues = [1.39, 0.27]; // social, study (scene seconds, from the TTS word timings)
-  const st = (t: number) => story.frameState({ mode: 'study', cues }, t, [0.15], 3.6);
-  const before = st(0.1);
-  assert.ok(before.view === 'study' && before.card === 0 && before.zoom === 0 && before.hl === 0);
-  const read = st(0.65); // card in, title block still whole, chip not yet before "social"
-  assert.ok(read.view === 'study' && read.card === 1 && read.zoom === 0 && read.hl === 0);
-  const end = st(3.6);
-  assert.ok(end.view === 'study' && end.card === 1 && end.zoom === 1 && end.hl === 1 && end.chip === 1);
-  // the highlight starts only once the zoom has settled
-  const mid = st(1.3);
-  assert.ok(mid.view === 'study' && mid.zoom === 1 && mid.hl < 0.1);
-});
-
-test('BridgeStory: the paper zoom starts ~0.6 s after "study" and Stanford is lit long enough to read', () => {
-  const cues = [1.39, 0.27]; // social, study
-  const dur = 3.6;
+  const dur = 5.6;
   const st = (t: number) => story.frameState({ mode: 'study', cues }, t, [0.15], dur);
-  const inAt = cues[1] - 0.1;
-  const z = st(inAt + 0.62);
-  assert.ok(z.view === 'study' && z.zoom > 0 && z.zoom < 1, 'zoom under way 0.6 s after the card lands');
-  const lit = st(inAt + 1.6);
-  assert.ok(lit.view === 'study' && lit.hl === 1, 'highlight complete by 1.6 s after "study"');
-  // "Stanford University" stays lit from the sweep's start to the scene end for at least 1.6 s
-  let start = dur;
-  for (let t = 0; t <= dur; t += 0.01) { const s = st(t); if (s.view === 'study' && s.hl > 0) { start = t; break; } }
-  assert.ok(dur - start >= 1.6, `lit for ${(dur - start).toFixed(2)} s`);
+  const s0 = st(0.1);
+  assert.ok(s0.view === 'study' && s0.card === 0);
+  for (let t = 0; t <= dur; t += 0.05) { const s = st(t); assert.ok(s.view === 'study' && s.zoom === 0 && s.hl === 0, `still at ${t}`); }
+  const end = st(dur);
+  assert.ok(end.view === 'study' && end.card === 1 && end.chip === 1);
 });
 
 test('BridgeStory: the real request card lands on "request", the note joins on "told"', () => {

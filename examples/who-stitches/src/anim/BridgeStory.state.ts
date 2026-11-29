@@ -61,10 +61,11 @@ export function frameState(p: BridgeStoryProps, time: number, beats: number[], d
       return { ...base, view: 'bridge' as const, ...bridge, kl: 0.15 + 0.85 * k, kr: 0.15 + 0.85 * k, drift: 46 * k, jam: E(1.7, 0.4), bars: 1, alone: 1, pair: E(Math.max(1.8, cue(0, 2) - 0.2), 0.8), a: face(t < 1.7 ? 'focus' : 'oops', 0.5, 0.2), b: face(t < 1.7 ? 'focus' : 'oops', -0.5, 1.2) };
     }
     case 'study': {
-      // The real first page of the paper (title block) lands on "study"; then it zooms onto the
-      // affiliations and "Stanford University" is highlighted; the chip on "social".
+      // The real first page of the paper (title block) lands on "study" and stays whole and still: the
+      // study's name matters, not the affiliation (author 2026-11-29: no zoom onto "Stanford University");
+      // "CooperBench" over the card; the chip on "social".
       const inAt = cue(1, b0 + 0.1) - 0.1;
-      return { ...base, view: 'study' as const, card: E(inAt, 0.4), zoom: E(inAt + 0.6, 0.5), hl: P(inAt + 1.2, 0.4), chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
+      return { ...base, view: 'study' as const, card: E(inAt, 0.4), zoom: 0, hl: 0, chip: E(cue(0, b0 + 1.6) - 0.1, 0.4) };
     }
     case 'talk':
       // Radios pulse from the start; the real request lands on "request"; the note on "told"; B goes quiet
