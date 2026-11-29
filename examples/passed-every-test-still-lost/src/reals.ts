@@ -100,18 +100,16 @@ export const movelistsReals = (): RealCard[] => [
 /** Lehrach et al. 2025 (Google DeepMind, arXiv:2510.04542): title, authors, "Google DeepMind". */
 const DM_TOP: Box = { x: 430, y: 300, w: 1570, h: 490 };
 const DM = { src: 'real/cwm-p1-01.png', ...PAGE, credit: 'Lehrach et al., 2025 · Google DeepMind · arXiv:2510.04542' } as const;
-/** Row 14 (`written`): DeepMind's first page over the two dimmed tiles, on "program". */
-export const writtenReals = (): RealCard[] => [{ ...DM, keys: [{ at: [0, 'program'], x: 235, y: 300, w: 900, view: DM_TOP }, out()] }];
+/** Row 14 (`written`): DeepMind's first page over the two dimmed tiles, on "write". */
+export const writtenReals = (): RealCard[] => [{ ...DM, keys: [{ at: [0, 'write'], x: 235, y: 300, w: 900, view: DM_TOP }, out()] }];
 /** Row 25 (`shrink`): the same page, smaller, under "My tests", on "DeepMind". */
 export const shrinkReals = (): RealCard[] => [{ ...DM, keys: [{ at: [0, 'DeepMind'], x: 1020, y: 590, w: 640, view: DM_TOP }, out()] }];
 
-/** The author's preprints: title block (title, author, AGILabs). */
-const TITLE_BLOCK: Box = { x: 350, y: 450, w: 1870, h: 386 };
-const CWM = { src: 'real/aguilar2026-cwm-p1.png', ...PAGE, credit: 'Aguilar Martín, 2026 · arXiv:2607.14169' } as const;
+/** The author's preprints: the title only, cropped above the author line (no personal name on screen). */
+const TITLE_BLOCK: Box = { x: 350, y: 450, w: 1870, h: 200 };
+const CWM = { src: 'real/aguilar2026-cwm-p1.png', ...PAGE, credit: 'AGILabs preprint · arXiv:2607.14169' } as const;
 /** Row 17 (`scoreboard`): his preprint's title on "reproduced", low left over the table, under the bar. */
 export const scoreboardReals = (): RealCard[] => [{ ...CWM, keys: [{ at: [0, 'reproduced'], x: 170, y: 656, w: 640, view: TITLE_BLOCK }, out()] }];
-/** Row 29 (`passed100`): the same title on "my" (my rulebook), under the TEST PASSED stamp. */
-export const passed100Reals = (): RealCard[] => [{ ...CWM, keys: [{ at: [0, 'my'], x: 170, y: 630, w: 700, view: TITLE_BLOCK }, out()] }];
 
 /** Table 6 of arXiv:2607.14169 (page 13): the two win rates. Rows in page pixels. */
 const TABLE6: Box = { x: 560, y: 500, w: 1430, h: 224 };
@@ -122,7 +120,7 @@ export const winmeterReals = (): RealCard[] => [
   {
     src: 'real/aguilar2026-cwm-p13.png',
     ...PAGE,
-    credit: 'Aguilar Martín, 2026 · arXiv:2607.14169 · Table 6',
+    credit: 'AGILabs preprint · arXiv:2607.14169 · Table 6',
     keys: [{ at: [0, 'Out'], x: 190, y: 232, w: 700, view: TABLE6 }, out()],
     shapes: [
       { kind: 'hl', box: ROW_BLIND, at: [0, 'fewer'], color: 'rose' },
@@ -136,7 +134,7 @@ export const cartReals = (): RealCard[] => [
   {
     src: 'real/aguilar2026-infer-p1.png',
     ...PAGE,
-    credit: 'Aguilar Martín, 2026 · arXiv:2608.17956',
+    credit: 'AGILabs preprint · arXiv:2608.17956',
     keys: [{ at: [0, 'physical'], x: 1000, y: 170, w: 700, view: TITLE_BLOCK }, out()],
   },
 ];

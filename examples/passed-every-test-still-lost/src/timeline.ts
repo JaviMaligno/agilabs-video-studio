@@ -107,12 +107,12 @@ const build = (): Cuts => ({
     // Row 3: the bubble with the imagined board opens on "playing", drifts on "imagines", and is
     // laid over the real board on "real".
     // Real images over it: the chat zooms onto the board it drew ("what it thinks") on "playing",
-    // the real position beside it on "real"; they leave before the end (min 7 -> 10 to read them),
+    // the real position beside it on "real"; they leave before the end (min 7 -> 11.5 so the rings stay >= 2.5 s),
     // so row 4 opens on the drawn bubble as before.
     anim('drift', 'KitchenChess', { mode: 'drift', atMarks: [undefined, [1, 'playing'], [1, 'imagines'], [1, 'real']], ...R.driftReals() }, [
       say(0.2, "It isn't calculating badly.", ''),
       say(0, "It's playing on a board it imagines, and that board drifts away from the real one.", ''),
-    ], { min: 10 }),
+    ], { min: 11.5 }),
     // Row 4: "world model" under the bubble board.
     anim('named', 'KitchenChess', { mode: 'named', atMarks: [[0, 'world']] }, [
       say(0.2, "That imagined board has a name. It's a world model, and any AI that plans needs one.", ''),
@@ -144,16 +144,16 @@ const build = (): Cuts => ({
       say(0.2, 'It can learn it by watching, the way video models learn to predict the next frame of a world you can walk through.', ''),
     ]),
     // Real images in the empty third tile: Li et al.'s title on "Othello", its probed board on "board"
-    // (min 9 to read them; they leave before row 13).
+    // (min 10.8 so Fig. 2 stays >= 3.6 s; they leave before row 13).
     anim('movelists', 'WorldModelKinds', { mode: 'text', atMarks: [undefined, [0, 'lists'], [0, 'carry'], [0, 'Othello']], reals: R.movelistsReals() }, [
       say(0.2, 'It can pick it up from move lists. A model trained only on Othello moves turned out to carry the board inside it.', ''),
-    ], { min: 9 }),
+    ], { min: 10.8 }),
     anim('blurry', 'WorldModelKinds', { mode: 'blurry', atMarks: [[0, 'blurry'], [0, 'kitchen']] }, [
       say(0.2, "But a chatbot picks up chess from everything it ever read, and that board comes out blurry. That's the chatbot at the kitchen table.", ''),
     ]),
     anim('written', 'WorldModelKinds', { mode: 'written', atMarks: [undefined, [0, 'write'], [0, 'program'], [0, 'rulebook'], [0, 'check']], reals: R.writtenReals() }, [
       say(0.2, "Or it can write the rules down, as a small program. I'll call that the rulebook. It's the one you can check.", ''),
-    ], { min: 7.5 }),
+    ], { min: 8.5 }),
 
     // 2 · A rulebook and a calculator
     anim('rulebook', 'KitchenChess', { mode: 'rulebook', label: false }, [
@@ -167,7 +167,7 @@ const build = (): Cuts => ({
       'KitchenChess',
       { mode: 'scoreboard', cameos: [{ pose: 'laptop', at: [0, 'reproduced'], dur: 2.6, side: 'right' }], reals: R.scoreboardReals() },
       [say(0.2, 'It works. I reproduced it: a small AI with a calculator beat a much bigger AI playing on its own.', '')],
-      { min: 5.4, tail: 2.2 },
+      { min: 6, tail: 2.2 },
     ),
     anim('question1', 'KitchenChess', { mode: 'question' }, [
       say(0.2, 'But before the calculator trusts the rulebook, someone has to check it.', ''),
@@ -206,7 +206,7 @@ const build = (): Cuts => ({
     ], { min: 7 }),
     anim('shrink', 'FiveByFive', { mode: 'shrink', atMarks: [[0, 'small'], [0, 'DeepMind'], [0, 'general']], reals: R.shrinkReals() }, [
       say(0.2, 'Real chess is too big to test this cleanly, so I used a small chess game from that DeepMind paper: five by five, where you win by capturing the enemy general,', ''),
-    ]),
+    ], { min: 8 }),
     anim('random', 'FiveByFive', { mode: 'random' }, [
       say(0.2, "and random moves end the game fast, like a beginner's game.", ''),
     ], { min: 7 }),
@@ -220,7 +220,7 @@ const build = (): Cuts => ({
       say(0.2, 'Random games almost never get there. That rule decides about one in forty of them. In well-played games, about half.', ''),
     ]),
     anim('omit', 'FiveByFive', { mode: 'omit' }, [say(0.2, 'Then I wrote a rulebook by hand with just that rule left out.', '')], { min: 4.4 }),
-    anim('passed100', 'FiveByFive', { mode: 'passed', atMarks: [[0, 'When'], [0, 'every']], reals: R.passed100Reals() }, [
+    anim('passed100', 'FiveByFive', { mode: 'passed', atMarks: [[0, 'When'], [0, 'every']] }, [
       say(0.2, "Here's the thing. Random games reach that rule so rarely that a whole batch of them can miss it. When they do, my rulebook is right on every single move.", ''),
     ], { min: 9 }),
     anim('accuracy', 'FiveByFive', { mode: 'accuracy', atMarks: [[0, 'right']] }, [

@@ -38,8 +38,22 @@ const word = (s: Scene, li: number, w: string) => resolveMark(s.lines, [li, w], 
 
 test('the scenes the task lists carry real cards', () => {
   const ids = withReals().map((s) => s.id);
-  for (const id of ['illegal', 'drift', 'movelists', 'written', 'scoreboard', 'shrink', 'passed100', 'winmeter', 'cart']) {
+  for (const id of ['illegal', 'drift', 'movelists', 'written', 'scoreboard', 'shrink', 'winmeter', 'cart']) {
     assert.ok(ids.includes(id), `${id} has no real card`);
+  }
+  // the repeat of the preprint title in row 29 was removed (it flashed for ~1.5 s)
+  assert.ok(!ids.includes('passed100'), 'passed100 still carries a real card');
+});
+
+test('no personal name on screen: credits say AGILabs, preprint views stop above the author line', () => {
+  for (const s of withReals()) {
+    for (const c of cardsOf(s)) {
+      assert.ok(!/aguilar|javier|mart[ií]n/i.test(c.credit ?? ''), `${s.id}: credit ${c.credit}`);
+      if (!c.src.startsWith('real/aguilar2026-') || !c.src.endsWith('-p1.png')) continue;
+      assert.match(c.credit ?? '', /^AGILabs preprint · arXiv:/);
+      // the author line of both title pages starts at y ~ 700 (300 dpi page pixels)
+      for (const k of c.keys) if ('view' in k && k.view) assert.ok(k.view.y + k.view.h <= 660, `${s.id}: view ends at ${k.view.y + k.view.h}`);
+    }
   }
 });
 
@@ -78,10 +92,9 @@ test('each card enters on the word that names it', () => {
   const near = (a: number, b: number, tol = 0.001) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);
   near(enters('movelists', 0), word(scene('movelists'), 0, 'Othello'));
   near(enters('movelists', 1), word(scene('movelists'), 0, 'board'));
-  near(enters('written', 0), word(scene('written'), 0, 'program'));
+  near(enters('written', 0), word(scene('written'), 0, 'write'));
   near(enters('shrink', 0), word(scene('shrink'), 0, 'DeepMind'));
   near(enters('scoreboard', 0), word(scene('scoreboard'), 0, 'reproduced'));
-  near(enters('passed100', 0), word(scene('passed100'), 0, 'my'));
   near(enters('winmeter', 0), word(scene('winmeter'), 0, 'Out'));
   near(enters('cart', 0), word(scene('cart'), 0, 'physical'));
   // the chat half a second after "allow" (once the knight's cross has landed), the real board on "real"
