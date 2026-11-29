@@ -53,7 +53,7 @@ shown, never named: a hand, a sleeve) against a chatbot on a phone propped on th
 | 14 | 1 | Or it can write the rules down, as a small program. I'll call that the rulebook. It's the one you can check. | Tile 3: the notebook with exact lines. Chip "DeepMind · Code World Models (2025)". Tile 3 lights. | CWM: DeepMind paper. |
 | 15 | 2 · A rulebook and a calculator | Here's how that works. The AI translates the rules into the rulebook. | Chapter card. The hand writes in the notebook: "legal moves", "what happens next", "who won". | CWM. |
 | 16 | 2 | Then a separate player, the calculator, looks many moves ahead using it. | Robot draws a branching tree of arrows from the current position. | CWM (MCTS). |
-| 17 | 2 | It works. I reproduced it: a small AI with a calculator beat the same AI playing on its own. | Two mini scoreboards; rulebook+calculator wins. Cameo laptop on "reproduced". | CWM reproduction. |
+| 17 | 2 | It works. I reproduced it: a small AI with a calculator beat a much bigger AI playing on its own. | Two mini scoreboards; rulebook+calculator wins. Cameo laptop on "reproduced". | CWM reproduction. |
 | 18 | 2 | But before the calculator trusts the rulebook, someone has to check it. | Question mark over the notebook. | CWM. |
 | 19 | 3 · The test | The check is simple. Play lots of games with random moves, and compare the rulebook with the real rules, move by move. | Chapter card. Ghost boards pair up (real / rulebook), random moves, each pair gets a tick. | CWM: the gate. |
 | 20 | 3 | If every move matches, the rulebook passes. On small games where every rule was written down, that was enough. | Stamp **TEST PASSED**; shelf of small games with ticks. | CWM. |
@@ -106,6 +106,9 @@ shown, never named: a hand, a sleeve) against a chatbot on a phone propped on th
 - Expert: random *real-chess* games are long; "quick, ends in a blunder" holds only in the 5×5 game, so the draws bridge talks about games between people (22) and the 5×5 is introduced as where random moves end fast (25).
 - Expert: circle controls stated exactly (47: 12/20 on the same bumps, every sample when spread; 49: told the shape, never placed it). Learned-network line dropped (viewer lost it). Othello-GPT learned from move lists; Genie from watching video.
 - Viewer: who wrote which rulebook (28, 31); the loss as "nine fewer wins per hundred"; reasons for the 5×5 game; fence chapter simplified (39); spoken counts become "almost every time" / "not once" with the numbers on screen; concrete everyday step (60). Viewer prefers cut A again.
+
+## v0.4.1 change (author, 2026-11-28)
+- Row 17: "beat the same AI playing on its own" → "beat a much bigger AI playing on its own" (author's correction; only line re-voiced).
 
 ## Must show
 - Chess narration, the real experiment named once on screen as a 5×5 variant from the DeepMind paper.

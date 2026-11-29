@@ -18,6 +18,8 @@ import { anim, intro, say, videos, voice } from './narrate.ts';
 import { WORDS } from './audio.generated.ts';
 import { resolveMark, type MarkSpec } from './marks.ts';
 import { END_TAIL } from './anim/EndScreen.state.ts';
+import { resolveCards, resolveDim, type DimKey, type RealCard } from './components/RealCards.state.ts';
+import * as R from './reals.ts';
 
 const readEnv = (): Record<string, string | undefined> => {
   try {
@@ -41,11 +43,19 @@ const CONFIDENT = { emotion: 'confident' } as const;
 const finish = (scenes: Scene[]): Scene[] => {
   const words = WORDS[voice()];
   return scenes.map((s) => {
-    const marks = s.anim?.props.atMarks as (MarkSpec | number | undefined)[] | undefined;
-    if (!s.anim || !Array.isArray(marks)) return s;
-    const { atMarks: _drop, ...rest } = s.anim.props;
-    const at = marks.map((m) => (m === undefined ? undefined : typeof m === 'number' ? m : resolveMark(s.lines, m, words, voice())));
-    return { ...s, anim: { ...s.anim, props: { ...rest, at } } };
+    if (!s.anim) return s;
+    const mark = (m: MarkSpec) => resolveMark(s.lines, m, words, voice());
+    let props = s.anim.props;
+    // real images: their marks resolve to scene seconds here too (see RealCards.state.ts)
+    if (Array.isArray(props.reals)) props = { ...props, reals: resolveCards(props.reals as RealCard[], mark) };
+    if (Array.isArray(props.realDim)) props = { ...props, realDim: resolveDim(props.realDim as DimKey[], mark) };
+    const marks = props.atMarks as (MarkSpec | number | undefined)[] | undefined;
+    if (Array.isArray(marks)) {
+      const { atMarks: _drop, ...rest } = props;
+      const at = marks.map((m) => (m === undefined ? undefined : typeof m === 'number' ? m : mark(m)));
+      props = { ...rest, at };
+    }
+    return props === s.anim.props ? s : { ...s, anim: { ...s.anim, props } };
   });
 };
 
@@ -89,15 +99,20 @@ const build = (): Cuts => ({
     // (no words yet), and the hand reaching for the chatbot's queen.
     intro('cold', [say(0.1, 'Someone at home just beat a chatbot at chess.', '')], 3.6, { name: 'KitchenChess', props: { mode: 'hook', tease: true } }),
     // Row 2: the same picture; "illegal" lands by the bishop's ✕ on "something", by the knight's on "allow".
-    anim('illegal', 'KitchenChess', { mode: 'illegal', tease: true, atMarks: [[0, 'something'], [0, 'allow']] }, [
+    // Real image: after "allow" the real chat (Mistral Small 4 answering the illegal "Kd7") grows out
+    // of the phone; min 5 -> 5.6 so it is on screen before row 3 carries it on.
+    anim('illegal', 'KitchenChess', { mode: 'illegal', tease: true, atMarks: [[0, 'something'], [0, 'allow']], ...R.illegalReals() }, [
       say(0.2, "Play one long enough and it will do something the rules don't allow.", ''),
-    ], { min: 5 }),
+    ], { min: 5.6 }),
     // Row 3: the bubble with the imagined board opens on "playing", drifts on "imagines", and is
     // laid over the real board on "real".
-    anim('drift', 'KitchenChess', { mode: 'drift', atMarks: [undefined, [1, 'playing'], [1, 'imagines'], [1, 'real']] }, [
+    // Real images over it: the chat zooms onto the board it drew ("what it thinks") on "playing",
+    // the real position beside it on "real"; they leave before the end (min 7 -> 10 to read them),
+    // so row 4 opens on the drawn bubble as before.
+    anim('drift', 'KitchenChess', { mode: 'drift', atMarks: [undefined, [1, 'playing'], [1, 'imagines'], [1, 'real']], ...R.driftReals() }, [
       say(0.2, "It isn't calculating badly.", ''),
       say(0, "It's playing on a board it imagines, and that board drifts away from the real one.", ''),
-    ], { min: 7 }),
+    ], { min: 10 }),
     // Row 4: "world model" under the bubble board.
     anim('named', 'KitchenChess', { mode: 'named', atMarks: [[0, 'world']] }, [
       say(0.2, "That imagined board has a name. It's a world model, and any AI that plans needs one.", ''),
@@ -128,13 +143,15 @@ const build = (): Cuts => ({
     anim('watch', 'WorldModelKinds', { mode: 'watch', atMarks: [undefined, undefined, [0, 'video']] }, [
       say(0.2, 'It can learn it by watching, the way video models learn to predict the next frame of a world you can walk through.', ''),
     ]),
-    anim('movelists', 'WorldModelKinds', { mode: 'text', atMarks: [undefined, [0, 'lists'], [0, 'carry'], [0, 'Othello']] }, [
+    // Real images in the empty third tile: Li et al.'s title on "Othello", its probed board on "board"
+    // (min 9 to read them; they leave before row 13).
+    anim('movelists', 'WorldModelKinds', { mode: 'text', atMarks: [undefined, [0, 'lists'], [0, 'carry'], [0, 'Othello']], reals: R.movelistsReals() }, [
       say(0.2, 'It can pick it up from move lists. A model trained only on Othello moves turned out to carry the board inside it.', ''),
-    ]),
+    ], { min: 9 }),
     anim('blurry', 'WorldModelKinds', { mode: 'blurry', atMarks: [[0, 'blurry'], [0, 'kitchen']] }, [
       say(0.2, "But a chatbot picks up chess from everything it ever read, and that board comes out blurry. That's the chatbot at the kitchen table.", ''),
     ]),
-    anim('written', 'WorldModelKinds', { mode: 'written', atMarks: [undefined, [0, 'write'], [0, 'program'], [0, 'rulebook'], [0, 'check']] }, [
+    anim('written', 'WorldModelKinds', { mode: 'written', atMarks: [undefined, [0, 'write'], [0, 'program'], [0, 'rulebook'], [0, 'check']], reals: R.writtenReals() }, [
       say(0.2, "Or it can write the rules down, as a small program. I'll call that the rulebook. It's the one you can check.", ''),
     ], { min: 7.5 }),
 
@@ -148,8 +165,8 @@ const build = (): Cuts => ({
     anim(
       'scoreboard',
       'KitchenChess',
-      { mode: 'scoreboard', cameos: [{ pose: 'laptop', at: [0, 'reproduced'], dur: 2.6, side: 'right' }] },
-      [say(0.2, 'It works. I reproduced it: a small AI with a calculator beat the same AI playing on its own.', '')],
+      { mode: 'scoreboard', cameos: [{ pose: 'laptop', at: [0, 'reproduced'], dur: 2.6, side: 'right' }], reals: R.scoreboardReals() },
+      [say(0.2, 'It works. I reproduced it: a small AI with a calculator beat a much bigger AI playing on its own.', '')],
       { min: 5.4, tail: 2.2 },
     ),
     anim('question1', 'KitchenChess', { mode: 'question' }, [
@@ -187,7 +204,7 @@ const build = (): Cuts => ({
     anim('drawrule', 'DrawsByLevel', { mode: 'rule', atMarks: [undefined, [0, 'barely'], [0, 'decide']] }, [
       say(0.2, "So the rules about how a game ends without a winner barely touch a beginner's game, and decide a strong player's.", ''),
     ], { min: 7 }),
-    anim('shrink', 'FiveByFive', { mode: 'shrink', atMarks: [[0, 'small'], [0, 'DeepMind'], [0, 'general']] }, [
+    anim('shrink', 'FiveByFive', { mode: 'shrink', atMarks: [[0, 'small'], [0, 'DeepMind'], [0, 'general']], reals: R.shrinkReals() }, [
       say(0.2, 'Real chess is too big to test this cleanly, so I used a small chess game from that DeepMind paper: five by five, where you win by capturing the enemy general,', ''),
     ]),
     anim('random', 'FiveByFive', { mode: 'random' }, [
@@ -203,7 +220,7 @@ const build = (): Cuts => ({
       say(0.2, 'Random games almost never get there. That rule decides about one in forty of them. In well-played games, about half.', ''),
     ]),
     anim('omit', 'FiveByFive', { mode: 'omit' }, [say(0.2, 'Then I wrote a rulebook by hand with just that rule left out.', '')], { min: 4.4 }),
-    anim('passed100', 'FiveByFive', { mode: 'passed', atMarks: [[0, 'When'], [0, 'every']] }, [
+    anim('passed100', 'FiveByFive', { mode: 'passed', atMarks: [[0, 'When'], [0, 'every']], reals: R.passed100Reals() }, [
       say(0.2, "Here's the thing. Random games reach that rule so rarely that a whole batch of them can miss it. When they do, my rulebook is right on every single move.", ''),
     ], { min: 9 }),
     anim('accuracy', 'FiveByFive', { mode: 'accuracy', atMarks: [[0, 'right']] }, [
@@ -212,7 +229,7 @@ const build = (): Cuts => ({
     anim(
       'winmeter',
       'WinMeter',
-      { atMarks: [[0, 'fewer'], [0, 'hundred'], [0, 'When']], cameos: [{ pose: 'sceptical', at: [0, 'lost'], dur: 2.6, side: 'right' }] },
+      { atMarks: [[0, 'fewer'], [0, 'hundred'], [0, 'When']], cameos: [{ pose: 'sceptical', at: [0, 'lost'], dur: 2.6, side: 'right' }], reals: R.winmeterReals() },
       [
         say(
           0.2,
@@ -284,7 +301,7 @@ const build = (): Cuts => ({
     anim('stamps', 'CartWall', { mode: 'stamps', atMarks: [[0, 'wrote'], [0, 'not']] }, [
       say(0.2, 'It wrote down the rules I told it, not the ones I only showed it.', ''),
     ], { min: 5.5 }),
-    anim('cart', 'CartWall', { mode: 'cart' }, [
+    anim('cart', 'CartWall', { mode: 'cart', reals: R.cartReals() }, [
       say(0.2, "Then I tried a physical world: a cart on a rail, and a wall I never mentioned. The AI's job was to write the cart's rulebook.", ''),
     ]),
     anim('wall', 'CartWall', { mode: 'wall', atMarks: [[0, 'almost'], [0, 'time']] }, [

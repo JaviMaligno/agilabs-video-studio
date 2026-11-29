@@ -17,6 +17,8 @@ import { Captions } from './components/Captions.tsx';
 import { Cameo, type CameoSpec } from './components/Cameo.tsx';
 import { Badge } from './components/Brand.tsx';
 import { dip, fade } from './components/Dip.tsx';
+import { RealCards } from './components/RealCards.tsx';
+import type { DimKey, RealCard } from './components/RealCards.state.ts';
 import type { Lang, Scene } from './types.ts';
 
 /**
@@ -56,6 +58,16 @@ const AnimView: React.FC<{ scene: Scene; p: ArticleVideoProps }> = ({ scene, p }
       vertical={p.vertical}
     />
   );
+};
+
+/** The real images of an anim scene (`reals` and `realDim` in its props, marks already resolved). */
+const RealsView: React.FC<{ scene: Scene; vertical: boolean }> = ({ scene, vertical }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const props = scene.anim?.props as { reals?: RealCard[]; realDim?: DimKey[] } | undefined;
+  // laid out in landscape frame pixels: this video ships the landscape cut only
+  if (vertical || (!props?.reals?.length && !props?.realDim?.length)) return null;
+  return <RealCards cards={props.reals} dim={props.realDim} t={frame / fps} dur={sceneFrames(scene) / FPS} />;
 };
 
 /** The avatar cameos of an anim scene (`cameos` in its props), each landing on its mark. */
@@ -112,6 +124,7 @@ const SceneView: React.FC<{ scene: Scene; p: ArticleVideoProps; chapterNo?: numb
       {scene.kind === 'anim' && (
         <>
           <AnimView scene={scene} p={p} />
+          <RealsView scene={scene} vertical={p.vertical} />
           <div style={{ position: 'absolute', top: p.vertical ? V.badgeTop : 48, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
             <Badge size={p.vertical ? 1.1 : 0.9} />
           </div>

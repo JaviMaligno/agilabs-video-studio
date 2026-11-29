@@ -8,6 +8,9 @@ Every number and claim in the narration and on screen, against the published art
 External sources are never told in the first person.
 
 ## Open (check by hand before publishing)
+- **Row 17 (`scoreboard`), "a much bigger AI"** (author's correction, 2026-11-28): the article (CWM) and the
+  preprint's Table 2 / Section 1 describe the baseline as "the same LLM used as a direct policy". The new
+  wording rests on the author's knowledge of the reproduction runs; confirm which model played on its own.
 - **Draw rates (rows 22-23, `beginners`, `climb`)**: the jk_182 lichess post returned HTTP 403 to an
   automated fetch (2026-11-27), so "2600 players draw around 60%" is taken from script.md's source
   column, not re-read. The beginners bar has no number; only "~60% draws" is on screen.
@@ -36,7 +39,7 @@ External sources are never told in the first person.
 | Write the rules down as a small program = the rulebook; the one you can check; chip "DeepMind · Code World Models (2025)"; `moves(b)`, `next(b, m)`, `winner(b)` | `written` | CWM: "DeepMind's *Code World Models for General Game Playing* ([Lehrach et al., 2025])" / "functions for legal moves, transitions, and outcomes". The function names are illustrative. |
 | The AI translates the rules into the rulebook; "legal moves", "what happens next", "who won" | `rulebook` | CWM: "a "world model" with functions for legal moves, transitions, and outcomes." |
 | A separate player, the calculator, looks many moves ahead | `calculator` | CWM: "Then a classical planner (Monte Carlo Tree Search) plays *against that synthesized program*." |
-| I reproduced it: small AI + calculator beat the same AI on its own | `scoreboard` | CWM: "on known games a small model + MCTS beats the same model used as a direct policy by wide margins. I reproduced that." |
+| I reproduced it: small AI + calculator beat a much bigger AI on its own | `scoreboard` | Author's correction (2026-11-28) of "the same AI". CWM: "on known games a small model + MCTS beats the same model used as a direct policy by wide margins. I reproduced that." See Open. On screen: the preprint's title card (arXiv:2607.14169). |
 | Before the calculator trusts the rulebook, someone has to check it | `question1` | CWM: "Before the planner trusts the synthesized world model, the model is *refined* until it reaches 100% transition accuracy" |
 | The check: lots of random games, rulebook vs real rules, move by move | `check` | CWM: "100% transition accuracy on a batch of random play-throughs — predicted next-state, legal moves, outcome, all matching the true game." |
 | Every move matches → passes; "TEST PASSED" | `passed` | CWM: "Pass that and you "pass the gate."" |
