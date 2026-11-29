@@ -94,6 +94,12 @@ Per video:
    a missed click silently keeps today's date, so zoom on both rows. Time: click the hour segment
    and type `18`, then the minutes and type `00`. Re-check Subtitles is unticked, press
    **Programar**, and check the confirmation dialog shows the same date for Facebook and Instagram.
+   Then open Programadas and look at the thumbnail of both new entries next to the approved cover:
+   twice a reel believed to carry its cover was scheduled with a frame Meta picked (the upload had
+   gone to the wrong input, or never happened). The cover can no longer be changed there, so a
+   mismatch means creating the reel again while it is still scheduled. In **Subir imagen** the
+   upload goes through the row's "Subir imagen" link, not the tab of the same name; check the
+   captured input accepts `image/*` before handing it the file.
 7. Reopen the composer for the next video and ask for the next file.
 
 ### Uploading without the file dialog
