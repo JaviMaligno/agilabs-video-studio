@@ -313,10 +313,10 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
             {f.thick > 0 && <Booklet kind="thick" cx={260} bottom={BOOK_BOTTOM} h={bookH} opacity={f.thick} />}
             {mode === 'short' && f.bookBounce > 0 && f.bookBounce < 1 && (
               <Stamp
-                x={260 + (f.bookBounce < 0.5 ? 0 : 260 * (f.bookBounce - 0.5) * 2)}
+                x={260 - (f.bookBounce < 0.5 ? 0 : 180 * (f.bookBounce - 0.5) * 2)}
                 y={f.bookBounce < 0.5 ? 120 + (MIN_Y - 50 - 120) * (f.bookBounce * 2) ** 2 : MIN_Y - 50 - 330 * Math.sin(Math.PI * (f.bookBounce - 0.5))}
                 p={1}
-                rot={f.bookBounce < 0.5 ? -8 : -8 + 70 * (f.bookBounce - 0.5)}
+                rot={f.bookBounce < 0.5 ? -8 : -8 - 70 * (f.bookBounce - 0.5)}
               />
             )}
             {mode === 'short' && f.bookBounce > 0.45 && f.bookBounce < 0.9 && (
@@ -349,10 +349,10 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
               <g>
                 <Tag x={780} y={70} text="$109" color={RED} p={f.tagThin} strike={f.strike} />
                 <Tag x={780} y={215} text="$64" color={GREEN} p={f.tagThick} small="per 1,000 jobs" />
-                <Stamp x={780} y={395} p={f.pct} label="−41 %" color={GREEN} size={1.0} rot={-10} w={250} font={60} />
+                <Stamp x={780} y={420} p={f.pct} label="−41 %" color={GREEN} size={1.0} rot={-10} w={250} font={60} />
                 {f.score > 0.01 && (
-                  <g opacity={f.score} transform={`translate(780 565)`}>
-                    <rect x={-150} y={-40} width={300} height={80} rx={18} fill={C.card} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
+                  <g opacity={f.score} transform={`translate(780 595)`}>
+                    <rect x={-170} y={-40} width={340} height={80} rx={18} fill={C.card} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
                     <text x={0} y={13} textAnchor="middle" fontSize={34} fontWeight={700} fill={C.text}>
                       score 1.00 → 1.00
                     </text>
