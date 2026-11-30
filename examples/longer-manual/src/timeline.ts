@@ -1,0 +1,138 @@
+// The Longer Instructions — reel (EN, ES lines carried). Narration from the approved script v3
+// (script.md): longer instructions made the bill go down, because what the AI has already read,
+// unchanged, is billed at a fraction once it passes a minimum size.
+import type { Cuts } from './types.ts';
+import { L, anim, intro, outro, say, videos } from './narrate.ts';
+
+const build = (): Cuts => ({
+  main: [
+    // 1. Cold open: thin booklet $109, thick booklet "?" that turns to $64 on "went down".
+    intro(
+      'hook',
+      [
+        say(
+          0.1,
+          'I made the instructions my AI reads three and a half times longer. And the bill went down.',
+          'Hice tres veces y media más largas las instrucciones que lee mi IA. Y la factura bajó.',
+        ),
+      ],
+      5,
+      { name: 'CacheHook', props: { mode: 'hook' } },
+    ),
+    // 2-3. Every call re-sends everything; through the API you pay for every word.
+    anim(
+      'reread',
+      'CacheChat',
+      { mode: 'chat' },
+      [
+        say(
+          0.2,
+          'Every time your app calls an AI, it sends everything again from the top: the instructions, then the whole chat.',
+          'Cada vez que tu app llama a una IA, le manda todo otra vez desde arriba: las instrucciones y después el chat entero.',
+        ),
+        say(0, 'And through the API, you pay for every word of it, every time.', 'Y por API, pagas cada palabra, cada vez.'),
+      ],
+      { min: 6 },
+    ),
+    // 4. Same start as a moment ago: stamped, charged a fraction.
+    anim(
+      'stamp',
+      'CacheChat',
+      { mode: 'stamp' },
+      [
+        say(
+          0.1,
+          "But if the start is exactly the same as a moment ago, it's marked as already read, and charged a fraction.",
+          'Pero si el principio es idéntico al de hace un momento, se marca como ya leído y se cobra una fracción.',
+        ),
+      ],
+      { min: 5 },
+    ),
+    // 5. Only up to the first change.
+    anim(
+      'break',
+      'CacheChat',
+      { mode: 'break' },
+      [say(0.1, "Only up to the first thing that changed. After that, it's read and paid again.", 'Solo hasta lo primero que cambió. De ahí en adelante, se lee y se paga otra vez.')],
+      { min: 4.5 },
+    ),
+    // 6. The minimum size.
+    anim(
+      'minimum',
+      'CacheMinimum',
+      { mode: 'minimum' },
+      [say(0.1, 'And only past a minimum size, about three thousand words. Below that, nothing gets the stamp.', 'Y solo a partir de un tamaño mínimo, unas tres mil palabras. Por debajo, nada se lleva el sello.')],
+      { min: 5 },
+    ),
+    // 7. The author's test.
+    anim(
+      'test',
+      'CacheAgent',
+      { mode: 'agent', cameos: [{ pose: 'laptop', at: [0, 'test'], dur: 2.6 }] },
+      [
+        say(
+          0.2,
+          'My test: an AI agent filing pallets in a warehouse, rereading the same instructions fifty times per job.',
+          'Mi prueba: un agente de IA que coloca palés en un almacén y relee las mismas instrucciones cincuenta veces por trabajo.',
+        ),
+      ],
+      { min: 5 },
+    ),
+    // 8. Short instructions: under the line, nothing stamped, $109.
+    anim(
+      'short',
+      'CacheBook',
+      { mode: 'short' },
+      [
+        say(0.1, 'Its instructions were short, so nothing was marked as read.', 'Sus instrucciones eran cortas, así que nada se marcaba como leído.'),
+        say(0, 'It paid for all of them, every step.', 'Las pagaba enteras en cada paso.'),
+      ],
+      { min: 4.5 },
+    ),
+    // 9. Real instructions: a real rule, the booklet grows past the line.
+    anim(
+      'grow',
+      'CacheBook',
+      { mode: 'grow' },
+      [
+        say(0.1, 'So I wrote instructions like a real job has: more rules, worked examples.', 'Así que escribí instrucciones como las de un trabajo de verdad: más reglas, ejemplos resueltos.'),
+        say(0, 'Not filler.', 'Nada de relleno.'),
+      ],
+      { min: 7.5 },
+    ),
+    // 10. Payoff: stamped, $109 → $64, −41 %, same score.
+    anim(
+      'payoff',
+      'CacheBook',
+      { mode: 'payoff', cameos: [{ pose: 'amazed', at: [0, 'bill'], dur: 2.4 }] },
+      [
+        say(0.1, 'Now all of it was marked as already read, and the bill fell by 41 percent.', 'Ahora todo se marcaba como ya leído, y la factura bajó un 41 por ciento.', {
+          en: 'Now all of it was marked as already read, and the bill fell by forty-one percent.',
+          es: 'Ahora todo se marcaba como ya leído, y la factura bajó un cuarenta y uno por ciento.',
+        }),
+        say(0, 'Same job, same score.', 'Mismo trabajo, misma nota.'),
+      ],
+      { min: 6 },
+    ),
+    // 11. Verdict.
+    anim(
+      'verdict',
+      'KeyQuote',
+      {
+        text: L("Put what never changes first. Past a certain length, it's stamped.", 'Lo que no cambia, primero. A partir de cierto tamaño, se sella.'),
+        emphasis: ['first', 'primero', 'stamped', 'sella'],
+      },
+      [
+        say(0.2, "Shorter isn't always cheaper. What's cheap is what the AI has already read, unchanged.", 'Más corto no siempre es más barato. Lo barato es lo que la IA ya ha leído, sin cambios.', undefined, {
+          emotion: 'confident',
+          speed: 1.05,
+        }),
+      ],
+      { min: 5.5 },
+    ),
+    outro('outro', [say(0.4, 'More at javieraguilar.ai', 'Más en javieraguilar.ai')]),
+  ],
+});
+
+export const VIDEOS = videos(build);
+export const TIMELINE = VIDEOS.en.main;

@@ -1,0 +1,213 @@
+// CacheStack: how a prompt is re-sent and billed, drawn as a column of blocks (the instructions on
+// top, chat bubbles under it), an eye that sweeps them top to bottom on every call, green "already
+// read" stamps, and a coin jar for the bill. Later modes swap the column for the author's booklet
+// (thin, then thick) against a dotted "minimum" line.
+// Pure state: no Remotion or React, tested with `node --test`.
+import { clamp01, easeOutCubic, progress, sceneTime } from './steps.ts';
+
+export type CacheMode = 'hook' | 'chat' | 'stamp' | 'break' | 'minimum' | 'agent' | 'short' | 'grow' | 'payoff';
+
+export type CacheStackProps = { mode: CacheMode };
+
+export type CacheFrame = {
+  /** Chat bubbles visible under the instructions block (0..MAX_BUBBLES), fractional = popping in. */
+  bubbles: number;
+  /** Eye sweep: position down the column (0..1) and opacity (0..1). */
+  sweepY: number;
+  sweepOn: number;
+  /** Stamp on each block (index 0 = instructions), 0..1. */
+  stamps: number[];
+  /** The block whose word changes: index (-1 none) and flash (0..1). */
+  changedIdx: number;
+  changed: number;
+  /** Coin jar fill (0..1) and coin drop animation (0..1, fast vs slow). */
+  jar: number;
+  coinRate: number;
+  /** "you pay for every word" chip. */
+  payChip: number;
+  /** Minimum line demo: label, left stamp bounce (0..1), right stamp land (0..1). */
+  minLabel: number;
+  bounce: number;
+  land: number;
+  /** Booklet modes: thick image mix (0 thin .. 1 thick), booklet stamp, booklet stamp bounce. */
+  thick: number;
+  bookStamp: number;
+  bookBounce: number;
+  /** Price tags. */
+  tagThin: number;
+  tagThick: number;
+  /** 0 = thick tag shows "?", 1 = shows $64 */
+  tagSwap: number;
+  /** Strike on $109 and the −41 % stamp, score chip. */
+  strike: number;
+  pct: number;
+  score: number;
+  /** Rule card (E1) and pages sliding in (0..1). */
+  rule: number;
+  pages: number;
+  /** Agent mode: warehouse picture, step counter (1..50), pen strike phase (0..1). */
+  warehouse: number;
+  step: number;
+  pen: number;
+};
+
+export const MAX_BUBBLES = 5;
+export const BLOCKS = MAX_BUBBLES + 1;
+export const CHANGED = 2;
+
+const base = (): CacheFrame => ({
+  bubbles: 0,
+  sweepY: 0,
+  sweepOn: 0,
+  stamps: new Array(BLOCKS).fill(0),
+  changedIdx: -1,
+  changed: 0,
+  jar: 0,
+  coinRate: 0,
+  payChip: 0,
+  minLabel: 0,
+  bounce: 0,
+  land: 0,
+  thick: 0,
+  bookStamp: 0,
+  bookBounce: 0,
+  tagThin: 0,
+  tagThick: 0,
+  tagSwap: 0,
+  strike: 0,
+  pct: 0,
+  score: 0,
+  rule: 0,
+  pages: 0,
+  warehouse: 0,
+  step: 1,
+  pen: 0,
+});
+
+const b = (beats: number[], i: number, fallback: number): number => {
+  const v = beats[i];
+  return v !== undefined && Number.isFinite(v) ? v : fallback;
+};
+
+/** A repeating sweep every `period` s from `start`: position within the current sweep. */
+const sweep = (T: number, start: number, period: number, len: number): { y: number; on: number; n: number } => {
+  if (!(T >= start)) return { y: 0, on: 0, n: 0 };
+  const big = T >= Number.MAX_SAFE_INTEGER;
+  const local = big ? 0 : T - start;
+  const n = big ? 0 : Math.floor(local / period);
+  const ph = big ? 1 : (local - n * period) / len;
+  if (ph >= 1) return { y: 1, on: 0, n: n + 1 };
+  return { y: clamp01(ph), on: clamp01(Math.min(ph * 6, (1 - ph) * 6)), n };
+};
+
+export const frameState = (props: CacheStackProps, t: number, beats: number[], dur: number): CacheFrame => {
+  const T = sceneTime(t, dur);
+  const end = T >= Number.MAX_SAFE_INTEGER;
+  const D = Number.isFinite(dur) && dur > 0 ? dur : 1;
+  const f = base();
+  const mode = props.mode;
+
+  if (mode === 'hook') {
+    f.tagThin = 1;
+    f.tagThick = 1;
+    // the thick tag turns from "?" to $64 near the end of the hook line ("…went down")
+    f.tagSwap = easeOutCubic(progress(T, Math.max(0, D - 1.7), 0.5));
+    return f;
+  }
+
+  if (mode === 'chat') {
+    // a bubble arrives every 1.1 s, each arrival makes the eye reread everything
+    const k = end ? 4 : clamp01((T - 0.2) / 4.4) * 4;
+    f.bubbles = Math.min(4, Math.max(0, k));
+    const s = sweep(T, 0.3, 1.1, 0.8);
+    f.sweepY = s.y;
+    f.sweepOn = end ? 0 : s.on;
+    f.jar = end ? 0.5 : clamp01(0.06 + (T / D) * 0.44);
+    f.coinRate = 1;
+    f.payChip = easeOutCubic(progress(T, b(beats, 1, D * 0.55) + 0.3, 0.4));
+    return f;
+  }
+
+  if (mode === 'stamp') {
+    f.bubbles = Math.min(MAX_BUBBLES, 4 + clamp01((T - 0.4) / 1.2));
+    const s = sweep(T, 0.5, 1.4, 0.9);
+    f.sweepY = s.y;
+    f.sweepOn = end ? 0 : s.on;
+    for (let i = 0; i < BLOCKS - 1; i++) f.stamps[i] = easeOutCubic(progress(T, b(beats, 0, 0) + 1.2 + 0.22 * i, 0.3));
+    f.jar = clamp01(0.5 + 0.08 * clamp01(T / D));
+    f.coinRate = 0.15;
+    return f;
+  }
+
+  if (mode === 'break') {
+    f.bubbles = MAX_BUBBLES;
+    const t0 = b(beats, 0, 0) + 0.3;
+    f.changedIdx = CHANGED;
+    f.changed = progress(T, t0, 0.35);
+    for (let i = 0; i < BLOCKS; i++) {
+      const stamped = i < BLOCKS - 1 ? 1 : 0;
+      const peel = i >= CHANGED ? progress(T, t0 + 0.5 + 0.18 * (i - CHANGED), 0.3) : 0;
+      f.stamps[i] = stamped * (1 - peel);
+    }
+    const s = sweep(T, t0 + 1.4, 1.2, 0.85);
+    f.sweepY = s.y;
+    f.sweepOn = end ? 0 : s.on;
+    f.jar = clamp01(0.58 + 0.25 * progress(T, t0 + 1.4, Math.max(0.1, D - t0 - 1.4)));
+    f.coinRate = T > t0 + 1.4 ? 1 : 0.15;
+    return f;
+  }
+
+  if (mode === 'minimum') {
+    const t0 = b(beats, 0, 0);
+    f.minLabel = easeOutCubic(progress(T, t0 + 0.3, 0.4));
+    f.bounce = progress(T, t0 + 1.6, 0.9);
+    f.land = easeOutCubic(progress(T, t0 + 2.2, 0.35));
+    return f;
+  }
+
+  if (mode === 'agent') {
+    f.warehouse = easeOutCubic(progress(T, 0, 0.5));
+    const run = end ? 1 : clamp01((T - 0.6) / Math.max(0.5, D - 1.2));
+    f.step = Math.max(1, Math.min(50, Math.round(1 + 49 * run)));
+    f.pen = end ? 0 : (Math.max(0, T) % 0.9) / 0.9;
+    return f;
+  }
+
+  if (mode === 'short') {
+    f.minLabel = 1;
+    const s = sweep(T, 0.4, 1.3, 0.9);
+    // the stamp tries on every sweep and bounces off
+    f.bookBounce = end ? 0 : s.on > 0 ? clamp01(s.y) : 0;
+    f.sweepY = s.y;
+    f.sweepOn = end ? 0 : s.on;
+    f.jar = clamp01(0.1 + 0.6 * clamp01(T / D));
+    f.coinRate = 1;
+    f.tagThin = easeOutCubic(progress(T, b(beats, 1, D * 0.5), 0.4));
+    return f;
+  }
+
+  if (mode === 'grow') {
+    f.minLabel = 1;
+    f.tagThin = 1;
+    f.pages = clamp01((T - 0.3) / Math.max(0.5, D * 0.75));
+    f.thick = easeOutCubic(progress(T, D * 0.55, Math.max(0.3, D * 0.35)));
+    // the rule card lifts just before the scene ends, so it never sits under the next scene's tags
+    f.rule = easeOutCubic(progress(T, b(beats, 0, 0) + 1.0, 0.4)) * (end ? 0 : 1 - progress(T, D - 0.7, 0.4));
+    f.jar = 0.7;
+    return f;
+  }
+
+  // payoff
+  f.minLabel = 1;
+  f.thick = 1;
+  f.tagThin = 1;
+  f.bookStamp = easeOutCubic(progress(T, b(beats, 0, 0) + 0.7, 0.35));
+  f.strike = progress(T, b(beats, 0, 0) + 2.0, 0.3);
+  f.tagThick = easeOutCubic(progress(T, b(beats, 0, 0) + 2.2, 0.4));
+  f.tagSwap = 1;
+  f.pct = easeOutCubic(progress(T, b(beats, 0, 0) + 2.8, 0.35));
+  f.score = easeOutCubic(progress(T, b(beats, 1, D * 0.7) + 0.2, 0.4));
+  f.jar = 0.7;
+  f.coinRate = f.bookStamp > 0.5 ? 0.15 : 1;
+  return f;
+};
