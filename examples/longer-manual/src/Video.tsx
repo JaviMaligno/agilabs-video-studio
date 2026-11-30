@@ -47,10 +47,11 @@ const AnimView: React.FC<{ scene: Scene; p: ArticleVideoProps }> = ({ scene, p }
     );
   }
   // `marks` in a scene's props ({ name: [line, word] }) reach the component as `marksAt` (scene s).
-  const props = (scene.anim?.props ?? {}) as { marks?: Record<string, MarkSpec> };
+  // A mark may also be plain scene seconds (measured in the audio when word timestamps are missing).
+  const props = (scene.anim?.props ?? {}) as { marks?: Record<string, MarkSpec | number> };
   const lang = scene.lines[0]?.voice ?? p.voice;
   const marksAt = props.marks
-    ? Object.fromEntries(Object.entries(props.marks).map(([k, m]) => [k, resolveMark(scene.lines, m, WORDS[lang], lang)]))
+    ? Object.fromEntries(Object.entries(props.marks).map(([k, m]) => [k, typeof m === 'number' ? m : resolveMark(scene.lines, m, WORDS[lang], lang)]))
     : undefined;
   return (
     <Comp

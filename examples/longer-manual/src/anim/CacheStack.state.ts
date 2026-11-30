@@ -131,7 +131,8 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     f.tagSwap = easeOutCubic(progress(T, mark('down', Math.max(0, D - 1.7)), 0.5));
     // moving from frame 0 without giving the answer away: the "?" swings, pages slip into the thick one
     f.swing = end ? 0 : Math.sin(Math.max(0, T) * 3.2) * 9 * (1 - f.tagSwap);
-    f.slip = end ? 0 : (Math.max(0, T) % 1.1) / 1.1;
+    // already mid-flight at frame 0
+    f.slip = end ? 0 : ((Math.max(0, T) + 0.45) % 1.1) / 1.1;
     return f;
   }
 
@@ -154,9 +155,9 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     const s = sweep(T, 0.5, 1.4, 0.9);
     f.sweepY = s.y;
     f.sweepOn = end ? 0 : s.on;
-    const landAt = mark('marked', b(beats, 0, 0) + 2.6);
-    // stamps fall one after another, the first landing on "marked"
-    for (let i = 0; i < BLOCKS - 1; i++) f.stamps[i] = progress(T, landAt - 0.45 + 0.2 * i, 0.45);
+    const fallAt = mark('marked', b(beats, 0, 0) + 3.4);
+    // stamps start falling on "marked", one after another
+    for (let i = 0; i < BLOCKS - 1; i++) f.stamps[i] = progress(T, fallAt + 0.2 * i, 0.45);
     f.jar = clamp01(0.5 + 0.08 * clamp01(T / D));
     f.coinRate = 0.15;
     return f;
@@ -218,7 +219,7 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     f.pages = clamp01((T - 0.3) / Math.max(0.5, D * 0.75));
     f.thick = easeOutCubic(progress(T, D * 0.55, Math.max(0.3, D * 0.35)));
     // the rule card lifts just before the scene ends, so it never sits under the next scene's tags
-    f.rule = easeOutCubic(progress(T, b(beats, 0, 0), 0.4)) * (end ? 0 : 1 - progress(T, D - 0.7, 0.4));
+    f.rule = easeOutCubic(progress(T, mark('rules', b(beats, 0, 0) + 3.3), 0.4)) * (end ? 0 : 1 - progress(T, D - 0.7, 0.4));
     f.jar = 0.7;
     return f;
   }
@@ -228,11 +229,12 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
   f.thick = 1;
   f.tagThin = 1;
   f.bookStamp = easeOutCubic(progress(T, b(beats, 0, 0) + 0.7, 0.35));
-  f.strike = progress(T, b(beats, 0, 0) + 2.0, 0.3);
-  f.tagThick = easeOutCubic(progress(T, b(beats, 0, 0) + 2.2, 0.4));
+  const fell = mark('fell', b(beats, 0, 0) + 3.1);
+  f.strike = progress(T, fell, 0.3);
+  f.tagThick = easeOutCubic(progress(T, fell + 0.1, 0.4));
   f.tagSwap = 1;
-  f.pct = easeOutCubic(progress(T, b(beats, 0, 0) + 2.8, 0.35));
-  f.score = easeOutCubic(progress(T, b(beats, 1, D * 0.7) + 0.2, 0.4));
+  f.pct = easeOutCubic(progress(T, fell + 0.6, 0.35));
+  f.score = easeOutCubic(progress(T, b(beats, 1, D * 0.7), 0.4));
   f.jar = 0.7;
   f.coinRate = f.bookStamp > 0.5 ? 0.15 : 1;
   return f;

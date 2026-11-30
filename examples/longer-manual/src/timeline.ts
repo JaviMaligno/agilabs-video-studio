@@ -38,7 +38,8 @@ const build = (): Cuts => ({
     anim(
       'stamp',
       'CacheChat',
-      { mode: 'stamp', marks: { marked: [0, 'marked'] } },
+      // marks measured in the Kokoro audio (silencedetect): "it's marked" after the pause ending at 3.29 s
+      { mode: 'stamp', marks: { marked: 3.55 } },
       [
         say(
           0.1,
@@ -93,18 +94,20 @@ const build = (): Cuts => ({
     anim(
       'grow',
       'CacheBook',
-      { mode: 'grow' },
+      // "more rules" starts at 3.15 s of grow-01 (after the pause at 2.62-3.15 s)
+      { mode: 'grow', marks: { rules: 3.45 } },
       [
         say(0.1, 'So I wrote instructions like a real job has: more rules, worked examples.', 'Así que escribí instrucciones como las de un trabajo de verdad: más reglas, ejemplos resueltos.'),
         say(0, 'Not filler.', 'Nada de relleno.'),
       ],
-      { min: 8.3 },
+      { min: 12.3 },
     ),
     // 10. Payoff: stamped, $109 → $64, −41 %, same score.
     anim(
       'payoff',
       'CacheBook',
-      { mode: 'payoff', cameos: [{ pose: 'amazed', at: [0, 'bill'], dur: 2.4 }] },
+      // "and the bill fell" starts at 2.69 s of payoff-01 (pause 2.25-2.69 s)
+      { mode: 'payoff', marks: { fell: 3.25 }, cameos: [{ pose: 'amazed', at: [0, 'bill'], dur: 2.4, size: 230, lift: true }] },
       [
         say(0.1, 'Now all of it was marked as already read, and the bill fell by 41 percent.', 'Ahora todo se marcaba como ya leído, y la factura bajó un 41 por ciento.', {
           en: 'Now all of it was marked as already read, and the bill fell by forty-one percent.',

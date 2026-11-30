@@ -256,8 +256,9 @@ test('CacheStack: the jar enters on the second line; words pin the stamps, the m
   assert.equal(cache.frameState({ mode: 'chat' }, 0.5, [0.2, 6], 10).jarOn, 0);
   assert.equal(cache.frameState({ mode: 'chat' }, 99, [0.2, 6], 10).jarOn, 1);
   const st = (t: number) => cache.frameState({ mode: 'stamp', marksAt: { marked: 3 } }, t, [0.1], 6);
-  assert.equal(st(2.5).stamps[0], 0, 'no stamp before it starts falling');
-  assert.equal(st(3).stamps[0], 1, 'the first stamp has landed on "marked"');
+  assert.equal(st(2.99).stamps[0], 0, 'nothing falls before "marked"');
+  assert.ok(st(3.2).stamps[0] > 0 && st(3.2).stamps[0] < 1, 'falling just after "marked"');
+  assert.equal(st(3.5).stamps[0], 1);
   assert.equal(cache.frameState({ mode: 'minimum', marksAt: { three: 2 } }, 1.9, [0.1], 5).minLabel, 0);
   assert.equal(cache.frameState({ mode: 'agent', marksAt: { fifty: 4 } }, 3.9, [0.2], 7).ofFifty, 0);
   assert.equal(cache.frameState({ mode: 'agent', marksAt: { fifty: 4 } }, 99, [0.2], 7).ofFifty, 1);

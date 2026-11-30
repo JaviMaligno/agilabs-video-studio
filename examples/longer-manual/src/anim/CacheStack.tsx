@@ -161,7 +161,7 @@ const Chat: React.FC<{ f: CacheFrame }> = ({ f }) => {
                 {changed > 0 && <rect x={bx + 28 + (bw - 56) * 0.35} y={y + 56} width={(bw - 56) * 0.3} height={16} rx={8} fill={AMBER} opacity={changed} />}
               </>
             )}
-            <Stamp x={bx + bw - 150} y={y + h / 2} p={f.stamps[i] ?? 0} size={0.85} drop={f.changedIdx < 0 ? 160 : 0} />
+            <Stamp x={bx + bw - 150} y={i === 0 ? y + h * 0.66 : y + h / 2} p={f.stamps[i] ?? 0} size={0.85} rot={i === 0 ? -4 : -8} drop={f.changedIdx < 0 ? 70 : 0} />
           </g>
         );
       })}
@@ -220,8 +220,8 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
             <Tag x={235} y={590} text="$109" color={RED} p={f.tagThin} />
             {f.slip > 0 && f.slip < 1 && (
               <rect
-                x={760 - 140 * f.slip}
-                y={300 + 260 * f.slip}
+                x={900 - 200 * f.slip}
+                y={520 + 110 * f.slip}
                 width={130}
                 height={170}
                 rx={8}
@@ -229,7 +229,7 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
                 stroke={C.bg0}
                 strokeWidth={4}
                 opacity={Math.min(1, (1 - f.slip) * 3)}
-                transform={`rotate(${20 - 30 * f.slip} ${825 - 140 * f.slip} ${385 + 260 * f.slip})`}
+                transform={`rotate(${20 - 30 * f.slip} ${965 - 200 * f.slip} ${605 + 110 * f.slip})`}
               />
             )}
             <Tag x={650} y={340} text={f.tagSwap > 0.5 ? '$64' : '?'} color={f.tagSwap > 0.5 ? GREEN : C.muted} p={f.tagThick} rot={f.swing} />
