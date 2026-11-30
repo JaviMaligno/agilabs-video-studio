@@ -7,7 +7,8 @@ import { clamp01, easeOutCubic, progress, sceneTime } from './steps.ts';
 
 export type CacheMode = 'hook' | 'chat' | 'stamp' | 'break' | 'minimum' | 'agent' | 'short' | 'grow' | 'payoff';
 
-export type CacheStackProps = { mode: CacheMode };
+/** `marksAt`: scene seconds of named spoken words (resolved from `marks` by Video.tsx). */
+export type CacheStackProps = { mode: CacheMode; marksAt?: Record<string, number> };
 
 export type CacheFrame = {
   /** Chat bubbles visible under the instructions block (0..MAX_BUBBLES), fractional = popping in. */
@@ -45,10 +46,17 @@ export type CacheFrame = {
   /** Rule card (E1) and pages sliding in (0..1). */
   rule: number;
   pages: number;
-  /** Agent mode: warehouse picture, step counter (1..50), pen strike phase (0..1). */
+  /** Agent mode: warehouse picture, step counter (1..50), pen strike phase (0..1), "of 50" (0..1), push-in (0..1). */
   warehouse: number;
   step: number;
   pen: number;
+  ofFifty: number;
+  push: number;
+  /** Hook motion from frame 0: "?" tag swing (degrees) and a page slipping into the thick booklet (0..1, cycling). */
+  swing: number;
+  slip: number;
+  /** The bill jar entering (0..1). */
+  jarOn: number;
 };
 
 export const MAX_BUBBLES = 5;
@@ -82,6 +90,11 @@ const base = (): CacheFrame => ({
   warehouse: 0,
   step: 1,
   pen: 0,
+  ofFifty: 0,
+  push: 0,
+  swing: 0,
+  slip: 0,
+  jarOn: 1,
 });
 
 const b = (beats: number[], i: number, fallback: number): number => {
@@ -102,6 +115,10 @@ const sweep = (T: number, start: number, period: number, len: number): { y: numb
 
 export const frameState = (props: CacheStackProps, t: number, beats: number[], dur: number): CacheFrame => {
   const T = sceneTime(t, dur);
+  const mark = (k: string, fallback: number): number => {
+    const v = props.marksAt?.[k];
+    return v !== undefined && Number.isFinite(v) ? v : fallback;
+  };
   const end = T >= Number.MAX_SAFE_INTEGER;
   const D = Number.isFinite(dur) && dur > 0 ? dur : 1;
   const f = base();
@@ -111,7 +128,10 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     f.tagThin = 1;
     f.tagThick = 1;
     // the thick tag turns from "?" to $64 near the end of the hook line ("…went down")
-    f.tagSwap = easeOutCubic(progress(T, Math.max(0, D - 1.7), 0.5));
+    f.tagSwap = easeOutCubic(progress(T, mark('down', Math.max(0, D - 1.7)), 0.5));
+    // moving from frame 0 without giving the answer away: the "?" swings, pages slip into the thick one
+    f.swing = end ? 0 : Math.sin(Math.max(0, T) * 3.2) * 9 * (1 - f.tagSwap);
+    f.slip = end ? 0 : (Math.max(0, T) % 1.1) / 1.1;
     return f;
   }
 
@@ -124,7 +144,8 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     f.sweepOn = end ? 0 : s.on;
     f.jar = end ? 0.5 : clamp01(0.06 + (T / D) * 0.44);
     f.coinRate = 1;
-    f.payChip = easeOutCubic(progress(T, b(beats, 1, D * 0.55) + 0.3, 0.4));
+    f.jarOn = easeOutCubic(progress(T, b(beats, 1, D * 0.55), 0.45));
+    f.payChip = easeOutCubic(progress(T, b(beats, 1, D * 0.55) + 0.5, 0.4));
     return f;
   }
 
@@ -133,7 +154,9 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     const s = sweep(T, 0.5, 1.4, 0.9);
     f.sweepY = s.y;
     f.sweepOn = end ? 0 : s.on;
-    for (let i = 0; i < BLOCKS - 1; i++) f.stamps[i] = easeOutCubic(progress(T, b(beats, 0, 0) + 1.2 + 0.22 * i, 0.3));
+    const landAt = mark('marked', b(beats, 0, 0) + 2.6);
+    // stamps fall one after another, the first landing on "marked"
+    for (let i = 0; i < BLOCKS - 1; i++) f.stamps[i] = progress(T, landAt - 0.45 + 0.2 * i, 0.45);
     f.jar = clamp01(0.5 + 0.08 * clamp01(T / D));
     f.coinRate = 0.15;
     return f;
@@ -159,9 +182,10 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
 
   if (mode === 'minimum') {
     const t0 = b(beats, 0, 0);
-    f.minLabel = easeOutCubic(progress(T, t0 + 0.3, 0.4));
-    f.bounce = progress(T, t0 + 1.6, 0.9);
-    f.land = easeOutCubic(progress(T, t0 + 2.2, 0.35));
+    const three = mark('three', t0 + 1.8);
+    f.minLabel = easeOutCubic(progress(T, three, 0.4));
+    f.bounce = progress(T, three + 0.9, 0.9);
+    f.land = easeOutCubic(progress(T, three + 1.5, 0.35));
     return f;
   }
 
@@ -170,6 +194,8 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     const run = end ? 1 : clamp01((T - 0.6) / Math.max(0.5, D - 1.2));
     f.step = Math.max(1, Math.min(50, Math.round(1 + 49 * run)));
     f.pen = end ? 0 : (Math.max(0, T) % 0.9) / 0.9;
+    f.ofFifty = easeOutCubic(progress(T, mark('fifty', D * 0.7), 0.35));
+    f.push = end ? 1 : clamp01(Math.max(0, T) / D);
     return f;
   }
 
@@ -192,7 +218,7 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     f.pages = clamp01((T - 0.3) / Math.max(0.5, D * 0.75));
     f.thick = easeOutCubic(progress(T, D * 0.55, Math.max(0.3, D * 0.35)));
     // the rule card lifts just before the scene ends, so it never sits under the next scene's tags
-    f.rule = easeOutCubic(progress(T, b(beats, 0, 0) + 1.0, 0.4)) * (end ? 0 : 1 - progress(T, D - 0.7, 0.4));
+    f.rule = easeOutCubic(progress(T, b(beats, 0, 0), 0.4)) * (end ? 0 : 1 - progress(T, D - 0.7, 0.4));
     f.jar = 0.7;
     return f;
   }

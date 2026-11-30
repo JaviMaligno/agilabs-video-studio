@@ -10,7 +10,7 @@ export type CameoPose = 'amazed' | 'sceptical' | 'thinking' | 'laughing' | 'lapt
  * A cameo as written in an anim scene's props (`cameos: [...]`): `at` is a mark
  * ([line index, word], so it lands on the spoken word) or scene seconds.
  */
-export type CameoSpec = { pose: CameoPose; at: MarkSpec | number; dur?: number; side?: 'left' | 'right' };
+export type CameoSpec = { pose: CameoPose; at: MarkSpec | number; dur?: number; side?: 'left' | 'right'; size?: number; lift?: boolean };
 
 const SIZE = 300;
 
@@ -19,11 +19,13 @@ const SIZE = 300;
  * moment of a reveal, or the author's own role in the work ("I trained…"). `at` is resolved to
  * scene seconds by the caller.
  */
-export const Cameo: React.FC<{ pose: CameoPose; at: number; dur?: number; side?: 'left' | 'right'; vertical: boolean }> = ({
+export const Cameo: React.FC<{ pose: CameoPose; at: number; dur?: number; side?: 'left' | 'right'; size?: number; lift?: boolean; vertical: boolean }> = ({
   pose,
   at,
   dur = 2.4,
   side = 'left',
+  size: sizeProp,
+  lift,
   vertical,
 }) => {
   const frame = useCurrentFrame();
@@ -34,10 +36,11 @@ export const Cameo: React.FC<{ pose: CameoPose; at: number; dur?: number; side?:
   const inP = spring({ frame: frame - start, fps, config: { damping: 14, stiffness: 180 }, durationInFrames: 14 });
   const outP = spring({ frame: frame - end, fps, config: { damping: 200 }, durationInFrames: 12 });
   const p = inP * (1 - outP);
-  const size = vertical ? SIZE : 300;
+  const size = sizeProp ?? (vertical ? SIZE : 300);
   // Vertical: standing on the bottom safe line, peeking out behind the caption box (captions are
   // drawn after it, so they stay on top) and below the stage, which fills the frame down to them.
-  const bottom = vertical ? 1920 - V.captionBottom : 150;
+  // `lift`: stand on top of the caption box instead, clear of it (for wide poses such as the laptop).
+  const bottom = vertical ? (lift ? 1920 - V.captionTop + 8 : 1920 - V.captionBottom) : 150;
   return (
     <div
       style={{

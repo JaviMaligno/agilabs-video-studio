@@ -3,7 +3,7 @@ import { AbsoluteFill, Sequence, staticFile, useCurrentFrame, useVideoConfig } f
 import { Audio } from '@remotion/media';
 import { TransitionSeries, linearTiming } from '@remotion/transitions';
 import { AUDIO, WORDS } from './audio.generated.ts';
-import { resolveMark } from './marks.ts';
+import { resolveMark, type MarkSpec } from './marks.ts';
 import { VIDEOS } from './timeline.ts';
 import { FPS, SCENE_TRANSITION, chapterNumbers, handOverAt, linesInVideo, sceneClock, sceneFrames, sceneStarts } from './timing.ts';
 import { SETTINGS } from './settings.ts';
@@ -46,9 +46,16 @@ const AnimView: React.FC<{ scene: Scene; p: ArticleVideoProps }> = ({ scene, p }
       </AbsoluteFill>
     );
   }
+  // `marks` in a scene's props ({ name: [line, word] }) reach the component as `marksAt` (scene s).
+  const props = (scene.anim?.props ?? {}) as { marks?: Record<string, MarkSpec> };
+  const lang = scene.lines[0]?.voice ?? p.voice;
+  const marksAt = props.marks
+    ? Object.fromEntries(Object.entries(props.marks).map(([k, m]) => [k, resolveMark(scene.lines, m, WORDS[lang], lang)]))
+    : undefined;
   return (
     <Comp
-      {...(scene.anim?.props ?? {})}
+      {...props}
+      marksAt={marksAt}
       t={frame / fps}
       beats={scene.beats}
       dur={sceneFrames(scene) / FPS}
@@ -72,6 +79,8 @@ const Cameos: React.FC<{ scene: Scene; vertical: boolean }> = ({ scene, vertical
           at={typeof c.at === 'number' ? c.at : resolveMark(scene.lines, c.at, WORDS[lang], lang)}
           dur={c.dur}
           side={c.side}
+          size={c.size}
+          lift={c.lift}
           vertical={vertical}
         />
       ))}

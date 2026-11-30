@@ -25,7 +25,7 @@ rewrites, visual only) · **already read** (green stamp) · **the bill** (price 
 
 | # | Component | EN line | ES line | Visual | Source sentence |
 |---|---|---|---|---|---|
-| 1 | bespoke `TwoBooklets` (hook) | I made the instructions my AI reads three and a half times longer. And the bill went down. | Hice tres veces y media más largas las instrucciones que lee mi IA. Y la factura bajó. | **Frame 0:** a thin booklet "instructions" with a red tag **$109** next to a thick one with a green tag **$64**. On "went down" the tag ticks down. | "SKILL.state gets 41% cheaper: $109 → $64 per thousand episodes. The procedure got three and a half times longer and the bill went down" |
+| 1 | bespoke `TwoBooklets` (hook) | I made the instructions my AI reads three and a half times longer. And the bill went down. | Hice tres veces y media más largas las instrucciones que lee mi IA. Y la factura bajó. | **Frame 0:** a thin booklet "instructions" with a red tag **$109** next to a thick one with a grey **?** tag (swinging, pages slipping into it). On "went down" the **?** turns into a green **$64**. | "SKILL.state gets 41% cheaper: $109 → $64 per thousand episodes. The procedure got three and a half times longer and the bill went down" |
 | 2 | bespoke `Reread` | Every time your app calls an AI, it sends everything again from the top: the instructions, then the whole chat. | Cada vez que tu app llama a una IA, le manda todo otra vez desde arriba: las instrucciones y después el chat entero. | A chat column with a grey "instructions" block on top; with each new bubble the whole column is sent again, an eye sweeping from the top block down to the last bubble. | "every step re-sends exactly what it sent before, plus a suffix" |
 | 3 | `Reread` | And through the API, you pay for every word of it, every time. | Y por API, pagas cada palabra, cada vez. | A taxi-style meter beside the column ticks up on every sweep. | "The paper compares tokens. Anyone running this compares money" |
 | 4 | `Reread` (stamp) | But if the start is exactly the same as a moment ago, it's marked as already read, and charged a fraction. | Pero si el principio es idéntico al de hace un momento, se marca como ya leído y se cobra una fracción. | Blocks already seen get a green **already read** stamp; the meter slows to a crawl over them. | "An append-only transcript is the ideal cacheable prefix" |
@@ -39,7 +39,7 @@ rewrites, visual only) · **already read** (green stamp) · **the bill** (price 
 | 12 | outro | More at javieraguilar.ai | Más en javieraguilar.ai | Outro card. | — |
 
 ## Must show
-- The two booklets with their bills ($109 thin vs $64 thick) at frame 0.
+- $109 vs ? at frame 0; $64 on "went down".
 - The "already read" stamp landing, and peeling off from the first change down.
 - The minimum size: a few lines short → no stamp; a few over → stamped whole.
 - One real rule from the long instructions, literal.

@@ -251,3 +251,14 @@ test('CacheStack: below the minimum the stamp bounces, above it it lands; payoff
   const h0 = cache.frameState({ mode: 'hook' }, 0, [0.1], 5);
   assert.equal(h0.tagSwap, 0, 'frame 0 does not give the cheaper booklet away');
 });
+
+test('CacheStack: the jar enters on the second line; words pin the stamps, the minimum label and "of 50"', () => {
+  assert.equal(cache.frameState({ mode: 'chat' }, 0.5, [0.2, 6], 10).jarOn, 0);
+  assert.equal(cache.frameState({ mode: 'chat' }, 99, [0.2, 6], 10).jarOn, 1);
+  const st = (t: number) => cache.frameState({ mode: 'stamp', marksAt: { marked: 3 } }, t, [0.1], 6);
+  assert.equal(st(2.5).stamps[0], 0, 'no stamp before it starts falling');
+  assert.equal(st(3).stamps[0], 1, 'the first stamp has landed on "marked"');
+  assert.equal(cache.frameState({ mode: 'minimum', marksAt: { three: 2 } }, 1.9, [0.1], 5).minLabel, 0);
+  assert.equal(cache.frameState({ mode: 'agent', marksAt: { fifty: 4 } }, 3.9, [0.2], 7).ofFifty, 0);
+  assert.equal(cache.frameState({ mode: 'agent', marksAt: { fifty: 4 } }, 99, [0.2], 7).ofFifty, 1);
+});

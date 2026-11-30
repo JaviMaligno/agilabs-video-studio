@@ -31,7 +31,7 @@ const blockY = (i: number) => (i === 0 ? COL.top : COL.top + INSTR_H + GAP + (i 
 const blockH = (i: number) => (i === 0 ? INSTR_H : BUB_H);
 const COL_BOTTOM = blockY(BLOCKS - 1) + BUB_H;
 
-const Stamp: React.FC<{ x: number; y: number; p: number; size?: number; label?: string; color?: string; rot?: number; w?: number; font?: number }> = ({
+const Stamp: React.FC<{ x: number; y: number; p: number; size?: number; label?: string; color?: string; rot?: number; w?: number; font?: number; drop?: number }> = ({
   x,
   y,
   p,
@@ -41,12 +41,15 @@ const Stamp: React.FC<{ x: number; y: number; p: number; size?: number; label?: 
   rot = -8,
   w = 330,
   font = 31,
+  drop = 0,
 }) => {
   if (p <= 0.001) return null;
-  const s = size * (1 + 0.8 * (1 - p));
+  const e = 1 - (1 - p) ** 2;
+  const s = size * (1 + (drop > 0 ? 0.35 : 0.8) * (1 - e));
+  const dy = -drop * (1 - e);
   const h = font * 2.05;
   return (
-    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`} opacity={Math.min(1, p * 1.6)}>
+    <g transform={`translate(${x} ${y + dy}) rotate(${rot}) scale(${s})`} opacity={Math.min(1, p * 2.5)}>
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={12} fill={alpha(C.bg0, 0.55)} stroke={color} strokeWidth={6} />
       <text x={0} y={font * 0.36} textAnchor="middle" fontSize={font} fontWeight={800} fill={color} letterSpacing={1}>
         {label}
@@ -64,11 +67,11 @@ const Eye: React.FC<{ x: number; y: number; on: number }> = ({ x, y, on }) =>
     </g>
   );
 
-const Tag: React.FC<{ x: number; y: number; text: string; color: string; p: number; strike?: number; small?: string }> = ({ x, y, text, color, p, strike = 0, small }) => {
+const Tag: React.FC<{ x: number; y: number; text: string; color: string; p: number; strike?: number; small?: string; rot?: number }> = ({ x, y, text, color, p, strike = 0, small, rot = 0 }) => {
   if (p <= 0.001) return null;
   const s = 0.7 + 0.3 * p;
   return (
-    <g transform={`translate(${x} ${y}) rotate(-6) scale(${s})`} opacity={Math.min(1, p * 1.5)}>
+    <g transform={`translate(${x} ${y}) rotate(${-6 + rot}) scale(${s})`} opacity={Math.min(1, p * 1.5)}>
       <path d="M -110 -50 L 80 -50 L 120 0 L 80 50 L -110 50 Z" fill={C.card} stroke={color} strokeWidth={7} strokeLinejoin="round" />
       <circle cx={84} cy={0} r={11} fill={C.bg0} stroke={color} strokeWidth={4} />
       <text x={-12} y={22} textAnchor="middle" fontSize={64} fontWeight={800} fill={color}>
@@ -108,7 +111,7 @@ const Jar: React.FC<{ x: number; y: number; fill: number; rate: number; t: numbe
       <rect x={0} y={0} width={w} height={h} rx={26} fill="none" stroke={C.text} strokeWidth={7} />
       <rect x={-8} y={-16} width={w + 16} height={26} rx={10} fill={C.muted} stroke={C.bg0} strokeWidth={4} />
       {chip > 0.01 && (
-        <g opacity={chip} transform={`translate(${w / 2} ${h + 70}) scale(${0.8 + 0.2 * chip})`}>
+        <g opacity={chip} transform={`translate(${w / 2 - 90} ${h + 70}) scale(${0.8 + 0.2 * chip})`}>
           <rect x={-205} y={-36} width={410} height={72} rx={18} fill={alpha(AMBER, 0.18)} stroke={AMBER} strokeWidth={4} />
           <text x={0} y={12} textAnchor="middle" fontSize={32} fontWeight={700} fill={C.text}>
             every word, every time
@@ -158,7 +161,7 @@ const Chat: React.FC<{ f: CacheFrame }> = ({ f }) => {
                 {changed > 0 && <rect x={bx + 28 + (bw - 56) * 0.35} y={y + 56} width={(bw - 56) * 0.3} height={16} rx={8} fill={AMBER} opacity={changed} />}
               </>
             )}
-            <Stamp x={bx + bw - 150} y={y + h / 2} p={f.stamps[i] ?? 0} size={0.85} />
+            <Stamp x={bx + bw - 150} y={y + h / 2} p={f.stamps[i] ?? 0} size={0.85} drop={f.changedIdx < 0 ? 160 : 0} />
           </g>
         );
       })}
@@ -195,8 +198,8 @@ const THICK_H = 460;
 const BOOK_BOTTOM = 1000;
 const MIN_Y = BOOK_BOTTOM - 340 + 0; // between the thin top (780) and the thick top (540)
 
-export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, dur, vertical, mode }) => {
-  const f = frameState({ mode }, t, beats, dur);
+export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, dur, vertical, mode, marksAt }) => {
+  const f = frameState({ mode, marksAt }, t, beats, dur);
   const st = stageOf(vertical);
   const scale = Math.min(st.w / W, st.h / H);
   const chatModes = mode === 'chat' || mode === 'stamp' || mode === 'break';
@@ -215,7 +218,21 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
             <Booklet kind="thin" cx={235} bottom={960} h={250} />
             <Booklet kind="thick" cx={650} bottom={960} h={480} />
             <Tag x={235} y={590} text="$109" color={RED} p={f.tagThin} />
-            <Tag x={650} y={340} text={f.tagSwap > 0.5 ? '$64' : '?'} color={f.tagSwap > 0.5 ? GREEN : C.muted} p={f.tagThick} />
+            {f.slip > 0 && f.slip < 1 && (
+              <rect
+                x={760 - 140 * f.slip}
+                y={300 + 260 * f.slip}
+                width={130}
+                height={170}
+                rx={8}
+                fill="#f1f5f9"
+                stroke={C.bg0}
+                strokeWidth={4}
+                opacity={Math.min(1, (1 - f.slip) * 3)}
+                transform={`rotate(${20 - 30 * f.slip} ${825 - 140 * f.slip} ${385 + 260 * f.slip})`}
+              />
+            )}
+            <Tag x={650} y={340} text={f.tagSwap > 0.5 ? '$64' : '?'} color={f.tagSwap > 0.5 ? GREEN : C.muted} p={f.tagThick} rot={f.swing} />
             {f.tagSwap > 0.01 && (
               <path d="M 900 270 L 900 420 M 870 390 L 900 420 L 930 390" stroke={GREEN} strokeWidth={10} strokeLinecap="round" fill="none" opacity={f.tagSwap} />
             )}
@@ -225,7 +242,11 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
         {chatModes && (
           <g>
             <Chat f={f} />
-            <Jar x={700} y={480} fill={f.jar} rate={f.coinRate} t={t} chip={f.payChip} />
+            {f.jarOn > 0.01 && (
+              <g opacity={f.jarOn} transform={`translate(0 ${(1 - f.jarOn) * 60})`}>
+                <Jar x={700} y={480} fill={f.jar} rate={f.coinRate} t={t} chip={f.payChip} />
+              </g>
+            )}
           </g>
         )}
 
@@ -261,8 +282,15 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
 
         {mode === 'agent' && (
           <g opacity={f.warehouse}>
-            <image href={staticFile('draw/warehouse.png')} x={30} y={0} width={900} height={600} />
-            <Booklet kind="thin" cx={240} bottom={940} h={THIN_H} />
+            <image
+              href={staticFile('draw/warehouse.png')}
+              x={30}
+              y={0}
+              width={900}
+              height={600}
+              transform={`translate(480 300) scale(${1 + 0.07 * f.push}) translate(-480 -300)`}
+            />
+            <Booklet kind="thin" cx={330} bottom={940} h={THIN_H} />
             <g transform="translate(520 690)">
               <rect x={0} y={0} width={330} height={250} rx={18} fill="#fef9c3" stroke={C.bg0} strokeWidth={6} transform="rotate(3)" />
               <text x={30} y={56} fontSize={34} fontWeight={800} fill="#334155">
@@ -272,7 +300,8 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
               <line x1={30} x2={30 + 260 * Math.min(1, f.pen * 1.6)} y1={122} y2={122} stroke={RED} strokeWidth={7} strokeLinecap="round" />
             </g>
             <text x={480} y={1050} textAnchor="middle" fontSize={44} fontWeight={800} fill={C.text}>
-              step {f.step} of 50
+              step {f.step}
+              <tspan opacity={f.ofFifty}> of 50</tspan>
             </text>
           </g>
         )}
@@ -299,7 +328,7 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
               Array.from({ length: 5 }).map((_, i) => {
                 const p = Math.min(1, Math.max(0, f.pages * 5 - i));
                 if (p <= 0 || p >= 1) return null;
-                return <rect key={i} x={330 - 90 + (1 - p) * 500} y={BOOK_BOTTOM - bookH * 0.6 - (1 - p) * 300} width={180} height={230} rx={8} fill="#f1f5f9" stroke={C.bg0} strokeWidth={4} transform={`rotate(${(1 - p) * 25} 330 700)`} />;
+                return <rect key={i} x={260 - 90} y={BOOK_BOTTOM - bookH * 0.7 - (1 - p) * 420} width={180} height={230} rx={8} fill="#f1f5f9" stroke={C.bg0} strokeWidth={4} opacity={Math.min(1, (1 - p) * 4)} />;
               })}
             {mode === 'grow' && f.rule > 0.01 && (
               <g opacity={f.rule} transform={`translate(0 ${(1 - f.rule) * 30})`}>
@@ -318,11 +347,11 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
             {mode === 'short' && <Tag x={560} y={140} text="$109" color={RED} p={f.tagThin} />}
             {mode === 'payoff' && (
               <g>
-                <Tag x={780} y={90} text="$109" color={RED} p={f.tagThin} strike={f.strike} />
-                <Tag x={780} y={250} text="$64" color={GREEN} p={f.tagThick} small="per 1,000 jobs" />
-                <Stamp x={780} y={440} p={f.pct} label="−41 %" color={GREEN} size={1.0} rot={-10} w={250} font={60} />
+                <Tag x={780} y={70} text="$109" color={RED} p={f.tagThin} strike={f.strike} />
+                <Tag x={780} y={215} text="$64" color={GREEN} p={f.tagThick} small="per 1,000 jobs" />
+                <Stamp x={780} y={395} p={f.pct} label="−41 %" color={GREEN} size={1.0} rot={-10} w={250} font={60} />
                 {f.score > 0.01 && (
-                  <g opacity={f.score} transform={`translate(780 570)`}>
+                  <g opacity={f.score} transform={`translate(780 565)`}>
                     <rect x={-150} y={-40} width={300} height={80} rx={18} fill={C.card} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
                     <text x={0} y={13} textAnchor="middle" fontSize={34} fontWeight={700} fill={C.text}>
                       score 1.00 → 1.00

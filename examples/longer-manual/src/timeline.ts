@@ -17,7 +17,7 @@ const build = (): Cuts => ({
         ),
       ],
       5,
-      { name: 'CacheHook', props: { mode: 'hook' } },
+      { name: 'CacheHook', props: { mode: 'hook', marks: { down: [0, 'down'] } } },
     ),
     // 2-3. Every call re-sends everything; through the API you pay for every word.
     anim(
@@ -38,7 +38,7 @@ const build = (): Cuts => ({
     anim(
       'stamp',
       'CacheChat',
-      { mode: 'stamp' },
+      { mode: 'stamp', marks: { marked: [0, 'marked'] } },
       [
         say(
           0.1,
@@ -60,7 +60,7 @@ const build = (): Cuts => ({
     anim(
       'minimum',
       'CacheMinimum',
-      { mode: 'minimum' },
+      { mode: 'minimum', marks: { three: [0, 'three'] } },
       [say(0.1, 'And only past a minimum size, about three thousand words. Below that, nothing gets the stamp.', 'Y solo a partir de un tamaño mínimo, unas tres mil palabras. Por debajo, nada se lleva el sello.')],
       { min: 5 },
     ),
@@ -68,7 +68,7 @@ const build = (): Cuts => ({
     anim(
       'test',
       'CacheAgent',
-      { mode: 'agent', cameos: [{ pose: 'laptop', at: [0, 'test'], dur: 2.6 }] },
+      { mode: 'agent', marks: { fifty: [0, 'fifty'] }, cameos: [{ pose: 'laptop', at: [0, 'test'], dur: 2.6, size: 230, lift: true }] },
       [
         say(
           0.2,
@@ -98,7 +98,7 @@ const build = (): Cuts => ({
         say(0.1, 'So I wrote instructions like a real job has: more rules, worked examples.', 'Así que escribí instrucciones como las de un trabajo de verdad: más reglas, ejemplos resueltos.'),
         say(0, 'Not filler.', 'Nada de relleno.'),
       ],
-      { min: 7.5 },
+      { min: 8.3 },
     ),
     // 10. Payoff: stamped, $109 → $64, −41 %, same score.
     anim(
