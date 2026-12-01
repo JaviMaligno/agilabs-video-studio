@@ -14,10 +14,9 @@ touch it). Data: repo JaviMaligno/delayed-relevance,
 | Same start as a moment ago → marked already read, charged a fraction | stamp | "An append-only transcript is the ideal cacheable prefix"; cache discount lasts minutes (Anthropic default 5 min) |
 | Only up to the first thing that changed | break | "A block that mutates invalidates the cache from the point it mutates." |
 | A minimum size, about 3,000 words | minimum | "On Claude Haiku 4.5 it is 4,096 tokens exactly — a 3,984-token system block, sent twice, reads nothing from cache; a 4,116-token one reads all of it." (4,096 tokens ≈ 3,000 words of English) |
-| An agent filing pallets in a warehouse, 50 steps per job | test, "step N of 50" | "a 500-shelf warehouse"; "Cost of one 50-step episode" |
+| An agent rereading the same instructions, 50 steps per job | test, "step N of 50" | "Cost of one 50-step episode" |
 | Short instructions: nothing marked as read | short | "Short procedure — 1,491 tokens. Below the threshold, so no arm's procedure caches." |
 | Instructions like a real job: more rules, worked examples, not filler | grow | "Realistic procedure — 5,243 tokens. A field reference for the 112 fields the events actually carry, six exception rules, five worked examples. Real operating procedures look like this." |
-| Rule E1 text (literal) | grow card | longspec.py: "E1. An outbound_order for a sku that is not on any shelf resolves to Wait. Do not guess a shelf." |
 | −41 % | payoff | "SKILL.state gets 41% cheaper" |
 | Same job, same score; score 1.00 → 1.00 | payoff | article T=50 table: SKILL.state 1.00 (short); longspec results: `skillstate.score_mean` 1.0, sd 0.0; effective input 64,465 per episode |
 | "per 1,000 jobs" | payoff tag | "per thousand episodes" |

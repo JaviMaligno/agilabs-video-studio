@@ -1,5 +1,5 @@
 // CacheStack: the re-sent prompt and its bill. State in CacheStack.state.ts.
-// Drawn in one SVG over the vertical stage (960 x 1090 units); the booklets and the warehouse are
+// Drawn in one SVG over the vertical stage (960 x 1090 units); the booklets are
 // generated drawings (public/draw/).
 import React from 'react';
 import { staticFile } from 'remotion';
@@ -242,6 +242,13 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
         {chatModes && (
           <g>
             <Chat f={f} />
+            {f.caching > 0.01 && (
+              <g opacity={f.caching} transform={`translate(800 150) scale(${0.8 + 0.2 * f.caching})`}>
+                <rect x={-150} y={-50} width={300} height={100} rx={24} fill={alpha(GREEN, 0.16)} stroke={GREEN} strokeWidth={5} />
+                <text x={0} y={-6} textAnchor="middle" fontSize={36} fontWeight={800} fill={C.text}>prompt</text>
+                <text x={0} y={34} textAnchor="middle" fontSize={36} fontWeight={800} fill={C.text}>caching</text>
+              </g>
+            )}
             {f.jarOn > 0.01 && (
               <g opacity={f.jarOn} transform={`translate(0 ${(1 - f.jarOn) * 60})`}>
                 <Jar x={700} y={480} fill={f.jar} rate={f.coinRate} t={t} chip={f.payChip} />
@@ -281,17 +288,17 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
         )}
 
         {mode === 'agent' && (
-          <g opacity={f.warehouse}>
-            <image
-              href={staticFile('draw/warehouse.png')}
-              x={30}
-              y={0}
-              width={900}
-              height={600}
-              transform={`translate(480 300) scale(${1 + 0.07 * f.push}) translate(-480 -300)`}
-            />
-            <Booklet kind="thin" cx={330} bottom={940} h={THIN_H} />
-            <g transform="translate(520 690)">
+          <g opacity={f.agentOn} transform={`translate(480 560) scale(${1 + 0.05 * f.push}) translate(-480 -560)`}>
+            <g transform="translate(325 720) scale(1.4) translate(-330 -820)">
+              <Booklet kind="thin" cx={330} bottom={820} h={THIN_H * 1.7} />
+              {f.sweepOn > 0.01 && (
+                <g>
+                  <rect x={150} y={820 - THIN_H * 1.7 + f.sweepY * THIN_H * 1.7 - 6} width={360} height={12} rx={6} fill={alpha(C.accentText, 0.55 * f.sweepOn)} />
+                  <Eye x={150} y={820 - THIN_H * 1.7 + f.sweepY * THIN_H * 1.7} on={f.sweepOn} />
+                </g>
+              )}
+            </g>
+            <g transform="translate(605 230)">
               <rect x={0} y={0} width={330} height={250} rx={18} fill="#fef9c3" stroke={C.bg0} strokeWidth={6} transform="rotate(3)" />
               <text x={30} y={56} fontSize={34} fontWeight={800} fill="#334155">
                 notes
@@ -299,7 +306,7 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
               <Lines x={30} y={90} w={260} n={4} color="#94a3b8" />
               <line x1={30} x2={30 + 260 * Math.min(1, f.pen * 1.6)} y1={122} y2={122} stroke={RED} strokeWidth={7} strokeLinecap="round" />
             </g>
-            <text x={480} y={1050} textAnchor="middle" fontSize={44} fontWeight={800} fill={C.text}>
+            <text x={480} y={990} textAnchor="middle" fontSize={76} fontWeight={800} fill={C.text}>
               step {f.step}
               <tspan opacity={f.ofFifty}> of 50</tspan>
             </text>
@@ -330,19 +337,6 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
                 if (p <= 0 || p >= 1) return null;
                 return <rect key={i} x={260 - 90} y={BOOK_BOTTOM - bookH * 0.7 - (1 - p) * 420} width={180} height={230} rx={8} fill="#f1f5f9" stroke={C.bg0} strokeWidth={4} opacity={Math.min(1, (1 - p) * 4)} />;
               })}
-            {mode === 'grow' && f.rule > 0.01 && (
-              <g opacity={f.rule} transform={`translate(0 ${(1 - f.rule) * 30})`}>
-                <rect x={20} y={0} width={920} height={330} rx={20} fill="#f8fafc" stroke={C.bg0} strokeWidth={5} />
-                <text x={50} y={52} fontSize={28} fontWeight={700} fill="#64748b">
-                  a real rule from my test
-                </text>
-                {['E1. An outbound_order for a sku', 'that is not on any shelf', 'resolves to Wait.', 'Do not guess a shelf.'].map((ln, i) => (
-                  <text key={i} x={50} y={110 + i * 58} fontSize={40} fontWeight={700} fill="#0f172a" fontFamily="Menlo, Consolas, monospace">
-                    {ln}
-                  </text>
-                ))}
-              </g>
-            )}
             {mode === 'payoff' && <Stamp x={250} y={BOOK_BOTTOM - THICK_H * 0.3} p={f.bookStamp} size={1.15} />}
             {mode === 'short' && <Tag x={560} y={140} text="$109" color={RED} p={f.tagThin} />}
             {mode === 'payoff' && (

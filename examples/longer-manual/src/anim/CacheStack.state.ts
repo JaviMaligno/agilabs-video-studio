@@ -43,11 +43,12 @@ export type CacheFrame = {
   strike: number;
   pct: number;
   score: number;
-  /** Rule card (E1) and pages sliding in (0..1). */
-  rule: number;
+  /** Pages sliding in (0..1). */
   pages: number;
-  /** Agent mode: warehouse picture, step counter (1..50), pen strike phase (0..1), "of 50" (0..1), push-in (0..1). */
-  warehouse: number;
+  /** "prompt caching" label (0..1). */
+  caching: number;
+  /** Agent mode: booklet on (0..1), step counter (1..50), pen strike phase (0..1), "of 50" (0..1), push-in (0..1). */
+  agentOn: number;
   step: number;
   pen: number;
   ofFifty: number;
@@ -85,9 +86,9 @@ const base = (): CacheFrame => ({
   strike: 0,
   pct: 0,
   score: 0,
-  rule: 0,
   pages: 0,
-  warehouse: 0,
+  caching: 0,
+  agentOn: 0,
   step: 1,
   pen: 0,
   ofFifty: 0,
@@ -155,7 +156,8 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     const s = sweep(T, 0.5, 1.4, 0.9);
     f.sweepY = s.y;
     f.sweepOn = end ? 0 : s.on;
-    const fallAt = mark('marked', b(beats, 0, 0) + 3.4);
+    f.caching = easeOutCubic(progress(T, mark('caching', b(beats, 0, 0) + 0.5), 0.4));
+    const fallAt = mark('marked', b(beats, 0, 0) + 4.6);
     // stamps start falling on "marked", one after another
     for (let i = 0; i < BLOCKS - 1; i++) f.stamps[i] = progress(T, fallAt + 0.2 * i, 0.45);
     f.jar = clamp01(0.5 + 0.08 * clamp01(T / D));
@@ -165,6 +167,7 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
 
   if (mode === 'break') {
     f.bubbles = MAX_BUBBLES;
+    f.caching = 1;
     const t0 = b(beats, 0, 0) + 0.3;
     f.changedIdx = CHANGED;
     f.changed = progress(T, t0, 0.35);
@@ -191,11 +194,17 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
   }
 
   if (mode === 'agent') {
-    f.warehouse = easeOutCubic(progress(T, 0, 0.5));
-    const run = end ? 1 : clamp01((T - 0.6) / Math.max(0.5, D - 1.2));
+    f.agentOn = easeOutCubic(progress(T, 0, 0.5));
+    // the eye rereads the booklet on every step
+    const s = sweep(T, 0.4, 0.9, 0.7);
+    f.sweepY = s.y;
+    f.sweepOn = end ? 0 : s.on;
+    // the count reaches 50 on "fifty" and holds there until the cut
+    const fiftyAt = mark('fifty', D * 0.7);
+    const run = end ? 1 : clamp01((T - 0.6) / Math.max(0.5, fiftyAt - 0.6));
     f.step = Math.max(1, Math.min(50, Math.round(1 + 49 * run)));
     f.pen = end ? 0 : (Math.max(0, T) % 0.9) / 0.9;
-    f.ofFifty = easeOutCubic(progress(T, mark('fifty', D * 0.7), 0.35));
+    f.ofFifty = easeOutCubic(progress(T, fiftyAt, 0.35));
     f.push = end ? 1 : clamp01(Math.max(0, T) / D);
     return f;
   }
@@ -218,8 +227,6 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     f.tagThin = 1;
     f.pages = clamp01((T - 0.3) / Math.max(0.5, D * 0.75));
     f.thick = easeOutCubic(progress(T, D * 0.55, Math.max(0.3, D * 0.35)));
-    // the rule card lifts just before the scene ends, so it never sits under the next scene's tags
-    f.rule = easeOutCubic(progress(T, mark('rules', b(beats, 0, 0) + 3.3), 0.4)) * (end ? 0 : 1 - progress(T, D - 0.7, 0.4));
     f.jar = 0.7;
     return f;
   }

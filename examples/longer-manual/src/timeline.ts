@@ -34,17 +34,17 @@ const build = (): Cuts => ({
       ],
       { min: 6 },
     ),
-    // 4. Same start as a moment ago: stamped, charged a fraction.
+    // 4. Prompt caching: same start as a moment ago, stamped, charged a fraction.
+    // Kokoro marks measured with silencedetect on stamp-01: "it's marked" after the pause ending at 5.37 s; switch back to word marks with Cartesia
     anim(
       'stamp',
       'CacheChat',
-      // marks measured in the Kokoro audio (silencedetect): "it's marked" after the pause ending at 3.29 s
-      { mode: 'stamp', marks: { marked: 3.55 } },
+      { mode: 'stamp', marks: { caching: 0.85, marked: 5.63 } },
       [
         say(
           0.1,
-          "But if the start is exactly the same as a moment ago, it's marked as already read, and charged a fraction.",
-          'Pero si el principio es idéntico al de hace un momento, se marca como ya leído y se cobra una fracción.',
+          "Unless prompt caching kicks in: if the start is exactly the same as a moment ago, it's marked as already read, and charged a fraction.",
+          'Salvo que entre el prompt caching: si el principio es idéntico al de hace un momento, se marca como ya leído y se cobra una fracción.',
         ),
       ],
       { min: 5 },
@@ -65,7 +65,7 @@ const build = (): Cuts => ({
       [say(0.1, 'And only past a minimum size, about three thousand words. Below that, nothing gets the stamp.', 'Y solo a partir de un tamaño mínimo, unas tres mil palabras. Por debajo, nada se lleva el sello.')],
       { min: 5 },
     ),
-    // 7. The author's test.
+    // 7. The author's test: an agent rereading the same instructions at every step.
     anim(
       'test',
       'CacheAgent',
@@ -73,11 +73,11 @@ const build = (): Cuts => ({
       [
         say(
           0.2,
-          'My test: an AI agent filing pallets in a warehouse, rereading the same instructions fifty times per job.',
-          'Mi prueba: un agente de IA que coloca palés en un almacén y relee las mismas instrucciones cincuenta veces por trabajo.',
+          'My test: an AI agent that rereads the same instructions at every step, fifty steps per job.',
+          'Mi prueba: un agente de IA que relee las mismas instrucciones en cada paso, cincuenta pasos por trabajo.',
         ),
       ],
-      { min: 5 },
+      { min: 8.6 },
     ),
     // 8. Short instructions: under the line, nothing stamped, $109.
     anim(
@@ -90,17 +90,16 @@ const build = (): Cuts => ({
       ],
       { min: 4.5 },
     ),
-    // 9. Real instructions: a real rule, the booklet grows past the line.
+    // 9. Real instructions: pages slide in, the booklet grows past the line.
     anim(
       'grow',
       'CacheBook',
-      // "more rules" starts at 3.15 s of grow-01 (after the pause at 2.62-3.15 s)
-      { mode: 'grow', marks: { rules: 3.45 } },
+      { mode: 'grow' },
       [
         say(0.1, 'So I wrote instructions like a real job has: more rules, worked examples.', 'Así que escribí instrucciones como las de un trabajo de verdad: más reglas, ejemplos resueltos.'),
         say(0, 'Not filler.', 'Nada de relleno.'),
       ],
-      { min: 13.0 },
+      { min: 7.5 },
     ),
     // 10. Payoff: stamped, $109 → $64, −41 %, same score.
     anim(
