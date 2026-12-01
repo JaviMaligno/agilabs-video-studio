@@ -205,6 +205,20 @@ re-rendered videos replace that file before the post date.
 Verify in the Planner month view that each day shows both the Instagram and the Facebook
 item, then record the calendar (date, slug, platforms) where the project keeps it.
 
+Then close the video's branch in the same turn, without asking: a video that is approved and
+scheduled is finished work, and a branch left open has been found unmerged weeks later.
+
+1. Commit what is still pending in the video folder, following what the branch already
+   versions (drawing sources and generation logs if earlier ones are committed). Delete
+   session leftovers instead: PID files, scripts copied in only to review a render, scratch
+   stills.
+2. Push, open a PR against the default branch and merge it the way the repo merges (look at
+   its last merged PRs: squash for this plugin's examples) once its checks pass. If the
+   branch it was cut from was never merged either, the PR carries it too: say so in the
+   description, with the approval date of each part.
+3. A video that lives outside git (a plain folder in another repo) gets no PR: say so in one
+   line, with where its approved version is kept.
+
 ## 6. Metrics, about 72 h after each reel
 
 Record each reel in the project's metrics file (for AGILabs, `metricas-reels.md` in the hand-off
