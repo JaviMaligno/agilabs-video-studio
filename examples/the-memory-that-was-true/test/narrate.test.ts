@@ -76,10 +76,11 @@ test('sceneStarts overlaps scenes by the transition', () => {
 test("settings and this video's timeline", () => {
   assert.deepEqual(SETTINGS.voices, ['en']);
   assert.deepEqual(SETTINGS.subtitles, ['en']);
-  assert.equal(SETTINGS.targetSeconds, 83);
+  assert.equal(SETTINGS.targetSeconds, 50);
   assert.deepEqual(SETTINGS.music, { src: 'music/bed.wav', volume: 0.2, duck: 0.3 });
   assert.ok(TIMELINE.some((s) => s.id === SETTINGS.poster?.scene));
-  assert.equal(TIMELINE[0].anim?.name, 'PinnedNote');
+  assert.ok(TIMELINE.filter((s) => s.kind === 'anim').every((s) => s.anim?.name === 'NoteTrue'));
+  assert.equal(TIMELINE.length, 10);
   assert.equal(TIMELINE.at(-1)?.kind, 'outro');
   assert.equal(VIDEOS.en.main, TIMELINE);
 });
