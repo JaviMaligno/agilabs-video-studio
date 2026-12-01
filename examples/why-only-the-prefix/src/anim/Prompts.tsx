@@ -133,8 +133,9 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
 
       {/* verdict */}
       {/* verdict chips sit in the margins: above the first prompt (its document is right below) and
-          under the fifth block, never on the blocks */}
-      {f.sameNotes > 0.01 && <Chip x={LEFT + 120} y={22} text="same notes" color={GREEN} p={f.sameNotes} font={34} rot={-3} fill={alpha('#14532d', 0.95)} />}
+          under the fifth block, never on the blocks. "same notes" at y 36 like "the obvious fix?", so its
+          top edge stays below the ~220 px the app covers (≈ 236 px on the frame) */}
+      {f.sameNotes > 0.01 && <Chip x={LEFT + 120} y={36} text="same notes" color={GREEN} p={f.sameNotes} font={34} rot={-3} fill={alpha('#14532d', 0.95)} />}
       <Check x={LEFT + 290} y={50} p={f.exact} size={72} />
       {f.exact > 0.01 && (
         <text x={LEFT + 326} y={44} fontSize={38} fontWeight={800} fill={GREEN} opacity={f.exact}>

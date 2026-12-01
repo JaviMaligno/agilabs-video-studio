@@ -29,11 +29,28 @@ const STAMP_X = 440;
 const STAMP_BOTTOM = 600;
 const STAMP_RISE = 160;
 const STAMP_H = 240;
-/** Where the read lines are hidden so they never cross a label: the "document" label and the legend. */
-const LINE_HOLES = [
-  { x: PAGE.x + 35, y: PAGE.y + 50, w: 240, h: 62 },
-  { x: 590, y: 185, w: 345, h: 145 },
-];
+/** Where the read lines are hidden so they never cross a label: the legend pills (belt and braces:
+ * the routed lines below stay left of x 300 anyway). */
+const LINE_HOLES = [{ x: 590, y: 185, w: 345, h: 145 }];
+/** The read lines are routed like a cable so they never cross a word, a note or a page stamp: from
+ * each block down to the top edge of the page right of the "document" label, along the empty gutter
+ * between the two word columns (left words end ≤ x 185 + label ≤ 260, right words start at x 310),
+ * then sideways into the side of each word's K/V note. Four strands, one per block. */
+const TRUNK_X = (b: number) => 276 + b * 6;
+const TRUNK_TOP = 215;
+const NOTE_HALF_W = 52;
+const readPath = (b: number, i: number) => {
+  const s = SLOT(b);
+  const x1 = s.x + s.w / 2;
+  const y1 = s.y + s.h;
+  const tx = TRUNK_X(b);
+  const ny = noteY(i);
+  const left = i % 2 === 0;
+  const edge = left ? wordC(i) + NOTE_HALF_W + 4 : wordC(i) - NOTE_HALF_W - 4;
+  const r = 18;
+  const dir = left ? -1 : 1;
+  return `M ${x1} ${y1} C ${x1} ${y1 + 50} ${tx} ${TRUNK_TOP - 50} ${tx} ${TRUNK_TOP} L ${tx} ${ny - r} Q ${tx} ${ny} ${tx + dir * r} ${ny} L ${edge} ${ny}`;
+};
 
 export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertical, mode, marksAt }) => {
   const f = frameState({ mode, marksAt }, t, beats, dur);
@@ -89,8 +106,8 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
           <Page x={PAGE.x} y={PAGE.y} w={PAGE.w} h={PAGE.h} />
         </g>
 
-        {/* lines from the four blocks into the notes: what each word read. Drawn on the paper but
-            under the words, the notes and the legend, so they never cross a label */}
+        {/* lines from the four blocks into the notes: what each word read. Drawn under the words, the
+            notes and the stamps, and routed through the gutter (readPath) so they never cross one */}
         <defs>
           <mask id="notes-line-holes" maskUnits="userSpaceOnUse" x={-200} y={-200} width={W + 400} height={H + 400}>
             <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="white" />
@@ -103,15 +120,10 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
           {f.lines > 0.01 &&
             [0, 1, 2, 3].flatMap((b) =>
             Array.from({ length: N }, (_, i) => {
-              const s = SLOT(b);
-              const x1 = s.x + s.w / 2;
-              const y1 = s.y + s.h;
-              const x2 = wordC(i) + 20;
-              const y2 = noteY(i) - 30;
               return (
                 <path
                   key={`${b}-${i}`}
-                  d={`M ${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 - 40} ${x2} ${y2}`}
+                  d={readPath(b, i)}
                   pathLength={1}
                   fill="none"
                   stroke={READ_COLOR}
