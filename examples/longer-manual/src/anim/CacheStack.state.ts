@@ -144,7 +144,10 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
     f.panic = progress(T, g0 + 0.3, 0.5) * (1 - f.tagSwap);
     f.swing = end ? 0 : Math.sin(Math.max(0, T) * 11) * 8 * f.panic;
     // pages already mid-flight at frame 0, slipping in until the booklet is full
-    f.slip = end || T >= g1 ? 0 : ((Math.max(0, T) + 0.45) % 0.7) / 0.7;
+    // only the pages whose flight ends before the booklet starts to grow (no page left floating over it)
+    const tt = Math.max(0, T) + 0.45;
+    const cycleEnd = (Math.floor(tt / 0.7) + 1) * 0.7 - 0.45;
+    f.slip = end || cycleEnd > g0 + 0.05 ? 0 : (tt % 0.7) / 0.7;
     f.caching = easeOutCubic(progress(T, mark('caching', down + 0.9), 0.4));
     return f;
   }

@@ -222,8 +222,16 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
               const text = f.tagSwap > 0.5 ? '$64' : f.panic > 0.3 ? '$???' : '$109';
               return (
                 <>
-                  {f.thick < 1 && <Booklet kind="thin" cx={480} bottom={960} h={h} opacity={1 - f.thick} />}
-                  {f.thick > 0 && <Booklet kind="thick" cx={480} bottom={960} h={h} opacity={f.thick} />}
+                  {(() => {
+                    // swap drawings in ~3 frames mid-growth: no double exposure
+                    const o = Math.min(1, Math.max(0, (f.thick - 0.45) / 0.1));
+                    return (
+                      <>
+                        {o < 1 && <Booklet kind="thin" cx={480} bottom={960} h={h} opacity={1 - o} />}
+                        {o > 0 && <Booklet kind="thick" cx={480} bottom={960} h={h} opacity={o} />}
+                      </>
+                    );
+                  })()}
                   {f.slip > 0 && f.slip < 1 && (
                     <rect
                       x={860 - 300 * f.slip}
