@@ -12,14 +12,14 @@ const FLAKES = Array.from({ length: 40 }, (_, i) => {
   return { x: h(1), y0: h(2), r: 4 + h(3) * 6, speed: 0.025 + h(4) * 0.04, sway: 10 + h(5) * 25, ph: h(6) * 6.28, a: 0.45 + h(7) * 0.35 };
 });
 
-// No flakes in the caption band (they show through the translucent boxes and read as dust),
-// and only faint ones in the central column where quotes, labels and numbers sit.
+// Snow falls only over the hook (drawings and the caption, no other text), then fades out:
+// over quotes, numbers and labels the flakes read as dust or extra punctuation.
+// The caption band stays clear (the flakes show through its translucent box).
+const SNOW_END = 6.5;
 const SNOW_MASK_V = 'linear-gradient(180deg, #000 0%, #000 64%, transparent 68%, transparent 82%, #000 86%, #000 100%)';
-const SNOW_MASK_H = 'linear-gradient(90deg, #000 0%, #000 12%, rgba(0,0,0,0.22) 24%, rgba(0,0,0,0.22) 76%, #000 88%, #000 100%)';
 
 const Snow: React.FC<{ s: number; width: number; height: number }> = ({ s, width, height }) => (
-  <AbsoluteFill style={{ maskImage: SNOW_MASK_V, WebkitMaskImage: SNOW_MASK_V }}>
-  <AbsoluteFill style={{ maskImage: SNOW_MASK_H, WebkitMaskImage: SNOW_MASK_H, filter: 'blur(1.5px)' }}>
+  <AbsoluteFill style={{ maskImage: SNOW_MASK_V, WebkitMaskImage: SNOW_MASK_V, filter: 'blur(1.5px)', opacity: Math.max(0, Math.min(1, (SNOW_END - s) / 0.6)) }}>
     {FLAKES.map((f, i) => {
       const y = ((f.y0 + s * f.speed) % 1.05) * height * 1.0 - 20;
       const x = f.x * width + f.sway * Math.sin(s * 0.8 + f.ph);
@@ -30,7 +30,6 @@ const Snow: React.FC<{ s: number; width: number; height: number }> = ({ s, width
         />
       );
     })}
-  </AbsoluteFill>
   </AbsoluteFill>
 );
 
@@ -50,7 +49,7 @@ export const Background: React.FC = () => {
         }}
       />
       <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent 55%, ${alpha(C.bg1, 0.85)})` }} />
-      <Snow s={s} width={width} height={height} />
+      {s < SNOW_END ? <Snow s={s} width={width} height={height} /> : null}
     </AbsoluteFill>
   );
 };

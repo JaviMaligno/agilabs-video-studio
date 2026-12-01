@@ -62,7 +62,7 @@ const build = (): Cuts => ({
       {
         items: [
           { src: 'draw/phone-night-xmas.png', x: 0.5, y: 0.5, w: 0.55, kind: 'slide' },
-          { text: L('All quiet.', 'Todo tranquilo.'), x: 0.46, y: 0.44, delay: 0.9, size: 56, tone: 'night' },
+          { text: L('All quiet.', 'Todo tranquilo.'), x: 0.49, y: 0.48, delay: 0.9, size: 56, tone: 'night' },
         ],
       },
       [say(0.2, 'And a two-line message every evening.', 'Y un mensaje de dos líneas cada noche.')],
@@ -229,7 +229,7 @@ const build = (): Cuts => ({
         items: [
           { src: 'draw/avatar-coffee.png', x: 0.3, y: 0.52, w: 0.56, kind: 'fade' },
           { src: 'draw/phone-night-xmas.png', x: 0.74, y: 0.45, w: 0.42, delay: 1.0, kind: 'slide' },
-          { text: L('All quiet.', 'Todo tranquilo.'), x: 0.72, y: 0.41, delay: 1.8, size: 44, tone: 'night' },
+          { text: L('All quiet.', 'Todo tranquilo.'), x: 0.73, y: 0.44, delay: 1.8, size: 44, tone: 'night' },
         ],
       },
       [say(0.2, "Get those right, and the gain isn't minutes. It's every moment you didn't have to be there.", 'Si aciertas, no ganas minutos. Ganas todos los momentos en los que no tuviste que estar.', undefined, { emotion: 'confident', speed: 1.05 })],
