@@ -215,27 +215,51 @@ export const CacheStack: React.FC<AnimProps & CacheStackProps> = ({ t, beats, du
       >
         {mode === 'hook' && (
           <g>
-            <Booklet kind="thin" cx={235} bottom={960} h={250} />
-            <Booklet kind="thick" cx={650} bottom={960} h={480} />
-            <Tag x={235} y={590} text="$109" color={RED} p={f.tagThin} />
-            {f.slip > 0 && f.slip < 1 && (
-              <rect
-                x={900 - 200 * f.slip}
-                y={520 + 110 * f.slip}
-                width={130}
-                height={170}
-                rx={8}
-                fill="#f1f5f9"
-                stroke={C.bg0}
-                strokeWidth={4}
-                opacity={Math.min(1, (1 - f.slip) * 3)}
-                transform={`rotate(${20 - 30 * f.slip} ${965 - 200 * f.slip} ${605 + 110 * f.slip})`}
-              />
-            )}
-            <Tag x={650} y={340} text={f.tagSwap > 0.5 ? '$64' : '?'} color={f.tagSwap > 0.5 ? GREEN : C.muted} p={f.tagThick} rot={f.swing} />
-            {f.tagSwap > 0.01 && (
-              <path d="M 900 270 L 900 420 M 870 390 L 900 420 L 930 390" stroke={GREEN} strokeWidth={10} strokeLinecap="round" fill="none" opacity={f.tagSwap} />
-            )}
+            {(() => {
+              const h = 430 + (600 - 430) * f.thick;
+              const top = 960 - h;
+              const tagY = top - 120;
+              const text = f.tagSwap > 0.5 ? '$64' : f.panic > 0.3 ? '$???' : '$109';
+              return (
+                <>
+                  {f.thick < 1 && <Booklet kind="thin" cx={480} bottom={960} h={h} opacity={1 - f.thick} />}
+                  {f.thick > 0 && <Booklet kind="thick" cx={480} bottom={960} h={h} opacity={f.thick} />}
+                  {f.slip > 0 && f.slip < 1 && (
+                    <rect
+                      x={860 - 300 * f.slip}
+                      y={top - 60 + 200 * f.slip}
+                      width={130}
+                      height={170}
+                      rx={8}
+                      fill="#f1f5f9"
+                      stroke={C.bg0}
+                      strokeWidth={4}
+                      opacity={Math.min(1, (1 - f.slip) * 3)}
+                      transform={`rotate(${20 - 30 * f.slip} ${925 - 300 * f.slip} ${top + 25 + 200 * f.slip})`}
+                    />
+                  )}
+                  {f.times > 0.01 && (
+                    <text x={790} y={tagY + 40} textAnchor="middle" fontSize={96} fontWeight={900} fill={C.accentText} opacity={f.times} transform={`rotate(-8 790 ${tagY})`}>
+                      ×3.5
+                    </text>
+                  )}
+                  <g transform={`translate(480 ${tagY}) scale(${1 + 0.3 * f.panic}) translate(-480 ${-tagY})`}>
+                    <Tag x={480} y={tagY} text={text} color={f.tagSwap > 0.5 ? GREEN : RED} p={f.tagThin} rot={f.swing} />
+                  </g>
+                  {f.tagSwap > 0.01 && (
+                    <path d={`M 230 ${tagY - 70} L 230 ${tagY + 70} M 195 ${tagY + 35} L 230 ${tagY + 70} L 265 ${tagY + 35}`} stroke={GREEN} strokeWidth={12} strokeLinecap="round" fill="none" opacity={f.tagSwap} />
+                  )}
+                  {f.caching > 0.01 && (
+                    <g opacity={f.caching} transform={`translate(480 ${tagY - 140}) scale(${0.8 + 0.2 * f.caching})`}>
+                      <rect x={-210} y={-44} width={420} height={88} rx={24} fill={alpha(GREEN, 0.16)} stroke={GREEN} strokeWidth={5} />
+                      <text x={0} y={14} textAnchor="middle" fontSize={44} fontWeight={800} fill={C.text}>
+                        prompt caching
+                      </text>
+                    </g>
+                  )}
+                </>
+              );
+            })()}
           </g>
         )}
 

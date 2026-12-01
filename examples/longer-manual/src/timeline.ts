@@ -6,18 +6,20 @@ import { L, anim, intro, outro, say, videos } from './narrate.ts';
 
 const build = (): Cuts => ({
   main: [
-    // 1. Cold open: thin booklet $109, thick booklet "?" that turns to $64 on "went down".
+    // 1. Cold open: one booklet grows ×3.5 while it is said, its $109 tag braces for a rise, then drops
+    //    to $64 on "went down" and "prompt caching" names why.
     intro(
       'hook',
       [
         say(
           0.1,
-          'I made the instructions my AI reads three and a half times longer. And the bill went down.',
-          'Hice tres veces y media más largas las instrucciones que lee mi IA. Y la factura bajó.',
+          "I made my AI's instructions three and a half times longer. And the bill went down, thanks to prompt caching.",
+          'Hice tres veces y media más largas las instrucciones de mi IA. Y la factura bajó, gracias al prompt caching.',
         ),
       ],
-      5,
-      { name: 'CacheHook', props: { mode: 'hook', marks: { down: [0, 'down'] } } },
+      8.2,
+      // Kokoro marks from silencedetect on hook-01 (pauses 3.21-3.81 and 4.91-5.25 s, line starts at 0.1 s); word marks with Cartesia
+      { name: 'CacheHook', props: { mode: 'hook', marks: { grow: 1.4, longer: 3.25, down: 4.7, caching: 5.7 } } },
     ),
     // 2-3. Every call re-sends everything; through the API you pay for every word.
     anim(

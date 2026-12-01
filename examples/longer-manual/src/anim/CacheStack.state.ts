@@ -58,6 +58,9 @@ export type CacheFrame = {
   slip: number;
   /** The bill jar entering (0..1). */
   jarOn: number;
+  /** Hook: "×3.5" badge (0..1) and the price tag bracing for a rise (0..1). */
+  times: number;
+  panic: number;
 };
 
 export const MAX_BUBBLES = 5;
@@ -96,6 +99,8 @@ const base = (): CacheFrame => ({
   swing: 0,
   slip: 0,
   jarOn: 1,
+  times: 0,
+  panic: 0,
 });
 
 const b = (beats: number[], i: number, fallback: number): number => {
@@ -126,14 +131,21 @@ export const frameState = (props: CacheStackProps, t: number, beats: number[], d
   const mode = props.mode;
 
   if (mode === 'hook') {
+    // one booklet grows while "three and a half times longer" is said; the tag braces for a rise,
+    // then drops to $64 on "went down", and "prompt caching" names why.
+    const b0 = b(beats, 0, 0);
+    const g0 = mark('grow', b0 + 0.9);
+    const g1 = Math.max(g0 + 0.3, mark('longer', g0 + 1.6));
+    const down = mark('down', Math.max(g1 + 0.5, D - 1.4));
     f.tagThin = 1;
-    f.tagThick = 1;
-    // the thick tag turns from "?" to $64 near the end of the hook line ("…went down")
-    f.tagSwap = easeOutCubic(progress(T, mark('down', Math.max(0, D - 1.7)), 0.5));
-    // moving from frame 0 without giving the answer away: the "?" swings, pages slip into the thick one
-    f.swing = end ? 0 : Math.sin(Math.max(0, T) * 3.2) * 9 * (1 - f.tagSwap);
-    // already mid-flight at frame 0
-    f.slip = end ? 0 : ((Math.max(0, T) + 0.45) % 1.1) / 1.1;
+    f.thick = easeOutCubic(progress(T, g0, g1 - g0));
+    f.times = easeOutCubic(progress(T, g1 - 0.1, 0.35));
+    f.tagSwap = easeOutCubic(progress(T, down, 0.4));
+    f.panic = progress(T, g0 + 0.3, 0.5) * (1 - f.tagSwap);
+    f.swing = end ? 0 : Math.sin(Math.max(0, T) * 11) * 8 * f.panic;
+    // pages already mid-flight at frame 0, slipping in until the booklet is full
+    f.slip = end || T >= g1 ? 0 : ((Math.max(0, T) + 0.45) % 0.7) / 0.7;
+    f.caching = easeOutCubic(progress(T, mark('caching', down + 0.9), 0.4));
     return f;
   }
 

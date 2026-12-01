@@ -176,6 +176,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!scenes) console.warn(`review-frames: scene changes detected by ffmpeg (${why}); no line frames.`);
 
   const shots = planShots({ totalFrames, fps, scenes, cuts });
+  // the very last frame is sometimes not decoded after a fast seek: review the one before it
+  for (const s of shots) s.frame = Math.min(s.frame, Math.max(0, totalFrames - 2));
   const dir = at('out', 'review', vi >= 0 ? path.basename(video, path.extname(video)) : name);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(path.join(dir, 'frames'), { recursive: true });
