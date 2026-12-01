@@ -1,0 +1,243 @@
+// Notes: the document zoomed in, its words, the key/value sticky notes, page numbers, the prompt
+// strip and the rubber stamp. State in Notes.state.ts.
+import React from 'react';
+import { C, alpha } from '../brand.ts';
+import { fontFamily } from '../theme.ts';
+import { Stage, stageOf } from './Stage.tsx';
+import type { AnimProps } from './types.ts';
+import { FIRST_PAGE, MOVED_PAGE, N, WORDS, frameState, type NotesProps } from './Notes.state.ts';
+import { Block, Chip, Cross, DocCard, Eye, GREEN, H, INK, Page, RED, RubberStamp, STICKY_K, STICKY_V, Sticky, W, mix } from './draw.tsx';
+
+const PAGE = { x: 40, y: 190, w: 520, h: 880 };
+const ROWS = [450, 680, 910];
+const WX = [85, 310];
+const FONT = 54;
+// approximate drawn widths of the words at FONT (Inter 800), for centring notes and stamps on them
+const WIDTH = [100, 215, 66, 190, 48, 160];
+const wordX = (i: number) => WX[i % 2];
+const wordY = (i: number) => ROWS[Math.floor(i / 2)];
+const wordC = (i: number) => wordX(i) + WIDTH[i] / 2;
+const noteY = (i: number) => wordY(i) - 98;
+
+const BOX = { x: 610, y: 420, w: 320, h: 520 };
+const copyAt = (i: number) => ({ x: BOX.x + 95 + (i % 2) * 130, y: BOX.y + 110 + Math.floor(i / 2) * 150 });
+
+const SLOT = (i: number) => ({ x: 30 + i * 186, y: 20, w: 170, h: 110 });
+const READ_COLOR = '#a5b4fc';
+
+export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertical, mode, marksAt }) => {
+  const f = frameState({ mode, marksAt }, t, beats, dur);
+  const st = stageOf(vertical);
+  const scale = Math.min(st.w / W, st.h / H);
+  const vColor = mix(mix(STICKY_V, '#f8fafc', f.emptied), READ_COLOR, f.readFill);
+  const eyeIdx = Math.min(N - 1, Math.floor(f.eyeI));
+  const eyeFrac = f.eyeI - Math.floor(f.eyeI);
+  const nextIdx = Math.min(N - 1, eyeIdx + 1);
+  const ex = wordC(eyeIdx) + (wordC(nextIdx) - wordC(eyeIdx)) * (f.eyeI >= N ? 0 : eyeFrac);
+  const ey = wordY(eyeIdx) + (wordY(nextIdx) - wordY(eyeIdx)) * (f.eyeI >= N ? 0 : eyeFrac) - 20;
+  const flyP = f.textFly;
+  const flyX = flyP < 0.6 ? 330 + (650 - 330) * (flyP / 0.6) : 650 - 260 * ((flyP - 0.6) / 0.4);
+  const flyY = flyP < 0.6 ? 640 - 80 * (flyP / 0.6) : 560 + 140 * ((flyP - 0.6) / 0.4);
+  return (
+    <Stage vertical={vertical} fill>
+      <svg
+        width={W * scale}
+        height={H * scale}
+        viewBox={`0 0 ${W} ${H}`}
+        style={{ position: 'absolute', left: (st.w - W * scale) / 2, top: (st.h - H * scale) / 2, overflow: 'visible', fontFamily }}
+      >
+        {/* the prompt strip: four blocks of other text, the document fifth */}
+        {f.strip > 0.01 && (
+          <g opacity={f.strip}>
+            {[0, 1, 2, 3].map((i) => {
+              const s = SLOT(i);
+              return (
+                <g key={i} transform={`translate(${-260 * f.blocksOut} 0)`} opacity={1 - f.blocksOut}>
+                  <Block x={s.x} y={s.y} w={s.w} h={s.h} seed={i * 2 + 1} />
+                </g>
+              );
+            })}
+            {(() => {
+              const s = SLOT(4);
+              return (
+                <g>
+                  <DocCard x={s.x} y={s.y} w={s.w} h={s.h} label="" glow={C.accentText} glowOn={f.docSlot} />
+                  <path d={`M ${s.x} ${s.y + s.h + 6} L ${PAGE.x + PAGE.w} ${PAGE.y} M ${s.x + s.w} ${s.y + s.h + 6} L ${PAGE.x + PAGE.w + 30} ${PAGE.y + 40}`} stroke={alpha(C.accentText, 0.5)} strokeWidth={4} strokeDasharray="10 10" opacity={f.docSlot} />
+                  {f.fifth > 0.01 && (
+                    <text x={s.x + s.w / 2} y={s.y + s.h + 52} textAnchor="middle" fontSize={40} fontWeight={900} fill={C.accentText} opacity={f.fifth}>
+                      5th
+                    </text>
+                  )}
+                </g>
+              );
+            })()}
+          </g>
+        )}
+
+        {/* the document page and its words */}
+        <g opacity={f.pageOn} transform={`translate(${PAGE.x + PAGE.w / 2} ${PAGE.y + PAGE.h / 2}) scale(${0.6 + 0.4 * f.pageOn}) translate(${-(PAGE.x + PAGE.w / 2)} ${-(PAGE.y + PAGE.h / 2)})`}>
+          <Page x={PAGE.x} y={PAGE.y} w={PAGE.w} h={PAGE.h} />
+          <text x={PAGE.x + 45} y={PAGE.y + 95} fontSize={36} fontWeight={800} fill={alpha('#64748b', 0.9)}>
+            document
+          </text>
+          {WORDS.map((w, i) => (
+            <text key={w} x={wordX(i)} y={wordY(i)} fontSize={FONT} fontWeight={800} fill={INK}>
+              {w}
+            </text>
+          ))}
+        </g>
+
+        {/* lines from the four blocks into the notes: what each word read */}
+        {f.lines > 0.01 &&
+          [0, 1, 2, 3].flatMap((b) =>
+            Array.from({ length: N }, (_, i) => {
+              const s = SLOT(b);
+              const x1 = s.x + s.w / 2;
+              const y1 = s.y + s.h;
+              const x2 = wordC(i) + 20;
+              const y2 = noteY(i) - 30;
+              return (
+                <path
+                  key={`${b}-${i}`}
+                  d={`M ${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 - 40} ${x2} ${y2}`}
+                  pathLength={1}
+                  fill="none"
+                  stroke={READ_COLOR}
+                  strokeWidth={3.5}
+                  strokeDasharray="1 1"
+                  strokeDashoffset={1 - f.lines}
+                  opacity={0.7}
+                />
+              );
+            }),
+          )}
+        {/* alone: lines that look for text in front and find none */}
+        {f.tryLines > 0.01 &&
+          Array.from({ length: N }, (_, i) => {
+            const x2 = wordC(i) + 20;
+            const y2 = noteY(i) - 30;
+            const len = 70 * f.tryLines;
+            return (
+              <g key={i} opacity={1 - f.tryBreak}>
+                <line x1={x2} y1={y2} x2={x2 - len * 0.5} y2={y2 - len} stroke={RED} strokeWidth={4} strokeDasharray="8 7" />
+              </g>
+            );
+          })}
+
+        {/* the sticky notes, their page numbers */}
+        {WORDS.map((_, i) => (
+          <g key={i}>
+            <Sticky x={wordC(i)} y={noteY(i)} p={f.notes[i]} pale={f.pale} vColor={vColor} />
+            {f.pageNo[i] > 0.01 && (
+              <g opacity={f.pageNo[i]} transform={`translate(${wordC(i)} ${wordY(i) + 44}) scale(${1 + 0.6 * (1 - f.pageNo[i])}) rotate(-5)`}>
+                <rect x={-58} y={-22} width={116} height={40} rx={6} fill={alpha('#fee2e2', 0.9)} stroke={RED} strokeWidth={3.5} />
+                <text x={0} y={10} textAnchor="middle" fontSize={27} fontWeight={800} fill={RED}>
+                  p. {f.renum > 0.5 ? MOVED_PAGE + i : FIRST_PAGE + i}
+                </text>
+              </g>
+            )}
+          </g>
+        ))}
+        <Eye x={ex - 60} y={ey} on={f.eyeOn} s={0.85} />
+
+        {/* key / value legend */}
+        {f.kvLegend > 0.01 && (
+          <g opacity={f.kvLegend}>
+            <Chip x={250} y={80} text="K = key" color="#ca8a04" p={f.kvLegend} font={40} fill={STICKY_K} textColor={INK} />
+            <Chip x={560} y={80} text="V = value" color="#db2777" p={f.kvLegend} font={40} fill={STICKY_V} textColor={INK} />
+          </g>
+        )}
+
+        {/* the cache box: notes, not text */}
+        {f.boxOn > 0.01 && (
+          <g opacity={f.boxOn}>
+            <rect x={BOX.x} y={BOX.y} width={BOX.w} height={BOX.h} rx={28} fill={alpha(C.card, 0.9)} stroke={f.boxKV > 0.5 ? C.accentText : alpha(C.muted, 0.7)} strokeWidth={6} />
+            <text x={BOX.x + BOX.w / 2} y={BOX.y - 22} textAnchor="middle" fontSize={44 + 12 * f.boxKV} fontWeight={900} fill={f.boxKV > 0.5 ? C.accentText : C.text}>
+              {f.boxKV > 0.5 ? 'KV cache' : 'cache'}
+            </text>
+            {WORDS.map((_, i) => {
+              const c = copyAt(i);
+              const p = f.copies[i];
+              if (p <= 0.01) return null;
+              const x = wordC(i) + (c.x - wordC(i)) * p;
+              const y = noteY(i) + (c.y - noteY(i)) * p;
+              return <Sticky key={i} x={x} y={y} p={1} pale={f.pale} vColor={vColor} />;
+            })}
+          </g>
+        )}
+        {f.textFly > 0.01 && f.textFly < 1 && (
+          <g transform={`translate(${flyX} ${flyY}) rotate(${-20 * Math.max(0, flyP - 0.6)})`} opacity={flyP < 0.6 ? 1 : 1 - (flyP - 0.6) / 0.4}>
+            <rect x={-95} y={-34} width={190} height={68} rx={10} fill="#f8fafc" stroke={INK} strokeWidth={4} />
+            <text x={0} y={12} textAnchor="middle" fontSize={34} fontWeight={800} fill={INK}>
+              your text
+            </text>
+          </g>
+        )}
+        <Cross x={BOX.x + 50} y={BOX.y + 260} p={f.textX} size={120} />
+
+        {/* the two things the notes hold */}
+        {(f.legend1 > 0.01 || f.legend2 > 0.01) && (
+          <g>
+            {[
+              { p: f.legend1, hi: f.hi1, n: '1', label: 'position', y: 215 },
+              { p: f.legend2, hi: f.hi2, n: '2', label: 'what it read', y: 280 },
+            ].map((it) =>
+              it.p <= 0.01 ? null : (
+                <g key={it.n} opacity={it.p * (f.hi1 + f.hi2 > 0.3 && it.hi < 0.5 ? 0.5 : 1)} transform={`translate(${600 + (1 - it.p) * 40} ${it.y})`}>
+                  <rect x={0} y={-28} width={320} height={56} rx={14} fill={it.hi > 0.5 ? alpha(C.accent, 0.35) : alpha(C.card, 0.9)} stroke={it.hi > 0.5 ? C.accentText : alpha(C.muted, 0.6)} strokeWidth={4} />
+                  <text x={20} y={12} fontSize={34} fontWeight={900} fill={C.accentText}>
+                    {it.n}
+                  </text>
+                  <text x={56} y={12} fontSize={32} fontWeight={800} fill={C.text}>
+                    {it.label}
+                  </text>
+                </g>
+              ),
+            )}
+          </g>
+        )}
+
+        {/* restamp readout */}
+        {f.readout > 0.01 && (
+          <g opacity={f.readout}>
+            <text x={770} y={450} textAnchor="middle" fontSize={34} fontWeight={700} fill={C.muted}>
+              page numbers
+            </text>
+            <text x={770} y={530} textAnchor="middle" fontSize={60} fontWeight={900} fill={f.renum > 0.5 ? C.muted : RED} textDecoration={f.renum > 0.5 ? 'line-through' : undefined}>
+              p. {FIRST_PAGE}
+            </text>
+            {f.renum > 0.5 && (
+              <>
+                <text x={770} y={590} textAnchor="middle" fontSize={44} fontWeight={900} fill={C.muted}>
+                  ↓
+                </text>
+                <text x={770} y={660} textAnchor="middle" fontSize={64} fontWeight={900} fill={RED}>
+                  p. {MOVED_PAGE}
+                </text>
+              </>
+            )}
+          </g>
+        )}
+        {f.exact > 0.01 && <Chip x={770} y={750} text="✓ exact" color={GREEN} p={f.exact} font={42} fill={alpha('#14532d', 0.95)} />}
+        {f.free > 0.01 && <Chip x={770} y={840} text="nearly free" color={GREEN} p={f.free} font={36} fill={alpha('#14532d', 0.95)} />}
+
+        {/* alone: the stamp can't help, only recomputing */}
+        <Cross x={770} y={520} p={f.cross} size={150} />
+        {f.recompute > 0.01 && (
+          <g opacity={f.recompute} transform={`translate(770 ${690 + (1 - f.recompute) * 30})`}>
+            <rect x={-170} y={-70} width={340} height={140} rx={22} fill={alpha('#7f1d1d', 0.95)} stroke={RED} strokeWidth={5} />
+            <text x={0} y={-12} textAnchor="middle" fontSize={36} fontWeight={800} fill={C.text}>
+              only recomputing
+            </text>
+            <text x={0} y={36} textAnchor="middle" fontSize={36} fontWeight={800} fill={C.text}>
+              fixes it
+            </text>
+          </g>
+        )}
+
+        {/* the rubber stamp comes down on the notes */}
+        {f.stampLift < 0.999 && <RubberStamp cx={300} bottom={600 - 500 * f.stampLift} h={300} rot={f.stampTilt} opacity={Math.min(1, (1 - f.stampLift) * 2.5)} />}
+      </svg>
+    </Stage>
+  );
+};

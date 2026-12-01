@@ -1,0 +1,228 @@
+// Prompts: the two prompts (hook, stakes, verdict) and the closing rule. State in Prompts.state.ts.
+import React from 'react';
+import { C, alpha } from '../brand.ts';
+import { fontFamily } from '../theme.ts';
+import { Stage, stageOf } from './Stage.tsx';
+import type { AnimProps } from './types.ts';
+import { frameState, type PromptsFrame, type PromptsProps } from './Prompts.state.ts';
+import { AMBER, Block, Check, Chip, Coin, Cross, DocCard, GREEN, H, INK, PAPER, RED, W } from './draw.tsx';
+
+const COL_W = 390;
+const LEFT = 40;
+const RIGHT = 530;
+const SLOT_H = 118;
+const SLOT_TOP = 130;
+const slotY = (i: number) => SLOT_TOP + i * (SLOT_H + 18);
+
+const Num: React.FC<{ x: number; y: number; n: number; on?: number }> = ({ x, y, n, on = 0 }) => (
+  <g>
+    <circle cx={x} cy={y} r={24} fill={on > 0.01 ? alpha(C.accent, 0.9) : C.card} stroke={on > 0.01 ? C.accentText : alpha(C.muted, 0.6)} strokeWidth={4} />
+    <text x={x} y={y + 10} textAnchor="middle" fontSize={28} fontWeight={800} fill={C.text}>
+      {n}
+    </text>
+  </g>
+);
+
+const Answer: React.FC<{ x: number; y: number; p: number; bad: number; wobble: number; label: string }> = ({ x, y, p, bad, wobble, label }) => {
+  if (p <= 0.01) return null;
+  return (
+    <g opacity={p} transform={`translate(${x} ${y}) rotate(${wobble}) scale(${0.8 + 0.2 * p})`}>
+      <path d="M -150 -50 L 150 -50 Q 170 -50 170 -30 L 170 30 Q 170 50 150 50 L -60 50 L -100 85 L -95 50 L -150 50 Q -170 50 -170 30 L -170 -30 Q -170 -50 -150 -50 Z" fill={C.card} stroke={bad > 0.5 ? RED : alpha(C.muted, 0.8)} strokeWidth={5} />
+      <text x={-140} y={-8} fontSize={32} fontWeight={800} fill={C.text}>
+        {label}
+      </text>
+      <rect x={-140} y={12} width={230} height={12} rx={6} fill={alpha(C.muted, 0.5)} />
+      <Cross x={130} y={36} p={bad} size={90} />
+    </g>
+  );
+};
+
+const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({ f, mode }) => {
+  const docGhostFrom = { x: LEFT, y: slotY(0) };
+  const docGhostTo = { x: RIGHT, y: slotY(4) };
+  const gx = docGhostFrom.x + (docGhostTo.x - docGhostFrom.x) * f.ghost;
+  const gy = docGhostFrom.y + (docGhostTo.y - docGhostFrom.y) * f.ghost - Math.sin(Math.PI * f.ghost) * 120;
+  const hiScale = (h: number) => 1 + 0.06 * h;
+  return (
+    <g>
+      {/* left prompt: the document first */}
+      <g>
+        <text x={LEFT + COL_W / 2} y={92} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
+          prompt 1
+        </text>
+        <g transform={`translate(${LEFT + COL_W / 2} ${slotY(0) + SLOT_H / 2}) scale(${hiScale(f.leftHi)}) translate(${-(LEFT + COL_W / 2)} ${-(slotY(0) + SLOT_H / 2)})`}>
+          <DocCard x={LEFT} y={slotY(0)} w={COL_W} h={SLOT_H} glow={GREEN} glowOn={Math.max(0.55, f.leftHi)} />
+        </g>
+        {[1, 2, 3, 4].map((i) => (
+          <Block key={i} x={LEFT} y={slotY(i)} w={COL_W} h={SLOT_H} seed={i * 2} />
+        ))}
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Num key={i} x={LEFT + COL_W - 34} y={slotY(i) + SLOT_H - 30} n={i + 1} on={i === 0 ? f.leftHi : 0} />
+        ))}
+      </g>
+      {/* right prompt: four blocks that change every call, then the same document fifth */}
+      <g>
+        <text x={RIGHT + COL_W / 2} y={92} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
+          prompt 2
+        </text>
+        {[0, 1, 2, 3].map((i) => (
+          <Block key={i} x={RIGHT} y={slotY(i)} w={COL_W} h={SLOT_H} seed={f.tick + i * 3} changing={f.changing > 1.05 ? 1 : (f.tick + i) % 4 === 0 ? 1 : 0} />
+        ))}
+        <g transform={`translate(${RIGHT + COL_W / 2} ${slotY(4) + SLOT_H / 2}) scale(${hiScale(f.rightHi)}) translate(${-(RIGHT + COL_W / 2)} ${-(slotY(4) + SLOT_H / 2)})`}>
+          <DocCard x={RIGHT} y={slotY(4)} w={COL_W} h={SLOT_H} glow={mode === 'verdict' ? '#64748b' : RED} glowOn={Math.max(mode === 'verdict' ? f.rightGrey : 0.55, f.rightHi)} grey={f.rightGrey} />
+        </g>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Num key={i} x={RIGHT + COL_W - 34} y={slotY(i) + SLOT_H - 30} n={i + 1} on={i === 4 ? f.rightHi : 0} />
+        ))}
+      </g>
+
+      {/* price tags */}
+      <Chip x={LEFT + COL_W / 2} y={slotY(0) + SLOT_H + 14} text="10 % of the price" color={GREEN} p={Math.min(1, f.tag10)} font={32 * Math.max(1, f.tag10)} rot={-4} fill={alpha('#14532d', 0.95)} />
+      <g transform={`rotate(${f.shake} ${RIGHT + COL_W / 2} ${slotY(4) + SLOT_H + 14})`}>
+        <Chip x={RIGHT + COL_W / 2} y={slotY(4) + SLOT_H + 14} text="full price" color={RED} p={f.tagFull} font={36} rot={-4} fill={alpha('#7f1d1d', 0.95)} />
+      </g>
+      {f.coinOn > 0.01 &&
+        [0, 1, 2].map((i) => {
+          const ph = (f.coinPhase + i / 3) % 1;
+          return <Coin key={i} x={RIGHT + COL_W / 2 + 150 + (i - 1) * 20} y={slotY(4) + SLOT_H + 20 + ph * 110} r={20} opacity={f.coinOn * (1 - ph)} />;
+        })}
+
+      {/* the question */}
+      {f.qOn > 0.01 && (
+        <g opacity={f.qOn} transform={`translate(${(LEFT + COL_W + RIGHT) / 2} 470) scale(${f.qPulse * (1 + 0.6 * f.qBig)})`}>
+          <circle cx={0} cy={-40} r={62} fill={alpha(C.accent, 0.25 + 0.5 * f.qBig)} stroke={C.accentText} strokeWidth={5} />
+          <text x={0} y={0} textAnchor="middle" fontSize={110} fontWeight={900} fill={C.text}>
+            ?
+          </text>
+        </g>
+      )}
+
+      {/* the obvious fix: reuse the cached copy wherever the document lands */}
+      {f.fixLabel > 0.01 && <Chip x={480} y={36} text="the obvious fix?" color={AMBER} p={f.fixLabel} font={34} />}
+      {f.ghost > 0.01 && (
+        <g>
+          <path d={`M ${LEFT + COL_W / 2} ${slotY(0) + SLOT_H / 2} Q 480 ${slotY(2)} ${RIGHT + COL_W / 2} ${slotY(4) + SLOT_H / 2}`} fill="none" stroke={GREEN} strokeWidth={6} strokeDasharray="16 14" opacity={0.7 * Math.min(1, f.ghost * 3)} />
+          <g opacity={0.92}>
+            <DocCard x={gx} y={gy} w={COL_W} h={SLOT_H} label="cached copy" glow={f.rightGrey > 0.5 ? '#64748b' : GREEN} glowOn={1} grey={f.rightGrey} />
+          </g>
+        </g>
+      )}
+      {mode === 'stakes' && <Answer x={RIGHT + COL_W / 2 - 20} y={950} p={f.answer} bad={f.answerBad} wobble={0} label="answer" />}
+
+      {/* verdict */}
+      {f.sameNotes > 0.01 && <Chip x={LEFT + COL_W / 2} y={slotY(0) + SLOT_H + 14} text="same notes" color={GREEN} p={f.sameNotes} font={36} rot={-4} fill={alpha('#14532d', 0.95)} />}
+      <Check x={LEFT + COL_W / 2} y={slotY(2) + 40} p={f.exact} size={120} />
+      {f.exact > 0.01 && (
+        <text x={LEFT + COL_W / 2} y={slotY(2) + 100} textAnchor="middle" fontSize={40} fontWeight={800} fill={GREEN} opacity={f.exact}>
+          exact
+        </text>
+      )}
+      {f.notesNe > 0.01 && <Chip x={RIGHT + COL_W / 2} y={slotY(4) + SLOT_H + 14} text="notes ≠" color="#94a3b8" p={f.notesNe} font={38} rot={-4} fill={alpha('#1e293b', 0.97)} />}
+      {mode === 'verdict' && <Answer x={RIGHT + COL_W / 2 - 20} y={960} p={f.answer} bad={0} wobble={f.wobble} label="answer?" />}
+      {f.gaugeOn > 0.01 && (
+        <g opacity={f.gaugeOn} transform="translate(240 960)">
+          <path d="M -130 0 A 130 130 0 0 1 130 0" fill="none" stroke={alpha(C.muted, 0.5)} strokeWidth={22} strokeLinecap="round" />
+          <path d="M -130 0 A 130 130 0 0 1 -65 -112" fill="none" stroke={GREEN} strokeWidth={22} strokeLinecap="round" />
+          <path d="M 65 -112 A 130 130 0 0 1 130 0" fill="none" stroke={RED} strokeWidth={22} strokeLinecap="round" />
+          <line x1={0} y1={0} x2={0} y2={-112} stroke={C.text} strokeWidth={9} strokeLinecap="round" transform={`rotate(${f.needle})`} />
+          <circle cx={0} cy={0} r={16} fill={C.text} />
+          <text x={0} y={62} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.text}>
+            depends on the task
+          </text>
+        </g>
+      )}
+    </g>
+  );
+};
+
+const QUESTIONS = [0.7, 0.5, 0.85, 0.6];
+
+const Rule: React.FC<{ f: PromptsFrame }> = ({ f }) => {
+  const X = 250;
+  const CW = 600;
+  const ys = [310, 450];
+  const qy = 700;
+  const drop = (p: number) => (1 - p) * -60;
+  const qShift = (1 - f.swap) * 40;
+  return (
+    <g>
+      {f.card > 0.01 && (
+        <g opacity={f.card} transform={`translate(480 ${110 + (1 - f.card) * 30})`}>
+          <rect x={-430} y={-90} width={860} height={180} rx={30} fill={C.card} stroke={C.accentText} strokeWidth={6} />
+          <text x={0} y={-6} textAnchor="middle" fontSize={64} fontWeight={900} fill={C.text}>
+            Same notes
+          </text>
+          <text x={0} y={60} textAnchor="middle" fontSize={50} fontWeight={800} fill={C.accentText}>
+            or no discount.
+          </text>
+        </g>
+      )}
+      {f.column > 0.01 && (
+        <g opacity={f.column}>
+          <rect x={X - 30} y={270} width={CW + 60} height={600} rx={30} fill={alpha(C.card, 0.6)} stroke={alpha(C.muted, 0.5)} strokeWidth={4} strokeDasharray="14 12" />
+        </g>
+      )}
+      {f.bracket > 0.01 && (
+        <g opacity={f.bracket}>
+          <path d={`M ${X - 50} 300 L ${X - 80} 300 L ${X - 80} 580 L ${X - 50} 580`} fill="none" stroke={GREEN} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+          <text x={X - 108} y={440} textAnchor="middle" fontSize={34} fontWeight={800} fill={GREEN} transform={`rotate(-90 ${X - 108} 440)`}>
+            identical
+          </text>
+        </g>
+      )}
+      {f.instr > 0.01 && (
+        <g opacity={f.instr} transform={`translate(0 ${drop(f.instr)})`}>
+          <Block x={X} y={ys[0]} w={CW} h={120} seed={1} label="instructions" />
+          <rect x={X} y={ys[0]} width={CW} height={120} rx={18} fill="none" stroke={GREEN} strokeWidth={6} />
+        </g>
+      )}
+      {f.manual > 0.01 && (
+        <g opacity={f.manual} transform={`translate(0 ${drop(f.manual)})`}>
+          <DocCard x={X} y={ys[1]} w={CW} h={120} label="the manual" glow={GREEN} glowOn={0.9} />
+        </g>
+      )}
+      {f.manual > 0.5 && (
+        <text x={X + CW / 2} y={640} textAnchor="middle" fontSize={64} fontWeight={900} fill={C.muted} opacity={f.manual}>
+          · · ·
+        </text>
+      )}
+      {f.question > 0.01 && (
+        <g opacity={f.question * Math.min(1, 0.3 + f.swap)} transform={`translate(0 ${drop(f.question) + qShift})`}>
+          <rect x={X} y={qy} width={CW} height={130} rx={22} fill={alpha(RED, 0.14)} stroke={RED} strokeWidth={6} />
+          <text x={X + 26} y={qy + 50} fontSize={34} fontWeight={800} fill={C.text}>
+            the customer's question
+          </text>
+          <rect x={X + 26} y={qy + 76} width={(CW - 120) * QUESTIONS[f.qIndex % QUESTIONS.length]} height={14} rx={7} fill={alpha(C.text, 0.45)} />
+          <circle cx={X + CW - 50} cy={qy + 65} r={34} fill={RED} stroke={INK} strokeWidth={4} />
+          <text x={X + CW - 50} y={qy + 80} textAnchor="middle" fontSize={44} fontWeight={900} fill={PAPER}>
+            ?
+          </text>
+        </g>
+      )}
+      {f.question > 0.5 && (
+        <text x={X + CW / 2} y={qy + 222} textAnchor="middle" fontSize={40} fontWeight={800} fill={RED} opacity={f.question}>
+          last
+        </text>
+      )}
+      <Chip x={X + CW - 60} y={ys[0] - 10} text="cached" color={GREEN} p={f.cached} font={34} rot={6} fill={alpha('#14532d', 0.95)} />
+    </g>
+  );
+};
+
+export const Prompts: React.FC<AnimProps & PromptsProps> = ({ t, beats, dur, vertical, mode, marksAt }) => {
+  const f = frameState({ mode, marksAt }, t, beats, dur);
+  const st = stageOf(vertical);
+  const scale = Math.min(st.w / W, st.h / H);
+  return (
+    <Stage vertical={vertical} fill>
+      <svg
+        width={W * scale}
+        height={H * scale}
+        viewBox={`0 0 ${W} ${H}`}
+        style={{ position: 'absolute', left: (st.w - W * scale) / 2, top: (st.h - H * scale) / 2, overflow: 'visible', fontFamily }}
+      >
+        {mode === 'rule' ? <Rule f={f} /> : <TwoPrompts f={f} mode={mode} />}
+      </svg>
+    </Stage>
+  );
+};
