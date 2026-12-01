@@ -14,7 +14,7 @@ export const MAX_CPS = 17;
 /** Allowed deviation from the target length. */
 export const LENGTH_TOLERANCE = 0.2;
 /** Characters per caption row in the vertical format (same as the Captions component). */
-const ROW_CHARS = 32;
+const ROW_CHARS = 28;
 /** Reading speed for text drawn on the stage (labels, quotes, statements), in words per second. */
 export const ON_SCREEN_WPS = 3.5;
 /** Time to take in a stage before reading it, in seconds. */

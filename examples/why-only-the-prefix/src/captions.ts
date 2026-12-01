@@ -198,6 +198,22 @@ export const cuesOf = (line: Line, subs: Lang, maxChars = 32): Cue[] => {
     for (let k = 0; k < rows.length; k += 2) out.push(rows.slice(k, k + 2).flat());
     return out;
   });
+  // No orphan: a last cue of one short word ("wrong.") flashes by; take words over from the cue
+  // before it (never across a sentence end) until it reads as a phrase.
+  if (fitted.length >= 2) {
+    const last = fitted[fitted.length - 1];
+    const prev = fitted[fitted.length - 2];
+    while (
+      textLen(last) < maxChars / 3 &&
+      prev.length > 1 &&
+      !SENTENCE_END.test(prev.at(-1)!.text) &&
+      textLen(prev.slice(0, -1)) >= maxChars / 2 &&
+      fillRows([prev.at(-1)!, ...last], maxChars).length <= 2
+    ) {
+      last.unshift(prev.pop()!);
+      while (prev.length > 1 && isGlue(prev.at(-1)!)) last.unshift(prev.pop()!);
+    }
+  }
   const lineEnd = line.start + line.dur;
   return fitted.map((g, i) => ({
     start: i === 0 ? line.start : g[0].start,

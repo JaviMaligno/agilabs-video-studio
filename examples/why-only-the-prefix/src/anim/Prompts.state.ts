@@ -16,7 +16,8 @@ export type PromptsFrame = {
   tick: number;
   /** How strongly the changing blocks flash amber (0..1). */
   changing: number;
-  /** "?" between the prompts: on (0..1), pulse scale (around 1) and the big "why" pop (0..1). */
+  /** "?" between the prompts: on (0..1), pulse scale (around 1) and the "why" pop (0..1): it lights
+   * up and grows a little, always inside the gap between the prompts. */
   qOn: number;
   qPulse: number;
   qBig: number;
@@ -65,6 +66,10 @@ export type PromptsFrame = {
   camS: number;
   camX: number;
   camY: number;
+  /** Hook: opacity of the left and right prompt (with their tags). A zoom frames one prompt whole
+   * and fades the other out instead of showing it cut by the edge of the frame. */
+  leftOn: number;
+  rightOn: number;
   /** Hook: the coin that pops out of the green tag on "a tenth" and shrinks (0..1 of its flight). */
   coinFly: number;
   /** Hook: the red "full price" ink stamp slammed on the fifth document (0..1). */
@@ -76,22 +81,29 @@ export type PromptsFrame = {
 /** Stage size in the units of the drawing (W x H in draw.tsx). */
 const SW = 960;
 const SH = 1090;
-const NEUTRAL = { s: 1, x: SW / 2, y: SH / 2 };
-type Cam = { s: number; x: number; y: number };
+const NEUTRAL = { s: 1, x: SW / 2, y: SH / 2, l: 1, r: 1 };
+/** Zoom, centre and the opacity of the left / right prompt. */
+type Cam = { s: number; x: number; y: number; l: number; r: number };
 /** Keep a zoomed camera inside the stage: the visible window never shows past its edges. */
 const clampCam = (c: Cam): Cam => {
   const hw = SW / 2 / c.s;
   const hh = SH / 2 / c.s;
-  return { s: c.s, x: Math.min(SW - hw, Math.max(hw, c.x)), y: Math.min(SH - hh, Math.max(hh, c.y)) };
+  return { ...c, x: Math.min(SW - hw, Math.max(hw, c.x)), y: Math.min(SH - hh, Math.max(hh, c.y)) };
 };
 /** Camera at T from timed keys: each key eases in from the previous camera over `len` s. */
 const camAt = (T: number, keys: [number, Cam][], len = 0.55): Cam => {
   let cur: Cam = NEUTRAL;
   for (const [at, c] of keys) {
     if (!(T >= at)) break;
-    const p = easeOutCubic(progress(T, at, len));
+    const q = progress(T, at, len);
+    const p = easeOutCubic(q);
     const to = clampCam(c);
-    cur = { s: cur.s + (to.s - cur.s) * p, x: cur.x + (to.x - cur.x) * p, y: cur.y + (to.y - cur.y) * p };
+    // the prompt going out is gone within the first ~2 frames of the move, the one coming in shows
+    // only once the camera has (nearly) settled, so neither is seen cut by the frame
+    const pIn = clamp01((q - 0.5) / 0.3);
+    const pOut = clamp01(q / 0.15);
+    const op = (a: number, b: number) => a + (b - a) * (b > a ? pIn : pOut);
+    cur = { s: cur.s + (to.s - cur.s) * p, x: cur.x + (to.x - cur.x) * p, y: cur.y + (to.y - cur.y) * p, l: op(cur.l, to.l), r: op(cur.r, to.r) };
   }
   return cur;
 };
@@ -135,6 +147,8 @@ const base = (): PromptsFrame => ({
   camS: 1,
   camX: SW / 2,
   camY: SH / 2,
+  leftOn: 1,
+  rightOn: 1,
   coinFly: 0,
   fullStamp: 0,
   rewrite: 0,
@@ -209,6 +223,8 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     const full = mark('full', fifth + 0.5);
     f.shake = end ? 0 : Math.sin(live * 30) * 7 * flash(T, full, 1.0, 0);
     f.fullStamp = easeOutCubic(progress(T, full, 0.25));
+    // the stamp lands where the "full price" tag hangs and replaces it: one mark, not two
+    f.tagFull = 1 - progress(T, full, 0.2);
     const b2 = beat(2, D * 0.45);
     const front = mark('front', b2 + 1.1);
     f.front = easeOutCubic(progress(T, front, 0.4));
@@ -218,16 +234,23 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     f.rewrite = easeOutCubic(progress(T, changes, 0.3));
     const why = mark('why', D - 1.8);
     f.qBig = easeOutCubic(progress(T, why, 0.45));
+    // zoom 1.3 centred at y 500: the window (stage y 81..919) holds a whole column, from its
+    // "prompt N" label down to the tag under the fifth block, so no card is cut at the top or the
+    // bottom; the other column is faded out rather than cut at the side
     const cam = camAt(T, [
-      [first, { s: 1.45, x: 330, y: 380 }],
-      [fifth, { s: 1.45, x: 630, y: 720 }],
+      [first, { s: 1.3, x: 330, y: 500, l: 1, r: 0 }],
+      [fifth, { s: 1.3, x: 630, y: 500, l: 0, r: 1 }],
       [b2, NEUTRAL],
-      [front, { s: 1.3, x: 640, y: 460 }],
+      // zoom 1.2 centred at y 467: "prompt 2" stays below the "changes every call" chip (screen
+      // y 36) and the stamp under the fifth block above the bottom edge
+      [front, { s: 1.2, x: 640, y: 467, l: 0, r: 1 }],
       [why, NEUTRAL],
     ]);
     f.camS = cam.s;
     f.camX = cam.x;
     f.camY = cam.y;
+    f.leftOn = cam.l;
+    f.rightOn = cam.r;
     return f;
   }
 

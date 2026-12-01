@@ -111,9 +111,11 @@ export const frameState = (props: TestBarsProps, t: number, beats: number[], dur
     // that need two of ten Wikipedia articles"); before that only the title and the cameo
     const q = mark('question', b1);
     f.question = easeOutCubic(progress(T, q, 0.3));
-    f.articles = easeOutCubic(progress(T, q + 0.15, 0.4));
+    // the articles and the answers wait for the big test-01 cameo, which stands where they sit, to
+    // leave (gone ≈ 0.25 s into test-02); the question card at the top enters at once
+    f.articles = easeOutCubic(progress(T, q + 0.3, 0.4));
     f.qHi = pulse(T, b1, 1.0);
-    f.answers = easeOutCubic(progress(T, b1 + 0.4, 0.4));
+    f.answers = easeOutCubic(progress(T, b1 + 0.5, 0.4));
     f.links = easeOutCubic(progress(T, mark('two', b1 + 1.2), 0.5));
     const cached = mark('cached', b1 + 3.6);
     for (let i = 0; i < ARTICLES; i++) f.cached[i] = easeOutCubic(progress(T, cached + 0.12 * i, 0.25));

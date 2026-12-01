@@ -6,8 +6,10 @@ import { CAPTION, LANDSCAPE_CAPTION_BOTTOM, V, VERTICAL } from '../layout.ts';
 import { cuesOfLines, cueRowTokens, type Token } from '../captions.ts';
 import type { Lang, Line } from '../types.ts';
 
-/** Characters per caption row: narrow on vertical so a row stays within the rail-free width. */
-export const ROW_CHARS = { vertical: 32, landscape: 42 } as const;
+/** Characters per caption row: narrow on vertical so a row stays within the rail-free width.
+ * Vertical 28: a measured worst row ("the cache wherever the document", 31 chars) runs ~0.53 em a
+ * character in Inter Bold, so 32 overflowed the 744 px inside the box; 28 x 0.54 em fits. */
+export const ROW_CHARS = { vertical: 28, landscape: 42 } as const;
 
 // Vertical: the box's bottom edge on the bottom safe line, no wider than the rail-free width.
 const VERTICAL_STYLE = { ...CAPTION.vertical, width: V.captionWidth, bottom: VERTICAL.h - V.captionBottom };

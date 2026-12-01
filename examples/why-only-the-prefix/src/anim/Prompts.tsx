@@ -71,7 +71,8 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
       {zoomed && (
         <defs>
           <clipPath id="hook-cam">
-            <rect x={-60} y={-30} width={W + 120} height={H + 30} />
+            {/* top at stage y -14 = frame y 222: nothing enters the ~220 px the app covers */}
+            <rect x={-60} y={-14} width={W + 120} height={H + 14} />
           </clipPath>
         </defs>
       )}
@@ -80,7 +81,7 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
       <g clipPath={zoomed ? 'url(#hook-cam)' : undefined}>
       <g transform={zoomed ? cam : undefined}>
       {/* left prompt: the document first */}
-      <g>
+      <g opacity={f.leftOn}>
         <text x={LEFT + COL_W / 2} y={LABEL_Y} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
           prompt 1
         </text>
@@ -95,7 +96,7 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
         ))}
       </g>
       {/* right prompt: four blocks that change every call, then the same document fifth */}
-      <g>
+      <g opacity={f.rightOn}>
         <text x={RIGHT + COL_W / 2} y={LABEL_Y} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
           prompt 2
         </text>
@@ -120,23 +121,25 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
         ))}
       </g>
 
-      {/* hook: "full price" slammed on the fifth document */}
-      {/* below the card's "document" label, on its text lines, left of the number badge */}
-      <Ink x={RIGHT + COL_W / 2 - 20} y={slotY(4) + 80} text="FULL PRICE" p={f.fullStamp} color={RED} font={34} rot={-6} />
+      {/* hook: "FULL PRICE" slammed where the "full price" tag hangs, under the fifth document; the
+          tag fades as it lands, so there is one mark and nothing over the card's lines */}
+      <g opacity={f.rightOn}>
+        <Ink x={TAG_X(RIGHT)} y={slotY(4) + SLOT_H + 34} text="FULL PRICE" p={f.fullStamp} color={RED} font={40} rot={-6} />
+      </g>
 
       {/* price tags */}
       {/* price tags hang under their block, left of the number badge so the badge stays readable */}
       {/* except the green one: it is stuck on the document card itself, over its text lines and
           left of the badge, so it never covers block 2 below; on "a tenth" it bobs a few px */}
-      <g transform={`translate(0 ${16 * Math.max(0, f.tag10 - 1)})`}>
+      <g transform={`translate(0 ${16 * Math.max(0, f.tag10 - 1)})`} opacity={f.leftOn}>
         <Chip x={LEFT + 16 + 144} y={slotY(0) + 86} text="10 % of the price" color={GREEN} p={Math.min(1, f.tag10)} font={25} rot={-2} fill={alpha('#14532d', 0.95)} />
       </g>
-      <g transform={`rotate(${f.shake} ${TAG_X(RIGHT)} ${slotY(4) + SLOT_H + 14})`}>
+      <g transform={`rotate(${f.shake} ${TAG_X(RIGHT)} ${slotY(4) + SLOT_H + 14})`} opacity={f.rightOn}>
         <Chip x={TAG_X(RIGHT)} y={slotY(4) + SLOT_H + 14} text="full price" color={RED} p={f.tagFull} font={36} rot={-4} fill={alpha('#7f1d1d', 0.95)} />
       </g>
       {/* hook: on "a tenth" a coin pops out of the green tag and shrinks away */}
       {f.coinFly > 0.001 && f.coinFly < 0.999 && (
-        <Coin x={LEFT + 300 + 60 * f.coinFly} y={slotY(0) + 80 - 150 * f.coinFly + 90 * f.coinFly * f.coinFly} r={34 * (1 - 0.75 * f.coinFly)} opacity={1 - f.coinFly * f.coinFly} />
+        <Coin opacity={(1 - f.coinFly * f.coinFly) * f.leftOn} x={LEFT + 300 + 60 * f.coinFly} y={slotY(0) + 80 - 150 * f.coinFly + 90 * f.coinFly * f.coinFly} r={34 * (1 - 0.75 * f.coinFly)} />
       )}
       {f.coinOn > 0.01 &&
         [0, 1, 2].map((i) => {
@@ -146,7 +149,7 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
 
       {/* hook: the four blocks in front of the fifth document, which change on every call */}
       {f.front > 0.01 && (
-        <g opacity={f.front}>
+        <g opacity={f.front * f.rightOn}>
           <path
             d={`M ${RIGHT + COL_W + 22} ${slotY(0) + 4} L ${RIGHT + COL_W + 40} ${slotY(0) + 4} L ${RIGHT + COL_W + 40} ${slotY(3) + SLOT_H - 4} L ${RIGHT + COL_W + 22} ${slotY(3) + SLOT_H - 4}`}
             fill="none"
@@ -160,8 +163,8 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
 
       {/* the question */}
       {f.qOn > 0.01 && (
-        <g opacity={f.qOn} transform={`translate(${(LEFT + COL_W + RIGHT) / 2} ${500 + 40 * f.qBig}) scale(${f.qPulse * (1 + 2.0 * f.qBig)})`}>
-          {/* r 52: inside the 150 px gap until "why", then it grows to fill the centre */}
+        <g opacity={f.qOn} transform={`translate(${(LEFT + COL_W + RIGHT) / 2} ${500 + 40 * f.qBig}) scale(${f.qPulse * (1 + 0.1 * f.qBig)})`}>
+          {/* r 52 x 1.1 (why) x 1.12 (pulse) = 64 at most: always inside the 150 px gap, never on a card */}
           <circle cx={0} cy={-40} r={52} fill={alpha(C.accent, 0.25 + 0.5 * f.qBig)} stroke={C.accentText} strokeWidth={5} />
           <text x={0} y={-7} textAnchor="middle" fontSize={92} fontWeight={900} fill={C.text}>
             ?

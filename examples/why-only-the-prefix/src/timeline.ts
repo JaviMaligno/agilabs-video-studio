@@ -115,10 +115,13 @@ const build = (): Cuts => ({
     ),
     // 9. The test, as a situation: a question linked to two of ten article cards; cached one by
     //    one, the link between the two breaks and more answers get a ✗; the page-number stamp
-    //    tries and the ✗ stay. Small written figure only. Laptop cameo on "I tried" (the stage is
-    //    empty until the question is named), gone before the answers row appears.
+    //    tries and the ✗ stay. Small written figure only. Laptop cameo on "I tried", big and centred
+    //    on the stage (≈ half its width) so test-01 never shows a bare stage; it starts leaving as
+    //    test-02 starts (3.52 s), while the question enters at the top, and is gone (out spring
+    //    ≈ 0.3 s)
+    //    before the articles and the answers row (which sit where it stood) come in.
     pin(
-      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 0.3, dur: 2.9, size: 230, lift: true, inset: 48, raise: 36 }] }, [
+      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 0.2, dur: 3.32, size: 500, lift: true, inset: 290, raise: 250 }] }, [
         say(0.1, 'I tried that fix myself on a small open model.', ''),
         say(0, 'Questions that need two of ten Wikipedia articles: with each article cached on its own, it got more of them wrong.', ''),
         say(0, "Fixing the positions didn't help.", ''),

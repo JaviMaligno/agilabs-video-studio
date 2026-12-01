@@ -199,7 +199,8 @@ const FewShot: React.FC<{ f: TestFrame }> = ({ f }) => {
             <text x={16} y={46} fontSize={27} fontWeight={800} fill={INK}>
               {EX[i][0]}
             </text>
-            <rect x={12} y={70} width={210} height={50} rx={10} fill={lit > 0.5 ? alpha(GREEN, 0.35) : alpha('#64748b', 0.18)} stroke={lit > 0.5 ? '#16a34a' : alpha('#64748b', 0.5)} strokeWidth={3} />
+            {/* fits its text: 12 px pad + ~0.6 em a character + 12 px pad, the same margin for every type */}
+            <rect x={12} y={70} width={24 + `Type: ${EX[i][1]}`.length * 28 * 0.6} height={50} rx={10} fill={lit > 0.5 ? alpha(GREEN, 0.35) : alpha('#64748b', 0.18)} stroke={lit > 0.5 ? '#16a34a' : alpha('#64748b', 0.5)} strokeWidth={3} />
             <text x={24} y={105} fontSize={28} fontWeight={900} fill={INK} opacity={1 - 0.6 * f.forgot}>
               Type: {EX[i][1]}
             </text>

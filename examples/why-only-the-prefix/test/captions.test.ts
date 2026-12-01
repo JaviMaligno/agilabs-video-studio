@@ -164,3 +164,12 @@ test('a cue closes at a sentence end once half full, and never ends on "into"', 
     for (const c of cues.slice(0, -1)) assert.notEqual(bare(c.tokens.at(-1)!.text), 'into', `maxChars ${max}: "${c.text}"`);
   }
 });
+
+test('the last cue of a line is never a lone short word', () => {
+  // at 28 characters a row this split as [...] + "wrong." (a cue shown 0.79 s in the reel)
+  const l = line('orphan-01', 'Questions that need two of ten Wikipedia articles: with each article cached on its own, it got more of them wrong.', 0, 7.2);
+  const cues = cuesOf(l, 'en', 28);
+  assert.ok(cues.at(-1)!.text.length >= 28 / 3, `last cue "${cues.at(-1)!.text}"`);
+  assert.equal(cues.map((c) => c.text).join(' '), l.text.en);
+  for (const c of cues) assert.ok(cueRows(c, 28).every((r) => r.length <= 28));
+});

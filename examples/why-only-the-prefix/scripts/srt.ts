@@ -8,7 +8,7 @@ import { cueRows, heldCuesOf } from '../src/captions.ts';
 import { handOverAt, linesInVideo } from '../src/timing.ts';
 import type { Lang, Scene } from '../src/types.ts';
 
-const ROW_CHARS = 32;
+const ROW_CHARS = 28;
 
 const stamp = (seconds: number): string => {
   const ms = Math.max(0, Math.round(seconds * 1000));
