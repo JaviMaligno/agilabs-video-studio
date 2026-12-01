@@ -1,4 +1,4 @@
-// Why Only the Prefix Is Cached — reel (EN). Narration from the approved script v2 (script.md),
+// Why Only the Prefix Is Cached — reel (EN). Narration from script v3 (script.md),
 // split at sentence boundaries so every sentence starts on its own beat (Kokoro has no word
 // timestamps: line starts are exact, word marks inside a line are estimates).
 // Fixed names: the document (one card), the notes (KV cache, sticky notes on the words), the page
@@ -42,20 +42,24 @@ const build = (): Cuts => ({
       intro(
         'hook',
         [
-          say(
-            0.1,
-            "Send the same document twice. First in your prompt, it's cached at a tenth of the price. Fifth, after text that changes every call, you pay full price. Why?",
-            '',
-          ),
+          // Only this first sentence is on the hook panel (short, read at once); the rest of the hook is
+          // its own line, captioned normally once the panel has gone.
+          say(0.1, 'Same document. First in your prompt, a tenth of the price. Fifth, full price.', ''),
+          say(0, 'The difference is what sits in front of it: text that changes on every call. Why does that matter?', ''),
         ],
         3,
         { name: 'Prompts', props: { mode: 'hook' } },
       ),
-      { first: [0, 2.23], tenth: [0, 4.15], fifth: [0, 5.56], after: [0, 6.23], full: [0, 8.55], why: [0, 9.81] },
+      // Kokoro-measured pauses (silencedetect -35 dB, d 0.08): hook-01 "Same document." 0–0.92,
+      // "First in your prompt, a tenth of the price." 1.31–3.24 ("a tenth" ≈ 2.3 by length), "Fifth,"
+      // 3.71–4.03, "full price." 4.25; hook-02 "…what sits in front of it:" 0–1.81 ("in front" ≈ 1.15),
+      // "text that changes on every call." 2.24–4.15, "Why does that matter?" 4.57.
+      { same: [0, 0], first: [0, 1.31], tenth: [0, 2.3], fifth: [0, 3.71], full: [0, 4.25], front: [1, 1.15], changes: [1, 2.24], why: [1, 4.57] },
     ),
-    // 2. Stakes: the red card costs coins; the obvious fix (reuse wherever it lands) gets a ✗ answer.
+    // 2. Stakes, its own picture: the price meter pours coins on "pay more"; the obvious fix drops
+    //    the cached copy into the fifth slot ("reuse anyway") and the answer gets a ✗.
     pin(
-      anim('stakes', 'Prompts', { mode: 'stakes' }, [
+      anim('stakes', 'Stakes', {}, [
         // 0.6: the first caption waits for the cross-fade out of the hook panel (0.6 s)
         say(0.6, 'Get this wrong and you pay more.', ''),
         say(0, 'And the obvious fix, reusing the cache wherever the document lands, makes your AI answer worse.', ''),
@@ -107,27 +111,32 @@ const build = (): Cuts => ({
       ]),
       { exact: [0, 2.1], change: [1, 1.26] },
     ),
-    // 9. The test: documents cached separately, then pasted; HotpotQA F1 0.50 → 0.30, the position
-    //    fix changes nothing. Laptop cameo on "one you can run yourself" (Kokoro-measured: 3.38 s into
-    //    the line, line at 0.1).
+    // 9. The test, as a situation: a question linked to two of ten article cards; cached one by
+    //    one, the link between the two breaks and more answers get a ✗; the page-number stamp
+    //    tries and the ✗ stay. Small written figure only. Laptop cameo on "small open model".
     pin(
-      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 3.48, dur: 2.6, size: 230, lift: true, inset: 48, raise: 36 }] }, [
-        say(0.1, 'I tested that obvious fix on a small open model, one you can run yourself: documents cached separately, then pasted.', ''),
-        say(0, 'It cost accuracy, and fixing their positions recovered nothing.', ''),
+      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 1.62, dur: 2.6, size: 230, lift: true, inset: 48, raise: 36 }] }, [
+        say(0.1, 'I tried that fix myself on a small open model.', ''),
+        say(0, 'Questions that need two of ten Wikipedia articles: with each article cached on its own, it got more of them wrong.', ''),
+        say(0, "Fixing the positions didn't help.", ''),
       ]),
-      // title: "on a small open model" runs 1.54–3.05 s in test-01 (Kokoro-measured), "small" ≈ 1.85.
-      // docs: the three documents are on stage from the scene's first frame.
-      { title: [0, 1.85], docs: [0, -0.1], separately: [0, 5.16], pasted: [0, 7.2], fixing: [1, 1.8] },
+      // Kokoro-measured: test-01 "on a small" starts 1.52 (laptop cameo at 0.1 + 1.52); test-02
+      // "Questions that need two of ten Wikipedia articles:" 0–3.14 ("two" ≈ 1.2), "with each article
+      // cached on its own," 3.67–5.62, "it got more of them wrong." 5.95–7.12; test-03 1.67 long.
+      { title: [0, 1.52], two: [1, 1.2], cached: [1, 3.67], wrong: [1, 5.95], fixing: [2, 0.5] },
     ),
-    // 10. Few-shot: 32 example cards scatter when cached one by one; 0.86 → 0.24. Amazed cameo on
-    //     "fell" (Kokoro-measured: ~2.3 s into line 2, which starts at 5.31).
+    // 10. Few-shot, as a situation: example cards teach a format; cached one by one they scatter
+    //     and the answers come out off-format with ✗. Amazed cameo on the consequence.
     pin(
-      anim('fewshot', 'FewShot', { mode: 'fewshot', cameos: [{ pose: 'amazed', at: 7.6, dur: 2.4, size: 230, lift: true, side: 'right', inset: 48, raise: 36 }] }, [
-        say(0.1, 'It was worst with few-shot prompts, the worked examples you give it to copy a format.', ''),
-        say(0, 'Cached one by one, right answers fell from 86 in 100 to 24.', ''),
+      anim('fewshot', 'FewShot', { mode: 'fewshot', cameos: [{ pose: 'amazed', at: 8.17, dur: 2.4, size: 230, lift: true, side: 'right', inset: 48, raise: 36 }] }, [
+        say(0.1, 'Worst of all with few-shot prompts, the worked examples you give it to copy a format.', ''),
+        say(0, 'Cached one by one, it forgot the format, and most answers came out wrong.', ''),
       ]),
-      // title: "with few-shot prompts" starts at 1.53 s in fewshot-01 (Kokoro-measured, pause 1.42–1.53)
-      { title: [0, 1.5], worked: [0, 2.42], fell: [1, 2.3] },
+      // Kokoro-measured: fewshot-01 "with few-shot prompts," 1.48–1.95, "the worked examples you give
+      // it to copy a format." 2.35–4.82 ("copy a format" ≈ 4.0); fewshot-02 (starts 5.27) "Cached one
+      // by one," 0–1.15, "it forgot the format," 1.54–2.54, "and most answers came out wrong."
+      // 2.83–4.52 ("wrong" ≈ 4.15). Amazed cameo on "most answers": 5.27 + 2.9.
+      { title: [0, 1.48], format: [0, 4.0], cached: [1, 0], forgot: [1, 1.54], answers: [1, 2.83], wrong: [1, 4.15] },
     ),
     // 11. The rule: an app prompt drawn in order, instructions and manual first, the question last.
     pin(

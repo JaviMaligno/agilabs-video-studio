@@ -45,5 +45,11 @@ restampable) · **what it read** (lines back to earlier text) · **cached** (gre
 - Few-shot: 16 examples 0.80 → 0.36; caching each example after the task instruction kept 0.75 / 0.73.
 - The page number is an analogy: real models encode position as a rotation (RoPE), which can be corrected exactly.
 
+## Built (v3, Kokoro draft)
+- Hook panel holds only "Same document. First in your prompt, a tenth of the price. Fifth, full price." and lifts away once spoken; the rest of row 1 is a second line with normal captions. The picture gains a beat about every second: both documents glow on "same document", first, a tenth, fifth, full price, a bracket round the four blocks on "in front", "changes every call" with the blocks flashing, the "?" grows on "why".
+- Stakes is its own component (`Stakes`): price meter + coins and pile, then the prompt row, "reuse anyway" arrow, cached copy into slot 5, answer ✗.
+- Notes: the cache box leaves in the position scene for a close-up of "France" getting a big "p. 4" stamp; the read scene adds a close-up of "Paris." with lines from "The capital of France is" into its note.
+- Test / few-shot (`TestBars`): bars removed; situations drawn as in rows 9 and 10.
+
 ## Length
 EN ≈ 205 words incl. outro → ~80–85 s.

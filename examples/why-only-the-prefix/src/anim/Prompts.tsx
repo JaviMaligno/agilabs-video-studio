@@ -101,6 +101,21 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
           return <Coin key={i} x={RIGHT + COL_W / 2 + 150 + (i - 1) * 20} y={slotY(4) + SLOT_H + 20 + ph * 110} r={20} opacity={f.coinOn * (1 - ph)} />;
         })}
 
+      {/* hook: the four blocks in front of the fifth document, which change on every call */}
+      {f.front > 0.01 && (
+        <g opacity={f.front}>
+          <path
+            d={`M ${RIGHT + COL_W + 22} ${slotY(0) + 4} L ${RIGHT + COL_W + 40} ${slotY(0) + 4} L ${RIGHT + COL_W + 40} ${slotY(3) + SLOT_H - 4} L ${RIGHT + COL_W + 22} ${slotY(3) + SLOT_H - 4}`}
+            fill="none"
+            stroke={AMBER}
+            strokeWidth={8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
+      {f.frontLabel > 0.01 && <Chip x={RIGHT + COL_W / 2} y={36} text="changes every call" color={AMBER} p={f.frontLabel} font={32} />}
+
       {/* the question */}
       {f.qOn > 0.01 && (
         <g opacity={f.qOn} transform={`translate(${(LEFT + COL_W + RIGHT) / 2} 500) scale(${f.qPulse * (1 + 0.22 * f.qBig)})`}>

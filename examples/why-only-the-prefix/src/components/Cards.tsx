@@ -80,14 +80,18 @@ export const HookOverlay: React.FC<{ hook?: Line; lang: Lang; vertical: boolean 
   const tokens = useMemo(() => (hook ? tokensOf(hook, lang) : []), [hook, lang]);
   const text = hook?.text[lang] ?? '';
   const size = hookSize(text.length, vertical) - 8;
+  // The panel holds only the hook line: once it has been spoken the panel lifts away, so the
+  // scene's next line is captioned normally in the band it was covering.
+  const gone = hook ? interpolate(t, [hook.start + hook.dur + 0.05, hook.start + hook.dur + 0.4], [0, 1], clamp) : 0;
+  if (gone >= 1) return null;
   return (
     <div
       style={{
+        opacity: 1 - gone,
         position: 'absolute',
         left: vertical ? SAFE.side : 200,
         right: vertical ? SAFE.side : 200,
         // Vertical: standing on the bottom safe line, over the (empty) caption rows, growing upward
-        // (this video's hook is four sentences long; the cold-open drawing keeps clear of it).
         top: undefined,
         bottom: vertical ? 1920 - V.captionBottom : 120,
         padding: '28px 36px',

@@ -56,6 +56,11 @@ export type PromptsFrame = {
   qIndex: number;
   /** Rule mode: the question block's swap (0..1 within each new call). */
   swap: number;
+  /** Hook: both documents flash together on "same document" (0..1); the bracket round the four
+   * blocks in front of the fifth one (0..1) and its "changes every call" label (0..1). */
+  same: number;
+  front: number;
+  frontLabel: number;
 };
 
 const base = (): PromptsFrame => ({
@@ -91,6 +96,9 @@ const base = (): PromptsFrame => ({
   cached: 0,
   qIndex: 0,
   swap: 0,
+  same: 0,
+  front: 0,
+  frontLabel: 0,
 });
 
 /** A pulse that rises fast at `at` and decays over `len` s, then holds at `hold`. */
@@ -144,15 +152,23 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
   f.tagFull = 1;
 
   if (props.mode === 'hook') {
-    // everything is on from frame 0; each spoken part lights its own piece
-    const first = mark('first', 2.3);
-    const fifth = mark('fifth', 5.6);
-    f.leftHi = flash(T, first, 1.6, 0.4);
-    f.tag10 = 1 + 0.25 * flash(T, mark('tenth', first + 1.8), 0.8, 0);
-    f.rightHi = flash(T, fifth, 1.6, 0.4);
-    f.changing = 1 + 0.6 * flash(T, mark('after', fifth + 0.7), 1.2, 0);
-    const full = mark('full', fifth + 2.8);
+    // everything is on from frame 0; each spoken part lights its own piece, about one a second:
+    // same document (both glow) → first (left) → a tenth (green tag) → fifth (right) → full price
+    // (red tag shakes) → what sits in front (bracket round the four blocks) → changes every call
+    // (the blocks flash, label) → why (the "?" grows)
+    f.same = flash(T, mark('same', beat(0, 0)), 1.0, 0);
+    const first = mark('first', 1.3);
+    const fifth = mark('fifth', 3.7);
+    f.leftHi = Math.max(f.same, flash(T, first, 1.6, 0.4));
+    f.tag10 = 1 + 0.25 * flash(T, mark('tenth', first + 1.0), 0.8, 0);
+    f.rightHi = Math.max(f.same, flash(T, fifth, 1.6, 0.4));
+    const full = mark('full', fifth + 0.55);
     f.shake = end ? 0 : Math.sin(live * 30) * 7 * flash(T, full, 1.0, 0);
+    const b1 = beat(1, D * 0.45);
+    f.front = easeOutCubic(progress(T, mark('front', b1 + 1.1), 0.4));
+    const changes = mark('changes', b1 + 2.2);
+    f.changing = 1 + 0.6 * flash(T, changes, 1.6, 0.3);
+    f.frontLabel = easeOutCubic(progress(T, changes, 0.4));
     f.qBig = easeOutCubic(progress(T, mark('why', D - 1.8), 0.35));
     return f;
   }

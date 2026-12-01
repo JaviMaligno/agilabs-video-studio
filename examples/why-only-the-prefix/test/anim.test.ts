@@ -8,6 +8,7 @@ import * as grid from '../src/anim/StatGrid.state.ts';
 import * as prompts from '../src/anim/Prompts.state.ts';
 import * as notes from '../src/anim/Notes.state.ts';
 import * as tb from '../src/anim/TestBars.state.ts';
+import * as stakes from '../src/anim/Stakes.state.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
 const PROGRESS = new Set(['progress', 'appear', 'grow', 'fill', 'draw', 'pop', 'opacity', 'emphasis']);
@@ -71,6 +72,10 @@ const CASES: Case[] = [
   { name: 'Notes alone', state: (t, b, d) => notes.frameState({ mode: 'alone' }, t, b, d) },
   { name: 'TestBars test', state: (t, b, d) => tb.frameState({ mode: 'test' }, t, b, d) },
   { name: 'TestBars fewshot', state: (t, b, d) => tb.frameState({ mode: 'fewshot' }, t, b, d) },
+  { name: 'TestBars test (marks)', state: (t, b, d) => tb.frameState({ mode: 'test', marksAt: { title: 1.6, two: 4, cached: 6.5, wrong: 8.8, fixing: 12 } }, t, b, d) },
+  { name: 'TestBars fewshot (marks)', state: (t, b, d) => tb.frameState({ mode: 'fewshot', marksAt: { title: 1.5, format: 4, cached: 5.3, forgot: 6.8, answers: 8.1, wrong: 9.4 } }, t, b, d) },
+  { name: 'Stakes', state: (t, b, d) => stakes.frameState({}, t, b, d) },
+  { name: 'Stakes (marks)', state: (t, b, d) => stakes.frameState({ marksAt: { more: 1.7, reuse: 4.5, worse: 7.3 } }, t, b, d) },
 ];
 
 const SCENARIOS = [
@@ -221,9 +226,12 @@ test('Prompts: frame 0 of the hook already shows both prices and the "?", and as
 });
 
 test('Prompts: pinned marks drive the hook and the stakes', () => {
-  const m = { first: 2, fifth: 5, full: 8, why: 9.8 };
+  const m = { same: 0.5, first: 2, fifth: 5, full: 8, front: 9, changes: 9.5, why: 9.8 };
   assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 1.99, [0.1], 12).leftHi, 0);
   assert.ok(prompts.frameState({ mode: 'hook', marksAt: m }, 2.2, [0.1], 12).leftHi > 0.5);
+  assert.ok(prompts.frameState({ mode: 'hook', marksAt: m }, 0.7, [0.1], 12).rightHi > 0.5, 'same document: both glow');
+  assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 8.99, [0.1], 12).front, 0);
+  assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 99, [0.1], 12).frontLabel, 1);
   assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 9.7, [0.1], 12).qBig, 0);
   assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 99, [0.1], 12).qBig, 1);
   const s = (t: number) => prompts.frameState({ mode: 'stakes', marksAt: { reuse: 3.8, worse: 6.6 } }, t, [0.1, 2.2], 10);
@@ -258,16 +266,39 @@ test('Notes: the restamp changes the page numbers on contact, and the alone stam
   assert.equal(rd(99).readFill, 1);
 });
 
-test('TestBars: the figures land exactly as the article writes them', () => {
-  const t = tb.frameState({ mode: 'test' }, 99, [0.1, 8.5], 13.8);
-  assert.equal(t.barA, tb.HOTPOT.full);
-  assert.ok(Math.abs(t.barB - tb.HOTPOT.pasted) < 1e-9);
-  assert.equal(t.valueB, 1);
-  assert.equal(t.noChange, 1);
-  const f = tb.frameState({ mode: 'fewshot' }, 99, [0.1, 5.3], 11.9);
-  assert.ok(Math.abs(f.barA - tb.FEWSHOT.after) < 1e-9);
-  assert.equal(tb.EXAMPLES, 32);
-  const before = tb.frameState({ mode: 'fewshot', marksAt: { fell: 7.6 } }, 7.59, [0.1, 5.3], 11.9);
-  assert.equal(before.barA, tb.FEWSHOT.before);
-  assert.equal(before.valueB, 0);
+test('TestBars: situations and consequences, figures only as the article writes them', () => {
+  assert.equal(tb.HOTPOT_LABEL, 'F1 0.50 → 0.30');
+  assert.equal(tb.FEWSHOT_LABEL, '0.86 → 0.24 · 32 examples');
+  // half the answers right with the full prompt, three in ten after the flips
+  assert.equal(tb.RIGHT_BEFORE.length / tb.ANSWERS, 0.5);
+  assert.equal((tb.RIGHT_BEFORE.length - tb.FLIPS.length) / tb.ANSWERS, 0.3);
+  const m = { two: 4, cached: 6.5, wrong: 8.8, fixing: 12 };
+  const t = (x: number) => tb.frameState({ mode: 'test', marksAt: m }, x, [0.1, 3.5, 11.5], 14);
+  assert.ok(t(0.5).articles > 0.5, 'the articles are on stage from the start');
+  assert.equal(t(3.99).links, 0);
+  assert.equal(t(6.49).broken, 0);
+  assert.equal(t(99).broken, 1);
+  assert.equal(t(8.79).flips[0], 0);
+  assert.deepEqual(t(99).flips, [1, 1]);
+  assert.equal(t(11.99).fixInk, 0);
+  assert.equal(t(99).fixInk, 1);
+  assert.equal(t(99).still, 1);
+  const fm = { format: 4, cached: 5.3, forgot: 6.8, answers: 8.1, wrong: 9.4 };
+  const f = (x: number) => tb.frameState({ mode: 'fewshot', marksAt: fm }, x, [0.1, 5.3], 11.9);
+  assert.ok(f(0.8).cards.every((c) => c > 0.5), 'the example cards are dealt within the first second');
+  assert.equal(f(5.29).scatter, 0);
+  assert.equal(f(9.39).bad, 0);
+  assert.equal(f(99).bad, 1);
+  assert.equal(f(99).forgot, 1);
+});
+
+test('Stakes: coins pour on "pay more", the copy drops on "reuse", the ✗ on "worse"', () => {
+  const s = (t: number) => stakes.frameState({ marksAt: { more: 1.7, reuse: 4.5, worse: 7.3 } }, t, [0.6, 2.75], 10);
+  assert.equal(s(0).doc, 1, 'the meter and the document are on frame 0');
+  assert.equal(s(1.69).coinOn, 0);
+  assert.ok(s(2.2).coinOn > 0.5);
+  assert.equal(s(4.49).arrow, 0);
+  assert.equal(s(99).drop, 1);
+  assert.equal(s(7.29).answer, 0);
+  assert.equal(s(99).bad, 1);
 });

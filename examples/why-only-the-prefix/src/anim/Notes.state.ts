@@ -64,6 +64,12 @@ export type NotesFrame = {
   tryBreak: number;
   cross: number;
   recompute: number;
+  /** Right-hand close-ups: one word with its note and a big page stamp landing (position), and
+   * "Paris." with lines from the words before it into its note (what it read). */
+  zoomPos: number;
+  zoomStamp: number;
+  zoomRead: number;
+  zoomLines: number;
 };
 
 const base = (): NotesFrame => ({
@@ -102,6 +108,10 @@ const base = (): NotesFrame => ({
   tryBreak: 0,
   cross: 0,
   recompute: 0,
+  zoomPos: 0,
+  zoomStamp: 0,
+  zoomRead: 0,
+  zoomLines: 0,
 });
 
 /** Stamp that comes down at `hit`: 1 (out of view) → 0 at hit, holds 0.15 s, back up. */
@@ -161,6 +171,10 @@ export const frameState = (props: NotesProps, t: number, beats: number[], dur: n
     const pos = mark('position', sat + 1.67);
     f.label1 = easeOutCubic(progress(T, pos, 0.4));
     f.hi1 = f.label1;
+    // the cache box makes way for a close-up of one word getting its page number
+    f.boxOn = 1 - progress(T, b0, 0.5);
+    f.zoomPos = easeOutCubic(progress(T, sat, 0.45));
+    f.zoomStamp = easeOutCubic(progress(T, sat + 0.5, 0.35));
     return f;
   }
 
@@ -168,7 +182,9 @@ export const frameState = (props: NotesProps, t: number, beats: number[], dur: n
     const b1 = beat(1, D * 0.2);
     f.hi1 = 1;
     f.label2 = 0;
-    f.boxOn = 1 - progress(T, 0, 0.5);
+    f.boxOn = 0;
+    f.zoomPos = 1 - progress(T, 0, 0.4);
+    f.zoomStamp = f.zoomPos;
     f.strip = easeOutCubic(progress(T, b1, 0.5));
     f.docSlot = easeOutCubic(progress(T, b1 + 0.3, 0.6));
     f.readout = easeOutCubic(progress(T, b1 + 0.5, 0.4));
@@ -199,6 +215,9 @@ export const frameState = (props: NotesProps, t: number, beats: number[], dur: n
     const four = mark('four', b1 + 1.5);
     f.lines = progress(T, four, 1.0);
     f.readFill = easeOutCubic(progress(T, four + 0.4, 0.9));
+    // close-up on the right: "Paris." and lines from the words it read into its note
+    f.zoomRead = easeOutCubic(progress(T, already + 0.3, 0.45));
+    f.zoomLines = progress(T, already + 0.8, 0.9);
     return f;
   }
 
@@ -215,6 +234,8 @@ export const frameState = (props: NotesProps, t: number, beats: number[], dur: n
   f.readFill = 1 - progress(T, b0, 0.5);
   f.emptied = 1;
   f.pale = easeOutCubic(progress(T, b0 + 0.3, 0.6));
+  f.zoomRead = 1 - progress(T, 0, 0.4);
+  f.zoomLines = f.zoomRead;
   const never = mark('never', b0 + 1.2);
   f.tryLines = progress(T, never, 0.5);
   f.tryBreak = progress(T, never + 0.5, 0.3);

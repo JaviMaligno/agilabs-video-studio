@@ -240,6 +240,64 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
           </g>
         )}
 
+        {/* position close-up: one word, its note, a big page stamp landing on it */}
+        {f.zoomPos > 0.01 && (
+          <g opacity={f.zoomPos} transform={`translate(0 ${(1 - f.zoomPos) * 30})`}>
+            <rect x={610} y={380} width={320} height={420} rx={26} fill={alpha(C.card, 0.9)} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
+            <Sticky x={770} y={480} p={1} w={170} h={100} rot={-3} />
+            <text x={770} y={610} textAnchor="middle" fontSize={66} fontWeight={900} fill={C.text}>
+              France
+            </text>
+            {f.zoomStamp > 0.01 && (
+              <g opacity={Math.min(1, f.zoomStamp * 2)} transform={`translate(770 712) scale(${1 + 0.7 * (1 - f.zoomStamp)}) rotate(-6)`}>
+                <rect x={-95} y={-40} width={190} height={74} rx={10} fill={alpha('#fee2e2', 0.95)} stroke={RED} strokeWidth={5} />
+                <text x={0} y={18} textAnchor="middle" fontSize={50} fontWeight={900} fill={RED}>
+                  p. {FIRST_PAGE + 3}
+                </text>
+              </g>
+            )}
+          </g>
+        )}
+
+        {/* read close-up: "Paris." and lines from the words it read into its note */}
+        {f.zoomRead > 0.01 && (
+          <g opacity={f.zoomRead} transform={`translate(0 ${(1 - f.zoomRead) * 30})`}>
+            <rect x={610} y={380} width={320} height={500} rx={26} fill={alpha(C.card, 0.9)} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
+            {(
+              [
+                ['The', 640, 440],
+                ['capital', 720, 440],
+                ['of', 640, 495],
+                ['France', 690, 495],
+                ['is', 820, 495],
+              ] as const
+            ).map(([w, x, y]) => {
+              return (
+                <g key={w}>
+                  <path
+                    d={`M ${x + 30} ${y + 10} Q ${x + 30} 640 ${812} 660`}
+                    pathLength={1}
+                    fill="none"
+                    stroke={READ_COLOR}
+                    strokeWidth={4}
+                    strokeDasharray="1 1"
+                    strokeDashoffset={1 - f.zoomLines}
+                    opacity={0.8}
+                  />
+                  {/* a halo in the panel colour so the lines from the first row pass behind the second */}
+                  <text x={x} y={y} fontSize={30} fontWeight={800} fill={C.muted} stroke={C.card} strokeWidth={10} paintOrder="stroke" strokeLinejoin="round">
+                    {w}
+                  </text>
+                </g>
+              );
+            })}
+            <Sticky x={770} y={680} p={1} w={170} h={100} rot={-3} vColor={mix(STICKY_V, READ_COLOR, f.zoomLines)} />
+            <text x={770} y={820} textAnchor="middle" fontSize={66} fontWeight={900} fill={C.text}>
+              Paris.
+            </text>
+          </g>
+        )}
+
         {/* restamp readout */}
         {f.readout > 0.01 && (
           <g opacity={f.readout}>

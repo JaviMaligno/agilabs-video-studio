@@ -10,6 +10,7 @@ import { StatGrid } from './StatGrid.tsx';
 import { Prompts } from './Prompts.tsx';
 import { Notes } from './Notes.tsx';
 import { TestBars } from './TestBars.tsx';
+import { Stakes } from './Stakes.tsx';
 
 export type { AnimProps };
 
@@ -23,6 +24,7 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   Prompts,
   Notes,
   TestBars,
+  Stakes,
   // Same drawing, one name per picture: scenes that share a name cross-fade, a new name dips.
   PromptRule: Prompts,
   FewShot: TestBars,
