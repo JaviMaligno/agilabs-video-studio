@@ -10,14 +10,14 @@ const build = (): Cuts => ({
     // 1. Cold open: the friend far away, the house with the neighbour behind.
     intro(
       'hook',
-      [say(0.1, 'A friend left her house with a neighbour for a few weeks, and never once had to check her phone.', 'Una amiga dejó su casa a una vecina unas semanas, y ni una vez tuvo que mirar el móvil.', undefined, { speed: 0.9 })],
+      [say(0.1, 'A friend left her house with a neighbour at Christmas, and never once had to check her phone.', 'Una amiga dejó su casa a una vecina en Navidad, y ni una vez tuvo que mirar el móvil.', undefined, { speed: 0.86 })],
       5,
       {
         name: 'Tableau',
         props: {
           items: [
-            { src: 'draw/house-neighbour.png', x: 0.73, y: 0.3, w: 0.5, kind: 'static' },
-            { src: 'draw/friend-relax.png', x: 0.38, y: 0.62, w: 0.74, kind: 'static' },
+            { src: 'draw/house-neighbour-xmas.png', x: 0.73, y: 0.3, w: 0.5, kind: 'static' },
+            { src: 'draw/friend-relax-xmas.png', x: 0.38, y: 0.62, w: 0.74, kind: 'static' },
           ],
         },
       },
@@ -29,10 +29,10 @@ const build = (): Cuts => ({
       {
         items: [
           // "three things": the three small, one after another, until the keys come in big
-          { src: 'draw/keyring.png', x: 0.2, y: 0.5, w: 0.26, at: 0, delay: 0.3, out: 1, kind: 'pop' },
-          { src: 'draw/fridge-note.png', x: 0.5, y: 0.5, w: 0.22, at: 0, delay: 0.6, out: 1, kind: 'pop' },
-          { src: 'draw/phone-night.png', x: 0.8, y: 0.5, w: 0.22, at: 0, delay: 0.9, out: 1, kind: 'pop' },
-          { src: 'draw/keyring.png', x: 0.3, y: 0.4, w: 0.6, at: 1, kind: 'slide' },
+          { src: 'draw/keyring-xmas.png', x: 0.2, y: 0.5, w: 0.26, at: 0, delay: 0.3, out: 1, kind: 'pop' },
+          { src: 'draw/fridge-note-xmas.png', x: 0.5, y: 0.5, w: 0.22, at: 0, delay: 0.6, out: 1, kind: 'pop' },
+          { src: 'draw/phone-night-xmas.png', x: 0.8, y: 0.5, w: 0.22, at: 0, delay: 0.9, out: 1, kind: 'pop' },
+          { src: 'draw/keyring-xmas.png', x: 0.3, y: 0.4, w: 0.6, at: 1, kind: 'slide' },
           { text: L('front door · boiler room', 'puerta · caldera'), x: 0.32, y: 0.08, at: 1, delay: 0.6, size: 44, tone: 'ok' },
           { src: 'draw/drawer-locked.png', x: 0.7, y: 0.64, w: 0.58, at: 1, delay: 2.3, kind: 'pop' },
           { text: L('not this one', 'este no'), x: 0.7, y: 0.95, at: 1, delay: 2.9, size: 44, tone: 'bad', kind: 'stamp', rot: -6 },
@@ -47,7 +47,7 @@ const build = (): Cuts => ({
       'Tableau',
       {
         items: [
-          { src: 'draw/fridge-note.png', x: 0.5, y: 0.52, w: 0.62, kind: 'slide' },
+          { src: 'draw/fridge-note-xmas.png', x: 0.5, y: 0.52, w: 0.62, kind: 'slide' },
           { text: L('alarm → reset it', 'alarma → rearmarla'), x: 0.5, y: 0.08, delay: 1.2, size: 44, tone: 'ok' },
           { text: L('leak → call me', 'gotera → llámame'), x: 0.5, y: 0.95, delay: 3.0, size: 44, tone: 'accent' },
         ],
@@ -61,7 +61,7 @@ const build = (): Cuts => ({
       'Tableau',
       {
         items: [
-          { src: 'draw/phone-night.png', x: 0.5, y: 0.5, w: 0.55, kind: 'slide' },
+          { src: 'draw/phone-night-xmas.png', x: 0.5, y: 0.5, w: 0.55, kind: 'slide' },
           { text: L('All quiet.', 'Todo tranquilo.'), x: 0.46, y: 0.44, delay: 0.9, size: 56, tone: 'night' },
         ],
       },
@@ -106,9 +106,9 @@ const build = (): Cuts => ({
       {
         items: [
           { src: 'draw/robot-cloud-desk.png', x: 0.5, y: 0.34, w: 0.92, kind: 'fade' },
-          { src: 'draw/keyring.png', x: 0.18, y: 0.8, w: 0.28, delay: 1.0, kind: 'slide' },
-          { src: 'draw/fridge-note.png', x: 0.5, y: 0.8, w: 0.22, delay: 1.5, kind: 'slide' },
-          { src: 'draw/phone-night.png', x: 0.82, y: 0.8, w: 0.22, delay: 2.0, kind: 'slide' },
+          { src: 'draw/keyring-xmas.png', x: 0.18, y: 0.8, w: 0.28, delay: 1.0, kind: 'slide' },
+          { src: 'draw/fridge-note-xmas.png', x: 0.5, y: 0.8, w: 0.22, delay: 1.5, kind: 'slide' },
+          { src: 'draw/phone-night-xmas.png', x: 0.82, y: 0.8, w: 0.22, delay: 2.0, kind: 'slide' },
         ],
       },
       [say(0.2, 'An AI that works on its own needs exactly the same three things.', 'Una IA que trabaja sola necesita exactamente esas tres cosas.', undefined, { speed: 0.9 })],
@@ -204,12 +204,12 @@ const build = (): Cuts => ({
       {
         items: [
           { text: L('before you go', 'antes de irte'), x: 0.5, y: 0.07, size: 56, tone: 'accent' },
-          { src: 'draw/house-neighbour.png', x: 0.5, y: 0.5, w: 0.62, kind: 'fade', out: 1 },
-          { src: 'draw/fridge-note.png', x: 0.18, y: 0.45, w: 0.3, at: 1, kind: 'slide' },
+          { src: 'draw/house-neighbour-xmas.png', x: 0.5, y: 0.5, w: 0.62, kind: 'fade', out: 1 },
+          { src: 'draw/fridge-note-xmas.png', x: 0.18, y: 0.45, w: 0.3, at: 1, kind: 'slide' },
           { text: L('when to act', 'cuándo actuar'), x: 0.18, y: 0.8, at: 1, delay: 0.4, size: 32 },
-          { src: 'draw/keyring.png', x: 0.5, y: 0.45, w: 0.32, at: 2, kind: 'slide' },
+          { src: 'draw/keyring-xmas.png', x: 0.5, y: 0.45, w: 0.32, at: 2, kind: 'slide' },
           { text: L('just enough', 'las justas'), x: 0.5, y: 0.8, at: 2, delay: 0.4, size: 32 },
-          { src: 'draw/phone-night.png', x: 0.82, y: 0.45, w: 0.27, at: 3, kind: 'slide' },
+          { src: 'draw/phone-night-xmas.png', x: 0.82, y: 0.45, w: 0.27, at: 3, kind: 'slide' },
           { text: L('when you choose', 'cuando quieras'), x: 0.82, y: 0.8, at: 3, delay: 0.4, size: 32 },
         ],
       },
@@ -228,7 +228,7 @@ const build = (): Cuts => ({
       {
         items: [
           { src: 'draw/avatar-coffee.png', x: 0.3, y: 0.52, w: 0.56, kind: 'fade' },
-          { src: 'draw/phone-night.png', x: 0.74, y: 0.45, w: 0.42, delay: 1.0, kind: 'slide' },
+          { src: 'draw/phone-night-xmas.png', x: 0.74, y: 0.45, w: 0.42, delay: 1.0, kind: 'slide' },
           { text: L('All quiet.', 'Todo tranquilo.'), x: 0.72, y: 0.41, delay: 1.8, size: 44, tone: 'night' },
         ],
       },

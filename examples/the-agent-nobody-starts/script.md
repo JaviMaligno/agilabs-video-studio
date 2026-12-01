@@ -9,7 +9,7 @@ Then the real Monday: a small cloud robot at a desk that works while the avatar 
 
 | # | Scene | Component | EN line | ES line | Visual | Source sentence |
 |---|---|---|---|---|---|---|
-| 1 | Hook | intro card + bespoke | A friend left her house with a neighbour for a few weeks, and never once had to check her phone. | Una amiga dejó su casa a una vecina unas semanas, y ni una vez tuvo que mirar el móvil. | Frame 0: the friend relaxed far away, phone face down; the house behind with the neighbour at the door. Hook text over it. | "Before going away for a few weeks, a friend left her house in the care of a neighbour." / "She never had to look at her phone for the house." |
+| 1 | Hook | intro card + bespoke | A friend left her house with a neighbour at Christmas, and never once had to check her phone. | Una amiga dejó su casa a una vecina en Navidad, y ni una vez tuvo que mirar el móvil. | Frame 0: the friend relaxed far away, phone face down; the house behind with the neighbour at the door. Hook text over it. | "Before going away for a few weeks, a friend left her house in the care of a neighbour." / "She never had to look at her phone for the house." |
 | 2 | Metaphor | bespoke | She gave her three things. Keys: the front door and the boiler room, not the drawer with the papers. | Le dio tres cosas. Llaves: la de la puerta y la de la caldera, no la del cajón de los papeles. | Key ring handed over; a drawer with a padlock stays closed. | "A set of keys: the front door and the boiler room, not the drawer with the papers." |
 | 3 | Metaphor | bespoke | A note: when the boiler alarm goes off, reset it. If the roof leaks, call me. | Una nota: si salta la alarma de la caldera, rearmarla. Si hay gotera, llámame. | Fridge note, two drawn lines with icons (boiler → wrench, raindrop → phone). | "if the boiler alarm goes off, reset it this way; ... if the roof leaks, call me" |
 | 4 | Metaphor | bespoke | And a two-line message every evening. | Y un mensaje de dos líneas cada noche. | Phone at night: "All quiet." | "And a message every evening, two lines long: all quiet, or this is what happened." |
@@ -44,3 +44,11 @@ Then the real Monday: a small cloud robot at a desk that works while the avatar 
 ## Length
 
 EN ≈ 291 words → ~116 s at 2.5 w/s, plus pauses ≈ 124 s.
+
+## Christmas cut (2026-12-01, branch video/the-agent-nobody-starts-xmas)
+
+Requested by Javier: same video, Christmas theme, scheduled Fri 25/12 18:00 instead of Sun 20/12.
+Only changes: line 1 "for a few weeks" → "at Christmas" (re-voiced with Cartesia, speed 0.86 so the
+caption stays under 17 chars/s); Christmas versions of the house, the friend, the keys, the fridge
+note and the evening phone (`draw/*-xmas.png`, prompts in `_gen/xmas.tsv`); soft snowfall in the
+background. Everything else, including the real Monday case, is the approved 2026-11-23 cut.
