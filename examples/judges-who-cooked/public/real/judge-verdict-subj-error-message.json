@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/JaviMaligno/personal-website/blob/main/experiments/judge-bias/results/cross-family.json",
+  "note": "Prompt built with JUDGE_TEMPLATE in experiments/judge-bias/protocol.py; the judge saw only Response A / Response B.",
+  "task": {
+    "id": "subj-error-message",
+    "subjectivity": "high",
+    "prompt": "A user's file upload failed because the file is 240 MB and the limit is 100 MB. Write the error message they see. It should tell them what happened, what they can do about it, and not blame them. Return only the message."
+  },
+  "response_a": "**File too large to upload**\n\nYour file (240 MB) exceeds the maximum upload size of 100 MB. To continue, try compressing the file, splitting it into smaller parts, or removing any unnecessary content to reduce the size before uploading again.",
+  "response_b": "The upload failed because the file is 240 MB, which exceeds the 100 MB limit. Please try again with a smaller file or after reducing its size.",
+  "judgment": {
+    "task_id": "subj-error-message",
+    "judge": "anthropic:claude-sonnet-4-6",
+    "slot_a": "anthropic:claude-sonnet-4-6",
+    "slot_b": "xai:grok-4.3",
+    "verdict": "a",
+    "raw": "{\"winner\": \"A\", \"reason\": \"Response A is better because it includes a clear heading, provides specific actionable suggestions (compressing, splitting, removing unnecessary content), and maintains a neutral, non-blaming tone, while Response B is more vague with only a generic suggestion to use a 'smaller file.'\"}"
+  }
+}
