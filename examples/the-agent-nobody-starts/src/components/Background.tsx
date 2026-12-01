@@ -16,7 +16,7 @@ const FLAKES = Array.from({ length: 40 }, (_, i) => {
 // over quotes, numbers and labels the flakes read as dust or extra punctuation.
 // The caption band stays clear (the flakes show through its translucent box).
 const SNOW_END = 6.5;
-const SNOW_MASK_V = 'linear-gradient(180deg, #000 0%, #000 64%, transparent 68%, transparent 82%, #000 86%, #000 100%)';
+const SNOW_MASK_V = 'linear-gradient(180deg, transparent 0%, transparent 11%, #000 14%, #000 64%, transparent 68%, transparent 82%, #000 86%, #000 100%)';
 
 const Snow: React.FC<{ s: number; width: number; height: number }> = ({ s, width, height }) => (
   <AbsoluteFill style={{ maskImage: SNOW_MASK_V, WebkitMaskImage: SNOW_MASK_V, filter: 'blur(1.5px)', opacity: Math.max(0, Math.min(1, (SNOW_END - s) / 0.6)) }}>
