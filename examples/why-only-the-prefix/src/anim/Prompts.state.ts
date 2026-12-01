@@ -61,6 +61,39 @@ export type PromptsFrame = {
   same: number;
   front: number;
   frontLabel: number;
+  /** Hook camera: zoom (1 = whole stage) and the stage point it centres on (stage units). */
+  camS: number;
+  camX: number;
+  camY: number;
+  /** Hook: the coin that pops out of the green tag on "a tenth" and shrinks (0..1 of its flight). */
+  coinFly: number;
+  /** Hook: the red "full price" ink stamp slammed on the fifth document (0..1). */
+  fullStamp: number;
+  /** Hook: the four changing blocks show real, changing content (time, user id...) (0..1). */
+  rewrite: number;
+};
+
+/** Stage size in the units of the drawing (W x H in draw.tsx). */
+const SW = 960;
+const SH = 1090;
+const NEUTRAL = { s: 1, x: SW / 2, y: SH / 2 };
+type Cam = { s: number; x: number; y: number };
+/** Keep a zoomed camera inside the stage: the visible window never shows past its edges. */
+const clampCam = (c: Cam): Cam => {
+  const hw = SW / 2 / c.s;
+  const hh = SH / 2 / c.s;
+  return { s: c.s, x: Math.min(SW - hw, Math.max(hw, c.x)), y: Math.min(SH - hh, Math.max(hh, c.y)) };
+};
+/** Camera at T from timed keys: each key eases in from the previous camera over `len` s. */
+const camAt = (T: number, keys: [number, Cam][], len = 0.55): Cam => {
+  let cur: Cam = NEUTRAL;
+  for (const [at, c] of keys) {
+    if (!(T >= at)) break;
+    const p = easeOutCubic(progress(T, at, len));
+    const to = clampCam(c);
+    cur = { s: cur.s + (to.s - cur.s) * p, x: cur.x + (to.x - cur.x) * p, y: cur.y + (to.y - cur.y) * p };
+  }
+  return cur;
 };
 
 const base = (): PromptsFrame => ({
@@ -99,6 +132,12 @@ const base = (): PromptsFrame => ({
   same: 0,
   front: 0,
   frontLabel: 0,
+  camS: 1,
+  camX: SW / 2,
+  camY: SH / 2,
+  coinFly: 0,
+  fullStamp: 0,
+  rewrite: 0,
 });
 
 /** A pulse that rises fast at `at` and decays over `len` s, then holds at `hold`. */
@@ -152,24 +191,43 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
   f.tagFull = 1;
 
   if (props.mode === 'hook') {
-    // everything is on from frame 0; each spoken part lights its own piece, about one a second:
-    // same document (both glow) → first (left) → a tenth (green tag) → fifth (right) → full price
-    // (red tag shakes) → what sits in front (bracket round the four blocks) → changes every call
-    // (the blocks flash, label) → why (the "?" grows)
+    // everything is on from frame 0 (whole stage); then one big change per spoken part, about one
+    // every 1-2 s: same document (both glow) → first (the camera closes in on the green document) →
+    // a tenth (a coin pops out of the green tag and shrinks) → fifth (the camera pans to the red
+    // one) → full price (a red "FULL PRICE" stamp slams on it) → the next line (back to the whole
+    // stage) → what sits in front (the camera moves up the second prompt, bracket round the four
+    // blocks) → changes every call (the blocks rewrite with real changing content) → why (back to
+    // the whole stage, the "?" grows to fill the centre)
     f.same = flash(T, mark('same', beat(0, 0)), 1.0, 0);
-    const first = mark('first', 1.3);
-    const fifth = mark('fifth', 3.7);
+    const first = mark('first', beat(1, 1.5));
+    const fifth = mark('fifth', first + 2.6);
     f.leftHi = Math.max(f.same, flash(T, first, 1.6, 0.4));
-    f.tag10 = 1 + 0.25 * flash(T, mark('tenth', first + 1.0), 0.8, 0);
+    const tenth = mark('tenth', first + 1.1);
+    f.tag10 = 1 + 0.25 * flash(T, tenth, 0.8, 0);
+    f.coinFly = T >= tenth ? progress(T, tenth, 1.1) : 0;
     f.rightHi = Math.max(f.same, flash(T, fifth, 1.6, 0.4));
-    const full = mark('full', fifth + 0.55);
+    const full = mark('full', fifth + 0.5);
     f.shake = end ? 0 : Math.sin(live * 30) * 7 * flash(T, full, 1.0, 0);
-    const b1 = beat(1, D * 0.45);
-    f.front = easeOutCubic(progress(T, mark('front', b1 + 1.1), 0.4));
-    const changes = mark('changes', b1 + 2.2);
+    f.fullStamp = easeOutCubic(progress(T, full, 0.25));
+    const b2 = beat(2, D * 0.45);
+    const front = mark('front', b2 + 1.1);
+    f.front = easeOutCubic(progress(T, front, 0.4));
+    const changes = mark('changes', b2 + 2.2);
     f.changing = 1 + 0.6 * flash(T, changes, 1.6, 0.3);
     f.frontLabel = easeOutCubic(progress(T, changes, 0.4));
-    f.qBig = easeOutCubic(progress(T, mark('why', D - 1.8), 0.35));
+    f.rewrite = easeOutCubic(progress(T, changes, 0.3));
+    const why = mark('why', D - 1.8);
+    f.qBig = easeOutCubic(progress(T, why, 0.45));
+    const cam = camAt(T, [
+      [first, { s: 1.45, x: 330, y: 380 }],
+      [fifth, { s: 1.45, x: 630, y: 720 }],
+      [b2, NEUTRAL],
+      [front, { s: 1.3, x: 640, y: 460 }],
+      [why, NEUTRAL],
+    ]);
+    f.camS = cam.s;
+    f.camX = cam.x;
+    f.camY = cam.y;
     return f;
   }
 

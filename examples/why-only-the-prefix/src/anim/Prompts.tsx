@@ -5,7 +5,7 @@ import { fontFamily } from '../theme.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import type { AnimProps } from './types.ts';
 import { frameState, type PromptsFrame, type PromptsProps } from './Prompts.state.ts';
-import { AMBER, Block, Check, Chip, Coin, Cross, DocCard, GREEN, H, INK, PAPER, RED, W } from './draw.tsx';
+import { AMBER, Block, Check, Chip, Coin, Cross, DocCard, GREEN, H, INK, Ink, PAPER, RED, W } from './draw.tsx';
 
 /** Columns 380 wide with a 150 px gap between them, so the pulsing "?" fits in the gap without
  * touching either prompt's blocks. */
@@ -32,6 +32,17 @@ const Num: React.FC<{ x: number; y: number; n: number; on?: number }> = ({ x, y,
   </g>
 );
 
+/** What the four changing blocks say once the hook names them: real per-call content. */
+const pad = (n: number) => String(n % 60).padStart(2, '0');
+const NEWS = ['rain in Leeds', 'markets up', 'new phone out', 'match tonight'];
+const changingLabel = (i: number, tick: number): string => {
+  const k = tick + i * 2;
+  if (i === 0) return `time 09:14:${pad(7 + k)}`;
+  if (i === 1) return `user #${4821 + ((k * 337) % 5000)}`;
+  if (i === 2) return `session ${((k * 2654435761) >>> 0).toString(16).slice(0, 6)}`;
+  return `news: ${NEWS[k % NEWS.length]}`;
+};
+
 const Answer: React.FC<{ x: number; y: number; p: number; bad: number; wobble: number; label: string }> = ({ x, y, p, bad, wobble, label }) => {
   if (p <= 0.01) return null;
   return (
@@ -52,8 +63,22 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
   const gx = docGhostFrom.x + (docGhostTo.x - docGhostFrom.x) * f.ghost;
   const gy = docGhostFrom.y + (docGhostTo.y - docGhostFrom.y) * f.ghost - Math.sin(Math.PI * f.ghost) * 120;
   const hiScale = (h: number) => 1 + 0.06 * h;
+  // hook camera (identity in the other modes), clipped to the stage so a zoom never spills out
+  const zoomed = mode === 'hook';
+  const cam = `translate(${W / 2} ${H / 2}) scale(${f.camS}) translate(${-f.camX} ${-f.camY})`;
   return (
     <g>
+      {zoomed && (
+        <defs>
+          <clipPath id="hook-cam">
+            <rect x={-60} y={-30} width={W + 120} height={H + 30} />
+          </clipPath>
+        </defs>
+      )}
+      {/* the hook's label stays in screen space, outside the camera */}
+      {f.frontLabel > 0.01 && <Chip x={RIGHT + COL_W / 2 - 40} y={36} text="changes every call" color={AMBER} p={f.frontLabel} font={32} />}
+      <g clipPath={zoomed ? 'url(#hook-cam)' : undefined}>
+      <g transform={zoomed ? cam : undefined}>
       {/* left prompt: the document first */}
       <g>
         <text x={LEFT + COL_W / 2} y={LABEL_Y} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
@@ -75,7 +100,17 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
           prompt 2
         </text>
         {[0, 1, 2, 3].map((i) => (
-          <Block key={i} x={RIGHT} y={slotY(i)} w={COL_W} h={SLOT_H} seed={f.tick + i * 3} changing={f.changing > 1.05 ? 1 : (f.tick + i) % 4 === 0 ? 1 : 0} />
+          <Block
+            key={i}
+            x={RIGHT}
+            y={slotY(i)}
+            w={COL_W}
+            h={SLOT_H}
+            seed={f.tick + i * 3}
+            changing={f.changing > 1.05 ? 1 : (f.tick + i) % 4 === 0 ? 1 : 0}
+            label={f.rewrite > 0.5 ? changingLabel(i, f.tick) : undefined}
+            labelColor={f.rewrite > 0.5 ? AMBER : undefined}
+          />
         ))}
         <g transform={`translate(${RIGHT + COL_W / 2} ${slotY(4) + SLOT_H / 2}) scale(${hiScale(f.rightHi)}) translate(${-(RIGHT + COL_W / 2)} ${-(slotY(4) + SLOT_H / 2)})`}>
           <DocCard x={RIGHT} y={slotY(4)} w={COL_W} h={SLOT_H} glow={mode === 'verdict' ? '#64748b' : RED} glowOn={Math.max(mode === 'verdict' ? f.rightGrey : 0.55, f.rightHi)} grey={f.rightGrey} />
@@ -84,6 +119,10 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
           <Num key={i} x={RIGHT + COL_W - 34} y={slotY(i) + SLOT_H - 30} n={i + 1} on={i === 4 ? f.rightHi : 0} />
         ))}
       </g>
+
+      {/* hook: "full price" slammed on the fifth document */}
+      {/* below the card's "document" label, on its text lines, left of the number badge */}
+      <Ink x={RIGHT + COL_W / 2 - 20} y={slotY(4) + 80} text="FULL PRICE" p={f.fullStamp} color={RED} font={34} rot={-6} />
 
       {/* price tags */}
       {/* price tags hang under their block, left of the number badge so the badge stays readable */}
@@ -95,6 +134,10 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
       <g transform={`rotate(${f.shake} ${TAG_X(RIGHT)} ${slotY(4) + SLOT_H + 14})`}>
         <Chip x={TAG_X(RIGHT)} y={slotY(4) + SLOT_H + 14} text="full price" color={RED} p={f.tagFull} font={36} rot={-4} fill={alpha('#7f1d1d', 0.95)} />
       </g>
+      {/* hook: on "a tenth" a coin pops out of the green tag and shrinks away */}
+      {f.coinFly > 0.001 && f.coinFly < 0.999 && (
+        <Coin x={LEFT + 300 + 60 * f.coinFly} y={slotY(0) + 80 - 150 * f.coinFly + 90 * f.coinFly * f.coinFly} r={34 * (1 - 0.75 * f.coinFly)} opacity={1 - f.coinFly * f.coinFly} />
+      )}
       {f.coinOn > 0.01 &&
         [0, 1, 2].map((i) => {
           const ph = (f.coinPhase + i / 3) % 1;
@@ -114,12 +157,11 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
           />
         </g>
       )}
-      {f.frontLabel > 0.01 && <Chip x={RIGHT + COL_W / 2} y={36} text="changes every call" color={AMBER} p={f.frontLabel} font={32} />}
 
       {/* the question */}
       {f.qOn > 0.01 && (
-        <g opacity={f.qOn} transform={`translate(${(LEFT + COL_W + RIGHT) / 2} 500) scale(${f.qPulse * (1 + 0.22 * f.qBig)})`}>
-          {/* r 52: at its largest (pulse 1.12 x grow 1.22) it is 142 px across, inside the 150 px gap */}
+        <g opacity={f.qOn} transform={`translate(${(LEFT + COL_W + RIGHT) / 2} ${500 + 40 * f.qBig}) scale(${f.qPulse * (1 + 2.0 * f.qBig)})`}>
+          {/* r 52: inside the 150 px gap until "why", then it grows to fill the centre */}
           <circle cx={0} cy={-40} r={52} fill={alpha(C.accent, 0.25 + 0.5 * f.qBig)} stroke={C.accentText} strokeWidth={5} />
           <text x={0} y={-7} textAnchor="middle" fontSize={92} fontWeight={900} fill={C.text}>
             ?
@@ -171,6 +213,8 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
           </text>
         </g>
       )}
+      </g>
+      </g>
     </g>
   );
 };

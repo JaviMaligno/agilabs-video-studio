@@ -14,13 +14,14 @@ export const ARTICLES = 10;
 /** The two articles the question needs (indices into the 2 x 5 grid, both in the top row). */
 export const NEEDED = [1, 3] as const;
 export const ANSWERS = 10;
-/** Illustrative answer marks: half right with the full prompt, three in ten once pasted (F1 0.50 → 0.30). */
+/** Illustrative answer marks: half right with the full prompt, three in ten once pasted (score 0.50 → 0.30). */
 export const RIGHT_BEFORE = [0, 2, 4, 6, 8] as const;
 export const FLIPS = [2, 6] as const;
 export const EXAMPLES = 6;
 export const OUTPUTS = 4;
-/** Figures exactly as the article writes them, shown as small labels only. */
-export const HOTPOT_LABEL = 'F1 0.50 → 0.30';
+/** Figures exactly as the article writes them, shown as small labels only. The article's metric is
+ * F1; the label says "score" so no jargon goes unexplained on screen. */
+export const HOTPOT_LABEL = 'score 0.50 → 0.30';
 export const FEWSHOT_LABEL = '0.86 → 0.24 · 32 examples';
 
 export type TestFrame = {
@@ -106,9 +107,11 @@ export const frameState = (props: TestBarsProps, t: number, beats: number[], dur
   if (props.mode === 'test') {
     const b1 = beat(1, D * 0.25);
     const b2 = beat(2, D * 0.8);
-    // the question and the ten articles are on stage from the first frame
-    f.question = easeOutCubic(progress(T, 0, 0.3));
-    f.articles = easeOutCubic(progress(T, 0.1, 0.4));
+    // the question and the ten articles enter when the line that names them starts ("Questions
+    // that need two of ten Wikipedia articles"); before that only the title and the cameo
+    const q = mark('question', b1);
+    f.question = easeOutCubic(progress(T, q, 0.3));
+    f.articles = easeOutCubic(progress(T, q + 0.15, 0.4));
     f.qHi = pulse(T, b1, 1.0);
     f.answers = easeOutCubic(progress(T, b1 + 0.4, 0.4));
     f.links = easeOutCubic(progress(T, mark('two', b1 + 1.2), 0.5));
@@ -126,7 +129,7 @@ export const frameState = (props: TestBarsProps, t: number, beats: number[], dur
       else f.stampLift = easeOutCubic(progress(T, hit + 0.2, 0.5));
     }
     f.fixInk = T >= hit ? 1 : 0;
-    f.still = easeOutCubic(progress(T, hit + 0.6, 0.4));
+    f.still = easeOutCubic(progress(T, hit + 0.3, 0.4));
     return f;
   }
 
@@ -144,6 +147,7 @@ export const frameState = (props: TestBarsProps, t: number, beats: number[], dur
   const answers = mark('answers', b1 + 2.8);
   for (let i = 0; i < OUTPUTS; i++) f.outputs[i] = easeOutCubic(progress(T, answers + 0.25 * i, 0.3));
   f.bad = easeOutCubic(progress(T, mark('wrong', answers + 1.0), 0.35));
-  f.figure = easeOutCubic(progress(T, mark('wrong', answers + 1.0) + 0.6, 0.4));
+  // the small figure lands with the answers, so it has its reading time before the cut
+  f.figure = easeOutCubic(progress(T, answers + 0.3, 0.4));
   return f;
 };

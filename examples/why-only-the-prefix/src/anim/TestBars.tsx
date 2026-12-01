@@ -137,7 +137,7 @@ const Test: React.FC<{ f: TestFrame }> = ({ f }) => {
       {/* the answers: half right with the full prompt; once pasted, more of them wrong */}
       {f.answers > 0.01 && (
         <g opacity={f.answers}>
-          <text x={45} y={745} fontSize={32} fontWeight={800} fill={C.muted}>
+          <text x={45} y={785} fontSize={32} fontWeight={800} fill={C.muted}>
             answers
           </text>
           {Array.from({ length: ANSWERS }, (_, i) => {
@@ -145,20 +145,20 @@ const Test: React.FC<{ f: TestFrame }> = ({ f }) => {
             const flipped = k >= 0 && f.flips[k] > 0.5;
             const ok = (RIGHT_BEFORE as readonly number[]).includes(i) && !flipped;
             const flash = k >= 0 ? f.flips[k] * (1 - f.flips[k]) * 4 : 0;
-            return <Mark key={i} x={45 + i * 88} y={770} w={78} h={78} ok={ok} flash={flash + (f.still > 0.01 && !ok ? 0.12 * f.still * (1 - f.still) * 4 : 0)} />;
+            return <Mark key={i} x={45 + i * 88} y={810} w={78} h={78} ok={ok} flash={flash + (f.still > 0.01 && !ok ? 0.12 * f.still * (1 - f.still) * 4 : 0)} />;
           })}
         </g>
       )}
       {f.figure > 0.01 && (
-        <text x={480} y={915} textAnchor="middle" fontSize={38} fontWeight={800} fill={C.muted} opacity={f.figure}>
+        <text x={480} y={940} textAnchor="middle" fontSize={32} fontWeight={800} fill={C.muted} opacity={f.figure}>
           {HOTPOT_LABEL.split('→')[0]}
           <tspan fill={RED}>→{HOTPOT_LABEL.split('→')[1]}</tspan>
         </text>
       )}
       <Chip x={480} y={1005} text="positions fixed · still ✗" color={AMBER} p={f.still} font={34} rot={-2} />
 
-      {/* the page-number stamp tries */}
-      {f.stampLift < 0.999 && <RubberStamp cx={480} bottom={440 - 380 * f.stampLift} h={220} opacity={Math.min(1, (1 - f.stampLift) * 2.5)} />}
+      {/* the page-number stamp tries: it comes down onto the article cards, never over the header */}
+      {f.stampLift < 0.999 && <RubberStamp cx={480} bottom={620 - 160 * f.stampLift} h={200} opacity={Math.min(1, (1 - f.stampLift) * 2.5)} />}
     </g>
   );
 };
@@ -188,11 +188,13 @@ const FewShot: React.FC<{ f: TestFrame }> = ({ f }) => {
         const p = f.cards[i];
         if (p <= 0.01) return null;
         const j = jitter(i);
-        const x = 20 + (i % 3) * 315 + j.dx * 50 * f.scatter;
-        const y = 100 + Math.floor(i / 3) * 165 + j.dy * 26 * f.scatter;
+        // scattered, each card shrinks a little and drifts within its own cell, so none overlaps
+        // another card or the title above
+        const x = 20 + (i % 3) * 315 + j.dx * 22 * f.scatter;
+        const y = 130 + Math.floor(i / 3) * 165 + j.dy * 6 * f.scatter;
         const lit = f.format * (1 - f.forgot);
         return (
-          <g key={i} opacity={p} transform={`translate(${x + cw / 2} ${y + ch / 2}) rotate(${j.dx * 12 * f.scatter}) scale(${0.6 + 0.4 * p}) translate(${-cw / 2} ${-ch / 2})`}>
+          <g key={i} opacity={p} transform={`translate(${x + cw / 2} ${y + ch / 2}) rotate(${j.dx * 6 * f.scatter}) scale(${(0.6 + 0.4 * p) * (1 - 0.18 * f.scatter)}) translate(${-cw / 2} ${-ch / 2})`}>
             <rect x={0} y={0} width={cw} height={ch} rx={14} fill={PAPER} stroke={INK} strokeWidth={4} />
             <text x={16} y={46} fontSize={27} fontWeight={800} fill={INK}>
               {EX[i][0]}
@@ -206,19 +208,19 @@ const FewShot: React.FC<{ f: TestFrame }> = ({ f }) => {
         );
       })}
       {f.format > 0.01 && (
-        <text x={480} y={478} textAnchor="middle" fontSize={34} fontWeight={800} fill={GREEN} opacity={f.format * Math.max(0, 1 - 3 * f.scatter)}>
+        <text x={480} y={490} textAnchor="middle" fontSize={34} fontWeight={800} fill={GREEN} opacity={f.format * Math.max(0, 1 - 3 * f.scatter)}>
           same format every time
         </text>
       )}
       {f.scatter > 0.3 && (
-        <text x={480} y={478} textAnchor="middle" fontSize={34} fontWeight={800} fill={AMBER} opacity={Math.min(1, (f.scatter - 0.3) * 2)}>
+        <text x={480} y={490} textAnchor="middle" fontSize={34} fontWeight={800} fill={AMBER} opacity={Math.min(1, (f.scatter - 0.3) * 2)}>
           each cached on its own
         </text>
       )}
       {f.newQ > 0.01 && (
         <g opacity={f.newQ} transform={`translate(0 ${(1 - f.newQ) * 30})`}>
-          <rect x={110} y={505} width={660} height={86} rx={16} fill={C.card} stroke={C.accentText} strokeWidth={5} />
-          <text x={140} y={560} fontSize={32} fontWeight={800} fill={C.text}>
+          <rect x={110} y={514} width={660} height={86} rx={16} fill={C.card} stroke={C.accentText} strokeWidth={5} />
+          <text x={140} y={569} fontSize={32} fontWeight={800} fill={C.text}>
             Who painted the Mona Lisa?
           </text>
         </g>
@@ -226,7 +228,7 @@ const FewShot: React.FC<{ f: TestFrame }> = ({ f }) => {
       {OUT.map((o, i) => {
         const p = f.outputs[i];
         if (p <= 0.01 || i >= OUTPUTS) return null;
-        const y = 620 + i * 86;
+        const y = 626 + i * 86;
         const wrong = !o.ok && f.bad > 0.5;
         return (
           <g key={i} opacity={p} transform={`translate(${(1 - p) * -30} 0)`}>

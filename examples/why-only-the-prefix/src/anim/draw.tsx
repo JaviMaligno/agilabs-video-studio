@@ -78,7 +78,7 @@ export const DocCard: React.FC<{ x: number; y: number; w: number; h: number; lab
 };
 
 /** A plain block of a prompt (other text): slate card with text lines; `wiggle` shuffles them. */
-export const Block: React.FC<{ x: number; y: number; w: number; h: number; seed?: number; changing?: number; label?: string; dim?: number }> = ({
+export const Block: React.FC<{ x: number; y: number; w: number; h: number; seed?: number; changing?: number; label?: string; labelColor?: string; dim?: number }> = ({
   x,
   y,
   w,
@@ -86,6 +86,7 @@ export const Block: React.FC<{ x: number; y: number; w: number; h: number; seed?
   seed = 0,
   changing = 0,
   label,
+  labelColor,
   dim = 0,
 }) => {
   const lens = [0.85, 0.55, 0.7, 0.4, 0.9, 0.6];
@@ -94,7 +95,7 @@ export const Block: React.FC<{ x: number; y: number; w: number; h: number; seed?
     <g opacity={1 - 0.6 * dim}>
       <rect x={x} y={y} width={w} height={h} rx={18} fill="#334155" stroke={changing > 0.01 ? AMBER : '#64748b'} strokeWidth={changing > 0.01 ? 6 : 4} />
       {label && (
-        <text x={x + 22} y={y + 40} fontSize={28} fontWeight={700} fill={C.muted}>
+        <text x={x + 22} y={y + 40} fontSize={28} fontWeight={700} fill={labelColor ?? C.muted}>
           {label}
         </text>
       )}

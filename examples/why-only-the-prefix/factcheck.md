@@ -22,7 +22,7 @@ article sentence it comes from. Visuals are illustrative (see the last section).
 | Reuse anything else and the answer can change; how much depends on the task | verdict-mech (voice, "notes ≠", "answer?", "depends on the task" gauge) | "Everything else is an approximation" / "That costs accuracy, by an amount that depends on the task." |
 | I tried that fix myself on a small open model | test (voice, "a small open model", laptop cameo) | "I used Qwen2.5-3B-Instruct, a small open model that runs on two of Kaggle's free GPUs" |
 | Questions that need two of ten Wikipedia articles; each article cached on its own | test (voice; question linked to two of ten article cards, each card stamped "cached", the cards drift apart and the join between the two breaks) | "two benchmarks of \"multi-hop\" questions whose answer needs facts from two of about ten Wikipedia passages" / "Questions over ~10 Wikipedia passages, each cached separately" |
-| It got more of them wrong; small label "F1 0.50 → 0.30" | test (voice; two more answers flip to ✗; label written small, not spoken) | "pasting cost 0.20 F1 on HotpotQA (0.50 → 0.30)" |
+| It got more of them wrong; small label "score 0.50 → 0.30" | test (voice; two more answers flip to ✗; label written small, not spoken) | "pasting cost 0.20 F1 on HotpotQA (0.50 → 0.30)" |
 | Fixing the positions didn't help ("positions fixed · still ✗") | test (voice; the page-number stamp inks "p." on every card, the ✗ stay) | "and fixing the position did not change it" / "fixing their position recovered nothing" (summary) |
 | Worst of all with few-shot prompts, the worked examples you give it to copy a format | fewshot (voice, "few-shot: worked examples", example cards with "Type: …", "same format every time") | "few-shot tasks, prompts that teach the task with worked examples" / "On few-shot prompts it lost most of it" (summary) |
 | Cached one by one, it forgot the format, and most answers came out wrong; small label "0.86 → 0.24 · 32 examples" | fewshot (voice; cards scatter, "Type:" fades, answers come out off-format with ✗; label written small, not spoken) | "accuracy collapses, from 0.80 to 0.36 with 16 examples and from 0.86 to 0.24 with 32, and the model stops answering in the format the examples teach" |
@@ -40,7 +40,7 @@ article sentence it comes from. Visuals are illustrative (see the last section).
 - "depends on the task" is drawn as a gauge whose needle never settles: no value is claimed.
 - Test scene: the ten article cards, the question card and the ten answer tiles are illustrative.
   The tiles go from 5/10 ✓ to 3/10 ✓ to echo F1 0.50 → 0.30, but F1 is word overlap, not a count of
-  right answers; the only figure on screen is the label "F1 0.50 → 0.30", as the article writes it.
+  right answers; the only figure on screen is the label "score 0.50 → 0.30": the article's figures exactly, with "F1" written as "score" so no unexplained jargon is on screen (reel-watcher round 1).
 - Few-shot scene: six example cards stand for the 32 (the label says "32 examples"); the questions,
   the "Type: …" labels (TREC question types, simplified) and the four off-format answers are
   illustrative of "the model stops answering in the format the examples teach". The only figures on

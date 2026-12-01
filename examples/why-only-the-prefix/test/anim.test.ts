@@ -267,14 +267,16 @@ test('Notes: the restamp changes the page numbers on contact, and the alone stam
 });
 
 test('TestBars: situations and consequences, figures only as the article writes them', () => {
-  assert.equal(tb.HOTPOT_LABEL, 'F1 0.50 → 0.30');
+  assert.equal(tb.HOTPOT_LABEL, 'score 0.50 → 0.30');
   assert.equal(tb.FEWSHOT_LABEL, '0.86 → 0.24 · 32 examples');
   // half the answers right with the full prompt, three in ten after the flips
   assert.equal(tb.RIGHT_BEFORE.length / tb.ANSWERS, 0.5);
   assert.equal((tb.RIGHT_BEFORE.length - tb.FLIPS.length) / tb.ANSWERS, 0.3);
-  const m = { two: 4, cached: 6.5, wrong: 8.8, fixing: 12 };
+  const m = { question: 3.5, two: 4, cached: 6.5, wrong: 8.8, fixing: 12 };
   const t = (x: number) => tb.frameState({ mode: 'test', marksAt: m }, x, [0.1, 3.5, 11.5], 14);
-  assert.ok(t(0.5).articles > 0.5, 'the articles are on stage from the start');
+  assert.equal(t(3.49).articles, 0, 'nothing appears before the line that names it');
+  assert.equal(t(3.49).question, 0);
+  assert.ok(t(4.2).articles > 0.5, 'the articles enter with the question');
   assert.equal(t(3.99).links, 0);
   assert.equal(t(6.49).broken, 0);
   assert.equal(t(99).broken, 1);
@@ -290,6 +292,8 @@ test('TestBars: situations and consequences, figures only as the article writes 
   assert.equal(f(9.39).bad, 0);
   assert.equal(f(99).bad, 1);
   assert.equal(f(99).forgot, 1);
+  assert.equal(f(8.09).figure, 0);
+  assert.equal(f(9).figure, 1, 'the small figure lands with the answers, not at the cut');
 });
 
 test('Stakes: coins pour on "pay more", the copy drops on "reuse", the ✗ on "worse"', () => {

@@ -12,9 +12,10 @@ const TAIL_MIN = 1.6;
 /**
  * Extra tail for scenes whose last on-screen text lands late and needs its reading time before
  * the cut (≥ ~2.2 s for four words): alone ("only recomputing fixes it"), verdict-mech ("depends
- * on the task"), rule ("last", "cached").
+ * on the task"), rule ("last", "cached"), test ("positions fixed · still ✗"), fewshot (the small
+ * figure). The hook's tail is shorter: its last picture (the big "?") needs no reading time.
  */
-const TAIL_EXTRA: Record<string, number> = { alone: 0.8, 'verdict-mech': 0.5, rule: 0.7 };
+const TAIL_EXTRA: Record<string, number> = { alone: 0.8, 'verdict-mech': 0.5, rule: 0.7, test: 1.0, fewshot: 0.4, hook: -0.6 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
@@ -42,19 +43,20 @@ const build = (): Cuts => ({
       intro(
         'hook',
         [
-          // Only this first sentence is on the hook panel (short, read at once); the rest of the hook is
-          // its own line, captioned normally once the panel has gone.
-          say(0.1, 'Same document. First in your prompt, a tenth of the price. Fifth, full price.', ''),
+          // Only "Same document." is on the hook panel (two words, read at once); the prices are drawn
+          // (green and red tags) and spoken as a normal caption once the panel has gone.
+          say(0.1, 'Same document.', ''),
+          say(0, 'First in your prompt, a tenth of the price. Fifth, full price.', ''),
           say(0, 'The difference is what sits in front of it: text that changes on every call. Why does that matter?', ''),
         ],
         3,
         { name: 'Prompts', props: { mode: 'hook' } },
       ),
-      // Kokoro-measured pauses (silencedetect -35 dB, d 0.08): hook-01 "Same document." 0–0.92,
-      // "First in your prompt, a tenth of the price." 1.31–3.24 ("a tenth" ≈ 2.3 by length), "Fifth,"
-      // 3.71–4.03, "full price." 4.25; hook-02 "…what sits in front of it:" 0–1.81 ("in front" ≈ 1.15),
+      // Kokoro-measured pauses (silencedetect -35 dB, d 0.08): hook-01 "Same document." 0–0.89;
+      // hook-02 "First in your prompt," 0–0.95, "a tenth of the price." 1.09–2.05, "Fifth," 2.57–2.92,
+      // "full price." 3.05; hook-03 "…what sits in front of it:" 0–1.81 ("in front" ≈ 1.15),
       // "text that changes on every call." 2.24–4.15, "Why does that matter?" 4.57.
-      { same: [0, 0], first: [0, 1.31], tenth: [0, 2.3], fifth: [0, 3.71], full: [0, 4.25], front: [1, 1.15], changes: [1, 2.24], why: [1, 4.57] },
+      { same: [0, 0], first: [1, 0], tenth: [1, 1.09], fifth: [1, 2.57], full: [1, 3.05], front: [2, 1.15], changes: [2, 2.24], why: [2, 4.57] },
     ),
     // 2. Stakes, its own picture: the price meter pours coins on "pay more"; the obvious fix drops
     //    the cached copy into the fifth slot ("reuse anyway") and the answer gets a ✗.
@@ -113,17 +115,19 @@ const build = (): Cuts => ({
     ),
     // 9. The test, as a situation: a question linked to two of ten article cards; cached one by
     //    one, the link between the two breaks and more answers get a ✗; the page-number stamp
-    //    tries and the ✗ stay. Small written figure only. Laptop cameo on "small open model".
+    //    tries and the ✗ stay. Small written figure only. Laptop cameo on "I tried" (the stage is
+    //    empty until the question is named), gone before the answers row appears.
     pin(
-      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 1.62, dur: 2.6, size: 230, lift: true, inset: 48, raise: 36 }] }, [
+      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 0.3, dur: 2.9, size: 230, lift: true, inset: 48, raise: 36 }] }, [
         say(0.1, 'I tried that fix myself on a small open model.', ''),
         say(0, 'Questions that need two of ten Wikipedia articles: with each article cached on its own, it got more of them wrong.', ''),
         say(0, "Fixing the positions didn't help.", ''),
       ]),
-      // Kokoro-measured: test-01 "on a small" starts 1.52 (laptop cameo at 0.1 + 1.52); test-02
+      // Kokoro-measured: test-01 "on a small" starts 1.52; test-02
       // "Questions that need two of ten Wikipedia articles:" 0–3.14 ("two" ≈ 1.2), "with each article
       // cached on its own," 3.67–5.62, "it got more of them wrong." 5.95–7.12; test-03 1.67 long.
-      { title: [0, 1.52], two: [1, 1.2], cached: [1, 3.67], wrong: [1, 5.95], fixing: [2, 0.5] },
+      // The question and the ten articles enter on "Questions" (test-02 start), not before.
+      { title: [0, 1.52], question: [1, 0], two: [1, 1.2], cached: [1, 3.67], wrong: [1, 5.95], fixing: [2, 0] },
     ),
     // 10. Few-shot, as a situation: example cards teach a format; cached one by one they scatter
     //     and the answers come out off-format with ✗. Amazed cameo on the consequence.

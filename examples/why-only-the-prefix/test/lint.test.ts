@@ -21,7 +21,7 @@ test('a timeline on target with known anims and readable cues is clean', () => {
   // Lines long enough that every cue reads below 17 chars/s and lasts at least 0.8 s.
   const long = (id: string) => [0, 1, 2, 3].map(() => say(0, `${words(5)}.`, `${words(5)}.`));
   const scenes: Scene[] = [
-    intro('hook', long('hook'), 12),
+    intro('lint-hook', long('lint-hook'), 12),
     anim('chart', 'Known', {}, long('chart'), { min: 18 }),
     outro('end', long('end'), 14),
   ];
