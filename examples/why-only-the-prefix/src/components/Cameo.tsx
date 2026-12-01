@@ -10,7 +10,7 @@ export type CameoPose = 'amazed' | 'sceptical' | 'thinking' | 'laughing' | 'lapt
  * A cameo as written in an anim scene's props (`cameos: [...]`): `at` is a mark
  * ([line index, word], so it lands on the spoken word) or scene seconds.
  */
-export type CameoSpec = { pose: CameoPose; at: MarkSpec | number; dur?: number; side?: 'left' | 'right'; size?: number; lift?: boolean };
+export type CameoSpec = { pose: CameoPose; at: MarkSpec | number; dur?: number; side?: 'left' | 'right'; size?: number; lift?: boolean; inset?: number; raise?: number };
 
 const SIZE = 300;
 
@@ -19,13 +19,15 @@ const SIZE = 300;
  * moment of a reveal, or the author's own role in the work ("I trained…"). `at` is resolved to
  * scene seconds by the caller.
  */
-export const Cameo: React.FC<{ pose: CameoPose; at: number; dur?: number; side?: 'left' | 'right'; size?: number; lift?: boolean; vertical: boolean }> = ({
+export const Cameo: React.FC<{ pose: CameoPose; at: number; dur?: number; side?: 'left' | 'right'; size?: number; lift?: boolean; inset?: number; raise?: number; vertical: boolean }> = ({
   pose,
   at,
   dur = 2.4,
   side = 'left',
   size: sizeProp,
   lift,
+  inset,
+  raise = 0,
   vertical,
 }) => {
   const frame = useCurrentFrame();
@@ -40,12 +42,14 @@ export const Cameo: React.FC<{ pose: CameoPose; at: number; dur?: number; side?:
   // Vertical: standing on the bottom safe line, peeking out behind the caption box (captions are
   // drawn after it, so they stay on top) and below the stage, which fills the frame down to them.
   // `lift`: stand on top of the caption box instead, clear of it (for wide poses such as the laptop).
-  const bottom = vertical ? (lift ? 1920 - V.captionTop + 8 : 1920 - V.captionBottom) : 150;
+  // `inset`: distance from the side edge (a wide pose such as the laptop arm gets cut at x = 0 with
+  // the default -6); `raise`: extra px above the caption box.
+  const bottom = (vertical ? (lift ? 1920 - V.captionTop + 8 : 1920 - V.captionBottom) : 150) + raise;
   return (
     <div
       style={{
         position: 'absolute',
-        [side]: vertical ? -6 : 60,
+        [side]: inset ?? (vertical ? -6 : 60),
         bottom,
         width: size,
         height: size,

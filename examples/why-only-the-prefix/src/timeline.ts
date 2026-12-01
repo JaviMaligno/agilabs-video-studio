@@ -111,7 +111,7 @@ const build = (): Cuts => ({
     //    fix changes nothing. Laptop cameo on "one you can run yourself" (Kokoro-measured: 3.38 s into
     //    the line, line at 0.1).
     pin(
-      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 3.48, dur: 2.6, size: 230, lift: true }] }, [
+      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 3.48, dur: 2.6, size: 230, lift: true, inset: 48, raise: 36 }] }, [
         say(0.1, 'I tested that obvious fix on a small open model, one you can run yourself: documents cached separately, then pasted.', ''),
         say(0, 'It cost accuracy, and fixing their positions recovered nothing.', ''),
       ]),
@@ -122,7 +122,7 @@ const build = (): Cuts => ({
     // 10. Few-shot: 32 example cards scatter when cached one by one; 0.86 → 0.24. Amazed cameo on
     //     "fell" (Kokoro-measured: ~2.3 s into line 2, which starts at 5.31).
     pin(
-      anim('fewshot', 'FewShot', { mode: 'fewshot', cameos: [{ pose: 'amazed', at: 7.6, dur: 2.4, size: 230, lift: true, side: 'right' }] }, [
+      anim('fewshot', 'FewShot', { mode: 'fewshot', cameos: [{ pose: 'amazed', at: 7.6, dur: 2.4, size: 230, lift: true, side: 'right', inset: 48, raise: 36 }] }, [
         say(0.1, 'It was worst with few-shot prompts, the worked examples you give it to copy a format.', ''),
         say(0, 'Cached one by one, right answers fell from 86 in 100 to 24.', ''),
       ]),

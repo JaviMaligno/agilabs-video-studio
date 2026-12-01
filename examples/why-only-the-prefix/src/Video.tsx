@@ -82,6 +82,8 @@ const Cameos: React.FC<{ scene: Scene; vertical: boolean }> = ({ scene, vertical
           side={c.side}
           size={c.size}
           lift={c.lift}
+          inset={c.inset}
+          raise={c.raise}
           vertical={vertical}
         />
       ))}
