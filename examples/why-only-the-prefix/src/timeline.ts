@@ -49,7 +49,8 @@ const build = (): Cuts => ({
     // 2. Stakes: the red card costs coins; the obvious fix (reuse wherever it lands) gets a ✗ answer.
     pin(
       anim('stakes', 'Prompts', { mode: 'stakes' }, [
-        say(0.1, 'Get this wrong and you pay more.', ''),
+        // 0.6: the first caption waits for the cross-fade out of the hook panel (0.6 s)
+        say(0.6, 'Get this wrong and you pay more.', ''),
         say(0, 'And the obvious fix, reusing the cache wherever the document lands, makes your AI answer worse.', ''),
       ]),
       { reuse: [1, 1.53], worse: [1, 4.33] },
@@ -111,7 +112,7 @@ const build = (): Cuts => ({
     // 10. Few-shot: 32 example cards scatter when cached one by one; 0.86 → 0.24. Amazed cameo on
     //     "fell" (Kokoro-measured: ~2.3 s into line 2, which starts at 5.31).
     pin(
-      anim('fewshot', 'TestBars', { mode: 'fewshot', cameos: [{ pose: 'amazed', at: 7.6, dur: 2.4, size: 230, lift: true, side: 'right' }] }, [
+      anim('fewshot', 'FewShot', { mode: 'fewshot', cameos: [{ pose: 'amazed', at: 7.6, dur: 2.4, size: 230, lift: true, side: 'right' }] }, [
         say(0.1, 'It was worst with few-shot prompts, the worked examples you give it to copy a format.', ''),
         say(0, 'Cached one by one, right answers fell from 86 in 100 to 24.', ''),
       ]),

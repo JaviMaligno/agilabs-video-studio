@@ -25,4 +25,5 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   TestBars,
   // Same drawing, one name per picture: scenes that share a name cross-fade, a new name dips.
   PromptRule: Prompts,
+  FewShot: TestBars,
 };
