@@ -91,7 +91,21 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
               const s = SLOT(4);
               return (
                 <g>
-                  <DocCard x={s.x} y={s.y} w={s.w} h={s.h} label="" glow={C.accentText} glowOn={f.docSlot} />
+                  <g opacity={mode === 'restamp' && f.docSlot < 1 ? 0.25 : 1}>
+                    <DocCard x={s.x} y={s.y} w={s.w} h={s.h} label="" glow={C.accentText} glowOn={f.docSlot} />
+                  </g>
+                  {/* "Move the document": a copy flies from the page into slot five */}
+                  {mode === 'restamp' && f.docSlot > 0.001 && f.docSlot < 0.999 && (() => {
+                    const k = f.docSlot;
+                    const x0 = PAGE.x + PAGE.w / 2 - s.w / 2, y0 = PAGE.y + 140;
+                    const x = x0 + (s.x - x0) * k, y = y0 + (s.y - y0) * k;
+                    const sc = 1.6 - 0.6 * k;
+                    return (
+                      <g transform={`translate(${x + s.w / 2} ${y + s.h / 2}) scale(${sc}) translate(${-(x + s.w / 2)} ${-(y + s.h / 2)})`}>
+                        <DocCard x={x} y={y} w={s.w} h={s.h} label="" glow={C.accentText} glowOn={1} />
+                      </g>
+                    );
+                  })()}
                   {f.fifth > 0.01 && (
                     <text x={s.x + s.w / 2} y={s.y + s.h + 52} textAnchor="middle" fontSize={40} fontWeight={900} fill={C.accentText} opacity={f.fifth}>
                       5th

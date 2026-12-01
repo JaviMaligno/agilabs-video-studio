@@ -15,7 +15,7 @@ const TAIL_MIN = 1.6;
  * on the task"), rule ("last", "cached"), test ("positions fixed · still ✗"), fewshot (the small
  * figure). The hook's tail is shorter: its last picture (the big "?") needs no reading time.
  */
-const TAIL_EXTRA: Record<string, number> = { alone: 0.8, 'verdict-mech': 0.5, rule: 0.7, test: 1.0, fewshot: 0.4, hook: -0.6 };
+const TAIL_EXTRA: Record<string, number> = { alone: 0.8, 'verdict-mech': 0.5, rule: 0.7, test: 1.0, fewshot: 2.0, hook: -0.6 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
