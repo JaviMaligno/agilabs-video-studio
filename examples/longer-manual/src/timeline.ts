@@ -18,8 +18,7 @@ const build = (): Cuts => ({
         ),
       ],
       8.2,
-      // Kokoro marks from silencedetect on hook-01 (pauses 3.21-3.81 and 4.91-5.25 s, line starts at 0.1 s); word marks with Cartesia
-      { name: 'CacheHook', props: { mode: 'hook', marks: { grow: 1.4, longer: 3.25, down: 4.7, caching: 5.7 } } },
+      { name: 'CacheHook', props: { mode: 'hook', marks: { grow: [0, 'three'], longer: [0, 'longer'], down: [0, 'down'], caching: [0, 'prompt'] } } },
     ),
     // 2-3. Every call re-sends everything; through the API you pay for every word.
     anim(
@@ -29,7 +28,7 @@ const build = (): Cuts => ({
       [
         say(
           0.2,
-          'Every time your app calls an AI, it sends everything again from the top: the instructions, then the whole chat.',
+          'Every time your app calls an AI, it sends it all from the top: the instructions, then the whole chat.',
           'Cada vez que tu app llama a una IA, le manda todo otra vez desde arriba: las instrucciones y después el chat entero.',
         ),
         say(0, 'And through the API, you pay for every word of it, every time.', 'Y por API, pagas cada palabra, cada vez.'),
@@ -37,16 +36,16 @@ const build = (): Cuts => ({
       { min: 6 },
     ),
     // 4. Prompt caching: same start as a moment ago, stamped, charged a fraction.
-    // Kokoro marks measured with silencedetect on stamp-01: "it's marked" after the pause ending at 5.37 s; switch back to word marks with Cartesia
     anim(
       'stamp',
       'CacheChat',
-      { mode: 'stamp', marks: { caching: 0.85, marked: 5.63 } },
+      { mode: 'stamp', marks: { caching: [0, 'prompt'], marked: [1, 'marked'] } },
       [
+        say(0.1, "That's where prompt caching comes in.", 'Ahí entra el prompt caching.'),
         say(
-          0.1,
-          "Unless prompt caching kicks in: if the start is exactly the same as a moment ago, it's marked as already read, and charged a fraction.",
-          'Salvo que entre el prompt caching: si el principio es idéntico al de hace un momento, se marca como ya leído y se cobra una fracción.',
+          0,
+          "If the start matches the last call, it's marked as already read, at a fraction of the price.",
+          'Si el principio coincide con la llamada anterior, se marca como ya leído, a una fracción del precio.',
         ),
       ],
       { min: 5 },
@@ -57,7 +56,7 @@ const build = (): Cuts => ({
       'CacheChat',
       { mode: 'break' },
       [say(0.1, "Only up to the first thing that changed. After that, it's read and paid again.", 'Solo hasta lo primero que cambió. De ahí en adelante, se lee y se paga otra vez.')],
-      { min: 4.5 },
+      { min: 6.1 },
     ),
     // 6. The minimum size.
     anim(
@@ -65,7 +64,7 @@ const build = (): Cuts => ({
       'CacheMinimum',
       { mode: 'minimum', marks: { three: [0, 'three'] } },
       [say(0.1, 'And only past a minimum size, about three thousand words. Below that, nothing gets the stamp.', 'Y solo a partir de un tamaño mínimo, unas tres mil palabras. Por debajo, nada se lleva el sello.')],
-      { min: 5 },
+      { min: 7.4 },
     ),
     // 7. The author's test: an agent rereading the same instructions at every step.
     anim(
@@ -107,11 +106,10 @@ const build = (): Cuts => ({
     anim(
       'payoff',
       'CacheBook',
-      // "and the bill fell" starts at 2.69 s of payoff-01 (pause 2.25-2.69 s)
-      { mode: 'payoff', marks: { fell: 3.25 }, cameos: [{ pose: 'amazed', at: [0, 'bill'], dur: 2.4, size: 230, lift: true, side: 'right' }] },
+      { mode: 'payoff', marks: { fell: [0, 'fell'] }, cameos: [{ pose: 'amazed', at: [0, 'bill'], dur: 2.4, size: 230, lift: true, side: 'right' }] },
       [
-        say(0.1, 'Now all of it was marked as already read, and the bill fell by 41 percent.', 'Ahora todo se marcaba como ya leído, y la factura bajó un 41 por ciento.', {
-          en: 'Now all of it was marked as already read, and the bill fell by forty-one percent.',
+        say(0.1, 'Now it was all marked as already read, and the bill fell 41 percent.', 'Ahora todo se marcaba como ya leído, y la factura bajó un 41 por ciento.', {
+          en: 'Now it was all marked as already read, and the bill fell forty-one percent.',
           es: 'Ahora todo se marcaba como ya leído, y la factura bajó un cuarenta y uno por ciento.',
         }),
         say(0, 'Same job, same score.', 'Mismo trabajo, misma nota.'),
@@ -133,7 +131,7 @@ const build = (): Cuts => ({
           speed: 1.05,
         }),
       ],
-      { min: 5.5 },
+      { min: 7.6 },
     ),
     outro('outro', [say(0.4, 'More at javieraguilar.ai', 'Más en javieraguilar.ai')]),
   ],
