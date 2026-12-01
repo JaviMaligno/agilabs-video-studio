@@ -24,6 +24,8 @@ const copyAt = (i: number) => ({ x: BOX.x + 95 + (i % 2) * 130, y: BOX.y + 110 +
 
 const SLOT = (i: number) => ({ x: 30 + i * 186, y: 20, w: 170, h: 110 });
 const READ_COLOR = '#a5b4fc';
+/** The rubber stamp comes down right of the "document" label (x 85..250), never over it. */
+const STAMP_X = 440;
 
 export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertical, mode, marksAt }) => {
   const f = frameState({ mode, marksAt }, t, beats, dur);
@@ -35,6 +37,7 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
   const nextIdx = Math.min(N - 1, eyeIdx + 1);
   const ex = wordC(eyeIdx) + (wordC(nextIdx) - wordC(eyeIdx)) * (f.eyeI >= N ? 0 : eyeFrac);
   const ey = wordY(eyeIdx) + (wordY(nextIdx) - wordY(eyeIdx)) * (f.eyeI >= N ? 0 : eyeFrac) - 20;
+  const pageT = `translate(${PAGE.x + PAGE.w / 2} ${PAGE.y + PAGE.h / 2}) scale(${0.6 + 0.4 * f.pageOn}) translate(${-(PAGE.x + PAGE.w / 2)} ${-(PAGE.y + PAGE.h / 2)})`;
   const flyP = f.textFly;
   const flyX = flyP < 0.6 ? 330 + (650 - 330) * (flyP / 0.6) : 650 - 260 * ((flyP - 0.6) / 0.4);
   const flyY = flyP < 0.6 ? 640 - 80 * (flyP / 0.6) : 560 + 140 * ((flyP - 0.6) / 0.4);
@@ -62,7 +65,6 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
               return (
                 <g>
                   <DocCard x={s.x} y={s.y} w={s.w} h={s.h} label="" glow={C.accentText} glowOn={f.docSlot} />
-                  <path d={`M ${s.x} ${s.y + s.h + 6} L ${PAGE.x + PAGE.w} ${PAGE.y} M ${s.x + s.w} ${s.y + s.h + 6} L ${PAGE.x + PAGE.w + 30} ${PAGE.y + 40}`} stroke={alpha(C.accentText, 0.5)} strokeWidth={4} strokeDasharray="10 10" opacity={f.docSlot} />
                   {f.fifth > 0.01 && (
                     <text x={s.x + s.w / 2} y={s.y + s.h + 52} textAnchor="middle" fontSize={40} fontWeight={900} fill={C.accentText} opacity={f.fifth}>
                       5th
@@ -75,19 +77,12 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
         )}
 
         {/* the document page and its words */}
-        <g opacity={f.pageOn} transform={`translate(${PAGE.x + PAGE.w / 2} ${PAGE.y + PAGE.h / 2}) scale(${0.6 + 0.4 * f.pageOn}) translate(${-(PAGE.x + PAGE.w / 2)} ${-(PAGE.y + PAGE.h / 2)})`}>
+        <g opacity={f.pageOn} transform={pageT}>
           <Page x={PAGE.x} y={PAGE.y} w={PAGE.w} h={PAGE.h} />
-          <text x={PAGE.x + 45} y={PAGE.y + 95} fontSize={36} fontWeight={800} fill={alpha('#64748b', 0.9)}>
-            document
-          </text>
-          {WORDS.map((w, i) => (
-            <text key={w} x={wordX(i)} y={wordY(i)} fontSize={FONT} fontWeight={800} fill={INK}>
-              {w}
-            </text>
-          ))}
         </g>
 
-        {/* lines from the four blocks into the notes: what each word read */}
+        {/* lines from the four blocks into the notes: what each word read. Drawn on the paper but
+            under the words, the notes and the legend, so they never cross a label */}
         {f.lines > 0.01 &&
           [0, 1, 2, 3].flatMap((b) =>
             Array.from({ length: N }, (_, i) => {
@@ -106,11 +101,23 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
                   strokeWidth={3.5}
                   strokeDasharray="1 1"
                   strokeDashoffset={1 - f.lines}
-                  opacity={0.7}
+                  opacity={0.5}
                 />
               );
             }),
           )}
+
+        <g opacity={f.pageOn} transform={pageT}>
+          <text x={PAGE.x + 45} y={PAGE.y + 95} fontSize={36} fontWeight={800} fill={alpha('#64748b', 0.9)}>
+            document
+          </text>
+          {WORDS.map((w, i) => (
+            <text key={w} x={wordX(i)} y={wordY(i)} fontSize={FONT} fontWeight={800} fill={INK}>
+              {w}
+            </text>
+          ))}
+        </g>
+
         {/* alone: lines that look for text in front and find none */}
         {f.tryLines > 0.01 &&
           Array.from({ length: N }, (_, i) => {
@@ -179,21 +186,27 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
         {(f.legend1 > 0.01 || f.legend2 > 0.01) && (
           <g>
             {[
-              { p: f.legend1, hi: f.hi1, n: '1', label: 'position', y: 215 },
-              { p: f.legend2, hi: f.hi2, n: '2', label: 'what it read', y: 280 },
-            ].map((it) =>
-              it.p <= 0.01 ? null : (
-                <g key={it.n} opacity={it.p * (f.hi1 + f.hi2 > 0.3 && it.hi < 0.5 ? 0.5 : 1)} transform={`translate(${600 + (1 - it.p) * 40} ${it.y})`}>
-                  <rect x={0} y={-28} width={320} height={56} rx={14} fill={it.hi > 0.5 ? alpha(C.accent, 0.35) : alpha(C.card, 0.9)} stroke={it.hi > 0.5 ? C.accentText : alpha(C.muted, 0.6)} strokeWidth={4} />
-                  <text x={20} y={12} fontSize={34} fontWeight={900} fill={C.accentText}>
+              { p: f.legend1, hi: f.hi1, lab: f.label1, n: '1', label: 'position', y: 225 },
+              { p: f.legend2, hi: f.hi2, lab: f.label2, n: '2', label: 'what it read', y: 290 },
+            ].map((it) => {
+              if (it.p <= 0.01) return null;
+              // dimmed through its text, not the group, so the chip stays opaque over the lines
+              const dim = f.hi1 + f.hi2 > 0.3 && it.hi < 0.5 ? 0.45 : 1;
+              return (
+                <g key={it.n} opacity={it.p} transform={`translate(${600 + (1 - it.p) * 40} ${it.y})`}>
+                  <rect x={0} y={-28} width={320} height={56} rx={14} fill={C.card} />
+                  <rect x={0} y={-28} width={320} height={56} rx={14} fill={it.hi > 0.5 ? alpha(C.accent, 0.35) : 'none'} stroke={it.hi > 0.5 ? C.accentText : alpha(C.muted, 0.6)} strokeWidth={4} />
+                  <text x={20} y={12} fontSize={34} fontWeight={900} fill={C.accentText} opacity={dim}>
                     {it.n}
                   </text>
-                  <text x={56} y={12} fontSize={32} fontWeight={800} fill={C.text}>
-                    {it.label}
-                  </text>
+                  {it.lab > 0.01 && (
+                    <text x={56 + (1 - it.lab) * 16} y={12} fontSize={32} fontWeight={800} fill={C.text} opacity={dim * it.lab}>
+                      {it.label}
+                    </text>
+                  )}
                 </g>
-              ),
-            )}
+              );
+            })}
           </g>
         )}
 
@@ -236,7 +249,7 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
         )}
 
         {/* the rubber stamp comes down on the notes */}
-        {f.stampLift < 0.999 && <RubberStamp cx={300} bottom={600 - 500 * f.stampLift} h={300} rot={f.stampTilt} opacity={Math.min(1, (1 - f.stampLift) * 2.5)} />}
+        {f.stampLift < 0.999 && <RubberStamp cx={STAMP_X} bottom={600 - 500 * f.stampLift} h={300} rot={f.stampTilt} opacity={Math.min(1, (1 - f.stampLift) * 2.5)} />}
       </svg>
     </Stage>
   );

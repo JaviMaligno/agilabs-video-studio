@@ -118,7 +118,9 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
   if (props.mode === 'rule') {
     const b1 = beat(1, D * 0.25);
     f.card = easeOutCubic(progress(T, beat(0, 0), 0.45));
-    f.column = easeOutCubic(progress(T, b1, 0.45));
+    // the prompt frame and its empty slots are drawn from the first line, so the stage is never
+    // bare; each slot gets its label when it is spoken
+    f.column = easeOutCubic(progress(T, beat(0, 0) + 0.3, 0.45));
     f.bracket = easeOutCubic(progress(T, b1 + 0.7, 0.4));
     const instr = mark('instr', b1 + 2.1);
     f.instr = easeOutCubic(progress(T, instr, 0.4));
@@ -151,20 +153,24 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     f.changing = 1 + 0.6 * flash(T, mark('after', fifth + 0.7), 1.2, 0);
     const full = mark('full', fifth + 2.8);
     f.shake = end ? 0 : Math.sin(live * 30) * 7 * flash(T, full, 1.0, 0);
-    f.coinOn = progress(T, full, 0.3);
-    f.coinPhase = (Math.max(0, T - full) % 0.7) / 0.7;
     f.qBig = easeOutCubic(progress(T, mark('why', D - 1.8), 0.35));
     return f;
   }
 
   if (props.mode === 'stakes') {
-    // "you pay more": coins pour out of the red tag
-    f.coinOn = progress(T, beat(0, 0) + 0.3, 0.3);
-    f.coinPhase = (Math.max(0, T) % 0.55) / 0.55;
-    f.shake = end ? 0 : Math.sin(live * 30) * 6 * flash(T, beat(0, 0) + 0.8, 0.9, 0);
+    // "you pay more": coins pour out of the red tag on "pay more", and stop when the fix is named
+    // (so they never reach the answer bubble)
     const fix = beat(1, D * 0.25);
+    const more = mark('more', beat(0, 0) + 1.1);
+    f.coinOn = progress(T, more, 0.3) * (1 - progress(T, fix - 0.1, 0.4));
+    f.coinPhase = (Math.max(0, T - more) % 0.55) / 0.55;
+    f.shake = end ? 0 : Math.sin(live * 30) * 6 * flash(T, more, 0.9, 0);
+    // the "?" makes way for the dashed path through the gap between the prompts
+    f.qOn = 1 - progress(T, fix, 0.4);
     f.fixLabel = easeOutCubic(progress(T, fix, 0.4));
     f.ghost = easeOutCubic(progress(T, mark('reuse', fix + 1.5), 1.4));
+    // the cached copy takes the fifth slot: "full price" fades out instead of sitting under it
+    f.tagFull = 1 - clamp01((f.ghost - 0.7) / 0.3);
     const worse = mark('worse', fix + 4.3);
     f.answer = easeOutCubic(progress(T, worse, 0.4));
     f.answerBad = easeOutCubic(progress(T, worse + 0.5, 0.35));

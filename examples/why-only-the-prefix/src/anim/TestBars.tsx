@@ -267,7 +267,9 @@ const FewShot: React.FC<{ f: TestFrame }> = ({ f }) => {
         if (p <= 0.01) return null;
         const j = jitter(i);
         const x = x0 + (i % cols) * (cw + gx) + j.dx * 40 * f.scatter;
-        const y = y0 + Math.floor(i / cols) * (ch + gy) + j.dy * 30 * f.scatter;
+        // the bottom row only scatters upwards, so no card reaches the "each cached on its own" line
+        const row = Math.floor(i / cols);
+        const y = y0 + row * (ch + gy) + (row === 3 ? -Math.abs(j.dy) : j.dy) * 30 * f.scatter;
         return (
           <g
             key={i}
@@ -341,7 +343,7 @@ const FewShot: React.FC<{ f: TestFrame }> = ({ f }) => {
       {f.format > 0.01 && (
         <text
           x={480}
-          y={500}
+          y={506}
           textAnchor="middle"
           fontSize={32}
           fontWeight={800}
@@ -354,7 +356,7 @@ const FewShot: React.FC<{ f: TestFrame }> = ({ f }) => {
       {f.scatter > 0.3 && (
         <text
           x={480}
-          y={500}
+          y={506}
           textAnchor="middle"
           fontSize={34}
           fontWeight={800}

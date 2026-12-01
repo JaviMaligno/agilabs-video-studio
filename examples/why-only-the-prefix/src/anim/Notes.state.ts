@@ -30,9 +30,12 @@ export type NotesFrame = {
   kvLegend: number;
   boxOn: number;
   boxKV: number;
-  /** The "two things" legend: position (1) and what it read (2), and their highlights. */
+  /** The "two things" legend: two numbered slots (1, 2), each label (position, what it read) only
+   * once it is spoken, and their highlights. */
   legend1: number;
   legend2: number;
+  label1: number;
+  label2: number;
   hi1: number;
   hi2: number;
   /** Page-number stamp on each note (0..1); renum = 1 once the numbers read p. 401... */
@@ -76,6 +79,8 @@ const base = (): NotesFrame => ({
   boxKV: 1,
   legend1: 1,
   legend2: 1,
+  label1: 1,
+  label2: 1,
   hi1: 0,
   hi2: 0,
   pageNo: new Array(N).fill(1),
@@ -138,23 +143,31 @@ export const frameState = (props: NotesProps, t: number, beats: number[], dur: n
     f.kvLegend = easeOutCubic(progress(T, mark('key', start + 2.8), 0.4));
     f.legend1 = 0;
     f.legend2 = 0;
+    f.label1 = 0;
+    f.label2 = 0;
     f.pageNo = new Array(N).fill(0);
     return f;
   }
 
   if (props.mode === 'position') {
     f.kvLegend = 1 - progress(T, 0, 0.4);
-    f.legend1 = easeOutCubic(progress(T, b0 + 0.2, 0.4));
-    f.legend2 = easeOutCubic(progress(T, b0 + 0.8, 0.4));
+    // "two things": two empty numbered slots; "position" is written into slot 1 when it is said,
+    // slot 2 stays unlabelled until the read scene names it
+    f.legend1 = easeOutCubic(progress(T, b0 + 0.8, 0.4));
+    f.legend2 = easeOutCubic(progress(T, b0 + 1.0, 0.4));
+    f.label2 = 0;
     const sat = mark('sat', beat(1, D * 0.33));
     for (let i = 0; i < N; i++) f.pageNo[i] = easeOutCubic(progress(T, sat + 0.15 + 0.22 * i, 0.3));
-    f.hi1 = easeOutCubic(progress(T, mark('position', sat + 1.67), 0.4));
+    const pos = mark('position', sat + 1.67);
+    f.label1 = easeOutCubic(progress(T, pos, 0.4));
+    f.hi1 = f.label1;
     return f;
   }
 
   if (props.mode === 'restamp') {
     const b1 = beat(1, D * 0.2);
     f.hi1 = 1;
+    f.label2 = 0;
     f.boxOn = 1 - progress(T, 0, 0.5);
     f.strip = easeOutCubic(progress(T, b1, 0.5));
     f.docSlot = easeOutCubic(progress(T, b1 + 0.3, 0.6));
@@ -174,12 +187,14 @@ export const frameState = (props: NotesProps, t: number, beats: number[], dur: n
     f.strip = 1;
     f.docSlot = 1;
     f.renum = 1;
-    f.hi1 = 1 - progress(T, b0, 0.4);
-    f.hi2 = easeOutCubic(progress(T, b0 + 0.3, 0.4));
+    const already = mark('already', b0 + 1.9);
+    f.label2 = easeOutCubic(progress(T, already, 0.4));
+    f.hi1 = 1 - progress(T, already, 0.4);
+    f.hi2 = f.label2;
     f.readout = 1 - progress(T, 0, 0.4);
     f.exact = f.readout;
     f.free = f.readout;
-    f.emptied = easeOutCubic(progress(T, mark('already', b0 + 1.9), 0.5));
+    f.emptied = easeOutCubic(progress(T, already, 0.5));
     f.fifth = easeOutCubic(progress(T, b1, 0.4));
     const four = mark('four', b1 + 1.5);
     f.lines = progress(T, four, 1.0);
@@ -207,6 +222,6 @@ export const frameState = (props: NotesProps, t: number, beats: number[], dur: n
   f.stampLift = stampAt(T, hit);
   f.stampTilt = T >= hit ? -25 * progress(T, hit + 0.15, 0.5) : 0;
   f.cross = easeOutCubic(progress(T, hit + 0.2, 0.3));
-  f.recompute = easeOutCubic(progress(T, hit + 0.7, 0.4));
+  f.recompute = easeOutCubic(progress(T, hit + 0.5, 0.4));
   return f;
 };

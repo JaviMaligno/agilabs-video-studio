@@ -13,6 +13,10 @@ const RIGHT = 530;
 const SLOT_H = 118;
 const SLOT_TOP = 130;
 const slotY = (i: number) => SLOT_TOP + i * (SLOT_H + 18);
+/** Centre of a tag under a block: left of the number badge (which sits at x + COL_W - 34). */
+const TAG_X = (x: number) => x + 150;
+/** The gap between the two prompts, where the dashed "reuse" path runs. */
+const GAP_X = (LEFT + COL_W + RIGHT) / 2;
 
 const Num: React.FC<{ x: number; y: number; n: number; on?: number }> = ({ x, y, n, on = 0 }) => (
   <g>
@@ -77,9 +81,13 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
       </g>
 
       {/* price tags */}
-      <Chip x={LEFT + COL_W / 2} y={slotY(0) + SLOT_H + 14} text="10 % of the price" color={GREEN} p={Math.min(1, f.tag10)} font={32 * Math.max(1, f.tag10)} rot={-4} fill={alpha('#14532d', 0.95)} />
-      <g transform={`rotate(${f.shake} ${RIGHT + COL_W / 2} ${slotY(4) + SLOT_H + 14})`}>
-        <Chip x={RIGHT + COL_W / 2} y={slotY(4) + SLOT_H + 14} text="full price" color={RED} p={f.tagFull} font={36} rot={-4} fill={alpha('#7f1d1d', 0.95)} />
+      {/* price tags hang under their block, left of the number badge so the badge stays readable */}
+      {/* on "a tenth" the tag bobs down (a bob, not a grow: growing would cover the badge) */}
+      <g transform={`translate(0 ${40 * Math.max(0, f.tag10 - 1)})`}>
+        <Chip x={TAG_X(LEFT)} y={slotY(0) + SLOT_H + 14} text="10 % of the price" color={GREEN} p={Math.min(1, f.tag10)} font={30} rot={-4} fill={alpha('#14532d', 0.95)} />
+      </g>
+      <g transform={`rotate(${f.shake} ${TAG_X(RIGHT)} ${slotY(4) + SLOT_H + 14})`}>
+        <Chip x={TAG_X(RIGHT)} y={slotY(4) + SLOT_H + 14} text="full price" color={RED} p={f.tagFull} font={36} rot={-4} fill={alpha('#7f1d1d', 0.95)} />
       </g>
       {f.coinOn > 0.01 &&
         [0, 1, 2].map((i) => {
@@ -101,23 +109,32 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
       {f.fixLabel > 0.01 && <Chip x={480} y={36} text="the obvious fix?" color={AMBER} p={f.fixLabel} font={34} />}
       {f.ghost > 0.01 && (
         <g>
-          <path d={`M ${LEFT + COL_W / 2} ${slotY(0) + SLOT_H / 2} Q 480 ${slotY(2)} ${RIGHT + COL_W / 2} ${slotY(4) + SLOT_H / 2}`} fill="none" stroke={GREEN} strokeWidth={6} strokeDasharray="16 14" opacity={0.7 * Math.min(1, f.ghost * 3)} />
-          <g opacity={0.92}>
-            <DocCard x={gx} y={gy} w={COL_W} h={SLOT_H} label="cached copy" glow={f.rightGrey > 0.5 ? '#64748b' : GREEN} glowOn={1} grey={f.rightGrey} />
-          </g>
+          {/* out of the first document's right edge, down the gap between the prompts, into the fifth slot */}
+          <path
+            d={`M ${LEFT + COL_W + 8} ${slotY(0) + SLOT_H / 2} C ${GAP_X + 10} ${slotY(0) + SLOT_H / 2} ${GAP_X - 10} ${slotY(4) + SLOT_H / 2} ${RIGHT - 8} ${slotY(4) + SLOT_H / 2}`}
+            fill="none"
+            stroke={GREEN}
+            strokeWidth={6}
+            strokeDasharray="16 14"
+            opacity={0.7 * Math.min(1, f.ghost * 3)}
+          />
+          <DocCard x={gx} y={gy} w={COL_W} h={SLOT_H} label="cached copy" glow={f.rightGrey > 0.5 ? '#64748b' : GREEN} glowOn={1} grey={f.rightGrey} />
+          {f.ghost > 0.95 && <Num x={RIGHT + COL_W - 34} y={slotY(4) + SLOT_H - 30} n={5} />}
         </g>
       )}
       {mode === 'stakes' && <Answer x={RIGHT + COL_W / 2 - 20} y={950} p={f.answer} bad={f.answerBad} wobble={0} label="answer" />}
 
       {/* verdict */}
-      {f.sameNotes > 0.01 && <Chip x={LEFT + COL_W / 2} y={slotY(0) + SLOT_H + 14} text="same notes" color={GREEN} p={f.sameNotes} font={36} rot={-4} fill={alpha('#14532d', 0.95)} />}
-      <Check x={LEFT + COL_W / 2} y={slotY(2) + 40} p={f.exact} size={120} />
+      {/* verdict chips sit in the margins: above the first prompt (its document is right below) and
+          under the fifth block, never on the blocks */}
+      {f.sameNotes > 0.01 && <Chip x={LEFT + 120} y={22} text="same notes" color={GREEN} p={f.sameNotes} font={34} rot={-3} fill={alpha('#14532d', 0.95)} />}
+      <Check x={LEFT + 290} y={50} p={f.exact} size={72} />
       {f.exact > 0.01 && (
-        <text x={LEFT + COL_W / 2} y={slotY(2) + 100} textAnchor="middle" fontSize={40} fontWeight={800} fill={GREEN} opacity={f.exact}>
+        <text x={LEFT + 326} y={44} fontSize={38} fontWeight={800} fill={GREEN} opacity={f.exact}>
           exact
         </text>
       )}
-      {f.notesNe > 0.01 && <Chip x={RIGHT + COL_W / 2} y={slotY(4) + SLOT_H + 14} text="notes ≠" color="#94a3b8" p={f.notesNe} font={38} rot={-4} fill={alpha('#1e293b', 0.97)} />}
+      {f.notesNe > 0.01 && <Chip x={TAG_X(RIGHT)} y={slotY(4) + SLOT_H + 52} text="notes ≠" color="#94a3b8" p={f.notesNe} font={38} rot={-3} fill={alpha('#1e293b', 0.97)} />}
       {mode === 'verdict' && <Answer x={RIGHT + COL_W / 2 - 20} y={960} p={f.answer} bad={0} wobble={f.wobble} label="answer?" />}
       {f.gaugeOn > 0.01 && (
         <g opacity={f.gaugeOn} transform="translate(240 960)">
@@ -140,8 +157,9 @@ const QUESTIONS = [0.7, 0.5, 0.85, 0.6];
 const Rule: React.FC<{ f: PromptsFrame }> = ({ f }) => {
   const X = 250;
   const CW = 600;
-  const ys = [310, 450];
-  const qy = 700;
+  // the frame runs 270..905; the "cached" tab sits inside it, above the first block
+  const ys = [370, 510];
+  const qy = 745;
   const drop = (p: number) => (1 - p) * -60;
   const qShift = (1 - f.swap) * 40;
   return (
@@ -159,13 +177,18 @@ const Rule: React.FC<{ f: PromptsFrame }> = ({ f }) => {
       )}
       {f.column > 0.01 && (
         <g opacity={f.column}>
-          <rect x={X - 30} y={270} width={CW + 60} height={600} rx={30} fill={alpha(C.card, 0.6)} stroke={alpha(C.muted, 0.5)} strokeWidth={4} strokeDasharray="14 12" />
+          <rect x={X - 30} y={270} width={CW + 60} height={635} rx={30} fill={alpha(C.card, 0.6)} stroke={alpha(C.muted, 0.5)} strokeWidth={4} strokeDasharray="14 12" />
+          {/* empty slots until each part is named */}
+          {[ys[0], ys[1]].map((y, i) => (
+            <rect key={i} x={X} y={y} width={CW} height={120} rx={18} fill="none" stroke={alpha(C.muted, 0.35)} strokeWidth={4} strokeDasharray="10 10" opacity={i === 0 ? 1 - f.instr : 1 - f.manual} />
+          ))}
+          <rect x={X} y={qy} width={CW} height={130} rx={22} fill="none" stroke={alpha(C.muted, 0.35)} strokeWidth={4} strokeDasharray="10 10" opacity={1 - f.question} />
         </g>
       )}
       {f.bracket > 0.01 && (
         <g opacity={f.bracket}>
-          <path d={`M ${X - 50} 300 L ${X - 80} 300 L ${X - 80} 580 L ${X - 50} 580`} fill="none" stroke={GREEN} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
-          <text x={X - 108} y={440} textAnchor="middle" fontSize={34} fontWeight={800} fill={GREEN} transform={`rotate(-90 ${X - 108} 440)`}>
+          <path d={`M ${X - 50} 360 L ${X - 80} 360 L ${X - 80} 640 L ${X - 50} 640`} fill="none" stroke={GREEN} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+          <text x={X - 108} y={500} textAnchor="middle" fontSize={34} fontWeight={800} fill={GREEN} transform={`rotate(-90 ${X - 108} 500)`}>
             identical
           </text>
         </g>
@@ -182,7 +205,7 @@ const Rule: React.FC<{ f: PromptsFrame }> = ({ f }) => {
         </g>
       )}
       {f.manual > 0.5 && (
-        <text x={X + CW / 2} y={640} textAnchor="middle" fontSize={64} fontWeight={900} fill={C.muted} opacity={f.manual}>
+        <text x={X + CW / 2} y={690} textAnchor="middle" fontSize={64} fontWeight={900} fill={C.muted} opacity={f.manual}>
           · · ·
         </text>
       )}
@@ -200,11 +223,11 @@ const Rule: React.FC<{ f: PromptsFrame }> = ({ f }) => {
         </g>
       )}
       {f.question > 0.5 && (
-        <text x={X + CW / 2} y={qy + 222} textAnchor="middle" fontSize={40} fontWeight={800} fill={RED} opacity={f.question}>
+        <text x={X + CW / 2} y={960} textAnchor="middle" fontSize={40} fontWeight={800} fill={RED} opacity={f.question}>
           last
         </text>
       )}
-      <Chip x={X + CW - 60} y={ys[0] - 10} text="cached" color={GREEN} p={f.cached} font={34} rot={6} fill={alpha('#14532d', 0.95)} />
+      <Chip x={X + CW - 90} y={318} text="cached" color={GREEN} p={f.cached} font={32} rot={2} fill={alpha('#14532d', 0.95)} />
     </g>
   );
 };

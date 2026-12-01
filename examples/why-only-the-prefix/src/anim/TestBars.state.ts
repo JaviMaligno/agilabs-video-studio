@@ -74,7 +74,8 @@ export const frameState = (props: TestBarsProps, t: number, beats: number[], dur
   };
   const f = base();
   const b0 = beat(0, 0);
-  f.title = easeOutCubic(progress(T, b0, 0.4));
+  // the pill ("a small open model" / "few-shot: worked examples") lands on the spoken word
+  f.title = easeOutCubic(progress(T, mark('title', b0), 0.4));
 
   if (props.mode === 'test') {
     const b1 = beat(1, D * 0.6);
@@ -105,7 +106,8 @@ export const frameState = (props: TestBarsProps, t: number, beats: number[], dur
 
   // fewshot
   const b1 = beat(1, D * 0.45);
-  for (let i = 0; i < EXAMPLES; i++) f.cards[i] = easeOutCubic(progress(T, b0 + 0.15 + 0.055 * i, 0.25));
+  // the 32 cards deal in fast (under a second) so the stage is full from the start
+  for (let i = 0; i < EXAMPLES; i++) f.cards[i] = easeOutCubic(progress(T, 0.02 * i, 0.2));
   const worked = mark('worked', b0 + 2.4);
   f.format = easeOutCubic(progress(T, worked, 0.5));
   f.newQ = easeOutCubic(progress(T, worked + 0.9, 0.5));

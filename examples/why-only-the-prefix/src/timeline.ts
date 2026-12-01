@@ -9,9 +9,16 @@ import { anim, intro, outro, say, videos } from './narrate.ts';
 
 /** Every scene keeps at least this much picture after its last word. */
 const TAIL_MIN = 1.6;
+/**
+ * Extra tail for scenes whose last on-screen text lands late and needs its reading time before
+ * the cut (≥ ~2.2 s for four words): alone ("only recomputing fixes it"), verdict-mech ("depends
+ * on the task"), rule ("last", "cached").
+ */
+const TAIL_EXTRA: Record<string, number> = { alone: 0.8, 'verdict-mech': 0.5, rule: 0.7 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
-  return last ? { ...s, minSeconds: +Math.max(s.minSeconds ?? 0, last.start + last.dur + TAIL_MIN).toFixed(3) } : s;
+  const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
+  return last ? { ...s, minSeconds: +Math.max(s.minSeconds ?? 0, last.start + last.dur + min).toFixed(3) } : s;
 };
 
 /**
@@ -53,7 +60,8 @@ const build = (): Cuts => ({
         say(0.6, 'Get this wrong and you pay more.', ''),
         say(0, 'And the obvious fix, reusing the cache wherever the document lands, makes your AI answer worse.', ''),
       ]),
-      { reuse: [1, 1.53], worse: [1, 4.33] },
+      // more: "and you pay more" runs 0.85–1.57 s in stakes-01 (Kokoro-measured), "pay more" ≈ 1.1
+      { more: [0, 1.1], reuse: [1, 1.53], worse: [1, 4.33] },
     ),
     // 3. The notes: an eye reads the document word by word, a key/value sticky note pops on each word.
     pin(
@@ -107,7 +115,9 @@ const build = (): Cuts => ({
         say(0.1, 'I tested that obvious fix on a small open model, one you can run yourself: documents cached separately, then pasted.', ''),
         say(0, 'It cost accuracy, and fixing their positions recovered nothing.', ''),
       ]),
-      { docs: [0, 1.0], separately: [0, 5.16], pasted: [0, 7.2], fixing: [1, 1.8] },
+      // title: "on a small open model" runs 1.54–3.05 s in test-01 (Kokoro-measured), "small" ≈ 1.85.
+      // docs: the three documents are on stage from the scene's first frame.
+      { title: [0, 1.85], docs: [0, -0.1], separately: [0, 5.16], pasted: [0, 7.2], fixing: [1, 1.8] },
     ),
     // 10. Few-shot: 32 example cards scatter when cached one by one; 0.86 → 0.24. Amazed cameo on
     //     "fell" (Kokoro-measured: ~2.3 s into line 2, which starts at 5.31).
@@ -116,7 +126,8 @@ const build = (): Cuts => ({
         say(0.1, 'It was worst with few-shot prompts, the worked examples you give it to copy a format.', ''),
         say(0, 'Cached one by one, right answers fell from 86 in 100 to 24.', ''),
       ]),
-      { worked: [0, 2.42], fell: [1, 2.3] },
+      // title: "with few-shot prompts" starts at 1.53 s in fewshot-01 (Kokoro-measured, pause 1.42–1.53)
+      { title: [0, 1.5], worked: [0, 2.42], fell: [1, 2.3] },
     ),
     // 11. The rule: an app prompt drawn in order, instructions and manual first, the question last.
     pin(
