@@ -40,7 +40,11 @@ const Mark: React.FC<{ x: number; y: number; w: number; h: number; ok: boolean; 
 
 const CARD_W = 150;
 const CARD_H = 150;
-const cardPos = (i: number) => ({ c: i % 5, r: Math.floor(i / 5), x: 45 + (i % 5) * 180, y: i < 5 ? 290 : 520 });
+/** Row 2 sits 300 below row 1, so the broken join and the page-number stamp have a gap of their own
+ * between the rows (≈ 150), clear of every card. */
+const cardPos = (i: number) => ({ c: i % 5, r: Math.floor(i / 5), x: 45 + (i % 5) * 180, y: i < 5 ? 290 : 590 });
+/** Answers, figure and pill, below row 2. */
+const ANS_Y = 822;
 
 const Test: React.FC<{ f: TestFrame }> = ({ f }) => {
   const at = (i: number) => {
@@ -93,14 +97,18 @@ const Test: React.FC<{ f: TestFrame }> = ({ f }) => {
           <g key={i} opacity={f.articles * (needed || f.links < 0.01 ? 1 : 1 - 0.35 * f.links)} transform={`rotate(${p.rot} ${p.x + CARD_W / 2} ${p.y + CARD_H / 2})`}>
             {hi > 0.01 && <rect x={p.x - 9} y={p.y - 9} width={CARD_W + 18} height={CARD_H + 18} rx={20} fill="none" stroke={C.accentText} strokeWidth={7} opacity={hi} />}
             <rect x={p.x} y={p.y} width={CARD_W} height={CARD_H} rx={14} fill={PAPER} stroke={INK} strokeWidth={4} />
+            {/* cached on its own: every card gets a green border (no label); only the two linked
+                cards say "cached", inside the card, so nothing hangs over its edge */}
+            {f.cached[i] > 0.01 && <rect x={p.x + 2} y={p.y + 2} width={CARD_W - 4} height={CARD_H - 4} rx={12} fill="none" stroke={GREEN} strokeWidth={6} opacity={f.cached[i]} />}
             <text x={p.x + 16} y={p.y + 44} fontSize={34} fontWeight={900} fill="#475569" fontFamily="Georgia, serif">
               W
             </text>
-            {[0, 1, 2].map((k) => (
+            {/* the two linked cards keep two lines: the third line's place holds their "cached" label */}
+            {(needed && f.cached[i] > 0.01 ? [0, 1] : [0, 1, 2]).map((k) => (
               <rect key={k} x={p.x + 16} y={p.y + 66 + k * 22} width={k === 2 ? 70 : 115} height={11} rx={5} fill={alpha('#64748b', 0.55)} />
             ))}
-            <Ink x={p.x + CARD_W / 2} y={p.y + CARD_H - 4} text="cached" p={f.cached[i]} color={GREEN} font={26} rot={-8} />
-            <Ink x={p.x + CARD_W - 38} y={p.y + 30} text={`p.${i + 1}`} p={f.fixInk} color={RED} font={22} rot={6} />
+            {needed && <Ink x={p.x + CARD_W / 2} y={p.y + CARD_H - 28} text="cached" p={f.cached[i]} color={GREEN} font={24} rot={0} />}
+            {needed && <Ink x={p.x + CARD_W - 38} y={p.y + 30} text={`p.${i + 1}`} p={f.fixInk} color={RED} font={22} rot={6} />}
           </g>
         );
       })}
@@ -137,7 +145,7 @@ const Test: React.FC<{ f: TestFrame }> = ({ f }) => {
       {/* the answers: half right with the full prompt; once pasted, more of them wrong */}
       {f.answers > 0.01 && (
         <g opacity={f.answers}>
-          <text x={45} y={785} fontSize={32} fontWeight={800} fill={C.muted}>
+          <text x={45} y={ANS_Y - 18} fontSize={30} fontWeight={800} fill={C.muted}>
             answers
           </text>
           {Array.from({ length: ANSWERS }, (_, i) => {
@@ -145,20 +153,21 @@ const Test: React.FC<{ f: TestFrame }> = ({ f }) => {
             const flipped = k >= 0 && f.flips[k] > 0.5;
             const ok = (RIGHT_BEFORE as readonly number[]).includes(i) && !flipped;
             const flash = k >= 0 ? f.flips[k] * (1 - f.flips[k]) * 4 : 0;
-            return <Mark key={i} x={45 + i * 88} y={810} w={78} h={78} ok={ok} flash={flash + (f.still > 0.01 && !ok ? 0.12 * f.still * (1 - f.still) * 4 : 0)} />;
+            return <Mark key={i} x={45 + i * 88} y={ANS_Y} w={78} h={78} ok={ok} flash={flash + (f.still > 0.01 && !ok ? 0.12 * f.still * (1 - f.still) * 4 : 0)} />;
           })}
         </g>
       )}
       {f.figure > 0.01 && (
-        <text x={480} y={940} textAnchor="middle" fontSize={32} fontWeight={800} fill={C.muted} opacity={f.figure}>
+        <text x={480} y={ANS_Y + 125} textAnchor="middle" fontSize={32} fontWeight={800} fill={C.muted} opacity={f.figure}>
           {HOTPOT_LABEL.split('→')[0]}
           <tspan fill={RED}>→{HOTPOT_LABEL.split('→')[1]}</tspan>
         </text>
       )}
-      <Chip x={480} y={1005} text="positions fixed · still ✗" color={AMBER} p={f.still} font={34} rot={-2} />
+      <Chip x={480} y={ANS_Y + 182} text="positions fixed · still ✗" color={AMBER} p={f.still} font={34} rot={-2} />
 
       {/* the page-number stamp tries: it comes down onto the article cards, never over the header */}
-      {f.stampLift < 0.999 && <RubberStamp cx={480} bottom={620 - 160 * f.stampLift} h={200} opacity={Math.min(1, (1 - f.stampLift) * 2.5)} />}
+      {/* it comes down onto the broken join between the rows (never over a card) and lifts: the ✗ stays */}
+      {f.stampLift < 0.999 && <RubberStamp cx={480} bottom={590 - 40 * f.stampLift} h={130} opacity={Math.min(1, (1 - f.stampLift) * 3)} />}
     </g>
   );
 };

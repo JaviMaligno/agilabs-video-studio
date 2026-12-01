@@ -82,8 +82,13 @@ export type PromptsFrame = {
 const SW = 960;
 const SH = 1090;
 const NEUTRAL = { s: 1, x: SW / 2, y: SH / 2, l: 1, r: 1 };
+/** Hook wide shot: both prompts, centred on them (labels at y ≈ 95 down to the tag at ≈ 880), so the
+ * empty strip under the stacks is split above and below instead of all sitting under them. Not
+ * scaled up: at scale 1 the two stacks already span the stage width between the 72 px side margins.
+ * Not clamped: past the stage edges there is only background. */
+const HOOK_WIDE = { s: 1, x: SW / 2, y: 470, l: 1, r: 1, free: true };
 /** Zoom, centre and the opacity of the left / right prompt. */
-type Cam = { s: number; x: number; y: number; l: number; r: number };
+type Cam = { s: number; x: number; y: number; l: number; r: number; free?: boolean };
 /** Keep a zoomed camera inside the stage: the visible window never shows past its edges. */
 const clampCam = (c: Cam): Cam => {
   const hw = SW / 2 / c.s;
@@ -91,13 +96,13 @@ const clampCam = (c: Cam): Cam => {
   return { ...c, x: Math.min(SW - hw, Math.max(hw, c.x)), y: Math.min(SH - hh, Math.max(hh, c.y)) };
 };
 /** Camera at T from timed keys: each key eases in from the previous camera over `len` s. */
-const camAt = (T: number, keys: [number, Cam][], len = 0.55): Cam => {
-  let cur: Cam = NEUTRAL;
+const camAt = (T: number, keys: [number, Cam][], len = 0.55, start: Cam = NEUTRAL): Cam => {
+  let cur: Cam = start;
   for (const [at, c] of keys) {
     if (!(T >= at)) break;
     const q = progress(T, at, len);
     const p = easeOutCubic(q);
-    const to = clampCam(c);
+    const to = c.free ? c : clampCam(c);
     // the prompt going out is gone within the first ~2 frames of the move, the one coming in shows
     // only once the camera has (nearly) settled, so neither is seen cut by the frame
     const pIn = clamp01((q - 0.5) / 0.3);
@@ -231,7 +236,9 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     const changes = mark('changes', b2 + 2.2);
     f.changing = 1 + 0.6 * flash(T, changes, 1.6, 0.3);
     f.frontLabel = easeOutCubic(progress(T, changes, 0.4));
-    f.rewrite = easeOutCubic(progress(T, changes, 0.3));
+    // the four blocks carry their real changing content (clock running) from frame 0: the conflict
+    // is visible before a word is said; "changes every call" adds the bracket's label and a flash
+    f.rewrite = 1;
     const why = mark('why', D - 1.8);
     f.qBig = easeOutCubic(progress(T, why, 0.45));
     // zoom 1.3 centred at y 500: the window (stage y 81..919) holds a whole column, from its
@@ -240,12 +247,12 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     const cam = camAt(T, [
       [first, { s: 1.3, x: 330, y: 500, l: 1, r: 0 }],
       [fifth, { s: 1.3, x: 630, y: 500, l: 0, r: 1 }],
-      [b2, NEUTRAL],
+      [b2, HOOK_WIDE],
       // zoom 1.2 centred at y 467: "prompt 2" stays below the "changes every call" chip (screen
       // y 36) and the stamp under the fifth block above the bottom edge
       [front, { s: 1.2, x: 640, y: 467, l: 0, r: 1 }],
-      [why, NEUTRAL],
-    ]);
+      [why, HOOK_WIDE],
+    ], 0.55, HOOK_WIDE);
     f.camS = cam.s;
     f.camX = cam.x;
     f.camY = cam.y;
@@ -283,7 +290,8 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
   f.exact = easeOutCubic(progress(T, mark('exact', beat(0, 0) + 2.1), 0.35));
   const other = beat(1, D * 0.4);
   f.ghost = easeOutCubic(progress(T, other, 0.8));
-  const change = mark('change', other + 1.25);
+  // the copy greys out on "anything else" (it has landed by then), not on "can change"
+  const change = mark('change', other + 0.56);
   f.rightGrey = easeOutCubic(progress(T, change, 0.5));
   f.notesNe = easeOutCubic(progress(T, change + 0.2, 0.4));
   f.answer = easeOutCubic(progress(T, change + 0.4, 0.4));

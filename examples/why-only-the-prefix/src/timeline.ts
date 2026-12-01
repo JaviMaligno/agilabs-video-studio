@@ -111,7 +111,9 @@ const build = (): Cuts => ({
         say(0, 'Reuse anything else, and the answer can change.', ''),
         say(0, 'How much depends on the task.', ''),
       ]),
-      { exact: [0, 2.1], change: [1, 1.26] },
+      // verdict-mech-02 (Kokoro-measured, -30 dB d 0.03): "Reuse" 0–0.50, "anything else," 0.56–0.96,
+      // "and the answer can change." 1.26: the copy greys, "notes ≠" and "answer?" on "anything else"
+      { exact: [0, 2.1], change: [1, 0.56] },
     ),
     // 9. The test, as a situation: a question linked to two of ten article cards; cached one by
     //    one, the link between the two breaks and more answers get a ✗; the page-number stamp

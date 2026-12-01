@@ -64,8 +64,10 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
   const ey = wordY(eyeIdx) + (wordY(nextIdx) - wordY(eyeIdx)) * (f.eyeI >= N ? 0 : eyeFrac) - 20;
   const pageT = `translate(${PAGE.x + PAGE.w / 2} ${PAGE.y + PAGE.h / 2}) scale(${0.6 + 0.4 * f.pageOn}) translate(${-(PAGE.x + PAGE.w / 2)} ${-(PAGE.y + PAGE.h / 2)})`;
   const flyP = f.textFly;
-  const flyX = flyP < 0.6 ? 330 + (650 - 330) * (flyP / 0.6) : 650 - 260 * ((flyP - 0.6) / 0.4);
-  const flyY = flyP < 0.6 ? 640 - 80 * (flyP / 0.6) : 560 + 140 * ((flyP - 0.6) / 0.4);
+  // "your text" sits outside the document, right of it and above the cache box (clear of the page
+  // edge and of the "cache" label): it drops towards the box, is refused (✗) and bounces back up
+  const flyX = flyP < 0.6 ? 790 : 790 + 60 * ((flyP - 0.6) / 0.4);
+  const flyY = flyP < 0.6 ? 230 + 60 * (flyP / 0.6) : 290 - 90 * ((flyP - 0.6) / 0.4);
   return (
     <Stage vertical={vertical} fill>
       <svg
@@ -210,7 +212,8 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
             </text>
           </g>
         )}
-        <Cross x={BOX.x + 50} y={BOX.y + 260} p={f.textX} size={120} />
+        {/* the refusal: at the top of the box, where "your text" hits it and bounces off */}
+        <Cross x={BOX.x + BOX.w / 2 - 20} y={BOX.y + 125} p={f.textX} size={120} />
 
         {/* the two things the notes hold */}
         {(f.legend1 > 0.01 || f.legend2 > 0.01) && (

@@ -124,14 +124,17 @@ export const frameState = (props: TestBarsProps, t: number, beats: number[], dur
     const wrong = mark('wrong', b1 + 6.0);
     FLIPS.forEach((_, k) => (f.flips[k] = easeOutCubic(progress(T, wrong + 0.35 * k, 0.3))));
     f.figure = easeOutCubic(progress(T, wrong + 0.8, 0.4));
-    const hit = mark('fixing', b2 + 0.5);
-    if (T >= hit - 0.4) {
-      if (T < hit) f.stampLift = 1 - easeOutCubic(progress(T, hit - 0.4, 0.4));
+    // the stamp starts down on "Fixing" (test-03 start), never before the line; it lands 0.4 s later
+    // ("positions"), the two page numbers appear as it touches, and "still ✗" follows on "didn't help"
+    const fixing = mark('fixing', b2);
+    const hit = fixing + 0.4;
+    if (T >= fixing) {
+      if (T < hit) f.stampLift = 1 - easeOutCubic(progress(T, fixing, 0.4));
       else if (T < hit + 0.2) f.stampLift = 0;
       else f.stampLift = easeOutCubic(progress(T, hit + 0.2, 0.5));
     }
     f.fixInk = T >= hit ? 1 : 0;
-    f.still = easeOutCubic(progress(T, hit + 0.3, 0.4));
+    f.still = easeOutCubic(progress(T, hit + 0.5, 0.4));
     return f;
   }
 
