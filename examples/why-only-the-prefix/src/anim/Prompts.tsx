@@ -11,7 +11,10 @@ const COL_W = 390;
 const LEFT = 40;
 const RIGHT = 530;
 const SLOT_H = 118;
-const SLOT_TOP = 130;
+/** Grid and column labels sit 30 lower than the chips above them ("the obvious fix?", "same notes ✓
+ * exact") so there are >= 24 px of air between those chips and "prompt 1 / prompt 2". */
+const SLOT_TOP = 160;
+const LABEL_Y = 124;
 const slotY = (i: number) => SLOT_TOP + i * (SLOT_H + 18);
 /** Centre of a tag under a block: left of the number badge (which sits at x + COL_W - 34). */
 const TAG_X = (x: number) => x + 150;
@@ -51,7 +54,7 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
     <g>
       {/* left prompt: the document first */}
       <g>
-        <text x={LEFT + COL_W / 2} y={92} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
+        <text x={LEFT + COL_W / 2} y={LABEL_Y} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
           prompt 1
         </text>
         <g transform={`translate(${LEFT + COL_W / 2} ${slotY(0) + SLOT_H / 2}) scale(${hiScale(f.leftHi)}) translate(${-(LEFT + COL_W / 2)} ${-(slotY(0) + SLOT_H / 2)})`}>
@@ -66,7 +69,7 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
       </g>
       {/* right prompt: four blocks that change every call, then the same document fifth */}
       <g>
-        <text x={RIGHT + COL_W / 2} y={92} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
+        <text x={RIGHT + COL_W / 2} y={LABEL_Y} textAnchor="middle" fontSize={34} fontWeight={800} fill={C.muted}>
           prompt 2
         </text>
         {[0, 1, 2, 3].map((i) => (
@@ -97,7 +100,7 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
 
       {/* the question */}
       {f.qOn > 0.01 && (
-        <g opacity={f.qOn} transform={`translate(${(LEFT + COL_W + RIGHT) / 2} 470) scale(${f.qPulse * (1 + 0.6 * f.qBig)})`}>
+        <g opacity={f.qOn} transform={`translate(${(LEFT + COL_W + RIGHT) / 2} 500) scale(${f.qPulse * (1 + 0.6 * f.qBig)})`}>
           <circle cx={0} cy={-40} r={62} fill={alpha(C.accent, 0.25 + 0.5 * f.qBig)} stroke={C.accentText} strokeWidth={5} />
           <text x={0} y={0} textAnchor="middle" fontSize={110} fontWeight={900} fill={C.text}>
             ?
@@ -122,7 +125,7 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
           {f.ghost > 0.95 && <Num x={RIGHT + COL_W - 34} y={slotY(4) + SLOT_H - 30} n={5} />}
         </g>
       )}
-      {mode === 'stakes' && <Answer x={RIGHT + COL_W / 2 - 20} y={950} p={f.answer} bad={f.answerBad} wobble={0} label="answer" />}
+      {mode === 'stakes' && <Answer x={RIGHT + COL_W / 2 - 20} y={980} p={f.answer} bad={f.answerBad} wobble={0} label="answer" />}
 
       {/* verdict */}
       {/* verdict chips sit in the margins: above the first prompt (its document is right below) and
@@ -135,9 +138,9 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
         </text>
       )}
       {f.notesNe > 0.01 && <Chip x={TAG_X(RIGHT)} y={slotY(4) + SLOT_H + 52} text="notes ≠" color="#94a3b8" p={f.notesNe} font={38} rot={-3} fill={alpha('#1e293b', 0.97)} />}
-      {mode === 'verdict' && <Answer x={RIGHT + COL_W / 2 - 20} y={960} p={f.answer} bad={0} wobble={f.wobble} label="answer?" />}
+      {mode === 'verdict' && <Answer x={RIGHT + COL_W / 2 - 20} y={990} p={f.answer} bad={0} wobble={f.wobble} label="answer?" />}
       {f.gaugeOn > 0.01 && (
-        <g opacity={f.gaugeOn} transform="translate(240 960)">
+        <g opacity={f.gaugeOn} transform="translate(240 990)">
           <path d="M -130 0 A 130 130 0 0 1 130 0" fill="none" stroke={alpha(C.muted, 0.5)} strokeWidth={22} strokeLinecap="round" />
           <path d="M -130 0 A 130 130 0 0 1 -65 -112" fill="none" stroke={GREEN} strokeWidth={22} strokeLinecap="round" />
           <path d="M 65 -112 A 130 130 0 0 1 130 0" fill="none" stroke={RED} strokeWidth={22} strokeLinecap="round" />

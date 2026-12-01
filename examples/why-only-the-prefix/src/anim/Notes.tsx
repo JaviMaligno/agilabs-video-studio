@@ -26,6 +26,14 @@ const SLOT = (i: number) => ({ x: 30 + i * 186, y: 20, w: 170, h: 110 });
 const READ_COLOR = '#a5b4fc';
 /** The rubber stamp comes down right of the "document" label (x 85..250), never over it. */
 const STAMP_X = 440;
+const STAMP_BOTTOM = 600;
+const STAMP_RISE = 160;
+const STAMP_H = 240;
+/** Where the read lines are hidden so they never cross a label: the "document" label and the legend. */
+const LINE_HOLES = [
+  { x: PAGE.x + 35, y: PAGE.y + 50, w: 240, h: 62 },
+  { x: 590, y: 185, w: 345, h: 145 },
+];
 
 export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertical, mode, marksAt }) => {
   const f = frameState({ mode, marksAt }, t, beats, dur);
@@ -83,8 +91,17 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
 
         {/* lines from the four blocks into the notes: what each word read. Drawn on the paper but
             under the words, the notes and the legend, so they never cross a label */}
-        {f.lines > 0.01 &&
-          [0, 1, 2, 3].flatMap((b) =>
+        <defs>
+          <mask id="notes-line-holes" maskUnits="userSpaceOnUse" x={-200} y={-200} width={W + 400} height={H + 400}>
+            <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="white" />
+            {LINE_HOLES.map((r, i) => (
+              <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} rx={14} fill="black" />
+            ))}
+          </mask>
+        </defs>
+        <g mask="url(#notes-line-holes)">
+          {f.lines > 0.01 &&
+            [0, 1, 2, 3].flatMap((b) =>
             Array.from({ length: N }, (_, i) => {
               const s = SLOT(b);
               const x1 = s.x + s.w / 2;
@@ -106,6 +123,7 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
               );
             }),
           )}
+        </g>
 
         <g opacity={f.pageOn} transform={pageT}>
           <text x={PAGE.x + 45} y={PAGE.y + 95} fontSize={36} fontWeight={800} fill={alpha('#64748b', 0.9)}>
@@ -249,7 +267,11 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
         )}
 
         {/* the rubber stamp comes down on the notes */}
-        {f.stampLift < 0.999 && <RubberStamp cx={STAMP_X} bottom={600 - 500 * f.stampLift} h={300} rot={f.stampTilt} opacity={Math.min(1, (1 - f.stampLift) * 2.5)} />}
+        {/* short travel (STAMP_RISE) and 80 % size so the handle never reaches the badge or the top
+            ~220 px the app covers: highest visible point ≈ y 200 here, ≈ 436 px on the frame */}
+        {f.stampLift < 0.999 && (
+          <RubberStamp cx={STAMP_X} bottom={STAMP_BOTTOM - STAMP_RISE * f.stampLift} h={STAMP_H} rot={f.stampTilt} opacity={Math.min(1, (1 - f.stampLift) * 1.6)} />
+        )}
       </svg>
     </Stage>
   );
