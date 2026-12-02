@@ -142,9 +142,10 @@ const build = (): Cuts => ({
         speed: 1.05,
       }),
     ]),
-    // min: 0.4 s lead + ~2.5 s line + 1.6 s of card after "javieraguilar.ai"
+    // The outro goes through tail() like every other scene: its min follows the take
+    // (0.4 s lead + the Cartesia take + TAIL_MIN), so "javieraguilar.ai" keeps ≥ 1.6 s of card.
     outro('outro', [say(0.4, 'More at javieraguilar.ai', '')], 4.6),
-  ].map((s) => (s.kind === 'outro' ? s : tail(s))),
+  ].map(tail),
 });
 
 export const VIDEOS = videos(build);
