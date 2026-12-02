@@ -286,9 +286,10 @@ const BillLine: React.FC<{ y: number; pct: string; color: string; dark: string; 
       <text x={BX + 40} y={y + 8} fontSize={34} fontWeight={800} fill={INK} opacity={0.6 + 0.4 * on}>
         document
       </text>
-      {/* the stamp punch: scale 1 -> 1.25 -> 1 with a bright flash ring that opens out */}
-      <g transform={`translate(${px} ${y - 4}) rotate(${shake}) scale(${1 + 0.25 * pop})`}>
-        {pop > 0.01 && <rect x={-66 - 14 * pop} y={-32 - 14 * pop} width={132 + 28 * pop} height={64 + 28 * pop} rx={32} fill="none" stroke="#ffffff" strokeWidth={8} opacity={0.9 * pop} />}
+      {/* the stamp punch: scale 1 -> 1.08 -> 1 with a flash ring that opens out a little; kept small
+          so the pill never covers "document" nor leaves the bill */}
+      <g transform={`translate(${px} ${y - 4}) rotate(${shake}) scale(${1 + 0.08 * pop})`}>
+        {pop > 0.01 && <rect x={-66 - 8 * pop} y={-32 - 8 * pop} width={132 + 16 * pop} height={64 + 16 * pop} rx={32} fill="none" stroke="#ffffff" strokeWidth={8} opacity={0.9 * pop} />}
         <rect x={-66} y={-32} width={132} height={64} rx={26} fill={on > 0.5 ? dark : alpha(color, 0.2)} stroke={pop > 0.3 ? '#ffffff' : color} strokeWidth={5} opacity={0.5 + 0.5 * on} />
         <text x={0} y={13} textAnchor="middle" fontSize={36} fontWeight={900} fill={on > 0.5 ? C.text : color} opacity={0.6 + 0.4 * on}>
           {pct}

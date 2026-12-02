@@ -7,9 +7,13 @@
 // price (red).
 import type { Cuts, Scene } from './types.ts';
 import { anim, intro, outro, say, videos } from './narrate.ts';
+import { FPS, SCENE_TRANSITION } from './timing.ts';
 
-/** Every scene keeps at least this much picture after its last word. */
-const TAIL_MIN = 1.6;
+/**
+ * Every scene keeps at least 1.6 s of untouched picture after its last word. The next scene
+ * overlaps this one by SCENE_TRANSITION frames, so the tail counts that overlap on top.
+ */
+const TAIL_MIN = 1.6 + SCENE_TRANSITION / FPS;
 /**
  * Extra tail for scenes whose last on-screen text lands late and needs its reading time before
  * the cut (≥ ~2.2 s for four words): alone ("only recomputing fixes it"), verdict-mech ("depends
@@ -17,7 +21,7 @@ const TAIL_MIN = 1.6;
  * figure). The hook keeps the plain minimum: with the Cartesia take the shorter tail it had left
  * under 1.5 s after "Why?".
  */
-const TAIL_EXTRA: Record<string, number> = { alone: 0.8, 'verdict-mech': 0.5, rule: 0.7, test: 1.0, fewshot: 2.0 };
+const TAIL_EXTRA: Record<string, number> = { alone: 0.2, 'verdict-mech': 0, rule: 0.1, test: 0.4, fewshot: 1.4 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
@@ -138,7 +142,8 @@ const build = (): Cuts => ({
         speed: 1.05,
       }),
     ]),
-    outro('outro', [say(0.4, 'More at javieraguilar.ai', '')]),
+    // min: 0.4 s lead + ~2.5 s line + 1.6 s of card after "javieraguilar.ai"
+    outro('outro', [say(0.4, 'More at javieraguilar.ai', '')], 4.6),
   ].map((s) => (s.kind === 'outro' ? s : tail(s))),
 });
 
