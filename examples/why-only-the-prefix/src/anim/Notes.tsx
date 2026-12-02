@@ -18,6 +18,9 @@ const wordX = (i: number) => WX[i % 2];
 const wordY = (i: number) => ROWS[Math.floor(i / 2)];
 const wordC = (i: number) => wordX(i) + WIDTH[i] / 2;
 const noteY = (i: number) => wordY(i) - 98;
+/** Centre of a word's K/V note and page stamp: the left column sits 20 px right of its word centre
+ * (and never left of x 135) so no note or stamp reaches the left edge of the sheet. */
+const noteX = (i: number) => (i % 2 === 0 ? Math.max(wordC(i) + 20, 135) : wordC(i));
 
 const BOX = { x: 610, y: 420, w: 320, h: 520 };
 const copyAt = (i: number) => ({ x: BOX.x + 95 + (i % 2) * 130, y: BOX.y + 110 + Math.floor(i / 2) * 150 });
@@ -26,7 +29,7 @@ const SLOT = (i: number) => ({ x: 30 + i * 186, y: 20, w: 170, h: 110 });
 const READ_COLOR = '#a5b4fc';
 /** The rubber stamp comes down right of the "document" label (x 85..250), never over it. */
 const STAMP_X = 440;
-const STAMP_BOTTOM = 600;
+const STAMP_BOTTOM = 640;
 const STAMP_RISE = 160;
 const STAMP_H = 240;
 /** Where the read lines are hidden so they never cross a label: the legend pills (belt and braces:
@@ -46,7 +49,7 @@ const readPath = (b: number, i: number) => {
   const tx = TRUNK_X(b);
   const ny = noteY(i);
   const left = i % 2 === 0;
-  const edge = left ? wordC(i) + NOTE_HALF_W + 4 : wordC(i) - NOTE_HALF_W - 4;
+  const edge = left ? noteX(i) + NOTE_HALF_W + 4 : noteX(i) - NOTE_HALF_W - 4;
   const r = 18;
   const dir = left ? -1 : 1;
   return `M ${x1} ${y1} C ${x1} ${y1 + 50} ${tx} ${TRUNK_TOP - 50} ${tx} ${TRUNK_TOP} L ${tx} ${ny - r} Q ${tx} ${ny} ${tx + dir * r} ${ny} L ${edge} ${ny}`;
@@ -64,6 +67,10 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
   const ey = wordY(eyeIdx) + (wordY(nextIdx) - wordY(eyeIdx)) * (f.eyeI >= N ? 0 : eyeFrac) - 20;
   const pageT = `translate(${PAGE.x + PAGE.w / 2} ${PAGE.y + PAGE.h / 2}) scale(${0.6 + 0.4 * f.pageOn}) translate(${-(PAGE.x + PAGE.w / 2)} ${-(PAGE.y + PAGE.h / 2)})`;
   const flyP = f.textFly;
+  // What fades out at the start of a scene only fades, in place and at full size: the blend with
+  // the scene before shows both copies, and a copy that also moves or shrinks reads as a double.
+  const legendP = mode === 'position' ? 1 : f.kvLegend;
+  const fadeOnly = mode === 'read';
   // "your text" sits outside the document, right of it and above the cache box (clear of the page
   // edge and of the "cache" label): it drops towards the box, is refused (✗) and bounces back up
   const flyX = flyP < 0.6 ? 790 : 790 + 60 * ((flyP - 0.6) / 0.4);
@@ -107,7 +114,7 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
                     );
                   })()}
                   {f.fifth > 0.01 && (
-                    <text x={s.x + s.w / 2} y={s.y + s.h + 52} textAnchor="middle" fontSize={40} fontWeight={900} fill={C.accentText} opacity={f.fifth}>
+                    <text x={s.x + s.w / 2} y={s.y + s.h + 46} textAnchor="middle" fontSize={34} fontWeight={900} fill={C.accentText} opacity={f.fifth}>
                       5th
                     </text>
                   )}
@@ -167,7 +174,7 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
         {/* alone: lines that look for text in front and find none */}
         {f.tryLines > 0.01 &&
           Array.from({ length: N }, (_, i) => {
-            const x2 = wordC(i) + 20;
+            const x2 = noteX(i) + 20;
             const y2 = noteY(i) - 30;
             const len = 70 * f.tryLines;
             return (
@@ -180,9 +187,9 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
         {/* the sticky notes, their page numbers */}
         {WORDS.map((_, i) => (
           <g key={i}>
-            <Sticky x={wordC(i)} y={noteY(i)} p={f.notes[i]} pale={f.pale} vColor={vColor} />
+            <Sticky x={noteX(i)} y={noteY(i)} p={f.notes[i]} pale={f.pale} vColor={vColor} />
             {f.pageNo[i] > 0.01 && (
-              <g opacity={f.pageNo[i]} transform={`translate(${wordC(i)} ${wordY(i) + 44}) scale(${1 + 0.6 * (1 - f.pageNo[i])}) rotate(-5)`}>
+              <g opacity={f.pageNo[i]} transform={`translate(${noteX(i)} ${wordY(i) + 44}) scale(${1 + 0.6 * (1 - f.pageNo[i])}) rotate(-5)`}>
                 <rect x={-58} y={-22} width={116} height={40} rx={6} fill={alpha('#fee2e2', 0.9)} stroke={RED} strokeWidth={3.5} />
                 <text x={0} y={10} textAnchor="middle" fontSize={27} fontWeight={800} fill={RED}>
                   p. {f.renum > 0.5 ? MOVED_PAGE + i : FIRST_PAGE + i}
@@ -195,9 +202,9 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
 
         {/* key / value legend */}
         {f.kvLegend > 0.01 && (
-          <g opacity={f.kvLegend}>
-            <Chip x={250} y={80} text="K = key" color="#ca8a04" p={f.kvLegend} font={40} fill={STICKY_K} textColor={INK} />
-            <Chip x={560} y={80} text="V = value" color="#db2777" p={f.kvLegend} font={40} fill={STICKY_V} textColor={INK} />
+          <g opacity={mode === 'position' ? f.kvLegend : 1}>
+            <Chip x={250} y={80} text="K = key" color="#ca8a04" p={legendP} font={40} fill={STICKY_K} textColor={INK} />
+            <Chip x={560} y={80} text="V = value" color="#db2777" p={legendP} font={40} fill={STICKY_V} textColor={INK} />
           </g>
         )}
 
@@ -212,7 +219,7 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
               const c = copyAt(i);
               const p = f.copies[i];
               if (p <= 0.01) return null;
-              const x = wordC(i) + (c.x - wordC(i)) * p;
+              const x = noteX(i) + (c.x - noteX(i)) * p;
               const y = noteY(i) + (c.y - noteY(i)) * p;
               return <Sticky key={i} x={x} y={y} p={1} pale={f.pale} vColor={vColor} />;
             })}
@@ -259,14 +266,14 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
 
         {/* position close-up: one word, its note, a big page stamp landing on it */}
         {f.zoomPos > 0.01 && (
-          <g opacity={f.zoomPos} transform={`translate(0 ${(1 - f.zoomPos) * 30})`}>
+          <g opacity={f.zoomPos} transform={`translate(0 ${mode === 'position' ? (1 - f.zoomPos) * 30 : 0})`}>
             <rect x={610} y={380} width={320} height={420} rx={26} fill={alpha(C.card, 0.9)} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
             <Sticky x={770} y={480} p={1} w={170} h={100} rot={-3} />
             <text x={770} y={610} textAnchor="middle" fontSize={66} fontWeight={900} fill={C.text}>
               France
             </text>
             {f.zoomStamp > 0.01 && (
-              <g opacity={Math.min(1, f.zoomStamp * 2)} transform={`translate(770 712) scale(${1 + 0.7 * (1 - f.zoomStamp)}) rotate(-6)`}>
+              <g opacity={mode === 'position' ? Math.min(1, f.zoomStamp * 2) : 1} transform={`translate(770 712) scale(${mode === 'position' ? 1 + 0.7 * (1 - f.zoomStamp) : 1}) rotate(-6)`}>
                 <rect x={-95} y={-40} width={190} height={74} rx={10} fill={alpha('#fee2e2', 0.95)} stroke={RED} strokeWidth={5} />
                 <text x={0} y={18} textAnchor="middle" fontSize={50} fontWeight={900} fill={RED}>
                   p. {FIRST_PAGE + 3}
@@ -278,7 +285,7 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
 
         {/* read close-up: "Paris." and lines from the words it read into its note */}
         {f.zoomRead > 0.01 && (
-          <g opacity={f.zoomRead} transform={`translate(0 ${(1 - f.zoomRead) * 30})`}>
+          <g opacity={f.zoomRead} transform={`translate(0 ${mode === 'read' ? (1 - f.zoomRead) * 30 : 0})`}>
             <rect x={610} y={380} width={320} height={500} rx={26} fill={alpha(C.card, 0.9)} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
             {/* each line starts at the bottom edge of its word; the two from the first row drop
                 straight down through the gaps between "of" | "France" and "France" | "is", so no
@@ -339,8 +346,18 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
             )}
           </g>
         )}
-        {f.exact > 0.01 && <Chip x={770} y={750} text="✓ exact" color={GREEN} p={f.exact} font={42} fill={alpha('#14532d', 0.95)} />}
-        {f.free > 0.01 && <Chip x={770} y={840} text="nearly free" color={GREEN} p={f.free} font={36} fill={alpha('#14532d', 0.95)} />}
+        {/* in read they only fade (same place and size as at the end of restamp), so the blend
+            between the two scenes never shows them twice */}
+        {f.exact > 0.01 && (
+          <g opacity={fadeOnly ? f.exact : 1}>
+            <Chip x={770} y={750} text="✓ exact" color={GREEN} p={fadeOnly ? 1 : f.exact} font={42} fill={alpha('#14532d', 0.95)} />
+          </g>
+        )}
+        {f.free > 0.01 && (
+          <g opacity={fadeOnly ? f.free : 1}>
+            <Chip x={770} y={840} text="nearly free" color={GREEN} p={fadeOnly ? 1 : f.free} font={36} fill={alpha('#14532d', 0.95)} />
+          </g>
+        )}
 
         {/* alone: the stamp can't help, only recomputing */}
         <Cross x={770} y={520} p={f.cross} size={150} />
@@ -358,9 +375,9 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
 
         {/* the rubber stamp comes down on the notes */}
         {/* short travel (STAMP_RISE) and 80 % size so the handle never reaches the badge or the top
-            ~220 px the app covers: highest visible point ≈ y 200 here, ≈ 436 px on the frame */}
+            ~220 px the app covers: highest visible point ≈ y 240 here; full opacity on the sheet, it only fades at the very top of its travel */}
         {f.stampLift < 0.999 && (
-          <RubberStamp cx={STAMP_X} bottom={STAMP_BOTTOM - STAMP_RISE * f.stampLift} h={STAMP_H} rot={f.stampTilt} opacity={Math.min(1, (1 - f.stampLift) * 1.6)} />
+          <RubberStamp cx={STAMP_X} bottom={STAMP_BOTTOM - STAMP_RISE * f.stampLift} h={STAMP_H} rot={f.stampTilt} opacity={Math.min(1, (1 - f.stampLift) * 30)} />
         )}
       </svg>
     </Stage>
