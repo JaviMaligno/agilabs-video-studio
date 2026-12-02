@@ -1,4 +1,4 @@
-// Why Only the Prefix Is Cached — reel (EN). Narration from script v3 (script.md),
+// Why Only the Prefix Is Cached — reel (EN). Narration from script v4 (script.md),
 // split at sentence boundaries so every sentence starts on its own beat (Kokoro has no word
 // timestamps: line starts are exact, word marks inside a line are estimates).
 // Fixed names: the document (one card), the notes (KV cache, sticky notes on the words), the page
@@ -13,9 +13,10 @@ const TAIL_MIN = 1.6;
  * Extra tail for scenes whose last on-screen text lands late and needs its reading time before
  * the cut (≥ ~2.2 s for four words): alone ("only recomputing fixes it"), verdict-mech ("depends
  * on the task"), rule ("last", "cached"), test ("positions fixed · still ✗"), fewshot (the small
- * figure). The hook's tail is shorter: its last picture (the big "?") needs no reading time.
+ * figure). The hook's tail is a little shorter (its last picture, the big "?", needs no reading
+ * time) but long enough for the "Why?" caption to stay up 0.8 s.
  */
-const TAIL_EXTRA: Record<string, number> = { alone: 0.8, 'verdict-mech': 0.5, rule: 0.7, test: 1.0, fewshot: 2.0, hook: -0.6 };
+const TAIL_EXTRA: Record<string, number> = { alone: 0.8, 'verdict-mech': 0.5, rule: 0.7, test: 1.0, fewshot: 2.0, hook: -0.3 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
@@ -37,37 +38,42 @@ const pin = (s: Scene, marks: Record<string, [number, number]>): Scene => {
 
 const build = (): Cuts => ({
   main: [
-    // 1. Cold open: two prompts, the same document first (green, 10 % of the price) and fifth after
-    //    blocks that keep changing (red, full price), a "?" pulsing between them.
+    // 1. Cold open (v4): a prompt on the left, an "AI API bill" on the right with the same document
+    //    line twice (dim green 10 %, dim red 100 %), words flying into the bill, a "?" pulsing. Line 2:
+    //    the second call slides in over the first (the one move, no zoom) and the green line lights;
+    //    line 3: the date in front ticks, the red line lights, the "?" grows.
     pin(
       intro(
         'hook',
         [
-          // Only "Same document." is on the hook panel (two words, read at once); the prices are drawn
-          // (green and red tags) and spoken as a normal caption once the panel has gone.
-          say(0.1, 'Same document.', ''),
-          say(0, 'First in your prompt, a tenth of the price. Fifth, full price.', ''),
-          say(0, 'The difference is what sits in front of it: text that changes on every call. Why does that matter?', ''),
+          // Only the first line is on the hook panel; the other two are normal captions.
+          say(0.1, 'If your app calls an AI, you pay for every word you send it. Unless it has read them before.', ''),
+          say(0, "Send the same document again, and the provider charges a tenth: it reuses what it already read. That's prompt caching.", ''),
+          say(0, 'But only if everything in front of it is the same. Change one word before it, and you pay full price. Why?', ''),
         ],
         3,
         { name: 'Prompts', props: { mode: 'hook' } },
       ),
-      // Kokoro-measured pauses (silencedetect -35 dB, d 0.08): hook-01 "Same document." 0–0.89;
-      // hook-02 "First in your prompt," 0–0.95, "a tenth of the price." 1.09–2.05, "Fifth," 2.57–2.92,
-      // "full price." 3.05; hook-03 "…what sits in front of it:" 0–1.81 ("in front" ≈ 1.15),
-      // "text that changes on every call." 2.24–4.15, "Why does that matter?" 4.57.
-      { same: [0, 0], first: [1, 0], tenth: [1, 1.09], fifth: [1, 2.57], full: [1, 3.05], front: [2, 1.15], changes: [2, 2.24], why: [2, 4.57] },
+      // Kokoro-measured pauses (silencedetect -35 dB, d 0.08): hook-01 "If your app calls an AI," 0–1.58,
+      // "you pay for every word you send it." 1.93–3.70, "Unless it has read them before." 4.17–5.65;
+      // hook-02 "Send the same document again," 0–1.66, "and the provider charges a tenth:" 1.97–3.64
+      // ("a tenth" ≈ 3.1), "it reuses what it already read." 4.14–5.78, "That's prompt caching." 6.28;
+      // hook-03 "But only if everything in front of it is the same." 0–2.35 ("in front" ≈ 1.1), "Change
+      // one word before it, and you pay full price." 2.84–5.58 ("full price" ≈ 4.9), "Why?" 6.05.
+      { pay: [0, 1.93], unless: [0, 4.17], again: [1, 0], tenth: [1, 3.1], caching: [1, 6.28], front: [2, 1.1], change: [2, 2.84], full: [2, 4.9], why: [2, 6.05] },
     ),
-    // 2. Stakes, its own picture: the price meter pours coins on "pay more"; the obvious fix drops
-    //    the cached copy into the fifth slot ("reuse anyway") and the answer gets a ✗.
+    // 2. Stakes, its own picture: the cached document; on "reuse" the copy is dropped into the fifth
+    //    slot of a later prompt ("reuse anyway?") and the answer gets a ✗ on "worse".
     pin(
       anim('stakes', 'Stakes', {}, [
         // 0.6: the first caption waits for the cross-fade out of the hook panel (0.6 s)
-        say(0.6, 'Get this wrong and you pay more.', ''),
-        say(0, 'And the obvious fix, reusing the cache wherever the document lands, makes your AI answer worse.', ''),
+        say(0.6, 'So why not reuse that reading wherever the document lands?', ''),
+        say(0, "Because the answer gets worse. Here's why.", ''),
       ]),
-      // more: "and you pay more" runs 0.85–1.57 s in stakes-01 (Kokoro-measured), "pay more" ≈ 1.1
-      { more: [0, 1.1], reuse: [1, 1.53], worse: [1, 4.33] },
+      // Kokoro-measured: stakes-01 "So why not reuse that reading" 0–1.61 ("reuse" ≈ 0.7), "wherever the
+      // document lands?" 1.72–3.05; stakes-02 "Because the answer gets worse." 0–1.41 ("worse" ≈ 1.0),
+      // "Here's why." 1.73.
+      { reuse: [0, 0.7], worse: [1, 1.0] },
     ),
     // 3. The notes: an eye reads the document word by word, a key/value sticky note pops on each word.
     pin(
@@ -115,48 +121,46 @@ const build = (): Cuts => ({
       // "and the answer can change." 1.26: the copy greys, "notes ≠" and "answer?" on "anything else"
       { exact: [0, 2.1], change: [1, 0.56] },
     ),
-    // 9. The test, as a situation: a question linked to two of ten article cards; cached one by
-    //    one, the link between the two breaks and more answers get a ✗; the page-number stamp
-    //    tries and the ✗ stay. Small written figure only. Laptop cameo on "I tried", big and centred
-    //    on the stage (≈ half its width) so test-01 never shows a bare stage; it starts leaving as
-    //    test-02 starts (3.52 s), while the question enters at the top, and is gone (out spring
-    //    ≈ 0.3 s)
-    //    before the articles and the answers row (which sit where it stood) come in.
+    // 9. The test, as a situation (v4: one line): a question linked to two of ten article cards;
+    //    cached separately, the link between the two breaks and more answers get a ✗; the
+    //    page-number stamp lands on "positions fixed" and the ✗ stay. Small written figure only.
+    //    Laptop cameo on "I tried", big and centred on the stage so the first words never show a bare
+    //    stage; it leaves at the colon (≈ 2.06 s), as the question enters at the top, and is gone (out
+    //    spring ≈ 0.3 s) before the articles and the answers row (which sit where it stood) come in.
     pin(
-      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 0.2, dur: 3.32, size: 500, lift: true, inset: 290, raise: 250 }] }, [
-        say(0.1, 'I tried that fix myself on a small open model.', ''),
-        say(0, 'Questions that need two of ten Wikipedia articles: with each article cached on its own, it got more of them wrong.', ''),
-        say(0, "Fixing the positions didn't help.", ''),
+      anim('test', 'TestBars', { mode: 'test', cameos: [{ pose: 'laptop', at: 0.2, dur: 1.86, size: 500, lift: true, inset: 290, raise: 250 }] }, [
+        say(0.1, 'I tried it on a small open model: with documents cached separately, it got more questions wrong, even with the positions fixed.', ''),
       ]),
-      // Kokoro-measured: test-01 "on a small" starts 1.52; test-02
-      // "Questions that need two of ten Wikipedia articles:" 0–3.14 ("two" ≈ 1.2), "with each article
-      // cached on its own," 3.67–5.62, "it got more of them wrong." 5.95–7.12; test-03 1.67 long.
-      // The question and the ten articles enter on "Questions" (test-02 start), not before.
-      { title: [0, 1.52], question: [1, 0], two: [1, 1.2], cached: [1, 3.67], wrong: [1, 5.95], fixing: [2, 0] },
+      // Kokoro-measured: test-01 "I tried it on a small open model:" 0–1.96 ("a small" ≈ 0.9), "with
+      // documents cached separately," 2.47–4.24 ("cached" ≈ 3.3), "it got more questions wrong,"
+      // 4.55–5.99 ("wrong" ≈ 5.5), "even with the positions fixed." 6.32–7.68.
+      { title: [0, 0.9], question: [0, 1.96], two: [0, 2.3], cached: [0, 3.3], wrong: [0, 5.5], fixing: [0, 6.32] },
     ),
     // 10. Few-shot, as a situation: example cards teach a format; cached one by one they scatter
     //     and the answers come out off-format with ✗. Amazed cameo on the consequence.
     pin(
-      anim('fewshot', 'FewShot', { mode: 'fewshot', cameos: [{ pose: 'amazed', at: 8.17, dur: 2.4, size: 230, lift: true, side: 'right', inset: 48, raise: 36 }] }, [
-        say(0.1, 'Worst of all with few-shot prompts, the worked examples you give it to copy a format.', ''),
-        say(0, 'Cached one by one, it forgot the format, and most answers came out wrong.', ''),
+      anim('fewshot', 'FewShot', { mode: 'fewshot', cameos: [{ pose: 'amazed', at: 7.5, dur: 2.4, size: 230, lift: true, side: 'right', inset: 48, raise: 36 }] }, [
+        say(0.1, "Worst of all when the prompt teaches by example, what's called few-shot: cached one by one, it forgot the format, and most answers came out wrong.", ''),
       ]),
-      // Kokoro-measured: fewshot-01 "with few-shot prompts," 1.48–1.95, "the worked examples you give
-      // it to copy a format." 2.35–4.82 ("copy a format" ≈ 4.0); fewshot-02 (starts 5.27) "Cached one
-      // by one," 0–1.15, "it forgot the format," 1.54–2.54, "and most answers came out wrong."
-      // 2.83–4.52 ("wrong" ≈ 4.15). Amazed cameo on "most answers": 5.27 + 2.9.
-      { title: [0, 1.48], format: [0, 4.0], cached: [1, 0], forgot: [1, 1.54], answers: [1, 2.83], wrong: [1, 4.15] },
+      // Kokoro-measured: fewshot-01 "Worst of all when the prompt teaches by example," 0–2.47 ("by
+      // example" ≈ 1.6), "what's called few-shot:" 2.80–3.97 ("few-shot" ≈ 3.3), "cached one by one,"
+      // 4.58–5.76, "it forgot the format," 5.94–6.96, "and most answers came out wrong." 7.30–9.0
+      // ("wrong" ≈ 8.6). Amazed cameo on "most answers": 0.1 + 7.4.
+      { title: [0, 3.3], format: [0, 1.6], cached: [0, 4.58], forgot: [0, 5.94], answers: [0, 7.3], wrong: [0, 8.6] },
     ),
-    // 11. The rule: an app prompt drawn in order, instructions and manual first, the question last.
+    // 11. The rule: an app prompt drawn in order, instructions and reference documents first, the
+    //     user's question last.
     pin(
       anim('rule', 'PromptRule', { mode: 'rule' }, [
         say(0.2, "So it isn't arbitrary.", '', undefined, { emotion: 'confident', speed: 1.05 }),
-        say(0, "Keep the beginning identical: instructions and the manual first, the customer's question last.", '', undefined, {
+        say(0, "In your app: instructions and reference documents first, the user's question last.", '', undefined, {
           emotion: 'confident',
           speed: 1.05,
         }),
       ]),
-      { instr: [1, 2.09], question: [1, 4.23] },
+      // Kokoro-measured: rule-02 "In your app:" 0–0.57, "instructions and reference documents first,"
+      // 1.02–3.25 ("reference" ≈ 1.9), "the user's question last." 3.54.
+      { instr: [1, 1.02], manual: [1, 1.9], question: [1, 3.54] },
     ),
     outro('outro', [say(0.4, 'More at javieraguilar.ai', '')]),
   ].map((s) => (s.kind === 'outro' ? s : tail(s))),

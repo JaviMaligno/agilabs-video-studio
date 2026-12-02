@@ -3,11 +3,11 @@ import type { Lang, Word } from './types.ts';
 
 export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
   "en": {
-    "hook-01": 1.067,
-    "hook-02": 3.861,
-    "hook-03": 5.483,
-    "stakes-01": 1.792,
-    "stakes-02": 6.059,
+    "hook-01": 5.76,
+    "hook-02": 7.552,
+    "hook-03": 6.507,
+    "stakes-01": 3.221,
+    "stakes-02": 2.453,
     "kv-01": 1.621,
     "kv-02": 4.907,
     "kv-03": 1.195,
@@ -23,13 +23,10 @@ export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
     "verdict-mech-01": 3.605,
     "verdict-mech-02": 2.624,
     "verdict-mech-03": 1.536,
-    "test-01": 3.072,
-    "test-02": 7.211,
-    "test-03": 1.749,
-    "fewshot-01": 4.821,
-    "fewshot-02": 4.523,
+    "test-01": 8.021,
+    "fewshot-01": 9.109,
     "rule-01": 1.408,
-    "rule-02": 5.888,
+    "rule-02": 5.099,
     "outro-01": 1.963
   }
 };

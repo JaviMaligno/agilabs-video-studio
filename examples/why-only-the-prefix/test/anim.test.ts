@@ -58,7 +58,7 @@ const CASES: Case[] = [
     state: (t, b, d) => grid.frameState({ stats: [{ value: '14/20', label: 'with context' }, { value: '4/20', label: 'without' }, { value: '0.0018', label: 'p' }] }, t, b, d),
   },
   { name: 'Prompts hook', state: (t, b, d) => prompts.frameState({ mode: 'hook' }, t, b, d) },
-  { name: 'Prompts hook (marks)', state: (t, b, d) => prompts.frameState({ mode: 'hook', marksAt: { first: 1, fifth: 2, full: 3, why: 3.5, reuse: 1, worse: 2, exact: 1, change: 2, instr: 1, question: 2 } }, t, b, d) },
+  { name: 'Prompts hook (marks)', state: (t, b, d) => prompts.frameState({ mode: 'hook', marksAt: { pay: 0.5, unless: 1, again: 1.5, tenth: 2, caching: 2.5, front: 2.8, change: 3, full: 3.2, why: 3.5, reuse: 1, worse: 2, exact: 1, instr: 1, question: 2 } }, t, b, d) },
   { name: 'Prompts stakes', state: (t, b, d) => prompts.frameState({ mode: 'stakes' }, t, b, d) },
   { name: 'Prompts stakes (marks)', state: (t, b, d) => prompts.frameState({ mode: 'stakes', marksAt: { first: 1, fifth: 2, full: 3, why: 3.5, reuse: 1, worse: 2, exact: 1, change: 2, instr: 1, question: 2 } }, t, b, d) },
   { name: 'Prompts verdict', state: (t, b, d) => prompts.frameState({ mode: 'verdict' }, t, b, d) },
@@ -75,7 +75,7 @@ const CASES: Case[] = [
   { name: 'TestBars test (marks)', state: (t, b, d) => tb.frameState({ mode: 'test', marksAt: { title: 1.6, two: 4, cached: 6.5, wrong: 8.8, fixing: 12 } }, t, b, d) },
   { name: 'TestBars fewshot (marks)', state: (t, b, d) => tb.frameState({ mode: 'fewshot', marksAt: { title: 1.5, format: 4, cached: 5.3, forgot: 6.8, answers: 8.1, wrong: 9.4 } }, t, b, d) },
   { name: 'Stakes', state: (t, b, d) => stakes.frameState({}, t, b, d) },
-  { name: 'Stakes (marks)', state: (t, b, d) => stakes.frameState({ marksAt: { more: 1.7, reuse: 4.5, worse: 7.3 } }, t, b, d) },
+  { name: 'Stakes (marks)', state: (t, b, d) => stakes.frameState({ marksAt: { reuse: 1.3, worse: 5.2 } }, t, b, d) },
 ];
 
 const SCENARIOS = [
@@ -214,26 +214,36 @@ test('StatGrid: tiles pop in per beat and lay out in a grid', () => {
   assert.deepEqual(grid.gridShape(3, false), { cols: 3, rows: 1 });
 });
 
-test('Prompts: frame 0 of the hook already shows both prices and the "?", and asks without answering', () => {
-  const f = prompts.frameState({ mode: 'hook' }, 0, [0.1], 12);
-  assert.equal(f.tag10, 1);
-  assert.equal(f.tagFull, 1);
+test('Prompts: frame 0 of the hook already shows the bill with both document lines and the "?", moving, without lighting either', () => {
+  const f = prompts.frameState({ mode: 'hook' }, 0, [0.1], 20);
   assert.equal(f.qOn, 1);
+  assert.equal(f.rowA, 0, 'the green line is drawn dim, not lit, on frame 0');
+  assert.equal(f.rowB, 0);
+  assert.equal(f.call2, 0, 'the second call has not been sent yet');
+  assert.ok(f.tokOn > 0.5, 'words already fly into the bill');
   assert.equal(f.ghost, 0, 'the fix does not appear on frame 0');
   assert.equal(f.sameNotes, 0, 'no verdict on frame 0');
-  // the blocks of the second prompt keep changing from the first second
-  assert.notEqual(prompts.frameState({ mode: 'hook' }, 0.5, [0.1], 12).tick, prompts.frameState({ mode: 'hook' }, 0.05, [0.1], 12).tick);
+  // already moving: the words fly and the counter ticks from the first second
+  const later = prompts.frameState({ mode: 'hook' }, 0.5, [0.1], 20);
+  assert.notEqual(later.tokPhase, f.tokPhase);
+  assert.ok(later.words > f.words);
 });
 
-test('Prompts: pinned marks drive the hook and the stakes', () => {
-  const m = { same: 0.5, first: 2, fifth: 5, full: 8, front: 9, changes: 9.5, why: 9.8 };
-  assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 1.99, [0.1], 12).leftHi, 0);
-  assert.ok(prompts.frameState({ mode: 'hook', marksAt: m }, 2.2, [0.1], 12).leftHi > 0.5);
-  assert.ok(prompts.frameState({ mode: 'hook', marksAt: m }, 0.7, [0.1], 12).rightHi > 0.5, 'same document: both glow');
-  assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 8.99, [0.1], 12).front, 0);
-  assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 99, [0.1], 12).frontLabel, 1);
-  assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 9.7, [0.1], 12).qBig, 0);
-  assert.equal(prompts.frameState({ mode: 'hook', marksAt: m }, 99, [0.1], 12).qBig, 1);
+test('Prompts: pinned marks drive the hook (one move to the second call, no camera) and the stakes', () => {
+  const m = { pay: 2, unless: 4.3, again: 6.3, tenth: 9.3, caching: 12.6, front: 15, change: 16.9, full: 18.9, why: 20.1 };
+  const h = (t: number) => prompts.frameState({ mode: 'hook', marksAt: m }, t, [0.1, 6.3, 14.2], 22);
+  assert.equal(h(6.29).call2, 0);
+  assert.equal(h(99).call2, 1, 'the second call stays');
+  assert.equal(h(9.29).rowA, 0);
+  assert.equal(h(99).rowA, 1);
+  assert.equal(h(12.59).caching, 0);
+  assert.equal(h(16.89).dateTick, 0);
+  assert.equal(h(16.9).dateTick, 1);
+  assert.equal(h(18.89).rowB, 0);
+  assert.equal(h(99).rowB, 1);
+  assert.equal(h(20.09).qBig, 0);
+  assert.equal(h(99).qBig, 1);
+  for (const t of [0, 5, 10, 15, 20, 99]) assert.equal(h(t).camS, 1, 'no zoom in the hook');
   const s = (t: number) => prompts.frameState({ mode: 'stakes', marksAt: { reuse: 3.8, worse: 6.6 } }, t, [0.1, 2.2], 10);
   assert.equal(s(3.79).ghost, 0);
   assert.equal(s(6.59).answer, 0);
@@ -296,13 +306,13 @@ test('TestBars: situations and consequences, figures only as the article writes 
   assert.equal(f(9).figure, 1, 'the small figure lands with the answers, not at the cut');
 });
 
-test('Stakes: coins pour on "pay more", the copy drops on "reuse", the ✗ on "worse"', () => {
-  const s = (t: number) => stakes.frameState({ marksAt: { more: 1.7, reuse: 4.5, worse: 7.3 } }, t, [0.6, 2.75], 10);
-  assert.equal(s(0).doc, 1, 'the meter and the document are on frame 0');
-  assert.equal(s(1.69).coinOn, 0);
-  assert.ok(s(2.2).coinOn > 0.5);
-  assert.equal(s(4.49).arrow, 0);
+test('Stakes: the copy drops on "reuse", the ✗ on "worse"; no meter', () => {
+  const s = (t: number) => stakes.frameState({ marksAt: { reuse: 1.3, worse: 5.2 } }, t, [0.6, 4.2], 8);
+  assert.equal(s(0).doc, 1, 'the cached document is on frame 0');
+  assert.equal(s(1.29).arrow, 0);
   assert.equal(s(99).drop, 1);
-  assert.equal(s(7.29).answer, 0);
+  assert.equal(s(5.19).bad, 0);
+  assert.ok(s(5.19).answer > 0.5, 'the bubble is up before "worse"');
   assert.equal(s(99).bad, 1);
+  assert.ok(!('coinOn' in s(3)), 'v4: the coins and the meter are gone');
 });

@@ -1,6 +1,7 @@
 // Prompts: two prompts side by side as columns of five blocks. The same document is first in the
 // left one (cached, green, "10 % of the price") and fifth in the right one, after blocks that keep
-// changing (red, "full price"). Modes: the cold open, the stakes (coins, the obvious fix and a
+// changing (red, "full price"). Modes: the cold open (since v4 a prompt and an "AI API bill", see
+// the hook branch), the stakes (coins, the obvious fix and a
 // worse answer), the mechanism verdict (same notes vs notes ≠) and the closing rule (one app
 // prompt built in order: instructions, manual, the customer's question last).
 // Pure state: no Remotion or React, tested with `node --test`.
@@ -76,43 +77,33 @@ export type PromptsFrame = {
   fullStamp: number;
   /** Hook: the four changing blocks show real, changing content (time, user id...) (0..1). */
   rewrite: number;
+  /** Bill hook (v4): words flying from the prompt into the bill, phase (0..1, cycling) and how
+   * strongly they show (0..1); the "words billed" counter. */
+  tokPhase: number;
+  tokOn: number;
+  words: number;
+  /** Bill hook: the eye that has read the document before (0..1). */
+  readEye: number;
+  /** Bill hook: the second call's prompt sliding in over the first (0..1); it stays. */
+  call2: number;
+  /** Bill hook: the green "10 %" and red "100 %" bill lines lighting up fully (0..1 each); a pop
+   * pulse on each (0..1); the "prompt caching" label (0..1). */
+  rowA: number;
+  rowB: number;
+  popA: number;
+  popB: number;
+  caching: number;
+  /** Bill hook: the blocks in front of the document outlined (0..1); the date ticking (0/1 after the
+   * change) and its amber flash (0..1); "1 word changed" note under the red line (0..1). */
+  frontHi: number;
+  dateTick: number;
+  dateFlash: number;
+  changedNote: number;
 };
 
 /** Stage size in the units of the drawing (W x H in draw.tsx). */
 const SW = 960;
 const SH = 1090;
-const NEUTRAL = { s: 1, x: SW / 2, y: SH / 2, l: 1, r: 1 };
-/** Hook wide shot: both prompts, centred on them (labels at y ≈ 95 down to the tag at ≈ 880), so the
- * empty strip under the stacks is split above and below instead of all sitting under them. Not
- * scaled up: at scale 1 the two stacks already span the stage width between the 72 px side margins.
- * Not clamped: past the stage edges there is only background. */
-const HOOK_WIDE = { s: 1, x: SW / 2, y: 470, l: 1, r: 1, free: true };
-/** Zoom, centre and the opacity of the left / right prompt. */
-type Cam = { s: number; x: number; y: number; l: number; r: number; free?: boolean };
-/** Keep a zoomed camera inside the stage: the visible window never shows past its edges. */
-const clampCam = (c: Cam): Cam => {
-  const hw = SW / 2 / c.s;
-  const hh = SH / 2 / c.s;
-  return { ...c, x: Math.min(SW - hw, Math.max(hw, c.x)), y: Math.min(SH - hh, Math.max(hh, c.y)) };
-};
-/** Camera at T from timed keys: each key eases in from the previous camera over `len` s. */
-const camAt = (T: number, keys: [number, Cam][], len = 0.55, start: Cam = NEUTRAL): Cam => {
-  let cur: Cam = start;
-  for (const [at, c] of keys) {
-    if (!(T >= at)) break;
-    const q = progress(T, at, len);
-    const p = easeOutCubic(q);
-    const to = c.free ? c : clampCam(c);
-    // the prompt going out is gone within the first ~2 frames of the move, the one coming in shows
-    // only once the camera has (nearly) settled, so neither is seen cut by the frame
-    const pIn = clamp01((q - 0.5) / 0.3);
-    const pOut = clamp01(q / 0.15);
-    const op = (a: number, b: number) => a + (b - a) * (b > a ? pIn : pOut);
-    cur = { s: cur.s + (to.s - cur.s) * p, x: cur.x + (to.x - cur.x) * p, y: cur.y + (to.y - cur.y) * p, l: op(cur.l, to.l), r: op(cur.r, to.r) };
-  }
-  return cur;
-};
-
 const base = (): PromptsFrame => ({
   tick: 0,
   changing: 0,
@@ -157,6 +148,20 @@ const base = (): PromptsFrame => ({
   coinFly: 0,
   fullStamp: 0,
   rewrite: 0,
+  tokPhase: 0,
+  tokOn: 0,
+  words: 0,
+  readEye: 0,
+  call2: 0,
+  rowA: 0,
+  rowB: 0,
+  popA: 0,
+  popB: 0,
+  caching: 0,
+  frontHi: 0,
+  dateTick: 0,
+  dateFlash: 0,
+  changedNote: 0,
 });
 
 /** A pulse that rises fast at `at` and decays over `len` s, then holds at `hold`. */
@@ -190,7 +195,7 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     f.bracket = easeOutCubic(progress(T, b1 + 0.7, 0.4));
     const instr = mark('instr', b1 + 2.1);
     f.instr = easeOutCubic(progress(T, instr, 0.4));
-    f.manual = easeOutCubic(progress(T, instr + 0.55, 0.4));
+    f.manual = easeOutCubic(progress(T, mark('manual', instr + 0.55), 0.4));
     const q = mark('question', b1 + 4.2);
     f.question = easeOutCubic(progress(T, q, 0.4));
     f.cached = easeOutCubic(progress(T, q + 0.9, 0.4));
@@ -210,54 +215,41 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
   f.tagFull = 1;
 
   if (props.mode === 'hook') {
-    // everything is on from frame 0 (whole stage); then one big change per spoken part, about one
-    // every 1-2 s: same document (both glow) → first (the camera closes in on the green document) →
-    // a tenth (a coin pops out of the green tag and shrinks) → fifth (the camera pans to the red
-    // one) → full price (a red "FULL PRICE" stamp slams on it) → the next line (back to the whole
-    // stage) → what sits in front (the camera moves up the second prompt, bracket round the four
-    // blocks) → changes every call (the blocks rewrite with real changing content) → why (back to
-    // the whole stage, the "?" grows to fill the centre)
-    f.same = flash(T, mark('same', beat(0, 0)), 1.0, 0);
-    const first = mark('first', beat(1, 1.5));
-    const fifth = mark('fifth', first + 2.6);
-    f.leftHi = Math.max(f.same, flash(T, first, 1.6, 0.4));
-    const tenth = mark('tenth', first + 1.1);
-    f.tag10 = 1 + 0.25 * flash(T, tenth, 0.8, 0);
-    f.coinFly = T >= tenth ? progress(T, tenth, 1.1) : 0;
-    f.rightHi = Math.max(f.same, flash(T, fifth, 1.6, 0.4));
-    const full = mark('full', fifth + 0.5);
-    f.shake = end ? 0 : Math.sin(live * 30) * 7 * flash(T, full, 1.0, 0);
-    f.fullStamp = easeOutCubic(progress(T, full, 0.25));
-    // the stamp lands where the "full price" tag hangs and replaces it: one mark, not two
-    f.tagFull = 1 - progress(T, full, 0.2);
-    const b2 = beat(2, D * 0.45);
-    const front = mark('front', b2 + 1.1);
-    f.front = easeOutCubic(progress(T, front, 0.4));
-    const changes = mark('changes', b2 + 2.2);
-    f.changing = 1 + 0.6 * flash(T, changes, 1.6, 0.3);
-    f.frontLabel = easeOutCubic(progress(T, changes, 0.4));
-    // the four blocks carry their real changing content (clock running) from frame 0: the conflict
-    // is visible before a word is said; "changes every call" adds the bracket's label and a flash
-    f.rewrite = 1;
-    const why = mark('why', D - 1.8);
-    f.qBig = easeOutCubic(progress(T, why, 0.45));
-    // zoom 1.3 centred at y 500: the window (stage y 81..919) holds a whole column, from its
-    // "prompt N" label down to the tag under the fifth block, so no card is cut at the top or the
-    // bottom; the other column is faded out rather than cut at the side
-    const cam = camAt(T, [
-      [first, { s: 1.3, x: 330, y: 500, l: 1, r: 0 }],
-      [fifth, { s: 1.3, x: 630, y: 500, l: 0, r: 1 }],
-      [b2, HOOK_WIDE],
-      // zoom 1.2 centred at y 467: "prompt 2" stays below the "changes every call" chip (screen
-      // y 36) and the stamp under the fifth block above the bottom edge
-      [front, { s: 1.2, x: 640, y: 467, l: 0, r: 1 }],
-      [why, HOOK_WIDE],
-    ], 0.55, HOOK_WIDE);
-    f.camS = cam.s;
-    f.camX = cam.x;
-    f.camY = cam.y;
-    f.leftOn = cam.l;
-    f.rightOn = cam.r;
+    // v4 cold open: a prompt on the left, an "AI API bill" on the right. Frame 0 already carries the
+    // conflict (the same "document" line twice on the bill, a dim green "10 %" and a dim red
+    // "100 %", the "?" pulsing) and moves (words fly from the prompt into the bill, the counter
+    // ticks). Line 1: every word billed, the eye that has read it before. Line 2: the second call's
+    // prompt slides in over the first (the one move; it stays), the green line lights up on "a
+    // tenth", "prompt caching" lands. Line 3: the blocks in front of the document light up, the date
+    // ticks on "change one word", the red line lights up on "full price", the "?" grows on "why".
+    // No camera move: the bill stays in view the whole time.
+    f.tick = 0;
+    f.changing = 0;
+    f.tag10 = 0;
+    f.tagFull = 0;
+    f.tokPhase = (live * 1.4) % 1;
+    const pay = mark('pay', beat(0, 0) + 1.9);
+    f.tokOn = 0.55 + 0.45 * easeOutCubic(progress(T, pay, 0.4));
+    // the counter runs from frame 0 and speeds up once "every word you send" is said
+    f.words = end ? 1384 : Math.floor(1200 + 40 * Math.min(live, pay) + 90 * Math.max(0, live - pay));
+    f.readEye = easeOutCubic(progress(T, mark('unless', beat(0, 0) + 4.2), 0.4));
+    const again = mark('again', beat(1, D * 0.3));
+    f.call2 = easeOutCubic(progress(T, again, 0.6));
+    const tenth = mark('tenth', again + 3);
+    f.rowA = easeOutCubic(progress(T, tenth, 0.35));
+    f.popA = flash(T, tenth, 0.9, 0);
+    f.caching = easeOutCubic(progress(T, mark('caching', again + 6.3), 0.4));
+    const b2 = beat(2, D * 0.65);
+    f.frontHi = flash(T, mark('front', b2 + 0.9), 1.4, 0.55);
+    const change = mark('change', b2 + 2.8);
+    f.dateTick = T >= change ? 1 : 0;
+    f.dateFlash = flash(T, change, 1.0, 0.3);
+    const full = mark('full', b2 + 4.8);
+    f.rowB = easeOutCubic(progress(T, full, 0.35));
+    f.popB = flash(T, full, 0.9, 0);
+    f.shake = end ? 0 : Math.sin(live * 30) * 5 * f.popB;
+    f.changedNote = easeOutCubic(progress(T, full + 0.3, 0.4));
+    f.qBig = easeOutCubic(progress(T, mark('why', D - 1.2), 0.45));
     return f;
   }
 

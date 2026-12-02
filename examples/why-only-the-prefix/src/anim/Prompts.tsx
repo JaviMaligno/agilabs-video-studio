@@ -222,6 +222,155 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
   );
 };
 
+/** v4 cold open: the prompt (left) and the "AI API bill" (right). */
+const PX = 24;
+const PW = 400;
+const BX = 540;
+const BW = 396;
+const BY = 96;
+const BH = 760;
+const ROW_A = 360;
+const ROW_B = 560;
+/** Blocks of a prompt: instructions, the date, the document, the user's question. */
+const P_BLOCKS = { instr: { y: 200, h: 120 }, date: { y: 340, h: 100 }, doc: { y: 460, h: 150 }, q: { y: 630, h: 100 } };
+/** The words flying into the bill: start height in the prompt, landing height in the bill. */
+const TOKENS = [
+  { y0: 250, y1: 300, k: 0 },
+  { y0: 520, y1: 330, k: 0.25 },
+  { y0: 390, y1: 310, k: 0.5 },
+  { y0: 560, y1: 340, k: 0.75 },
+];
+
+const PromptCard: React.FC<{ x: number; y: number; label: string; date: string; dateHi: number; frontHi: number; docHi: number; eye: number; dim?: number }> = ({
+  x,
+  y,
+  label,
+  date,
+  dateHi,
+  frontHi,
+  docHi,
+  eye,
+  dim = 0,
+}) => (
+  <g transform={`translate(${x} ${y})`} opacity={1 - 0.65 * dim}>
+    <rect x={PX} y={130} width={PW} height={630} rx={28} fill={C.card} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
+    <text x={PX + 26} y={176} fontSize={32} fontWeight={800} fill={C.muted}>
+      {label}
+    </text>
+    <Block x={PX + 20} y={P_BLOCKS.instr.y} w={PW - 40} h={P_BLOCKS.instr.h} seed={1} label="instructions" />
+    <Block x={PX + 20} y={P_BLOCKS.date.y} w={PW - 40} h={P_BLOCKS.date.h} seed={4} label={date} labelColor={dateHi > 0.05 ? AMBER : undefined} changing={dateHi > 0.05 ? 1 : 0} />
+    {frontHi > 0.01 && (
+      <rect x={PX + 8} y={P_BLOCKS.instr.y - 12} width={PW - 16} height={P_BLOCKS.date.y + P_BLOCKS.date.h - P_BLOCKS.instr.y + 24} rx={24} fill="none" stroke={AMBER} strokeWidth={7} opacity={frontHi} />
+    )}
+    <DocCard x={PX + 20} y={P_BLOCKS.doc.y} w={PW - 40} h={P_BLOCKS.doc.h} glow={C.accentText} glowOn={docHi} />
+    {/* the eye that has read this document before */}
+    {eye > 0.01 && (
+      <g opacity={eye} transform={`translate(${PX + PW - 78} ${P_BLOCKS.doc.y + 108}) scale(${0.6 + 0.4 * eye})`}>
+        <ellipse cx={0} cy={0} rx={36} ry={22} fill={C.text} stroke={INK} strokeWidth={5} />
+        <circle cx={5} cy={2} r={12} fill={C.accent} />
+        <circle cx={7} cy={0} r={5} fill={INK} />
+      </g>
+    )}
+    <Block x={PX + 20} y={P_BLOCKS.q.y} w={PW - 40} h={P_BLOCKS.q.h} seed={7} label="question" />
+  </g>
+);
+
+const BillLine: React.FC<{ y: number; pct: string; color: string; dark: string; on: number; pop: number; shake?: number }> = ({ y, pct, color, dark, on, pop, shake = 0 }) => {
+  const px = BX + BW - 96;
+  return (
+    <g>
+      <rect x={BX + 18} y={y - 52} width={BW - 36} height={92} rx={16} fill={alpha(color, 0.06 + 0.16 * on)} stroke={color} strokeWidth={3 + 3 * on} opacity={0.45 + 0.55 * on} />
+      <text x={BX + 40} y={y + 8} fontSize={34} fontWeight={800} fill={INK} opacity={0.6 + 0.4 * on}>
+        document
+      </text>
+      <g transform={`translate(${px} ${y - 4}) rotate(${shake}) scale(${1 + 0.18 * pop})`}>
+        <rect x={-66} y={-32} width={132} height={64} rx={26} fill={on > 0.5 ? dark : alpha(color, 0.2)} stroke={color} strokeWidth={5} opacity={0.5 + 0.5 * on} />
+        <text x={0} y={13} textAnchor="middle" fontSize={36} fontWeight={900} fill={on > 0.5 ? C.text : color} opacity={0.6 + 0.4 * on}>
+          {pct}
+        </text>
+      </g>
+    </g>
+  );
+};
+
+const BillHook: React.FC<{ f: PromptsFrame }> = ({ f }) => {
+  // zigzag torn bottom of the receipt
+  const teeth = 11;
+  const tw = BW / teeth;
+  let zig = `M ${BX} ${BY + 18} Q ${BX} ${BY} ${BX + 18} ${BY} L ${BX + BW - 18} ${BY} Q ${BX + BW} ${BY} ${BX + BW} ${BY + 18} L ${BX + BW} ${BY + BH}`;
+  for (let i = teeth - 1; i >= 0; i--) zig += ` L ${BX + i * tw + tw / 2} ${BY + BH - 18} L ${BX + i * tw} ${BY + BH}`;
+  zig += ' Z';
+  const slide = f.call2;
+  return (
+    <g>
+      {/* call 1 stays behind, nudged up and dimmed, once call 2 slides in over it */}
+      <PromptCard x={-12 * slide} y={-46 * slide} label="call 1" date="date: 2 Dec, 09:14" dateHi={0} frontHi={0} docHi={0} eye={f.readEye * (1 - slide)} dim={slide} />
+      {slide > 0.01 && (
+        <g opacity={Math.min(1, slide * 2)}>
+          <PromptCard
+            x={-460 * (1 - slide)}
+            y={14 * slide}
+            label="call 2"
+            date={f.dateTick ? 'date: 2 Dec, 09:15' : 'date: 2 Dec, 09:14'}
+            dateHi={f.dateFlash}
+            frontHi={f.frontHi}
+            docHi={Math.max(0.35, f.popA)}
+            eye={f.readEye}
+          />
+        </g>
+      )}
+
+      {/* the bill */}
+      <g>
+        <path d={zig} fill={PAPER} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+        <text x={BX + BW / 2} y={BY + 62} textAnchor="middle" fontSize={40} fontWeight={900} fill={INK}>
+          AI API bill
+        </text>
+        <line x1={BX + 24} x2={BX + BW - 24} y1={BY + 92} y2={BY + 92} stroke={alpha(INK, 0.5)} strokeWidth={3} strokeDasharray="10 8" />
+        <text x={BX + 30} y={BY + 146} fontSize={28} fontWeight={700} fill={alpha(INK, 0.75)}>
+          words billed
+        </text>
+        <text x={BX + BW - 30} y={BY + 146} textAnchor="end" fontSize={30} fontWeight={900} fill={INK}>
+          {f.words.toLocaleString('en-US')}
+        </text>
+        <BillLine y={ROW_A} pct="10 %" color="#16a34a" dark="#14532d" on={f.rowA} pop={f.popA} />
+        <BillLine y={ROW_B} pct="100 %" color="#dc2626" dark="#7f1d1d" on={f.rowB} pop={f.popB} shake={f.shake} />
+        {f.changedNote > 0.01 && (
+          <text x={BX + BW / 2} y={ROW_B + 86} textAnchor="middle" fontSize={26} fontWeight={800} fill="#b91c1c" opacity={f.changedNote}>
+            1 word changed before it
+          </text>
+        )}
+        <line x1={BX + 24} x2={BX + BW - 24} y1={BY + BH - 92} y2={BY + BH - 92} stroke={alpha(INK, 0.5)} strokeWidth={3} strokeDasharray="10 8" />
+      </g>
+      <Chip x={BX + BW / 2} y={ROW_A + 92} text="prompt caching" color={GREEN} p={f.caching} font={30} rot={-2} fill={alpha('#14532d', 0.95)} />
+
+      {/* the words you send, flying from the prompt into the bill */}
+      {TOKENS.map((tk, i) => {
+        const ph = (f.tokPhase + tk.k) % 1;
+        const x = PX + PW + 14 + (BX + 10 - (PX + PW + 14)) * ph;
+        const y = tk.y0 + (tk.y1 - tk.y0) * ph - Math.sin(Math.PI * ph) * 40;
+        const op = f.tokOn * Math.min(1, ph * 6) * Math.min(1, (1 - ph) * 4);
+        return (
+          <g key={i} opacity={op} transform={`translate(${x} ${y})`}>
+            <rect x={-38} y={-18} width={76} height={36} rx={10} fill={AMBER} stroke={INK} strokeWidth={3} />
+            <text x={0} y={8} textAnchor="middle" fontSize={20} fontWeight={800} fill={INK}>
+              word
+            </text>
+          </g>
+        );
+      })}
+
+      {/* the question, in the gap between the prompt and the bill */}
+      <g transform={`translate(${(PX + PW + BX) / 2} ${790 - 10 * f.qBig}) scale(${f.qPulse * (1 + 0.15 * f.qBig)})`}>
+        <circle cx={0} cy={0} r={44} fill={alpha(C.accent, 0.3 + 0.5 * f.qBig)} stroke={C.accentText} strokeWidth={5} />
+        <text x={0} y={28} textAnchor="middle" fontSize={78} fontWeight={900} fill={C.text}>
+          ?
+        </text>
+      </g>
+    </g>
+  );
+};
+
 const QUESTIONS = [0.7, 0.5, 0.85, 0.6];
 
 const Rule: React.FC<{ f: PromptsFrame }> = ({ f }) => {
@@ -271,7 +420,7 @@ const Rule: React.FC<{ f: PromptsFrame }> = ({ f }) => {
       )}
       {f.manual > 0.01 && (
         <g opacity={f.manual} transform={`translate(0 ${drop(f.manual)})`}>
-          <DocCard x={X} y={ys[1]} w={CW} h={120} label="the manual" glow={GREEN} glowOn={0.9} />
+          <DocCard x={X} y={ys[1]} w={CW} h={120} label="reference documents" glow={GREEN} glowOn={0.9} />
         </g>
       )}
       {f.manual > 0.5 && (
@@ -283,7 +432,7 @@ const Rule: React.FC<{ f: PromptsFrame }> = ({ f }) => {
         <g opacity={f.question * Math.min(1, 0.3 + f.swap)} transform={`translate(0 ${drop(f.question) + qShift})`}>
           <rect x={X} y={qy} width={CW} height={130} rx={22} fill={alpha(RED, 0.14)} stroke={RED} strokeWidth={6} />
           <text x={X + 26} y={qy + 50} fontSize={34} fontWeight={800} fill={C.text}>
-            the customer's question
+            the user's question
           </text>
           <rect x={X + 26} y={qy + 76} width={(CW - 120) * QUESTIONS[f.qIndex % QUESTIONS.length]} height={14} rx={7} fill={alpha(C.text, 0.45)} />
           <circle cx={X + CW - 50} cy={qy + 65} r={34} fill={RED} stroke={INK} strokeWidth={4} />
@@ -314,7 +463,7 @@ export const Prompts: React.FC<AnimProps & PromptsProps> = ({ t, beats, dur, ver
         viewBox={`0 0 ${W} ${H}`}
         style={{ position: 'absolute', left: (st.w - W * scale) / 2, top: (st.h - H * scale) / 2, overflow: 'visible', fontFamily }}
       >
-        {mode === 'rule' ? <Rule f={f} /> : <TwoPrompts f={f} mode={mode} />}
+        {mode === 'rule' ? <Rule f={f} /> : mode === 'hook' ? <BillHook f={f} /> : <TwoPrompts f={f} mode={mode} />}
       </svg>
     </Stage>
   );

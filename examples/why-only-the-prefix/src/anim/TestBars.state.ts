@@ -107,15 +107,16 @@ export const frameState = (props: TestBarsProps, t: number, beats: number[], dur
   if (props.mode === 'test') {
     const b1 = beat(1, D * 0.25);
     const b2 = beat(2, D * 0.8);
-    // the question and the ten articles enter when the line that names them starts ("Questions
-    // that need two of ten Wikipedia articles"); before that only the title and the cameo
+    // the question and the ten articles enter on their mark (v4: the colon after "a small open
+    // model", the pause before "with documents cached separately"); before that only the title and
+    // the cameo
     const q = mark('question', b1);
     f.question = easeOutCubic(progress(T, q, 0.3));
     // the articles and the answers wait for the big test-01 cameo, which stands where they sit, to
     // leave (gone ≈ 0.25 s into test-02); the question card at the top enters at once
     f.articles = easeOutCubic(progress(T, q + 0.3, 0.4));
-    f.qHi = pulse(T, b1, 1.0);
-    f.answers = easeOutCubic(progress(T, b1 + 0.5, 0.4));
+    f.qHi = pulse(T, q, 1.0);
+    f.answers = easeOutCubic(progress(T, q + 0.5, 0.4));
     f.links = easeOutCubic(progress(T, mark('two', b1 + 1.2), 0.5));
     const cached = mark('cached', b1 + 3.6);
     for (let i = 0; i < ARTICLES; i++) f.cached[i] = easeOutCubic(progress(T, cached + 0.12 * i, 0.25));
