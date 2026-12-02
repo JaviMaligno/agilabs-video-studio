@@ -232,20 +232,22 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     f.tokOn = 0.55 + 0.45 * easeOutCubic(progress(T, pay, 0.4));
     // the counter runs from frame 0 and speeds up once "every word you send" is said
     f.words = end ? 1384 : Math.floor(1200 + 40 * Math.min(live, pay) + 90 * Math.max(0, live - pay));
-    f.readEye = easeOutCubic(progress(T, mark('unless', beat(0, 0) + 4.2), 0.4));
-    const again = mark('again', beat(1, D * 0.3));
+    f.readEye = easeOutCubic(progress(T, mark('unless', beat(1, D * 0.15)), 0.4));
+    const again = mark('again', beat(2, D * 0.3));
     f.call2 = easeOutCubic(progress(T, again, 0.6));
     const tenth = mark('tenth', again + 3);
-    f.rowA = easeOutCubic(progress(T, tenth, 0.35));
+    // both bill lines are saturated from frame 0 (round-1 watcher: dim lines had no pull); "a
+    // tenth" and "full price" pulse their line instead of lighting it
+    f.rowA = 1;
     f.popA = flash(T, tenth, 0.9, 0);
     f.caching = easeOutCubic(progress(T, mark('caching', again + 6.3), 0.4));
-    const b2 = beat(2, D * 0.65);
+    const b2 = beat(3, D * 0.65);
     f.frontHi = flash(T, mark('front', b2 + 0.9), 1.4, 0.55);
     const change = mark('change', b2 + 2.8);
     f.dateTick = T >= change ? 1 : 0;
     f.dateFlash = flash(T, change, 1.0, 0.3);
     const full = mark('full', b2 + 4.8);
-    f.rowB = easeOutCubic(progress(T, full, 0.35));
+    f.rowB = 1;
     f.popB = flash(T, full, 0.9, 0);
     f.shake = end ? 0 : Math.sin(live * 30) * 5 * f.popB;
     f.changedNote = easeOutCubic(progress(T, full + 0.3, 0.4));
@@ -287,7 +289,8 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
   f.rightGrey = easeOutCubic(progress(T, change, 0.5));
   f.notesNe = easeOutCubic(progress(T, change + 0.2, 0.4));
   f.answer = easeOutCubic(progress(T, change + 0.4, 0.4));
-  f.wobble = end ? 0 : Math.sin(live * 9) * 8 * f.answer;
+  // ±5° (was 8): a wider swing put its corners on "notes ≠" above and the caption band below
+  f.wobble = end ? 0 : Math.sin(live * 9) * 5 * f.answer;
   const task = beat(2, D * 0.7);
   f.gaugeOn = easeOutCubic(progress(T, task, 0.4));
   // the needle sweeps between a small and a large loss, never settling on a value

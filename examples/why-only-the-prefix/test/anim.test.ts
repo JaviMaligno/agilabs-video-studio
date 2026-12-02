@@ -214,11 +214,13 @@ test('StatGrid: tiles pop in per beat and lay out in a grid', () => {
   assert.deepEqual(grid.gridShape(3, false), { cols: 3, rows: 1 });
 });
 
-test('Prompts: frame 0 of the hook already shows the bill with both document lines and the "?", moving, without lighting either', () => {
+test('Prompts: frame 0 of the hook already shows the bill with both document lines and the "?", moving, both lines already saturated', () => {
   const f = prompts.frameState({ mode: 'hook' }, 0, [0.1], 20);
   assert.equal(f.qOn, 1);
-  assert.equal(f.rowA, 0, 'the green line is drawn dim, not lit, on frame 0');
-  assert.equal(f.rowB, 0);
+  assert.equal(f.rowA, 1, 'the green line is saturated on frame 0 (round-1 watcher)');
+  assert.equal(f.rowB, 1);
+  assert.equal(f.popA, 0, 'no pulse before "a tenth"');
+  assert.equal(f.popB, 0);
   assert.equal(f.call2, 0, 'the second call has not been sent yet');
   assert.ok(f.tokOn > 0.5, 'words already fly into the bill');
   assert.equal(f.ghost, 0, 'the fix does not appear on frame 0');
@@ -231,16 +233,16 @@ test('Prompts: frame 0 of the hook already shows the bill with both document lin
 
 test('Prompts: pinned marks drive the hook (one move to the second call, no camera) and the stakes', () => {
   const m = { pay: 2, unless: 4.3, again: 6.3, tenth: 9.3, caching: 12.6, front: 15, change: 16.9, full: 18.9, why: 20.1 };
-  const h = (t: number) => prompts.frameState({ mode: 'hook', marksAt: m }, t, [0.1, 6.3, 14.2], 22);
+  const h = (t: number) => prompts.frameState({ mode: 'hook', marksAt: m }, t, [0.1, 4.3, 6.3, 14.2], 22);
   assert.equal(h(6.29).call2, 0);
   assert.equal(h(99).call2, 1, 'the second call stays');
-  assert.equal(h(9.29).rowA, 0);
-  assert.equal(h(99).rowA, 1);
+  assert.equal(h(9.29).popA, 0, 'the green line pulses on "a tenth"');
+  assert.ok(h(9.5).popA > 0.5);
   assert.equal(h(12.59).caching, 0);
   assert.equal(h(16.89).dateTick, 0);
   assert.equal(h(16.9).dateTick, 1);
-  assert.equal(h(18.89).rowB, 0);
-  assert.equal(h(99).rowB, 1);
+  assert.equal(h(18.89).popB, 0, 'the red line pulses on "full price"');
+  assert.ok(h(19.1).popB > 0.5);
   assert.equal(h(20.09).qBig, 0);
   assert.equal(h(99).qBig, 1);
   for (const t of [0, 5, 10, 15, 20, 99]) assert.equal(h(t).camS, 1, 'no zoom in the hook');

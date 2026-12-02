@@ -280,19 +280,22 @@ export const Notes: React.FC<AnimProps & NotesProps> = ({ t, beats, dur, vertica
         {f.zoomRead > 0.01 && (
           <g opacity={f.zoomRead} transform={`translate(0 ${(1 - f.zoomRead) * 30})`}>
             <rect x={610} y={380} width={320} height={500} rx={26} fill={alpha(C.card, 0.9)} stroke={alpha(C.muted, 0.6)} strokeWidth={4} />
+            {/* each line starts at the bottom edge of its word; the two from the first row drop
+                straight down through the gaps between "of" | "France" and "France" | "is", so no
+                line crosses another word */}
             {(
               [
-                ['The', 640, 440],
-                ['capital', 720, 440],
-                ['of', 640, 495],
-                ['France', 690, 495],
-                ['is', 820, 495],
+                ['The', 640, 440, 'M 680 452 L 680 540 Q 680 625 758 655'],
+                ['capital', 720, 440, 'M 805 452 L 805 545 Q 805 615 798 655'],
+                ['of', 640, 495, 'M 655 507 Q 660 610 748 658'],
+                ['France', 690, 495, 'M 740 507 Q 745 600 776 655'],
+                ['is', 820, 495, 'M 828 507 Q 830 600 818 655'],
               ] as const
-            ).map(([w, x, y]) => {
+            ).map(([w, x, y, d]) => {
               return (
                 <g key={w}>
                   <path
-                    d={`M ${x + 30} ${y + 10} Q ${x + 30} 640 ${812} 660`}
+                    d={d}
                     pathLength={1}
                     fill="none"
                     stroke={READ_COLOR}

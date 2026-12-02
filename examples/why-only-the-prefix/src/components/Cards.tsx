@@ -79,7 +79,10 @@ export const HookOverlay: React.FC<{ hook?: Line; lang: Lang; vertical: boolean 
   const t = frame / fps;
   const tokens = useMemo(() => (hook ? tokensOf(hook, lang) : []), [hook, lang]);
   const text = hook?.text[lang] ?? '';
-  const size = hookSize(text.length, vertical) - 8;
+  // at most two lines in the vertical cut (Inter 800 ≈ 0.45 em a character, 864 px panel → about
+  // 3300 / chars px with a margin), so
+  // the panel never takes half the screen from the cold open's picture
+  const size = Math.min(hookSize(text.length, vertical) - 8, vertical ? Math.floor(3300 / Math.max(1, text.length)) : 999);
   // The panel holds only the hook line: once it has been spoken the panel lifts away, so the
   // scene's next line is captioned normally in the band it was covering.
   const gone = hook ? interpolate(t, [hook.start + hook.dur + 0.05, hook.start + hook.dur + 0.4], [0, 1], clamp) : 0;

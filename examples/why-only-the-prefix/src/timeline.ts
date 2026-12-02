@@ -46,21 +46,22 @@ const build = (): Cuts => ({
       intro(
         'hook',
         [
-          // Only the first line is on the hook panel; the other two are normal captions.
-          say(0.1, 'If your app calls an AI, you pay for every word you send it. Unless it has read them before.', ''),
+          // Only the first line is on the hook panel (at most two lines); the rest are normal captions.
+          say(0.1, 'If your app calls an AI, you pay for every word you send it.', ''),
+          say(0, 'Unless it has read them before.', ''),
           say(0, "Send the same document again, and the provider charges a tenth: it reuses what it already read. That's prompt caching.", ''),
           say(0, 'But only if everything in front of it is the same. Change one word before it, and you pay full price. Why?', ''),
         ],
         3,
         { name: 'Prompts', props: { mode: 'hook' } },
       ),
-      // Kokoro-measured pauses (silencedetect -35 dB, d 0.08): hook-01 "If your app calls an AI," 0–1.58,
-      // "you pay for every word you send it." 1.93–3.70, "Unless it has read them before." 4.17–5.65;
-      // hook-02 "Send the same document again," 0–1.66, "and the provider charges a tenth:" 1.97–3.64
+      // Kokoro-measured pauses (silencedetect -35 dB, d 0.08): hook-01 "If your app calls an AI," 0–1.46,
+      // "you pay for every word you send it." 1.86–3.36; hook-02 "Unless it has read them before." 0–1.40;
+      // hook-03 "Send the same document again," 0–1.66, "and the provider charges a tenth:" 1.97–3.64
       // ("a tenth" ≈ 3.1), "it reuses what it already read." 4.14–5.78, "That's prompt caching." 6.28;
-      // hook-03 "But only if everything in front of it is the same." 0–2.35 ("in front" ≈ 1.1), "Change
+      // hook-04 "But only if everything in front of it is the same." 0–2.35 ("in front" ≈ 1.1), "Change
       // one word before it, and you pay full price." 2.84–5.58 ("full price" ≈ 4.9), "Why?" 6.05.
-      { pay: [0, 1.93], unless: [0, 4.17], again: [1, 0], tenth: [1, 3.1], caching: [1, 6.28], front: [2, 1.1], change: [2, 2.84], full: [2, 4.9], why: [2, 6.05] },
+      { pay: [0, 1.86], unless: [1, 0], again: [2, 0], tenth: [2, 3.1], caching: [2, 6.28], front: [3, 1.1], change: [3, 2.84], full: [3, 4.9], why: [3, 6.05] },
     ),
     // 2. Stakes, its own picture: the cached document; on "reuse" the copy is dropped into the fifth
     //    slot of a later prompt ("reuse anyway?") and the answer gets a ✗ on "worse".

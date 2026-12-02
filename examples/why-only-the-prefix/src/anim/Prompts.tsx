@@ -43,11 +43,11 @@ const changingLabel = (i: number, tick: number): string => {
   return `news: ${NEWS[k % NEWS.length]}`;
 };
 
-const Answer: React.FC<{ x: number; y: number; p: number; bad: number; wobble: number; label: string }> = ({ x, y, p, bad, wobble, label }) => {
+const Answer: React.FC<{ x: number; y: number; p: number; bad: number; wobble: number; label: string; tail?: number }> = ({ x, y, p, bad, wobble, label, tail = 85 }) => {
   if (p <= 0.01) return null;
   return (
     <g opacity={p} transform={`translate(${x} ${y}) rotate(${wobble}) scale(${0.8 + 0.2 * p})`}>
-      <path d="M -150 -50 L 150 -50 Q 170 -50 170 -30 L 170 30 Q 170 50 150 50 L -60 50 L -100 85 L -95 50 L -150 50 Q -170 50 -170 30 L -170 -30 Q -170 -50 -150 -50 Z" fill={C.card} stroke={bad > 0.5 ? RED : alpha(C.muted, 0.8)} strokeWidth={5} />
+      <path d={`M -150 -50 L 150 -50 Q 170 -50 170 -30 L 170 30 Q 170 50 150 50 L -60 50 L -100 ${tail} L -95 50 L -150 50 Q -170 50 -170 30 L -170 -30 Q -170 -50 -150 -50 Z`} fill={C.card} stroke={bad > 0.5 ? RED : alpha(C.muted, 0.8)} strokeWidth={5} />
       <text x={-140} y={-8} fontSize={32} fontWeight={800} fill={C.text}>
         {label}
       </text>
@@ -202,8 +202,10 @@ const TwoPrompts: React.FC<{ f: PromptsFrame; mode: PromptsProps['mode'] }> = ({
           exact
         </text>
       )}
-      {f.notesNe > 0.01 && <Chip x={TAG_X(RIGHT)} y={slotY(4) + SLOT_H + 72} text="notes ≠" color="#94a3b8" p={f.notesNe} font={38} rot={-3} fill={alpha('#1e293b', 0.97)} />}
-      {mode === 'verdict' && <Answer x={RIGHT + COL_W / 2 - 20} y={1012} p={f.answer} bad={0} wobble={f.wobble} label="answer?" />}
+      {f.notesNe > 0.01 && <Chip x={TAG_X(RIGHT)} y={slotY(4) + SLOT_H + 64} text="notes ≠" color="#94a3b8" p={f.notesNe} font={38} rot={-3} fill={alpha('#1e293b', 0.97)} />}
+      {/* raised 14 (no more: "notes ≠" sits just above) with a shorter tail, so its lowest point,
+          wobble included, keeps ≥ 30 px of air above the caption band */}
+      {mode === 'verdict' && <Answer x={RIGHT + COL_W / 2 - 20} y={998} tail={68} p={f.answer} bad={0} wobble={f.wobble} label="answer?" />}
       {f.gaugeOn > 0.01 && (
         <g opacity={f.gaugeOn} transform="translate(240 990)">
           <path d="M -130 0 A 130 130 0 0 1 130 0" fill="none" stroke={alpha(C.muted, 0.5)} strokeWidth={22} strokeLinecap="round" />
@@ -233,13 +235,14 @@ const ROW_A = 360;
 const ROW_B = 560;
 /** Blocks of a prompt: instructions, the date, the document, the user's question. */
 const P_BLOCKS = { instr: { y: 200, h: 120 }, date: { y: 340, h: 100 }, doc: { y: 460, h: 150 }, q: { y: 630, h: 100 } };
-/** The words flying into the bill: start height in the prompt, landing height in the bill. */
-const TOKENS = [
-  { y0: 250, y1: 300, k: 0 },
-  { y0: 520, y1: 330, k: 0.25 },
-  { y0: 390, y1: 310, k: 0.5 },
-  { y0: 560, y1: 340, k: 0.75 },
-];
+/** The words flying into the bill: one lane, from just right of the prompt, arcing over the gap into
+ * the top edge of the bill and fading out above it, so they never cross the bill's lines, the
+ * prompt's blocks or each other (three, a third of the lane apart: ~120 px, more than a token's width). */
+const TOKENS = [0, 1 / 3, 2 / 3].map((k) => ({ x0: PX + PW + 40, y0: 110, x1: BX + 300, k }));
+/** The bill hook centred in the stage: its content (words' arc, call 1 nudged up, bill, "?") spans
+ * y 35–856 (centre 445) and x 24–936. The width is already the stage's (72 px side margins), so it
+ * can only grow 2 % before the bill reaches the right-hand action rail. */
+const HOOK_ZOOM = 'translate(480 548) scale(1.02) translate(-480 -445)';
 
 const PromptCard: React.FC<{ x: number; y: number; label: string; date: string; dateHi: number; frontHi: number; docHi: number; eye: number; dim?: number }> = ({
   x,
@@ -302,7 +305,7 @@ const BillHook: React.FC<{ f: PromptsFrame }> = ({ f }) => {
   zig += ' Z';
   const slide = f.call2;
   return (
-    <g>
+    <g transform={HOOK_ZOOM}>
       {/* call 1 stays behind, nudged up and dimmed, once call 2 slides in over it */}
       <PromptCard x={-12 * slide} y={-46 * slide} label="call 1" date="date: 2 Dec, 09:14" dateHi={0} frontHi={0} docHi={0} eye={f.readEye * (1 - slide)} dim={slide} />
       {slide > 0.01 && (
@@ -347,8 +350,9 @@ const BillHook: React.FC<{ f: PromptsFrame }> = ({ f }) => {
       {/* the words you send, flying from the prompt into the bill */}
       {TOKENS.map((tk, i) => {
         const ph = (f.tokPhase + tk.k) % 1;
-        const x = PX + PW + 14 + (BX + 10 - (PX + PW + 14)) * ph;
-        const y = tk.y0 + (tk.y1 - tk.y0) * ph - Math.sin(Math.PI * ph) * 40;
+        const x = tk.x0 + (tk.x1 - tk.x0) * ph;
+        // rises early (ph^0.6) so it is above the bill's top edge before it reaches the bill's x
+        const y = tk.y0 + (40 - tk.y0) * Math.pow(ph, 0.6) - Math.sin(Math.PI * ph) * 40;
         const op = f.tokOn * Math.min(1, ph * 6) * Math.min(1, (1 - ph) * 4);
         return (
           <g key={i} opacity={op} transform={`translate(${x} ${y})`}>
