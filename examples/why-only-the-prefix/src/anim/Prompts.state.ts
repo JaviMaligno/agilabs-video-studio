@@ -86,12 +86,17 @@ export type PromptsFrame = {
   readEye: number;
   /** Bill hook: the second call's prompt sliding in over the first (0..1); it stays. */
   call2: number;
-  /** Bill hook: the green "10 %" and red "100 %" bill lines lighting up fully (0..1 each); a pop
-   * pulse on each (0..1); the "prompt caching" label (0..1). */
+  /** Bill hook: the green "10 %" and red "100 %" bill lines (saturated from frame 0); a stamp punch
+   * on each pill (0 → 1 → 0: scale 1 → 1.25 → 1 and a flash); the "prompt caching" label (0..1). */
   rowA: number;
   rowB: number;
   popA: number;
   popB: number;
+  /** Bill hook, "a tenth": the burst of "word" chips flying from call 2's document into the green
+   * line (0..1 over the whole burst; 0 before, 1 once every chip has landed). */
+  burstA: number;
+  /** Bill hook, "full price": the arrow drawn from the "date" block to the red line (0..1; it stays). */
+  arrowB: number;
   caching: number;
   /** Bill hook: the blocks in front of the document outlined (0..1); the date ticking (0/1 after the
    * change) and its amber flash (0..1); "1 word changed" note under the red line (0..1). */
@@ -157,6 +162,8 @@ const base = (): PromptsFrame => ({
   rowB: 0,
   popA: 0,
   popB: 0,
+  burstA: 0,
+  arrowB: 0,
   caching: 0,
   frontHi: 0,
   dateTick: 0,
@@ -165,6 +172,20 @@ const base = (): PromptsFrame => ({
 });
 
 /** A pulse that rises fast at `at` and decays over `len` s, then holds at `hold`. */
+/** A stamp punch: 0 before `at`, rises to 1 half way through `len` and back to 0 at the end. */
+const punch = (T: number, at: number, len: number): number => {
+  const p = progress(T, at, len);
+  return p > 0 && p < 1 ? Math.sin(Math.PI * p) : 0;
+};
+
+/** Hook burst timing: the burst starts BURST_LEAD s before "a tenth"; chip i leaves BURST_GAP * i
+ * later and flies BURST_FLY s, so the last of BURST_N lands just after the word. */
+export const BURST_N = 4;
+export const BURST_GAP = 0.07;
+export const BURST_FLY = 0.45;
+export const BURST_LEN = BURST_FLY + BURST_GAP * (BURST_N - 1);
+const BURST_LEAD = 0.5;
+
 const flash = (T: number, at: number, len: number, hold = 0.35): number => {
   if (!(T >= at)) return 0;
   const p = progress(T, at, len);
@@ -236,10 +257,13 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     const again = mark('again', beat(2, D * 0.3));
     f.call2 = easeOutCubic(progress(T, again, 0.6));
     const tenth = mark('tenth', again + 3);
-    // both bill lines are saturated from frame 0 (round-1 watcher: dim lines had no pull); "a
-    // tenth" and "full price" pulse their line instead of lighting it
+    // both bill lines are saturated and readable from frame 0 (round-1 watcher: dim lines had no
+    // pull); "a tenth" and "full price" each fire a visible event (round-3 watcher): on "a tenth" a
+    // burst of "word" chips flies from call 2's document into the green line and its "10 %" pill
+    // takes a stamp punch as they land
     f.rowA = 1;
-    f.popA = flash(T, tenth, 0.9, 0);
+    f.burstA = progress(T, tenth - BURST_LEAD, BURST_LEN);
+    f.popA = punch(T, tenth + 0.1, 0.6);
     f.caching = easeOutCubic(progress(T, mark('caching', again + 6.3), 0.4));
     const b2 = beat(3, D * 0.65);
     f.frontHi = flash(T, mark('front', b2 + 0.9), 1.4, 0.55);
@@ -247,9 +271,13 @@ export const frameState = (props: PromptsProps, t: number, beats: number[], dur:
     f.dateTick = T >= change ? 1 : 0;
     f.dateFlash = flash(T, change, 1.0, 0.3);
     const full = mark('full', b2 + 4.8);
+    // on "full price" an arrow runs from the "date" block (which flashes again) to the red line, and
+    // its "100 %" pill takes the same stamp punch, with a shake
     f.rowB = 1;
-    f.popB = flash(T, full, 0.9, 0);
-    f.shake = end ? 0 : Math.sin(live * 30) * 5 * f.popB;
+    f.arrowB = easeOutCubic(progress(T, full - 0.3, 0.45));
+    f.dateFlash = Math.max(f.dateFlash, flash(T, full - 0.3, 0.8, 0));
+    f.popB = punch(T, full + 0.1, 0.6);
+    f.shake = end ? 0 : Math.sin(live * 30) * 6 * f.popB;
     f.changedNote = easeOutCubic(progress(T, full + 0.3, 0.4));
     f.qBig = easeOutCubic(progress(T, mark('why', D - 1.2), 0.45));
     return f;

@@ -39,9 +39,11 @@ const pin = (s: Scene, marks: Record<string, [number, number]>): Scene => {
 const build = (): Cuts => ({
   main: [
     // 1. Cold open (v4): a prompt on the left, an "AI API bill" on the right with the same document
-    //    line twice (dim green 10 %, dim red 100 %), words flying into the bill, a "?" pulsing. Line 2:
-    //    the second call slides in over the first (the one move, no zoom) and the green line lights;
-    //    line 3: the date in front ticks, the red line lights, the "?" grows.
+    //    line twice (green 10 %, red 100 %, both readable from frame 0), words flying into the bill, a
+    //    "?" pulsing. Line 2: the second call slides in over the first (the one move, no zoom); on "a
+    //    tenth" a burst of "word" chips flies from its document into the green line and the 10 % pill
+    //    takes a stamp punch. Line 3: the date in front ticks; on "full price" an arrow runs from the
+    //    date to the red line and the 100 % pill takes the same punch, with a shake; the "?" grows.
     pin(
       intro(
         'hook',

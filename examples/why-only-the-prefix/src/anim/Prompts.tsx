@@ -4,7 +4,7 @@ import { C, alpha } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import type { AnimProps } from './types.ts';
-import { frameState, type PromptsFrame, type PromptsProps } from './Prompts.state.ts';
+import { BURST_FLY, BURST_GAP, BURST_LEN, BURST_N, frameState, type PromptsFrame, type PromptsProps } from './Prompts.state.ts';
 import { AMBER, Block, Check, Chip, Coin, Cross, DocCard, GREEN, H, INK, Ink, PAPER, RED, W } from './draw.tsx';
 
 /** Columns 380 wide with a 150 px gap between them, so the pulsing "?" fits in the gap without
@@ -282,12 +282,14 @@ const BillLine: React.FC<{ y: number; pct: string; color: string; dark: string; 
   const px = BX + BW - 96;
   return (
     <g>
-      <rect x={BX + 18} y={y - 52} width={BW - 36} height={92} rx={16} fill={alpha(color, 0.06 + 0.16 * on)} stroke={color} strokeWidth={3 + 3 * on} opacity={0.45 + 0.55 * on} />
+      <rect x={BX + 18} y={y - 52} width={BW - 36} height={92} rx={16} fill={alpha(color, 0.06 + 0.16 * on + 0.3 * pop)} stroke={color} strokeWidth={3 + 3 * on} opacity={0.45 + 0.55 * on} />
       <text x={BX + 40} y={y + 8} fontSize={34} fontWeight={800} fill={INK} opacity={0.6 + 0.4 * on}>
         document
       </text>
-      <g transform={`translate(${px} ${y - 4}) rotate(${shake}) scale(${1 + 0.18 * pop})`}>
-        <rect x={-66} y={-32} width={132} height={64} rx={26} fill={on > 0.5 ? dark : alpha(color, 0.2)} stroke={color} strokeWidth={5} opacity={0.5 + 0.5 * on} />
+      {/* the stamp punch: scale 1 -> 1.25 -> 1 with a bright flash ring that opens out */}
+      <g transform={`translate(${px} ${y - 4}) rotate(${shake}) scale(${1 + 0.25 * pop})`}>
+        {pop > 0.01 && <rect x={-66 - 14 * pop} y={-32 - 14 * pop} width={132 + 28 * pop} height={64 + 28 * pop} rx={32} fill="none" stroke="#ffffff" strokeWidth={8} opacity={0.9 * pop} />}
+        <rect x={-66} y={-32} width={132} height={64} rx={26} fill={on > 0.5 ? dark : alpha(color, 0.2)} stroke={pop > 0.3 ? '#ffffff' : color} strokeWidth={5} opacity={0.5 + 0.5 * on} />
         <text x={0} y={13} textAnchor="middle" fontSize={36} fontWeight={900} fill={on > 0.5 ? C.text : color} opacity={0.6 + 0.4 * on}>
           {pct}
         </text>
@@ -295,6 +297,12 @@ const BillLine: React.FC<{ y: number; pct: string; color: string; dark: string; 
     </g>
   );
 };
+
+/** "a tenth": call 2's document (its card, x 44-404, y 474-624 once slid in) to the green pill. */
+const BURST_FROM = { x: 360, y: 530 };
+const BURST_TO = { x: BX + BW - 96, y: ROW_A - 4 };
+/** "full price": the date block's right edge (call 2: y 354-454) to the red line's left edge. */
+const ARROW = `M 412 404 C 486 404 476 ${ROW_B - 4} 548 ${ROW_B - 4}`;
 
 const BillHook: React.FC<{ f: PromptsFrame }> = ({ f }) => {
   // zigzag torn bottom of the receipt
@@ -317,7 +325,7 @@ const BillHook: React.FC<{ f: PromptsFrame }> = ({ f }) => {
             date={f.dateTick ? 'date: 2 Dec, 09:15' : 'date: 2 Dec, 09:14'}
             dateHi={f.dateFlash}
             frontHi={f.frontHi}
-            docHi={Math.max(0.35, f.popA)}
+            docHi={Math.max(0.35, f.burstA > 0 && f.burstA < 1 ? 1 : 0, f.popA)}
             eye={f.readEye}
           />
         </g>
@@ -345,6 +353,33 @@ const BillHook: React.FC<{ f: PromptsFrame }> = ({ f }) => {
         )}
         <line x1={BX + 24} x2={BX + BW - 24} y1={BY + BH - 92} y2={BY + BH - 92} stroke={alpha(INK, 0.5)} strokeWidth={3} strokeDasharray="10 8" />
       </g>
+      {/* "full price": the arrow from the changed date to the red line; it stays drawn */}
+      {f.arrowB > 0.01 && (
+        <g>
+          <path d={ARROW} pathLength={1} fill="none" stroke="#ef4444" strokeWidth={9} strokeLinecap="round" strokeDasharray={`${f.arrowB} 1`} />
+          {f.arrowB > 0.9 && <path d={`M 528 ${ROW_B - 22} L 554 ${ROW_B - 4} L 528 ${ROW_B + 14} Z`} fill="#ef4444" opacity={(f.arrowB - 0.9) * 10} />}
+        </g>
+      )}
+      {/* "a tenth": a burst of "word" chips from call 2's document into the green line */}
+      {f.burstA > 0 && f.burstA < 1 &&
+        Array.from({ length: BURST_N }, (_, i) => {
+          const p = Math.max(0, Math.min(1, (f.burstA * BURST_LEN - BURST_GAP * i) / BURST_FLY));
+          if (p <= 0 || p >= 1) return null;
+          const e = 1 - Math.pow(1 - p, 2);
+          const x = BURST_FROM.x + (BURST_TO.x - BURST_FROM.x) * e;
+          const y = BURST_FROM.y + (BURST_TO.y - BURST_FROM.y) * e - Math.sin(Math.PI * p) * (30 + 12 * i) + (i - 1.5) * 22 * (1 - p);
+          // a flat path through the gap between the two bill lines, so the chips stay big and never
+          // cross the bill's header; they shrink only as they enter the pill
+          const sc = 1.3 - 0.5 * p;
+          return (
+            <g key={`b${i}`} opacity={Math.min(1, (1 - p) * 6)} transform={`translate(${x} ${y}) scale(${sc})`}>
+              <rect x={-38} y={-18} width={76} height={36} rx={10} fill="#4ade80" stroke={INK} strokeWidth={3} />
+              <text x={0} y={8} textAnchor="middle" fontSize={20} fontWeight={800} fill={INK}>
+                word
+              </text>
+            </g>
+          );
+        })}
       <Chip x={BX + BW / 2} y={ROW_A + 92} text="prompt caching" color={GREEN} p={f.caching} font={30} rot={-2} fill={alpha('#14532d', 0.95)} />
 
       {/* the words you send, flying from the prompt into the bill */}
