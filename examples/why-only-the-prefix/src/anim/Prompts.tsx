@@ -400,7 +400,7 @@ const BillHook: React.FC<{ f: PromptsFrame }> = ({ f }) => {
       })}
 
       {/* the question, in the gap between the prompt and the bill */}
-      <g transform={`translate(${(PX + PW + BX) / 2} ${790 - 10 * f.qBig}) scale(${f.qPulse * (1 + 0.15 * f.qBig)})`}>
+      <g transform={`translate(${(PX + PW + BX) / 2 - 6} ${850 - 10 * f.qBig}) scale(${f.qPulse * (1 + 0.03 * f.qBig)})`}>
         <circle cx={0} cy={0} r={44} fill={alpha(C.accent, 0.3 + 0.5 * f.qBig)} stroke={C.accentText} strokeWidth={5} />
         <text x={0} y={28} textAnchor="middle" fontSize={78} fontWeight={900} fill={C.text}>
           ?
