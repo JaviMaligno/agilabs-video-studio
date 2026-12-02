@@ -231,12 +231,14 @@ export const frameState = (props: NotesProps, t: number, beats: number[], dur: n
   f.fifth = 1 - progress(T, b0, 0.4);
   f.blocksOut = easeOutCubic(progress(T, b0, 0.6));
   f.lines = 1 - progress(T, b0, 0.4);
-  f.readFill = 1 - progress(T, b0, 0.5);
+  // the notes keep the colour they had from "read" until "never": the fade to pale is the
+  // consequence of "it never read them", so it starts on that word, not with the scene
+  const never = mark('never', b0 + 1.2);
+  f.readFill = 1 - progress(T, never, 0.5);
   f.emptied = 1;
-  f.pale = easeOutCubic(progress(T, b0 + 0.3, 0.6));
+  f.pale = easeOutCubic(progress(T, never, 0.6));
   f.zoomRead = 1 - progress(T, 0, 0.4);
   f.zoomLines = f.zoomRead;
-  const never = mark('never', b0 + 1.2);
   f.tryLines = progress(T, never, 0.5);
   f.tryBreak = progress(T, never + 0.5, 0.3);
   const hit = b1 + 0.35;

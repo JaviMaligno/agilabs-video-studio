@@ -328,3 +328,13 @@ test('Stakes: the copy drops on "reuse", the ✗ on "worse"; no meter', () => {
   assert.equal(s(99).bad, 1);
   assert.ok(!('coinOn' in s(3)), 'v4: the coins and the meter are gone');
 });
+
+test('Notes alone: the notes keep their read colour until "never" and only then go pale', () => {
+  const marksAt = { never: 1.8 };
+  const before = notes.frameState({ mode: 'alone', marksAt }, 1.7, [0.1, 2.6], 5.6);
+  assert.equal(before.readFill, 1, 'still coloured before "never"');
+  assert.equal(before.pale, 0, 'not pale before "never"');
+  const after = notes.frameState({ mode: 'alone', marksAt }, 2.6, [0.1, 2.6], 5.6);
+  assert.equal(after.readFill, 0);
+  assert.ok(after.pale > 0.99);
+});
