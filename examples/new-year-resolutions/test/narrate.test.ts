@@ -81,7 +81,7 @@ test('settings defaults and placeholder timeline', () => {
   assert.equal(SETTINGS.poster, null);
   // this video: twelve scenes, all drawn by the New Year worlds, and an outro
   assert.equal(TIMELINE.length, 12);
-  assert.deepEqual(TIMELINE.map((s) => s.anim?.name).filter(Boolean), ['NYScale', 'NYScale', 'NYScale', 'NYScale', 'NYKitchen', 'NYKitchen', 'NYKitchen', 'NYTower', 'NYTower', 'NYTower', 'NYFinal']);
+  assert.deepEqual(TIMELINE.map((s) => s.anim?.name).filter(Boolean), ['NYScale', 'NYScaleTop', 'NYScaleChat', 'NYHabit', 'NYKitchen', 'NYKitchen', 'NYKitchen', 'NYTower', 'NYTower', 'NYTower', 'NYFinal']);
   assert.equal(TIMELINE.at(-1)!.kind, 'outro');
   assert.equal(VIDEOS.en.main, TIMELINE);
 });

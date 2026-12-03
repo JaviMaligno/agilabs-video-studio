@@ -69,10 +69,27 @@ into a corner stack, so by habit three the viewer sees stamps 1 and 2 already co
 Every scene keeps at least 1.6 s of picture after its last word (TAIL 1.6, as reels 24–28).
 No figure on screen: scale readings and the cards 10 / 6 are props of the pictures.
 
+## As built (Kokoro draft, 2026-12-03)
+
+Differences from the table above, after the stills and two reel-watcher passes:
+- Row 1 (frame 0): the avatar, large, in a party hat, on the scale at −2.0 kg as one subject; the tag
+  "3 AI HABITS FOR 2027" at the top; confetti. The chat card of reel 28's hook is not there (the AI is
+  not named until row 3).
+- Rows 1–4 are four places (bathroom wall, scale from above, chat, the stamp moment): each dips into
+  the next; within the kitchen and within the tower the picture carries on.
+- Row 3 shows only the good news ("Your plan to open a bar is great ✓", lid closed, "no second look");
+  the bad-news half ("This plan has a problem." / "Are you sure?") is not in this cut.
+- Row 4: the author (sceptical) at the desk under the stamp, the magnifier over the scale and the chat.
+- Rows 5–7: the cooks wear chef's hats, no party hats (the kitchen has bunting); no third cook.
+- Rows 9–10: the wrecking ball swings in from the left and freezes mid-swing next to the mended tower.
+- Row 11: fireworks only under the stamps; the outro avatar has no hat.
+
 ## Must show
 
 - The scale −2.0 kg believed / +2.0 kg weighed again (reel 28), New Year dressing: party hats on
-  avatar and robots, "2027", confetti in the hook, fireworks in the verdict (never over text scenes).
+  the avatar and on the robot of the tower and the closing, bunting in the kitchen, "2027", confetti
+  in the hook, fireworks in the verdict (never over the stamps).
+- From frame 0 to the end of row 3, the tag "3 AI HABITS FOR 2027".
 - The three stamps, same look and place, each clearly legible at phone size for at least 3 s; the
   three together at the end.
 - The cook's own "10" and the second, visibly different cook's "6"; the avatar tasting himself.

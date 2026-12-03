@@ -15,7 +15,7 @@ const ease = (k: number) => 1 - (1 - c01(k)) ** 3;
 export const STAMP_W = 940;
 export const STAMP_H = 196;
 /** Where every scene lands its stamp (centre, in the 1080 x 1230 panel) and at what angle. */
-export const STAMP_AT = { x: 540, y: 326, rot: -3.5 } as const;
+export const STAMP_AT = { x: 540, y: 336, rot: -3.5 } as const;
 
 /** The stamp plate, centred on (x, y). `pop` 0..1 is the slam (it comes down from large), `appear` its ink. */
 export const StampMark: React.FC<{ n: number; pop: number; appear: number; x?: number; y?: number; rot?: number; s?: number }> = ({ n, pop, appear, x = STAMP_AT.x, y = STAMP_AT.y, rot = STAMP_AT.rot, s = 1 }) => {
@@ -43,7 +43,7 @@ export const StampChip: React.FC<{ n: number; i: number }> = ({ n, i }) => {
   const w = 440;
   const h = 42;
   return (
-    <g transform={`translate(${1080 - 34 - w / 2} ${100 + i * 50}) rotate(-1.5)`}>
+    <g transform={`translate(${1080 - 34 - w / 2} ${88 + i * 47}) rotate(-1.5)`}>
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="12" fill="rgba(10,10,15,0.9)" stroke={C.accentText} strokeWidth="3" />
       <text x="0" y="8" fontFamily={fontFamily} fontSize="22" fontWeight={800} fill={C.text} textAnchor="middle" letterSpacing="0.5">
         {`${n} · ${HABITS[n - 1]}`}

@@ -8,7 +8,7 @@ import { FlowDiagram } from './FlowDiagram.tsx';
 import { KeyQuote } from './KeyQuote.tsx';
 import { StatGrid } from './StatGrid.tsx';
 import { HabitStamp } from './HabitStamp.tsx';
-import { NYFinal, NYKitchen, NYScale, NYTower } from './NewYear.tsx';
+import { NYFinal, NYHabit, NYKitchen, NYScale, NYScaleChat, NYScaleTop, NYTower } from './NewYear.tsx';
 
 export type { AnimProps };
 
@@ -21,6 +21,9 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   StatGrid,
   HabitStamp,
   NYScale,
+  NYScaleTop,
+  NYScaleChat,
+  NYHabit,
   NYKitchen,
   NYTower,
   NYFinal,

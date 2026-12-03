@@ -100,7 +100,15 @@ const Sparkles: React.FC<{ x: number; y: number; a: number; tc: number }> = ({ x
 
 // ---- the bathroom scenes -----------------------------------------------------------------------
 
-const HookView: React.FC<{ s: S<'hook'> }> = ({ s }) => (
+const HookView: React.FC<{ s: S<'hook'>; bare?: boolean }> = ({ s, bare }) =>
+  bare ? (
+    <>
+      <Bathroom />
+      <Avatar name="laughing" x={220} y={300} size={640} dy={6 * Math.sin(s.tc * 4) - 44 * Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} />
+      <Scale x={540} y={930} reading="−2.0 kg" s={1.32} bump={Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} />
+      <Sparkles x={540} y={925} a={0.6 + 0.4 * c01(s.spark)} tc={s.tc} />
+    </>
+  ) : (
   <>
     <Bathroom />
     <Avatar name="laughing" x={290} y={160} size={500} dy={6 * Math.sin(s.tc * 4)} />
@@ -410,12 +418,12 @@ const Desk: React.FC = () => (
   </>
 );
 
-const AiView: React.FC<{ s: S<'ai'> }> = ({ s }) => {
+const AiView: React.FC<{ s: S<'ai'>; bare?: boolean }> = ({ s, bare }) => {
   const lid = c01(s.close);
   return (
     <>
       <Desk />
-      <g opacity={1 - 0.9 * lid} transform={`translate(0 ${-40 * lid})`}>
+      <g opacity={1 - (bare ? 1 : 0.9) * lid} transform={`translate(0 ${(bare ? 84 : 0) - 40 * lid})`}>
         <ChatWin
           x={110}
           y={110}
@@ -429,8 +437,8 @@ const AiView: React.FC<{ s: S<'ai'> }> = ({ s }) => {
           ]}
         />
       </g>
-      <Avatar name={lid > 0.3 ? 'laughing' : 'laptop'} x={290} y={480} size={520} />
-      {lid > 0 && <Txt x={540} y={300} size={60} color="#94a3b8" opacity={c01(lid)}>no second look</Txt>}
+      <Avatar name={!bare && lid > 0.3 ? 'laughing' : 'laptop'} x={290} y={bare ? 520 : 480} size={520} />
+      {lid > 0 && <Txt x={540} y={bare ? 400 : 300} size={60} color="#94a3b8" opacity={c01(lid)}>no second look</Txt>}
     </>
   );
 };
@@ -473,11 +481,13 @@ const CheckView: React.FC<{ s: S<'check'>; bare?: boolean }> = ({ s, bare }) => 
     <>
       <Desk />
       {!bare && <Txt x={540} y={250} size={72} color={GREEN}>the good news</Txt>}
-      <g transform="translate(270 560) scale(0.85)">
-        <Scale x={0} y={0} reading="−2.0 kg" />
+      <g transform={bare ? 'translate(0 86)' : undefined}>
+        <g transform="translate(270 560) scale(0.85)">
+          <Scale x={0} y={0} reading="−2.0 kg" />
+        </g>
+        <ChatWin x={560} y={460} w={470} h={210} title="AI" bubbles={[{ me: false, text: 'Great plan ✓', a: 1, tone: GREEN }]} size={40} />
+        <Lens x={lx} y={570 + 30 * Math.sin(k * Math.PI * 2)} r={130} />
       </g>
-      <ChatWin x={560} y={460} w={470} h={210} title="AI" bubbles={[{ me: false, text: 'Great plan ✓', a: 1, tone: GREEN }]} size={40} />
-      <Lens x={lx} y={570 + 30 * Math.sin(k * Math.PI * 2)} r={130} />
       <g opacity={bare ? 0 : c01(s.bad)}>
         <Txt x={540} y={850} size={60} color="#94a3b8">…as hard as</Txt>
         <Txt x={540} y={950} size={72} color={RED}>the bad news</Txt>
@@ -538,11 +548,11 @@ export const ScaleStory: React.FC<AnimProps & ScaleStoryProps & { bare?: boolean
   return (
     <div style={{ position: 'absolute', left: vertical ? 0 : (1920 - W * scale) / 2, top: vertical ? 200 : 0, width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left', overflow: 'hidden' }}>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0, width: W, height: H }}>
-        {s.view === 'hook' && <HookView s={s} />}
+        {s.view === 'hook' && <HookView s={s} bare={bare} />}
         {s.view === 'believe' && <BelieveView s={s} />}
         {s.view === 'gained' && <GainedView s={s} />}
         {s.view === 'broken' && <BrokenView s={s} />}
-        {s.view === 'ai' && <AiView s={s} />}
+        {s.view === 'ai' && <AiView s={s} bare={bare} />}
         {s.view === 'other' && <OtherView s={s} />}
         {s.view === 'check' && <CheckView s={s} bare={bare} />}
         {s.view === 'ask' && <AskView s={s} />}

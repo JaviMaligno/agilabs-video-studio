@@ -116,18 +116,17 @@ const ScaleOverlay: React.FC<{ s: S<'scale'>; mode: string }> = ({ s, mode }) =>
   <>
     {mode === 'hook' && (
       <>
-        <Bunting x0={40} x1={420} y={92} n={4} text="2027" />
-        {/* the hat sits on the laughing avatar of the hook (box 290,160 size 500, bobbing) */}
-        <PartyHat x={566} y={214 + 6 * Math.sin(s.tc * 4)} s={1.12} rot={12} />
+        {/* the hat sits on the laughing avatar of the hook (box 220,235 size 640, hopping then bobbing) */}
+        <PartyHat x={574} y={369 + 6 * Math.sin(s.tc * 4) - 44 * Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} s={1.4} rot={12} />
       </>
     )}
-    {s.confettiOn > 0 && <Confetti tc={s.tc} keep={(x, y) => !(y > 1010 && y < 1170 && x > 220 && x < 860) && !(x > 680 && y < 290)} />}
+    {s.confettiOn > 0 && <Confetti tc={s.tc} keep={(x, y) => !(y < 190 && x > 210 && x < 870)} />}
     {s.tagOn > 0 && (
-      <HabitTag x={540} y={1092}>
+      <HabitTag x={540} y={124}>
         <PartyHat x={-262} y={24} s={0.46} rot={-14} color="#34d399" />
       </HabitTag>
     )}
-    {mode === 'check' && <Cut src="avatar/avatar-sceptical.png" x={540} y={1226} h={500} />}
+    {mode === 'check' && <Cut src="avatar/avatar-sceptical.png" x={540} y={1186} h={400} />}
     <Stamps s={s} />
   </>
 );
@@ -169,7 +168,7 @@ const trip = (p: number, hand: Pt, dish: Pt, mouth: Pt): Pt => {
 const KitchenView: React.FC<{ s: S<'kitchen'> }> = ({ s }) => {
   const FY = 1030; // the cooks' feet (behind the table)
   const RS = 1.25;
-  const c1 = 300;
+  const c1 = 330;
   const c2 = lerp(1330, 775, c01(s.enter));
   const dish = { x: 540, y: 872 };
   const droop = c01(s.droop);
@@ -179,7 +178,7 @@ const KitchenView: React.FC<{ s: S<'kitchen'> }> = ({ s }) => {
   const sp1 = trip(s.taste1, { x: c1 + 96, y: FY - 150 }, { x: dish.x - 70, y: dish.y - 30 }, { x: c1 + 10, y: head + 104 * RS });
   const sp2 = trip(s.taste2, { x: c2 - 100, y: FY - 150 }, { x: dish.x + 70, y: dish.y - 30 }, { x: c2 - 10, y: head + 104 * RS });
   const av = c01(s.avatar);
-  const sp3 = trip(s.spoon, { x: 690, y: 1040 }, { x: dish.x + 10, y: dish.y - 30 }, { x: 575, y: 1040 });
+  const sp3 = trip(s.spoon, { x: dish.x + 6, y: dish.y - 20 }, { x: dish.x + 150, y: dish.y - 110 }, { x: 612, y: 1074 });
   return (
     <>
       <Room />
@@ -217,8 +216,8 @@ const KitchenView: React.FC<{ s: S<'kitchen'> }> = ({ s }) => {
       {s.taste1 < 1 && <Spoon x={sp1.x} y={sp1.y} rot={-28} s={1.3} />}
       {s.enter > 0 && s.taste2 < 1 && <Spoon x={sp2.x} y={sp2.y} rot={208} s={1.3} />}
       {/* the author comes up and tastes it himself */}
-      <Cut src="avatar/avatar-thinking.png" x={540} y={1232} h={300} k={av} />
-      {av > 0.6 && s.spoon > 0 && s.spoon < 1 && <Spoon x={sp3.x} y={sp3.y} rot={-70} s={1.3} />}
+      <Cut src="avatar/avatar-thinking.png" x={540} y={1214} h={330} k={av} />
+      {av > 0.6 && s.spoon > 0 && <Spoon x={sp3.x} y={sp3.y} rot={-52} s={1.5} />}
     </>
   );
 };
@@ -238,7 +237,7 @@ const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
   const bc = { x: bad.bx + bad.bw / 2, y: bad.by + bad.bh / 2 };
   const pointing = c01(s.point) * (1 - lift);
   const ballIn = ease(s.ball);
-  const angle = lerp(lerp(-78, -4, ballIn), -84, c01(s.retreat));
+  const angle = lerp(lerp(-84, -31, ballIn), -88, c01(s.retreat));
   const litN = c01(s.lit) * N;
   const mood: Mood = s.retreat > 0.5 ? 'happy' : s.ball > 0.1 ? 'oops' : s.settle > 0.6 ? 'happy' : 'puzzled';
   const RX = 968;
@@ -274,19 +273,19 @@ const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
       {pointing > 0 && (
         <g opacity={pointing}>
           <circle cx={bc.x} cy={bc.y} r={104 + 8 * Math.sin(s.tc * 6)} fill="none" stroke="#fde047" strokeWidth="8" strokeDasharray="16 10" />
-          <path d={`M 338 968 L ${bc.x - 118} ${bc.y + 62}`} stroke="#fde047" strokeWidth="8" strokeLinecap="round" strokeDasharray="4 18" />
+          <path d={`M 340 982 L ${bc.x - 118} ${bc.y + 66}`} stroke="#fde047" strokeWidth="8" strokeLinecap="round" strokeDasharray="4 18" />
         </g>
       )}
       <Robot x={RX} y={RY} s={RS} f={face(mood, s.blink, -0.6)} l={{ a: mood === 'oops' ? 150 : 28 }} r={{ a: mood === 'oops' ? 150 : mood === 'happy' ? 140 : 18 }} />
       <PartyHat x={RX} y={RY - 272 * RS} s={0.7} rot={10} color="#60a5fa" />
       {s.leave < 1 && (
         <>
-          <Cut src="avatar/avatar-pointing.png" x={170} y={1232} h={400} k={c01(s.point)} />
-          {s.point > 0.6 && <PartyHat x={-30 + 0.4 * 400} y={832 + 0.075 * 400} s={0.74} rot={-10} />}
+          <Cut src="avatar/avatar-pointing.png" x={196} y={1232} h={380} k={c01(s.point)} />
+          {s.point > 0.6 && <PartyHat x={6 + 0.4 * 380} y={852 + 0.075 * 380} s={0.7} rot={-10} />}
         </>
       )}
       <RestartButton x={170} y={1010} s={1.0} k={c01(s.button)} />
-      {s.ball > 0 && s.retreat < 1 && <WreckingBall px={236} py={262} len={450} angle={angle} opacity={c01(s.ball * 4) * (1 - c01(s.retreat * 1.2 - 0.2))} />}
+      {s.ball > 0 && s.retreat < 1 && <WreckingBall px={470} py={352} len={450} angle={angle} opacity={c01(s.ball * 4) * (1 - c01(s.retreat * 1.2 - 0.2))} />}
     </>
   );
 };
@@ -297,27 +296,26 @@ const FinalView: React.FC<{ s: S<'final'> }> = ({ s }) => {
   const toast = c01(s.toast);
   const fw = c01(s.fireworks);
   const bursts = [
-    { x: 120, y: 960, at: 0.0, c: PARTY[0] },
-    { x: 960, y: 120, at: 0.1, c: PARTY[1] },
-    { x: 965, y: 960, at: 0.22, c: PARTY[2] },
-    { x: 120, y: 120, at: 0.34, c: PARTY[3] },
-    { x: 560, y: 960, at: 0.46, c: PARTY[4] },
-    { x: 960, y: 1090, at: 0.58, c: PARTY[5] },
-    { x: 110, y: 1100, at: 0.66, c: PARTY[1] },
+    { x: 120, y: 985, at: 0.0, c: PARTY[0] },
+    { x: 965, y: 990, at: 0.12, c: PARTY[2] },
+    { x: 555, y: 1000, at: 0.26, c: PARTY[4] },
+    { x: 960, y: 1110, at: 0.4, c: PARTY[5] },
+    { x: 110, y: 1110, at: 0.52, c: PARTY[1] },
+    { x: 555, y: 1120, at: 0.64, c: PARTY[3] },
   ];
   return (
     <>
       <Room />
       <Bunting x0={330} x1={750} y={74} n={4} text="2027" />
       {s.stamps.map((st, i) => (
-        <StampMark key={i} n={i + 1} pop={st.pop} appear={st.appear} x={STAMP_AT.x} y={296 + i * 206} />
+        <StampMark key={i} n={i + 1} pop={st.pop} appear={st.appear} x={STAMP_AT.x} y={292 + i * 214} s={0.92} />
       ))}
       <Cut src="avatar/avatar-laughing.png" x={330} y={1228} h={310} />
       <PartyHat x={330 - 155 + 0.553 * 310} y={1228 - 310 + 0.105 * 310} s={0.7} rot={12} />
       <Robot x={770} y={1200} s={0.9} f={face('happy', s.blink, -0.4)} l={{ a: lerp(24, 148, toast), hold: toast > 0 ? <Glass /> : undefined }} r={{ a: 24 }} />
       <PartyHat x={770} y={1200 - 272 * 0.9} s={0.64} rot={-10} color="#34d399" />
       {bursts.map((b, i) => (
-        <Burst key={i} x={b.x} y={b.y} k={(fw - b.at) / 0.34} color={b.c} r={96} />
+        <Burst key={i} x={b.x} y={b.y} k={(fw - b.at) / 0.34} color={b.c} r={86} />
       ))}
     </>
   );
@@ -369,4 +367,9 @@ export const NYScale = NewYear;
 export const NYKitchen: React.FC<AnimProps & NewYearProps> = (p) => <NewYear {...p} />;
 export const NYTower: React.FC<AnimProps & NewYearProps> = (p) => <NewYear {...p} />;
 export const NYFinal: React.FC<AnimProps & NewYearProps> = (p) => <NewYear {...p} />;
+/** The stamp moment of habit one: its own name, so the desk of the chat dips into it instead of cross-fading two avatars. */
+export const NYHabit: React.FC<AnimProps & NewYearProps> = (p) => <NewYear {...p} />;
+/** The scale seen from above and the chat: other places than the hook's bathroom wall, so each dips in. */
+export const NYScaleTop: React.FC<AnimProps & NewYearProps> = (p) => <NewYear {...p} />;
+export const NYScaleChat: React.FC<AnimProps & NewYearProps> = (p) => <NewYear {...p} />;
 void Txt;
