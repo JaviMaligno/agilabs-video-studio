@@ -1,8 +1,14 @@
-# Three New Year's resolutions for anyone who uses AI — reel script (EN) · v12, script only
+# Three New Year's resolutions for anyone who uses AI — reel script (EN) · v13 (v12 narration + the "3 AI HABITS FOR 2027" tag); Kokoro draft built 2026-12-03
 
 For Friday 1 January 2027, 18:00 (IG + FB). Concept video, vertical 1080x1920, EN only.
-Not built yet: no timeline, no TTS, no render. Voice: Kokoro until approved, then Cartesia; default
-emotion `excited`, per-line tones marked in the table.
+Built as a Kokoro DRAFT (src/timeline.ts, voice `af_bella` at 0.86 so captions stay under 17 chars/s). Voice:
+Kokoro until the author approves the watched video, then Cartesia; default emotion `excited`, per-line
+tones marked in the table. Nothing is uploaded or scheduled from a Kokoro cut.
+
+**v13 (2026-12-03):** the narration is v12, word for word. One change on screen, to answer the cold viewer's
+"say it is a list of three in the first second or not at all" without touching the spoken hook: from frame 0
+a small tag of the stamp family, "3 AI HABITS FOR 2027" (with a party hat), stays on screen through rows 1–3;
+row 4's stamp "HABIT 1 · CHECK THE GOOD NEWS TOO" then lands as the first of the three.
 
 Author's brief (2026-12-03): "vamos con los tres propósitos, pero deberían ser aplicables por mucha
 gente, aunque se basen en situaciones técnicas, tiene que ser algo general."
