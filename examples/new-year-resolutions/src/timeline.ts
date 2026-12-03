@@ -45,8 +45,8 @@ const build = (): Cuts => ({
     timed(
       anim('ai', 'NYScaleChat', { world: 'scale', mode: 'ai', tag: true }, [
         say(0.15, "You do the same with AI: the answer you hoped for, you don't check.", '', { en: "You do the same with A I: the answer you hoped for, you don't check." }),
-      ]),
-      (s) => ({ cues: [at(s, 0, 'same'), at(s, 0, 'hoped'), at(s, 0, "don't")] }),
+      ], { min: 7.4 }),
+      (s) => ({ cues: [0.3, at(s, 0, 'the answer') + 0.2, s.lines[0].start + s.lines[0].dur + 0.5] }),
     ),
     timed(
       anim('habit1', 'NYHabit', { world: 'scale', mode: 'check', stamp: 1 }, [

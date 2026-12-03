@@ -104,8 +104,8 @@ const HookView: React.FC<{ s: S<'hook'>; bare?: boolean }> = ({ s, bare }) =>
   bare ? (
     <>
       <Bathroom />
-      <Avatar name="laughing" x={220} y={300} size={640} dy={6 * Math.sin(s.tc * 4) - 44 * Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} />
-      <Scale x={540} y={930} reading="−2.0 kg" s={1.32} bump={Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} />
+      <Avatar name="laughing" x={220} y={300} size={640} dy={6 * Math.sin(s.tc * 4) - 24 * Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} />
+      <Scale x={540} y={930} reading="−2.0 kg" s={1.42} bump={Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} />
       <Sparkles x={540} y={925} a={0.6 + 0.4 * c01(s.spark)} tc={s.tc} />
     </>
   ) : (
@@ -438,6 +438,7 @@ const AiView: React.FC<{ s: S<'ai'>; bare?: boolean }> = ({ s, bare }) => {
         />
       </g>
       <Avatar name={!bare && lid > 0.3 ? 'laughing' : 'laptop'} x={290} y={bare ? 520 : 480} size={520} />
+      {bare && <rect x="0" y="1014" width={W} height={H - 1014} fill="#6b3510" />}
       {lid > 0 && <Txt x={540} y={bare ? 400 : 300} size={60} color="#94a3b8" opacity={c01(lid)}>no second look</Txt>}
     </>
   );

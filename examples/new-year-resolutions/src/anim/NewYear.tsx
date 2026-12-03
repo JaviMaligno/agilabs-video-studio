@@ -117,16 +117,21 @@ const ScaleOverlay: React.FC<{ s: S<'scale'>; mode: string }> = ({ s, mode }) =>
     {mode === 'hook' && (
       <>
         {/* the hat sits on the laughing avatar of the hook (box 220,235 size 640, hopping then bobbing) */}
-        <PartyHat x={574} y={369 + 6 * Math.sin(s.tc * 4) - 44 * Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} s={1.4} rot={12} />
+        <PartyHat x={574} y={372 + 6 * Math.sin(s.tc * 4) - 24 * Math.abs(Math.sin(s.tc * 6)) * Math.exp(-s.tc * 1.1)} s={1.12} rot={12} />
       </>
     )}
     {s.confettiOn > 0 && <Confetti tc={s.tc} keep={(x, y) => !(y < 190 && x > 210 && x < 870)} />}
     {s.tagOn > 0 && (
-      <HabitTag x={540} y={124}>
+      <HabitTag x={540} y={116}>
         <PartyHat x={-262} y={24} s={0.46} rot={-14} color="#34d399" />
       </HabitTag>
     )}
-    {mode === 'check' && <Cut src="avatar/avatar-sceptical.png" x={540} y={1186} h={400} />}
+    {mode === 'check' && (
+      <>
+        <Cut src="avatar/avatar-sceptical.png" x={540} y={1186} h={400} />
+        <rect x="0" y="1150" width={W} height={H - 1150} fill="#6b3510" />
+      </>
+    )}
     <Stamps s={s} />
   </>
 );
@@ -175,8 +180,8 @@ const KitchenView: React.FC<{ s: S<'kitchen'> }> = ({ s }) => {
   const mood1: Mood = droop > 0.4 ? 'oops' : s.card10 > 0.5 ? 'proud' : 'smile';
   const mood2: Mood = s.card6 > 0.5 ? 'smug' : 'focus';
   const head = FY - 300 * RS; // top of a robot's box
-  const sp1 = trip(s.taste1, { x: c1 + 96, y: FY - 150 }, { x: dish.x - 70, y: dish.y - 30 }, { x: c1 + 10, y: head + 104 * RS });
-  const sp2 = trip(s.taste2, { x: c2 - 100, y: FY - 150 }, { x: dish.x + 70, y: dish.y - 30 }, { x: c2 - 10, y: head + 104 * RS });
+  const sp1 = trip(s.taste1, { x: c1 + 112, y: FY - 128 }, { x: dish.x - 70, y: dish.y - 30 }, { x: c1 + 10, y: head + 104 * RS });
+  const sp2 = trip(s.taste2, { x: c2 - 127, y: FY - 122 }, { x: dish.x + 70, y: dish.y - 30 }, { x: c2 - 10, y: head + 104 * RS });
   const av = c01(s.avatar);
   const sp3 = trip(s.spoon, { x: dish.x + 6, y: dish.y - 20 }, { x: dish.x + 150, y: dish.y - 110 }, { x: 612, y: 1074 });
   return (
