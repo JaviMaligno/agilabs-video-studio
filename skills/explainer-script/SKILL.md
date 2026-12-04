@@ -198,6 +198,10 @@ inspiration, not a template. Same premise card and cold reads, plus:
 - First person, as the article is written: "I gave the planner...", "What I found...".
 - Claims as nuanced as the article. Keep its hedges ("on these runs", "in this setup").
 - Short spoken sentences. One idea per line. No jargon the article does not explain.
+- **Real terms, explained once.** The real name of a concept ("few-shot", "KV cache") stays in
+  the narration and on screen when a sentence explains it the first time ("few-shot: solved
+  examples you give it so it copies the format"): it anchors what a curious viewer can look up.
+  What goes is the unexplained term, not the term.
 - **Numbers in the voice.** Say them the way you would explaining the result to a colleague:
   naturally, as part of the sentence. The only thing to avoid is reading a table aloud.
 - **Clarity beats brevity.** The viewer must understand what was tested before hearing the
@@ -222,8 +226,15 @@ line moves the viewer one step toward the verdict:
 - **A bridge before an everyday example.** A short line announces the switch ("Think of a
   delivery."), so the example arrives as a step of the argument.
 - **A closing that lands.** The last line before the outro states the verdict in a full sentence
-  that sounds like an ending.
+  that sounds like an ending. The video is not a paraphrase of the article: the closing can turn
+  the conclusion into the video's own metaphor or application even if that sentence is not in the
+  article. Check only that it does not contradict the article and does not bring in a concrete
+  example the video never showed. Do not close by repeating the hook.
 - **Lists said the way a person speaks.** Items in an enumeration open with different words.
+- **A theme is a costume, not data.** When the author asks for a different theme (seasonal
+  examples instead of the ones the experiment used), change it everywhere (examples, icons,
+  cards, caption) and keep the numbers. Do not raise the data-versus-theme mismatch or propose a
+  hybrid; the fidelity check still looks at the figures and the conclusion.
 
 Text drawn on the stage needs time to be read: about 3.5 words per second plus a second to take in
 the stage. `npm run lint` checks it for the library components; for a bespoke component with its
@@ -300,7 +311,11 @@ shown to the author, and the author sees the script already fixed, with a one-pa
 what they said:
 
 - `reel-viewer`: a generic Reels viewer. Give it **only** the numbered narration with the visuals
-  in brackets. It returns its retelling, the lines it lost, the obvious questions, the line where
+  in brackets: not the topic, and not an audience profile that already knows the concept ("you
+  use the API and know prompt caching"). The target audience decides the script's tone, not what
+  the viewer is told; a hook understood only with that context fails a real first-time viewer.
+  Run it again after every change to the narration, small ones included, and always on a new
+  hook. It returns its retelling, the lines it lost, the obvious questions, the line where
   it would scroll away, whether anything surprised it, and its best line.
 - `reel-expert`: an expert in the field. Give it the script **and the path to the source** (the
   article, plus the paper or result files when there are any). It reads the source itself: a summary
@@ -316,6 +331,7 @@ Read them as signals, not votes: one viewer run varies. Iterate until the viewer
 - **Do not simplify the finding away.** If the plain version becomes obvious ("the map had no
   fence, so the robot hit the fence"), the script has lost what was surprising. Keep the
   non-obvious part and put it early.
+- **A term the viewer flags gets its explaining sentence**, not deleted (see *Voice*).
 - **Words that draw a picture beat software words**: "the rules of a game", "played games",
   "every move matched" rather than "checks", "tests", "spec", "world model", "planner".
 - **Pace is fixed.** Voice speed is a house standard; when a script runs fast, cut words, never

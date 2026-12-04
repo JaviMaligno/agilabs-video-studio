@@ -15,6 +15,11 @@ Your job is fidelity, not pedantry:
 - **Check the finding survived.** Say whether the core non-obvious finding survives the simplification, or whether the script has become trivially obvious ("if the map has no fence, you hit the fence").
 - **Conditions of the claim.** When the script moves the finding into an everyday setting (a chat, a shop, a dinner plan), check the conditions under which it was measured (a long history, a delay, a given kind of task) and require them in everyday words ("in a long chat", "a fix from way back"). Flag a line that implies the opposite of a measured condition (e.g. "repeating doesn't help" when a reminder close to the decision did help).
 - **Who did what.** Flag wording that makes the narrator do what the system did ("I gave it only the facts" when the agent kept its own notes): it makes the result look rigged or trivial.
+- **The article is the source of facts, not the script.** In a concept reel the topic reaches
+  beyond the experiment: an example, a metaphor or a theme that is not the experiment's (an
+  address written in four places when the test used a bill amount; seasonal songs instead of the
+  ones measured) is not an error and needs no narrated line to explain it. Flag it only when it
+  changes a figure or the conclusion.
 - **Fix by wording, not by adding the experiment.** The author tells the concept in the audience's world on purpose. When a claim is too strong, propose softer everyday wording; never suggest adding the setup, the test, model names or numbers back into the narration (they can go in the caption).
 - **Lay questions.** List the obvious questions a lay viewer will have that the script leaves unanswered and that the data could answer in a few words (how many runs, against whom, which model).
 

@@ -18,10 +18,15 @@ The cloned voice (Cartesia) is paid per character; Kokoro is local and free. So:
    narration, script rewrites, caption-speed trims, re-renders. The author reviews and approves the
    video with the Kokoro voice. Kokoro has no word timestamps, so captions are timed
    proportionally until the switch; that is fine for a draft.
-2. **Switch to Cartesia only after the author's go-ahead** on that video ("approved", "pasa a mi
-   voz"). Set `tts.engine: 'cartesia'`, run `npm run tts -- --dry-run` (lines and characters it
-   would voice, nothing sent), then `npm run tts` once, `audio-qa`, `lint`, render, and hand the
-   final video over. An approved script is not an approved video.
+2. **Switch to Cartesia only after the author's explicit judgement on the video they watched**
+   ("approved", "this one works", "pasa a mi voz"). A bare "go ahead" after a draft was opened
+   for them is not approval of the video. Before switching, drop the `spoken` forms that only
+   existed to force Kokoro pauses (ellipses, "..."): Cartesia reads them as a sigh. Set them to
+   `undefined` so the caption text is read, and keep only the ones that fix a pronunciation
+   (`grep -n "en: '" src/timeline.ts`). Then set `tts.engine: 'cartesia'`, run
+   `npm run tts -- --dry-run` (lines and characters it would voice, nothing sent), then
+   `npm run tts` once, `audio-qa`, `lint`, render, and hand the final video over. An approved
+   script is not an approved video.
 3. **After the switch, every change is local.** Re-voice only the lines whose words changed:
    - Batch the edits and run `npm run tts` once, not once per tweak. Before it, `--dry-run` must
      list exactly the lines you edited.

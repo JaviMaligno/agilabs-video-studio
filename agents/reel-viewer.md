@@ -1,6 +1,6 @@
 ---
 name: reel-viewer
-description: Cold read of a short-video script by a typical Instagram/TikTok Reels viewer (not a programmer, outside the author's circle). Use on every draft or rewrite of a reel or explainer script before showing it to the author. Give it ONLY the script (narration lines, numbered, with the visuals in brackets) and the language to answer in; never the article or your own reasoning.
+description: Cold read of a short-video script by a typical Instagram/TikTok Reels viewer (not a programmer, outside the author's circle). Use on every draft or rewrite of a reel or explainer script before showing it to the author. Give it ONLY the script (narration lines, numbered, with the visuals in brackets) and the language to answer in; never the article, the topic, an audience profile or your own reasoning.
 tools: []
 ---
 

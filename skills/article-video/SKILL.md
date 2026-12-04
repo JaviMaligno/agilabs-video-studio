@@ -87,7 +87,9 @@ a rule and the role pull apart, the role wins and the rule gets rewritten.
 4. **Create the video folder.** Copy the template without its generated files:
    - where the author keeps his videos, when his instructions or memory name a place (a folder,
      a repo with one branch per video): use it from whatever repo the session is in, so the
-     videos do not end up inside an unrelated project;
+     videos do not end up inside an unrelated project. In a repo with one branch per video, work
+     in a worktree of your own on a `video/<slug>` branch cut from `origin/main`: the main
+     checkout is often on another session's branch;
    - otherwise, inside the plugin repo: `examples/<article-slug>/`;
    - otherwise, from any other repo: `./video/<article-slug>/`.
 
@@ -163,6 +165,10 @@ a rule and the role pull apart, the role wins and the rule gets rewritten.
     `out/youtube-description-<voice>.txt` (YouTube's limit is 5,000 characters by its own count,
     which runs higher than a local one: keep it under 4,000; deliver warns) with a link for everything the narration names (see
     "Long format" in `explainer-script`) before handing the video over.
+    The long-format hand-off is one package: the mp4, the thumbnail and the `.srt` as attached
+    files (not paths), the title, the full description, the Studio tags (comma-separated, under
+    500 characters; write `out/youtube-tags-<voice>.txt` if it is missing), the date and time,
+    and the end screen and cards.
 
 ## Re-rendering an existing video
 
@@ -184,6 +190,12 @@ be restored by copying its WAV and `.words.json` back.
 template fixes reach it only when applied. The plugin's `scripts/migrate/` holds the migrations
 (`apply_avatar.py` for cameos and the outro avatar, `apply_tone.py` for per-line tones and the
 `excited` default); each is idempotent and fails loudly when an anchor is missing.
+An older copy of `scripts/tts.ts` may not know `--dry-run` and voice every line instead: check
+with `grep -n dry-run scripts/tts.ts` before relying on it. For a change that touches only the
+picture on such a video, render and put back the soundtrack of the approved mp4
+(`ffmpeg -i new.mp4 -i approved.mp4 -map 0:v -map 1:a -c copy out.mp4`), without moving any
+scene before the last line; a change that moves timings needs a re-voice, which the author
+approves first.
 
 ## Trying a new idea
 

@@ -47,6 +47,14 @@ temp or scratch path:
 Captions: hook line first (it is what shows before "more"), numbers exactly as the
 narration says them, 4-5 hashtags, no claims stronger than the article.
 
+- **Links go to the site's articles only.** No code-repository URLs in the Instagram or Facebook
+  text or in the story link (LinkedIn may link a repo). A reel with no article of its own goes
+  without a link; the author's own papers (arXiv) can go in the story link.
+- **The destination is recognisably about the reel.** Open the target article and check its
+  title and topic are the reel's, not only that the number is in it: picture the person who taps
+  the link. When the figure comes from one section of an article about something else, link to
+  that section's anchor (`.../<slug>/#<h2-id>`) or wait for the article that is about the topic.
+
 ## 2. Calendar
 
 - **Never before its article.** A reel whose caption sends people to an article ("link in bio",
@@ -83,8 +91,10 @@ Per video:
 4. Thumbnail: upload the designed cover (`out/cover.png`) through **Subir imagen**, the same
    captured-input upload as the video, and look at it in the preview. Open the file before
    uploading: a frame with the same name is not the cover. The cover can only be set while
-   creating the reel; a scheduled reel lets you edit the text and the date, and a published one
-   nothing, so a wrong cover means creating the reel again.
+   creating the reel; a scheduled reel lets you edit the text and the date, so a wrong cover
+   means creating the reel again. Once published, the Facebook text can still be edited
+   (Published → "…" → Manage post, open the submenu with the right arrow → Edit post; paste the
+   text as below and publish); the Instagram text only from the Instagram app.
 5. Auto-captions: with both platforms selected the Share step has **Subtitles ticked by default**;
    untick it (the videos have burned-in captions) and confirm it reads "Aplica subtítulos a tu vídeo".
    With both platforms there is also an Edit step (music library): skip it without adding audio.
@@ -122,13 +132,21 @@ Then locate that `input[type=file]` (e.g. `find` "file input") and upload to its
 
 - **Size and location:** upload tools are capped (Claude in Chrome: 10 MB, only files in the
   session's scratch/shared folders). Re-encode a copy there first:
-  `ffmpeg -i in.mp4 -c:v libx264 -crf 26 -preset slow -c:a copy -movflags +faststart out.mp4`
+  `ffmpeg -i in.mp4 -c:v libx264 -crf 26 -preset slow -maxrate 1300k -bufsize 2600k -pix_fmt yuv420p -c:a copy -movflags +faststart out.mp4`
   (crf 28 if still over ~9.8 MB). Reels look the same at this size.
 - The composer loads blank for a few seconds; wait until **Add video** exists before running the
   snippet. Reload the composer for each reel (the override lives in the page).
 - **Captions:** after the customise switch, the Facebook and Instagram text boxes are the same
-  element under two tabs. Type the Facebook text, click a neutral area to close the hashtag
-  suggestions, select the Instagram tab, click the box again and check it is empty before typing.
+  element under two tabs. Do not type the text: typing character by character triggers the
+  hashtag suggestions, which rewrite it ("o#AIResearch"), and a synthetic `paste` event shows the
+  text in the box but is not saved (the reel goes out with no text). Put the text on the real
+  clipboard (`pbcopy` from the shell), click the box and press the real ⌘V, then read the box's
+  `innerText` back. `navigator.clipboard.writeText` hangs the page. Click a neutral area to close
+  any hashtag suggestion (Enter would replace the last hashtag), select the Instagram tab, click
+  the box again and check it is empty before pasting the Instagram text.
+- **Entries with no text:** after scheduling, look in Scheduled for an Instagram entry titled only
+  "Tu reel" (your reel): it has no caption. Fix it in "…" → Manage post → Edit reel (paste,
+  Next, Schedule keeps the date).
 - **Subtitles** sometimes come back ticked after the steps: untick by script (the checkbox whose
   `closest('[role]')` text starts with "Subtítulos") and check it again right before scheduling.
 - **Time:** type the hour and the minutes into their own segments ("18", then "00"); typing

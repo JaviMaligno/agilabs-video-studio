@@ -7,8 +7,11 @@ import { spokenText, type Cuts, type Label, type Lang, type Line, type Scene, ty
 
 /** Silence between two lines, in seconds. */
 export const GAP = 0.35;
-/** Silence after the last line of a scene, in seconds. */
-export const TAIL = 0.8;
+/**
+ * Silence after the last line of a scene, in seconds. The crossfade between scenes eats about
+ * 0.6 s of it, so this leaves the last thing on screen readable after the voice stops.
+ */
+export const TAIL = 1.6;
 /**
  * The outro card: shown OUTRO_SECONDS when silent; when it speaks, held only OUTRO_TAIL after its
  * last line (the card carries the address, so a long silent hold just loses viewers at the end).
