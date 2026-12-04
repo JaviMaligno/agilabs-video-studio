@@ -241,7 +241,7 @@ const KitchenView: React.FC<{ s: S<'kitchen'> }> = ({ s }) => {
   const sp1 = trip(s.taste1, { x: c1 + 112, y: FY - 128 }, { x: dish.x - 70, y: dish.y - 30 }, { x: c1 + 10, y: head + 104 * RS });
   const sp2 = trip(s.taste2, { x: c2 - 127, y: FY - 122 }, { x: dish.x + 70, y: dish.y - 30 }, { x: c2 - 10, y: head + 104 * RS });
   const av = c01(s.avatar);
-  const sp3 = trip(s.spoon, { x: dish.x + 6, y: dish.y - 20 }, { x: dish.x + 150, y: dish.y - 110 }, { x: 612, y: 1074 });
+  const sp3 = trip(s.spoon, { x: dish.x + 6, y: dish.y - 20 }, { x: dish.x + 150, y: dish.y - 110 }, { x: 568, y: 1060 });
   return (
     <>
       <Room />
@@ -279,7 +279,7 @@ const KitchenView: React.FC<{ s: S<'kitchen'> }> = ({ s }) => {
       {s.taste1 < 1 && <Spoon x={sp1.x} y={sp1.y} rot={-28} s={1.3} />}
       {s.enter > 0 && s.taste2 < 1 && <Spoon x={sp2.x} y={sp2.y} rot={208} s={1.3} />}
       {/* the author comes up and tastes it himself */}
-      <Cut src="avatar/avatar-thinking.png" x={540} y={1214} h={330} k={av} />
+      <Cut src="avatar/avatar-neutral.png" x={540} y={1214} h={330} k={av} />
       {av > 0.6 && s.spoon > 0 && <Spoon x={sp3.x} y={sp3.y} rot={-52} s={1.5} />}
     </>
   );

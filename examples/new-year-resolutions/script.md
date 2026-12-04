@@ -1,4 +1,4 @@
-# Three New Year's resolutions for anyone who uses AI — reel script (EN) · v14 (2026-12-04: title card first, faster opening, the ball destroys, habit 3 for the stuck case); Kokoro draft
+# Three New Year's resolutions for anyone who uses AI — reel script (EN) · v15 (2026-12-04: habit one spoken, "the final call is yours"); Kokoro draft
 
 For Friday 1 January 2027, 18:00 (IG + FB). Concept video, vertical 1080x1920, EN only.
 Built as a Kokoro DRAFT (src/timeline.ts, voice `af_bella` at 0.86 so captions stay under 17 chars/s). Voice:
@@ -115,6 +115,21 @@ Changed pictures:
   button: the button goes down on "wipe", the wrecking ball swings through and, from the frame it touches, the
   whole wall comes down, good blocks included. On "what already worked" the eleven blocks that were fine light
   up among the rubble; a tick lands on the mended wall, which is still standing in the last frame.
+
+## v15 (2026-12-04): two lines, after the author watched v14
+
+His words: "en el hábito 1 no llegas a decir el hábito, dices lo que evitar solo. La que termina en 'not a
+verdict' queda muy a medias, di 'so use your judgement as a final decision' o algo así. Por lo demás ok."
+
+| Row | Before | After |
+|---|---|---|
+| 4 | That's the first of three AI habits I'm keeping this year. | Habit number one: check the good news too. It's the first of three AI habits I'm keeping this year. |
+| 7 | It's still a second opinion, not a verdict. | It's a second opinion, not a verdict: the final call is yours. |
+
+The stamp "HABIT 1 · CHECK THE GOOD NEWS TOO" now lands on the spoken habit ("check"); the author tastes the
+dish himself on "the final call is yours". Everything else is v14. Expert (2026-12-04): both lines pass,
+neither overreaches; "not a verdict" is kept; "the final call is yours" says who decides, not that your
+taste is more reliable.
 
 ## Must show
 

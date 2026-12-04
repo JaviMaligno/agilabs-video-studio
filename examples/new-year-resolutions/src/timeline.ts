@@ -52,9 +52,12 @@ const build = (): Cuts => ({
     ),
     timed(
       anim('habit1', 'NYHabit', { world: 'scale', mode: 'check', stamp: 1 }, [
-        say(0.15, "That's the first of three AI habits I'm keeping this year.", '', { en: "That's the first of three A I habits I'm keeping this year." }),
+        say(0.15, "Habit number one: check the good news too. It's the first of three AI habits I'm keeping this year.", '', {
+          en: "Habit number one: check the good news too. It's the first of three A I habits I'm keeping this year.",
+        }),
       ], { min: 5 }),
-      (s) => ({ stampAt: at(s, 0, 'first'), cues: [0.3, NaN] }),
+      // the stamp lands on the spoken habit ("check the good news too")
+      (s) => ({ stampAt: at(s, 0, 'check'), cues: [0.3, NaN] }),
     ),
     // --- habit two: the cook, its own dish, and a cook from another kitchen ---
     timed(anim('habit2', 'NYKitchen', { world: 'kitchen', mode: 'own', stamp: 2, collected: 1 }, [say(0.15, 'Habit number two: have a different AI review the answer.', '', { en: 'Habit number two: have a different A I review the answer.' })], { min: 5 }), (s) => ({
@@ -67,8 +70,9 @@ const build = (): Cuts => ({
       ]),
       (s) => ({ cues: [at(s, 0, 'kind'), at(s, 0, 'different'), at(s, 0, "isn't")] }),
     ),
-    timed(anim('opinion', 'NYKitchen', { world: 'kitchen', mode: 'opinion', collected: 2 }, [say(0.15, "It's still a second opinion, not a verdict.", '', undefined, { emotion: 'confident' })], { min: 5.6 }), (s) => ({
-      cues: [at(s, 0, 'second'), at(s, 0, 'not a')],
+    timed(anim('opinion', 'NYKitchen', { world: 'kitchen', mode: 'opinion', collected: 2 }, [say(0.15, "It's a second opinion, not a verdict: the final call is yours.", '', undefined, { emotion: 'confident' })], { min: 5.6 }), (s) => ({
+      // the author comes up on "second opinion" and tastes it himself on "the final call is yours"
+      cues: [at(s, 0, 'second'), at(s, 0, 'the final')],
     })),
     // --- habit three: fix the one bad block; what you've been told; why ---
     timed(
