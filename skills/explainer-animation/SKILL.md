@@ -43,7 +43,9 @@ export const TIMELINE = VIDEOS.en.main;
 
 - `say(at, en, es, spoken?)`: one narration line. `at` is the earliest scene second it may
   start; lines never overlap (0.35 s gap), and the scene lasts until its last line ends plus
-  0.8 s, or `min`. `spoken` (`{ en?, es? }`) is what the TTS reads when it differs from the
+  1.6 s (`TAIL`; the crossfade eats about 0.6 s of it), or `min`. A short punchline ("Said the
+  AI.") gets a `min` of 3-4 s, and a scene whose last element appears as the line ends gets a
+  `min` that leaves it complete on screen for at least 1.5 s. `spoken` (`{ en?, es? }`) is what the TTS reads when it differs from the
   caption text (see `narration`).
 - **Beats.** The start time of each line in a scene is a beat. Components play step *i* on beat
   *i* (bar *i* grows, node *i* appears, tile *i* pops), so write one line per step you want to
@@ -141,6 +143,18 @@ when an illustration would tell the idea better. Keep the brand identity (the ro
 author's avatar, the palette family) and let the video share the cover's look, so the viewer who
 taps the cover lands in the same world. Save the assets under `public/`, load them with
 `staticFile()`, and check the still.
+
+**Real images first.** When the video names something that exists (a historical event, a
+machine, a public person, a paper, a product, a chatbot getting something wrong), show the real
+image rather than a drawing: a photo, a screenshot, the paper's page. Animation is for the
+mechanism, the metaphor and what has no picture. Mark in the script which real image each scene
+uses and its source; prefer public-domain or Creative Commons images (Wikimedia Commons) with a
+small credit on screen and in the description, your own screen captures and arXiv pages; avoid
+agency photos. A public person appears as their public photo, never as a cast drawing.
+
+**Company logos** come from a logo API (logo.dev): the image endpoint takes only the publishable
+key, never the secret one. Keys live outside the repo. The PNG arrives in RGB on white, so place
+it on a white card; save it under `public/logos/`.
 
 **Illustrated stories** (a map, a character, a room) are built in layers: background,
 transparent character atlas, foreground, and any replay or dream layer, with the motion driven

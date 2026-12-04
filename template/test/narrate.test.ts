@@ -30,10 +30,10 @@ test('beats equal line starts', () => {
 test('scene lasts at least min and covers last line + TAIL', () => {
   const short = intro('hi', [say(0, 'Hi.', 'Hola.')]);
   assert.equal(short.minSeconds, 3);
-  assert.equal(TAIL, 0.8);
+  assert.equal(TAIL, 1.6);
   const long = intro('long', [say(0, 'x'.repeat(145), 'y'), say(0, 'z'.repeat(29), 'w')]);
   const last = long.lines.at(-1)!;
-  near(long.minSeconds!, last.start + last.dur + 0.8);
+  near(long.minSeconds!, last.start + last.dur + 1.6);
   assert.ok(long.minSeconds! > 3);
   assert.equal(sceneFrames(long), Math.round(long.minSeconds! * FPS));
 });
