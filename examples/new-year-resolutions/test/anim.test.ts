@@ -244,6 +244,7 @@ test('NewYear: the button goes down, then the ball swings, and the wall only rea
   assert.deepEqual([at(1.5).press, at(1.5).swing, at(1.5).smash], [0, 0, 0]);
   // the button is down before the ball has moved far
   assert.equal(at(2.25).press, 1);
+  assert.ok(at(1.9).press > 0 && at(1.9).press < 1);
   assert.ok(at(2.3).swing > 0 && at(2.3).swing < 0.2);
   // no block moves before the contact point of the swing (IMPACT)
   const justBefore = at(2.25 + ny.SWING * ny.IMPACT - 0.05);

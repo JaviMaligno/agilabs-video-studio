@@ -125,7 +125,9 @@ Changed pictures:
 - The three stamps, same look and place, each clearly legible at phone size for at least 3 s; the
   three together at the end.
 - The cook's own "10" and the second, visibly different cook's "6"; the avatar tasting himself.
-- Only the bad block replaced; the wrecking ball stopped in mid-air; the good blocks lit.
+- Only the bad block redone (three crosses over it first); on the other wall the robot hops onto RESTART,
+  the wrecking ball touches and the whole wall comes down; the blocks that worked lit among the rubble; the
+  mended wall still standing with a tick.
 - No personal name anywhere; AGILabs badge and javieraguilar.ai only.
 
 ## Cover (must represent the whole set): two concepts for the sheet

@@ -48,7 +48,7 @@ const build = (): Cuts => ({
         say(0.15, "You do the same with AI: the answer you hoped for, you don't check.", '', { en: "You do the same with A I: the answer you hoped for, you don't check." }),
       ]),
       // the question at once, the answer on "AI", the chat gone on "don't" so "no second look" can be read
-      (s) => ({ cues: [0.2, at(s, 0, 'with') + 0.5, at(s, 0, "don't")] }),
+      (s) => ({ cues: [0.2, at(s, 0, 'with') + 0.5, at(s, 0, "don't") - 0.3] }),
     ),
     timed(
       anim('habit1', 'NYHabit', { world: 'scale', mode: 'check', stamp: 1 }, [
@@ -58,7 +58,7 @@ const build = (): Cuts => ({
     ),
     // --- habit two: the cook, its own dish, and a cook from another kitchen ---
     timed(anim('habit2', 'NYKitchen', { world: 'kitchen', mode: 'own', stamp: 2, collected: 1 }, [say(0.15, 'Habit number two: have a different AI review the answer.', '', { en: 'Habit number two: have a different A I review the answer.' })], { min: 5 }), (s) => ({
-      stampAt: 0.6,
+      stampAt: 0.4,
       cues: [at(s, 0, 'different')],
     })),
     timed(

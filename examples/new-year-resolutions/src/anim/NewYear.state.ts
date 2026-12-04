@@ -79,17 +79,17 @@ export function frameState(p: NewYearProps, time: number, beats: number[], dur: 
     }
     case 'told': {
       // What you've been told. The mended wall steps aside to the right; on the left an identical stuck wall
-      // and the RESTART button. "wipe": the button goes down; then the wrecking ball swings through and, from
+      // and the RESTART button. "wipe": the robot hops onto the button; then the wrecking ball swings through and, from
       // the moment it touches (IMPACT of its swing), the whole wall comes down, good blocks included.
       const wipe = cue(0, b0 + 1.8);
       const swingAt = wipe + 0.25;
-      return { ...base, view: 'tower' as const, tries: 1, point: 1, lift: 1, slide: 1, settle: 1, split: E(b0 - 0.1, 0.8), press: E(wipe - 0.05, 0.22), swing: P(swingAt, SWING), smash: P(swingAt + SWING * IMPACT, SMASH), lit: 0, tick: 0 };
+      return { ...base, view: 'tower' as const, tries: 1, point: 1, lift: 1, slide: 1, settle: 1, split: E(b0 - 0.1, 0.8), press: P(wipe - 0.25, 0.42), swing: P(swingAt, SWING), smash: P(swingAt + SWING * IMPACT, SMASH), lit: 0, tick: 0 };
     }
     case 'why': {
       // The rubble stays; on "what already worked" the blocks that were fine light up one by one among it;
       // then a tick on the mended wall that still stands.
       const lit = cue(0, b0 + 1.4);
-      return { ...base, view: 'tower' as const, tries: 1, point: 1, lift: 1, slide: 1, settle: 1, split: 1, press: 1, swing: 1, smash: 1, lit: P(lit - 0.1, 1.5), tick: E(lit + 1.6, 0.4) };
+      return { ...base, view: 'tower' as const, tries: 1, point: 1, lift: 1, slide: 1, settle: 1, split: 1, press: 1, swing: 1, smash: 1, lit: P(lit - 0.1, 1.2), tick: E(lit + 1.2, 0.4) };
     }
     case 'final': {
       // The three stamps land as a list, one per phrase; fireworks and a toast on "Happy".

@@ -151,10 +151,10 @@ const TitleCard: React.FC<{ on: number; tc: number }> = ({ on, tc }) => {
       <g transform="translate(540 500) rotate(-3.5)">
         <rect x="-480" y="-250" width="960" height="500" rx="40" fill="rgba(10,10,15,0.94)" stroke={C.accentText} strokeWidth="14" />
         <rect x="-454" y="-224" width="908" height="448" rx="26" fill="none" stroke={C.accentText} strokeWidth="4" strokeDasharray="18 12" opacity="0.75" />
-        <text x="0" y="-44" fontFamily={fontFamily} fontSize="158" fontWeight={900} fill={C.text} textAnchor="middle" letterSpacing="2">
+        <text x="0" y="-48" fontFamily={fontFamily} fontSize="134" fontWeight={900} fill={C.text} textAnchor="middle" letterSpacing="1">
           3 AI HABITS
         </text>
-        <text x="0" y="132" fontFamily={fontFamily} fontSize="158" fontWeight={900} fill={C.accentText} textAnchor="middle" letterSpacing="6">
+        <text x="0" y="122" fontFamily={fontFamily} fontSize="134" fontWeight={900} fill={C.accentText} textAnchor="middle" letterSpacing="5">
           FOR 2027
         </text>
         <PartyHat x={-372} y={-246} s={1.25} rot={-16} />
@@ -291,7 +291,7 @@ const KitchenView: React.FC<{ s: S<'kitchen'> }> = ({ s }) => {
 const rubbleAt = (x: number, y: number, i: number, s: number) => {
   const col = i % 3;
   const row = Math.floor(i / 3);
-  return { x: x - 190 * s + ((i * 97) % 380) * s, y: y - 30 * s - ((i * 5 + row) % 3) * 34 * s - (col === 1 ? 10 * s : 0), rot: ((i * 53) % 80) - 40 };
+  return { x: x - 118 * s + ((i * 97) % 300) * s, y: y - 30 * s - ((i * 5 + row) % 3) * 34 * s - (col === 1 ? 10 * s : 0), rot: ((i * 53) % 80) - 40 };
 };
 
 const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
@@ -356,7 +356,6 @@ const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
           })}
           {/* dust where it came down */}
           {smash > 0 && smash < 1 && [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={OX - 150 + i * 75} cy={TY - 14 - 60 * smash * (i % 2 ? 1 : 0.6)} r={26 + 46 * smash} fill="rgba(203,213,225,0.5)" opacity={(1 - smash) * 0.8} />)}
-          <RestartButton x={OX} y={1032} s={0.86} k={c01(s.split * 1.4 - 0.3)} press={c01(s.press)} />
           {s.swing > 0 && <WreckingBall px={OX} py={236} len={436} angle={angle} r={70} opacity={c01(s.swing * 8) * (1 - c01((smash - 0.75) * 4))} />}
         </g>
       )}
@@ -403,8 +402,10 @@ const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
           <path d="M -24 0 L -6 18 L 27 -19" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       )}
-      <Robot x={RX} y={RY} s={RS} f={face(mood, s.blink, s.split > 0.2 && s.tick < 0.5 ? -0.8 : s.tick >= 0.5 ? 0.8 : -0.6)} l={{ a: mood === 'oops' ? 150 : 28 }} r={{ a: mood === 'oops' ? 150 : mood === 'happy' ? 140 : 18 }} />
-      <PartyHat x={RX} y={RY - 272 * RS} s={0.7 * RS} rot={10} color="#60a5fa" />
+      {/* the RESTART button between the two walls: the robot hops onto it */}
+      <RestartButton x={540} y={1040} s={0.8} k={c01(s.split * 1.4 - 0.3)} press={c01((s.press - 0.55) / 0.45)} />
+      <Robot x={RX} y={RY - 54 * Math.sin(Math.PI * c01(s.press)) * split + 26 * c01(s.press) * split} s={RS} f={face(mood, s.blink, s.split > 0.2 && s.tick < 0.5 ? -0.8 : s.tick >= 0.5 ? 0.8 : -0.6)} l={{ a: mood === 'oops' ? 150 : 28 }} r={{ a: mood === 'oops' ? 150 : mood === 'happy' ? 140 : 18 }} />
+      <PartyHat x={RX} y={RY - 54 * Math.sin(Math.PI * c01(s.press)) * split + 26 * c01(s.press) * split - 272 * RS} s={0.7 * RS} rot={10} color="#60a5fa" />
       {s.split < 1 && (
         <g opacity={1 - c01(s.split * 3)}>
           <Cut src="avatar/avatar-pointing.png" x={196} y={1232} h={380} k={c01(s.point)} />
