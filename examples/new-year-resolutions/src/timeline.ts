@@ -48,20 +48,20 @@ const build = (): Cuts => ({
         say(0.15, "You do the same with AI: the answer you hoped for, you don't check.", '', { en: "You do the same with A I: the answer you hoped for, you don't check." }),
       ]),
       // the question at once, the answer on "AI", the chat gone on "don't" so "no second look" can be read
-      (s) => ({ cues: [0.2, at(s, 0, 'with') + 0.5, at(s, 0, "don't") - 0.3] }),
+      (s) => ({ cues: [0.2, at(s, 0, 'with') + 0.5, at(s, 0, "don't") - 0.5] }),
     ),
     timed(
       anim('habit1', 'NYHabit', { world: 'scale', mode: 'check', stamp: 1 }, [
         say(0.15, "Habit number one: check the good news too. It's the first of three AI habits I'm keeping this year.", '', {
           en: "Habit number one: check the good news too. It's the first of three A I habits I'm keeping this year.",
         }, { emotion: 'confident' }),
-      ], { min: 5 }),
+      ], { min: 7.7 }), // 1.5 s of full picture after "year." before the dip to the kitchen
       // the stamp lands on the spoken habit ("check the good news too")
       (s) => ({ stampAt: at(s, 0, 'check'), cues: [0.3, NaN] }),
     ),
     // --- habit two: the cook, its own dish, and a cook from another kitchen ---
     timed(anim('habit2', 'NYKitchen', { world: 'kitchen', mode: 'own', stamp: 2, collected: 1 }, [say(0.15, 'Habit number two: have a different AI review the answer.', '', { en: 'Habit number two: have a different A I review the answer.' })], { min: 5 }), (s) => ({
-      stampAt: 0.4,
+      stampAt: 0.9,
       cues: [at(s, 0, 'different')],
     })),
     timed(
@@ -70,7 +70,7 @@ const build = (): Cuts => ({
       ]),
       (s) => ({ cues: [at(s, 0, 'kind'), at(s, 0, 'different'), at(s, 0, "isn't")] }),
     ),
-    timed(anim('opinion', 'NYKitchen', { world: 'kitchen', mode: 'opinion', collected: 2 }, [say(0.15, "It's a second opinion, not a verdict: the final call is yours.", '', undefined, { emotion: 'confident' })], { min: 5.6 }), (s) => ({
+    timed(anim('opinion', 'NYKitchen', { world: 'kitchen', mode: 'opinion', collected: 2 }, [say(0.15, "It's a second opinion, not a verdict: the final call is yours.", '', undefined, { emotion: 'confident' })], { min: 6.4 }), (s) => ({
       // the author comes up on "second opinion" and tastes it himself on "the final call is yours"
       cues: [at(s, 0, 'second'), at(s, 0, 'final')],
     })),
@@ -79,7 +79,7 @@ const build = (): Cuts => ({
       anim('habit3', 'NYTower', { world: 'tower', mode: 'fix', stamp: 3, collected: 2 }, [
         say(0.15, "Habit number three: when you're stuck after several fixes, don't wipe it all yet. Redo just the piece that's wrong.", ''),
       ]),
-      (s) => ({ stampAt: 0.6, cues: [at(s, 0, 'several'), at(s, 0, 'redo'), at(s, 0, 'piece')] }),
+      (s) => ({ stampAt: 0.6, cues: [at(s, 0, 'several'), at(s, 0, 'redo'), at(s, 0, 'just')] }),
     ),
     timed(anim('told', 'NYTower', { world: 'tower', mode: 'told', collected: 3 }, [say(0.15, "You've been told the opposite: wipe it, start fresh.", '')], { min: 5 }), (s) => ({ cues: [at(s, 0, 'wipe')] })),
     timed(anim('why', 'NYTower', { world: 'tower', mode: 'why', collected: 3 }, [say(0.15, 'But starting over throws away what already worked.', '', undefined, { emotion: 'confident' })], { min: 5.4 }), (s) => ({
