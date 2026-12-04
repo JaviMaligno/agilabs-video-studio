@@ -207,6 +207,12 @@ inspiration, not a template. Same premise card and cold reads, plus:
   different, the verdict) gets its own spoken sentence and its own unmistakable on-screen
   moment: a card, a stamp, a big line. The closing must say plainly what the result means
   (good, bad, or "only sometimes"), as the article concludes it.
+- **His experience counts.** His years of using consumer AI apps are experience: never put "I
+  didn't test the apps" in his mouth; say what the measured experiments do not cover (2026-11-19).
+- **Narrative frames are not factual claims.** A Christmas wrapper or a metaphor is not "corrected"
+  with the real date; reviewer fixes apply to figures and causes (2026-11-30).
+- **Re-theming a video changes the script and the drawings only**: no new experiment, and no need
+  for perfect consistency across channels and dates (2026-12-01).
 
 ## What each line carries
 
