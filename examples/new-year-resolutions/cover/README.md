@@ -6,3 +6,5 @@
 
 Scenes generated with Codex (1080x1920, band y 0–760 left empty, no lettering), composed with
 `scripts/compose_cover.py --series explained`. None is installed as `out/cover.png` yet.
+
+Chosen 2026-12-04 by the author: cover A (the three stamps as a 2027 list). Installed as out/cover.png.
