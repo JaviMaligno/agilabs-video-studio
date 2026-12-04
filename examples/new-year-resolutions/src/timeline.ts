@@ -33,20 +33,22 @@ const build = (): Cuts => ({
   main: [
     // --- habit one: the scale, then the chat (no spoken sentence of its own: the stamp carries it) ---
     timed(
-      anim('open', 'NYScale', { world: 'scale', mode: 'hook', tag: true, confetti: true }, [
+      anim('open', 'NYScale', { world: 'scale', mode: 'hook', tag: true, confetti: true, title: true }, [
         say(0.1, 'New year, and your scale says you lost two kilos. Do you weigh yourself again?', '', undefined, { emotion: 'curious' }),
       ]),
       (s) => ({ cues: [at(s, 0, 'lost')] }),
     ),
-    timed(anim('gained', 'NYScaleTop', { world: 'scale', mode: 'gained', tag: true }, [say(0.15, 'No. But if it says you gained two, you do.', '')], { min: 6.8 }), (s) => {
-      const off = at(s, 0, 'you do');
-      return { cues: [at(s, 0, 'gained'), off, off + 0.7, off + 1.5] };
+    timed(anim('gained', 'NYScaleTop', { world: 'scale', mode: 'gained', tag: true }, [say(0.15, 'No. But if it says you gained two, you do.', '')]), (s) => {
+      // quick re-weigh: red on "gained", off and back on before the line ends (no push to another tile)
+      const off = at(s, 0, 'gained') + 0.35;
+      return { cues: [at(s, 0, 'gained'), off, off + 0.55, NaN] };
     }),
     timed(
       anim('ai', 'NYScaleChat', { world: 'scale', mode: 'ai', tag: true }, [
         say(0.15, "You do the same with AI: the answer you hoped for, you don't check.", '', { en: "You do the same with A I: the answer you hoped for, you don't check." }),
-      ], { min: 7.4 }),
-      (s) => ({ cues: [0.3, at(s, 0, 'the answer') + 0.2, s.lines[0].start + s.lines[0].dur + 0.5] }),
+      ]),
+      // the question at once, the answer on "AI", the chat gone on "don't" so "no second look" can be read
+      (s) => ({ cues: [0.2, at(s, 0, 'with') + 0.5, at(s, 0, "don't")] }),
     ),
     timed(
       anim('habit1', 'NYHabit', { world: 'scale', mode: 'check', stamp: 1 }, [
@@ -71,22 +73,20 @@ const build = (): Cuts => ({
     // --- habit three: fix the one bad block; what you've been told; why ---
     timed(
       anim('habit3', 'NYTower', { world: 'tower', mode: 'fix', stamp: 3, collected: 2 }, [
-        say(0.15, "Habit number three: when the AI gets something wrong, tell it what's wrong and let it fix it.", '', {
-          en: "Habit number three: when the A I gets something wrong, tell it what's wrong and let it fix it.",
-        }),
+        say(0.15, "Habit number three: when you're stuck after several fixes, don't wipe it all yet. Redo just the piece that's wrong.", ''),
       ]),
-      (s) => ({ stampAt: 0.6, cues: [at(s, 0, 'tell'), at(s, 0, 'let it')] }),
+      (s) => ({ stampAt: 0.6, cues: [at(s, 0, 'several'), at(s, 0, 'redo'), at(s, 0, 'piece')] }),
     ),
-    timed(anim('told', 'NYTower', { world: 'tower', mode: 'told', collected: 3 }, [say(0.15, "You've been told the opposite: wipe it, start fresh.", '')], { min: 4.6 }), (s) => ({ cues: [at(s, 0, 'wipe'), at(s, 0, 'start')] })),
+    timed(anim('told', 'NYTower', { world: 'tower', mode: 'told', collected: 3 }, [say(0.15, "You've been told the opposite: wipe it, start fresh.", '')], { min: 5 }), (s) => ({ cues: [at(s, 0, 'wipe')] })),
     timed(anim('why', 'NYTower', { world: 'tower', mode: 'why', collected: 3 }, [say(0.15, 'But starting over throws away what already worked.', '', undefined, { emotion: 'confident' })], { min: 5.4 }), (s) => ({
       cues: [at(s, 0, 'what')],
     })),
     // --- the three stamps together ---
     timed(
       anim('final', 'NYFinal', { world: 'final', mode: 'final' }, [
-        say(0.15, 'Check the good news. Get a second opinion. Fix before you restart. Happy New Year!', '', undefined, { emotion: 'confident', speed: 1.05 }),
+        say(0.15, 'Check the good news. Get a second opinion. Stuck? Redo the piece first. Happy New Year!', '', undefined, { emotion: 'confident', speed: 1.05 }),
       ], { min: 8 }),
-      (s) => ({ cues: [at(s, 0, 'check'), at(s, 0, 'get'), at(s, 0, 'fix'), at(s, 0, 'happy')] }),
+      (s) => ({ cues: [at(s, 0, 'check'), at(s, 0, 'get'), at(s, 0, 'stuck'), at(s, 0, 'happy')] }),
     ),
     outro('outro', [say(0.15, 'More at javieraguilar.ai', '', { en: 'More at javier aguilar dot A I.' })]),
   ],

@@ -1,4 +1,4 @@
-# Three New Year's resolutions for anyone who uses AI — reel script (EN) · v13 (v12 narration + the "3 AI HABITS FOR 2027" tag); Kokoro draft built 2026-12-03
+# Three New Year's resolutions for anyone who uses AI — reel script (EN) · v14 (2026-12-04: title card first, faster opening, the ball destroys, habit 3 for the stuck case); Kokoro draft
 
 For Friday 1 January 2027, 18:00 (IG + FB). Concept video, vertical 1080x1920, EN only.
 Built as a Kokoro DRAFT (src/timeline.ts, voice `af_bella` at 0.86 so captions stay under 17 chars/s). Voice:
@@ -83,6 +83,38 @@ Differences from the table above, after the stills and two reel-watcher passes:
 - Rows 5–7: the cooks wear chef's hats, no party hats (the kitchen has bunting); no third cook.
 - Rows 9–10: the wrecking ball swings in from the left and freezes mid-swing next to the mended tower.
 - Row 11: fireworks only under the stamps; the outro avatar has no hat.
+
+## v14 (2026-12-04): the author's four changes after watching the Kokoro draft
+
+His words: "al principio pasa demasiado tiempo en lo de la escala con un rato callao ... empezar por un frame
+rápido de '3 AI habits for 2027' ... Con la bola me dan ganas de que lo destruya ... ese consejo solo es útil en
+el caso de que estés atascado tras varias correcciones; a la primera nadie piensa en rehacerlo de nuevo."
+
+Changed lines (everything else is v13, word for word):
+
+| Row | Before | After |
+|---|---|---|
+| 8 | Habit number three: when the AI gets something wrong, tell it what's wrong and let it fix it. | Habit number three: when you're stuck after several fixes, don't wipe it all yet. Redo just the piece that's wrong. |
+| 8, stamp | HABIT 3 · FIX BEFORE YOU RESTART | HABIT 3 · STUCK? REDO THE PIECE FIRST |
+| 11 | Check the good news. Get a second opinion. Fix before you restart. Happy New Year! | Check the good news. Get a second opinion. Stuck? Redo the piece first. Happy New Year! |
+
+Rows 9 and 10 keep their words ("You've been told the opposite: wipe it, start fresh." / "But starting over
+throws away what already worked."). "Redo", not "fix": the expert's condition (see factcheck.md): on the jobs
+where the AI was stuck, one more patch rescued none; throwing out just the bad piece and redoing it did.
+
+Changed pictures:
+- **Frame 0** is now a title card of the stamp family, "3 AI HABITS FOR 2027" (bunting, party hats, the three
+  stamped icons of cover A: magnifier, spoon, red block), complete at frame 0, on for 0.9 s and whipped away in
+  0.2 s; the hook is spoken over it from 0.1 s. The small tag stays at the top through rows 1–3.
+- **Opening pace.** Row 2 no longer pushes the scale to another tile (off and back on before the line ends); row
+  3 shows the question at once, the answer on "AI", and "no second look" on "don't". No stretch without voice is
+  longer than the tail (about 1.15 s between lines). Row 4's line starts at 15.5 s (it was 19.5 s).
+- **Row 8.** Three red crosses over the bad block (the failed tries) on "several fixes"; the author points on
+  "Redo"; only that block is redone on "piece".
+- **Rows 9–10.** The mended wall steps aside to the right. On the left, an identical stuck wall and the RESTART
+  button: the button goes down on "wipe", the wrecking ball swings through and, from the frame it touches, the
+  whole wall comes down, good blocks included. On "what already worked" the eleven blocks that were fine light
+  up among the rubble; a tick lands on the mended wall, which is still standing in the last frame.
 
 ## Must show
 

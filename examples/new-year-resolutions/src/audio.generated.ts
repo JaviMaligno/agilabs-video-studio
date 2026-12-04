@@ -10,10 +10,10 @@ export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
     "habit2-01": 3.541,
     "kind-01": 5.056,
     "opinion-01": 2.603,
-    "habit3-01": 5.611,
+    "habit3-01": 7.403,
     "told-01": 3.072,
     "why-01": 3.008,
-    "final-01": 5.824,
+    "final-01": 6.187,
     "outro-01": 2.155
   }
 };

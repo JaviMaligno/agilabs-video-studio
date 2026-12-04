@@ -110,6 +110,63 @@ const Stamps: React.FC<{ s: NewYearState }> = ({ s }) => (
   </>
 );
 
+// ---- the title card: complete at frame 0, about a second, then the scale ---------------------------
+
+/** One of the three small stamped icons under the title (the cover's list): magnifier, spoon, red block. */
+const IconStamp: React.FC<{ x: number; y: number; kind: 0 | 1 | 2 }> = ({ x, y, kind }) => (
+  <g transform={`translate(${x} ${y}) rotate(${[-4, 3, -2][kind]})`}>
+    <rect x="-128" y="-92" width="256" height="184" rx="26" fill="rgba(10,10,15,0.9)" stroke={C.accentText} strokeWidth="8" />
+    <rect x="-112" y="-76" width="224" height="152" rx="16" fill="none" stroke={C.accentText} strokeWidth="3" strokeDasharray="12 8" opacity="0.7" />
+    {kind === 0 && (
+      <g>
+        <circle cx="-14" cy="-10" r="42" fill="rgba(186,230,253,0.25)" stroke="#e2e8f0" strokeWidth="11" />
+        <path d="M 18 22 L 58 60" stroke="#e2e8f0" strokeWidth="16" strokeLinecap="round" />
+      </g>
+    )}
+    {kind === 1 && (
+      <g transform="rotate(-32)">
+        <rect x="-8" y="-9" width="96" height="18" rx="9" fill="#cbd5e1" />
+        <ellipse cx="-34" cy="0" rx="36" ry="25" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="5" />
+      </g>
+    )}
+    {kind === 2 && (
+      <g>
+        <rect x="-62" y="-30" width="124" height="68" rx="10" fill="#ef4444" stroke="#7f1d1d" strokeWidth="6" />
+        <rect x="-44" y="-10" width="56" height="9" rx="4" fill="rgba(255,255,255,0.5)" />
+        <rect x="-44" y="10" width="36" height="9" rx="4" fill="rgba(255,255,255,0.4)" />
+      </g>
+    )}
+  </g>
+);
+
+/** The big title plate, stamp family. `on` 1 = fully there; as it drops to 0 the card whips up and away. */
+const TitleCard: React.FC<{ on: number; tc: number }> = ({ on, tc }) => {
+  if (on <= 0) return null;
+  const out = 1 - c01(on);
+  return (
+    <g transform={`translate(0 ${-H * out * out})`}>
+      <rect x="0" y="0" width={W} height={H} fill="#1b2145" />
+      <Bunting x0={60} x1={1020} y={96} n={10} />
+      <Confetti tc={tc + 3} n={26} keep={(x, y) => y < 250 || y > 1060 || x < 70 || x > 1010} />
+      <g transform="translate(540 500) rotate(-3.5)">
+        <rect x="-480" y="-250" width="960" height="500" rx="40" fill="rgba(10,10,15,0.94)" stroke={C.accentText} strokeWidth="14" />
+        <rect x="-454" y="-224" width="908" height="448" rx="26" fill="none" stroke={C.accentText} strokeWidth="4" strokeDasharray="18 12" opacity="0.75" />
+        <text x="0" y="-44" fontFamily={fontFamily} fontSize="158" fontWeight={900} fill={C.text} textAnchor="middle" letterSpacing="2">
+          3 AI HABITS
+        </text>
+        <text x="0" y="132" fontFamily={fontFamily} fontSize="158" fontWeight={900} fill={C.accentText} textAnchor="middle" letterSpacing="6">
+          FOR 2027
+        </text>
+        <PartyHat x={-372} y={-246} s={1.25} rot={-16} />
+        <PartyHat x={396} y={-246} s={1.05} rot={14} color="#34d399" />
+      </g>
+      <IconStamp x={220} y={940} kind={0} />
+      <IconStamp x={540} y={952} kind={1} />
+      <IconStamp x={860} y={940} kind={2} />
+    </g>
+  );
+};
+
 // ---- the scale world: overlays over ScaleStory ------------------------------------------------------
 
 const ScaleOverlay: React.FC<{ s: S<'scale'>; mode: string }> = ({ s, mode }) => (
@@ -133,6 +190,7 @@ const ScaleOverlay: React.FC<{ s: S<'scale'>; mode: string }> = ({ s, mode }) =>
       </>
     )}
     <Stamps s={s} />
+    <TitleCard on={s.titleOn} tc={s.tc} />
   </>
 );
 
@@ -229,29 +287,80 @@ const KitchenView: React.FC<{ s: S<'kitchen'> }> = ({ s }) => {
 
 // ---- the tower: fix the one bad block; the wrecking ball stops --------------------------------------
 
+/** Where block `i` of the smashed wall comes to rest in the rubble (centre and angle), deterministic. */
+const rubbleAt = (x: number, y: number, i: number, s: number) => {
+  const col = i % 3;
+  const row = Math.floor(i / 3);
+  return { x: x - 190 * s + ((i * 97) % 380) * s, y: y - 30 * s - ((i * 5 + row) % 3) * 34 * s - (col === 1 ? 10 * s : 0), rot: ((i * 53) % 80) - 40 };
+};
+
 const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
-  const TX = 600;
-  const TY = 1020;
-  const TS = 1.25;
   const N = 12;
   const BAD = 7;
+  const split = ease(s.split);
+  // both walls stand a little higher once there are two, so the button under the left one clears the captions
+  const TY = lerp(1020, 962, split);
+  // the mended wall: centre stage for the fix, then it steps aside to the right
+  const TX = lerp(600, 832, split);
+  const TS = lerp(1.25, 1.0, split);
+  // the other wall (what restarting does): same stuck wall, on the left
+  const OX = 250;
+  const OS = 1.0;
   const lift = c01(s.lift);
   const slide = ease(s.slide);
   const crooked = 1 - c01(s.settle);
   const bad = blockAt(TX, TY, BAD, TS);
   const bc = { x: bad.bx + bad.bw / 2, y: bad.by + bad.bh / 2 };
   const pointing = c01(s.point) * (1 - lift);
-  const ballIn = ease(s.ball);
-  const angle = lerp(lerp(-84, -31, ballIn), -88, c01(s.retreat));
+  const smash = c01(s.smash);
+  const swing = c01(s.swing);
+  // the ball swings straight through: it meets the wall's top-left corner at IMPACT (state) and carries on
+  const angle = lerp(-78, 20, swing);
   const litN = c01(s.lit) * N;
-  const mood: Mood = s.retreat > 0.5 ? 'happy' : s.ball > 0.1 ? 'oops' : s.settle > 0.6 ? 'happy' : 'puzzled';
-  const RX = 968;
-  const RY = 1016;
-  const RS = 1.0;
+  const mood: Mood = s.tick > 0.5 ? 'happy' : smash > 0 ? 'oops' : s.split > 0.2 ? 'puzzled' : s.settle > 0.6 ? 'happy' : 'puzzled';
+  const RX = lerp(968, 540, split);
+  const RY = lerp(1016, 972, split);
+  const RS = lerp(1.0, 0.6, split);
   const fresh = s.slide > 0;
+  const crookedOff = (i: number, k: number) => (i > BAD + 1 ? { dx: 9 * k * (i % 2 ? 1 : -1), dy: -5 * k, rot: 4 * k * (i % 2 ? 1 : -1), o: 1 } : null);
+  // a block of the smashed wall: from its place to the rubble, top rows first, on an arc
+  const fall = (i: number) => {
+    const row = Math.floor(i / 3);
+    const k = c01((smash - (3 - row) * 0.07) / 0.72);
+    const e = k * k * (3 - 2 * k);
+    const home = blockAt(OX, TY, i, OS);
+    const rest = rubbleAt(OX, TY, i, OS);
+    const tilt = i === BAD ? 9 : crookedOff(i, 1)?.rot ?? 0;
+    return { dx: (rest.x - (home.bx + home.bw / 2)) * e + 70 * Math.sin(Math.PI * k) * (1 - row / 4), dy: (rest.y - (home.by + home.bh / 2)) * e * e - 110 * Math.sin(Math.PI * k) * (0.4 + row / 4), rot: lerp(tilt, rest.rot, e) + 200 * Math.sin(Math.PI * k) * (i % 2 ? 1 : -1) * 0.25, o: 1 };
+  };
   return (
     <>
       <Room />
+      {/* the other way: an identical stuck wall, the button, the ball */}
+      {s.split > 0 && (
+        <g opacity={c01(s.split * 1.5)}>
+          <path d="M 540 560 V 1000" stroke="rgba(148,163,184,0.3)" strokeWidth="5" strokeDasharray="14 14" opacity="0" />
+          <Tower x={OX} y={TY} n={N} s={OS} look={(i) => (i === BAD ? 'bad' : 'ok')} off={(i) => (smash > 0 ? fall(i) : i === BAD ? { dx: 0, dy: 0, rot: 9, o: 1 } : crookedOff(i, 1))} />
+          {/* what already worked, lit among the rubble (every block but the bad one) */}
+          {Array.from({ length: N }, (_, i) => {
+            const order = i > BAD ? i - 1 : i;
+            const k = i === BAD ? 0 : c01(litN * (11 / 12) - order);
+            if (k <= 0) return null;
+            const home = blockAt(OX, TY, i, OS);
+            const rest = rubbleAt(OX, TY, i, OS);
+            return (
+              <g key={i} transform={`translate(${rest.x} ${rest.y}) rotate(${rest.rot})`} opacity={k}>
+                <rect x={-home.bw / 2 - 4} y={-home.bh / 2 - 4} width={home.bw + 8} height={home.bh + 8} rx="12" fill="rgba(253,224,71,0.18)" stroke="#fde047" strokeWidth="6" style={{ filter: 'drop-shadow(0 0 12px rgba(253,224,71,0.9))' }} />
+              </g>
+            );
+          })}
+          {/* dust where it came down */}
+          {smash > 0 && smash < 1 && [0, 1, 2, 3, 4].map((i) => <circle key={i} cx={OX - 150 + i * 75} cy={TY - 14 - 60 * smash * (i % 2 ? 1 : 0.6)} r={26 + 46 * smash} fill="rgba(203,213,225,0.5)" opacity={(1 - smash) * 0.8} />)}
+          <RestartButton x={OX} y={1032} s={0.86} k={c01(s.split * 1.4 - 0.3)} press={c01(s.press)} />
+          {s.swing > 0 && <WreckingBall px={OX} py={236} len={436} angle={angle} r={70} opacity={c01(s.swing * 8) * (1 - c01((smash - 0.75) * 4))} />}
+        </g>
+      )}
+      {/* the wall being fixed: only the bad block is redone */}
       <Tower
         x={TX}
         y={TY}
@@ -263,34 +372,45 @@ const TowerView: React.FC<{ s: S<'tower'> }> = ({ s }) => {
             if (lift < 1) return { dx: -330 * ease(lift), dy: -190 * ease(lift), rot: 9 - 50 * lift, o: 1 - lift * lift };
             return { dx: 420 * (1 - slide), dy: -120 * (1 - slide), rot: 0, o: fresh ? c01(s.slide * 4) : 0 };
           }
-          // the blocks resting on the bad one sit crooked until it is replaced
-          return i > BAD + 1 ? { dx: 9 * crooked * (i % 2 ? 1 : -1), dy: -5 * crooked, rot: 4 * crooked * (i % 2 ? 1 : -1), o: 1 } : null;
+          return crookedOff(i, crooked);
         }}
       />
-      {/* the good blocks, lit one by one: what already worked */}
-      {Array.from({ length: N }, (_, i) => {
-        const k = c01(litN - i);
-        if (k <= 0) return null;
-        const b = blockAt(TX, TY, i, TS);
-        return <rect key={i} x={b.bx - 4} y={b.by - 4} width={b.bw + 8} height={b.bh + 8} rx="14" fill="rgba(253,224,71,0.16)" stroke="#fde047" strokeWidth="7" opacity={k} style={{ filter: 'drop-shadow(0 0 14px rgba(253,224,71,0.9))' }} />;
-      })}
-      {/* "tell it what's wrong": a ring on the bad block, the author's finger towards it */}
+      {/* stuck after several fixes: three failed tries over the bad block */}
+      {s.tries > 0 && lift < 1 && (
+        <g opacity={1 - lift}>
+          {[0, 1, 2].map((i) => {
+            const k = c01(s.tries * 3 - i);
+            return k > 0 ? (
+              <g key={i} transform={`translate(${bc.x - 96 + i * 96} ${bad.by - 150}) scale(${0.6 + 0.4 * ease(k)})`} opacity={k}>
+                <circle r="38" fill="#7f1d1d" stroke="#fecaca" strokeWidth="5" />
+                <path d="M -15 -15 L 15 15 M 15 -15 L -15 15" stroke="#fecaca" strokeWidth="9" strokeLinecap="round" />
+              </g>
+            ) : null;
+          })}
+        </g>
+      )}
+      {/* "redo just the piece": a ring on the bad block, the author's finger towards it */}
       {pointing > 0 && (
         <g opacity={pointing}>
           <circle cx={bc.x} cy={bc.y} r={104 + 8 * Math.sin(s.tc * 6)} fill="none" stroke="#fde047" strokeWidth="8" strokeDasharray="16 10" />
           <path d={`M 340 982 L ${bc.x - 118} ${bc.y + 66}`} stroke="#fde047" strokeWidth="8" strokeLinecap="round" strokeDasharray="4 18" />
         </g>
       )}
-      <Robot x={RX} y={RY} s={RS} f={face(mood, s.blink, -0.6)} l={{ a: mood === 'oops' ? 150 : 28 }} r={{ a: mood === 'oops' ? 150 : mood === 'happy' ? 140 : 18 }} />
-      <PartyHat x={RX} y={RY - 272 * RS} s={0.7} rot={10} color="#60a5fa" />
-      {s.leave < 1 && (
-        <>
+      {/* the wall that was fixed still stands */}
+      {s.tick > 0 && (
+        <g transform={`translate(${TX} ${TY - 420}) scale(${0.5 + 0.5 * ease(s.tick) + 0.15 * Math.sin(Math.PI * c01(s.tick))})`} opacity={c01(s.tick * 2)}>
+          <circle r="56" fill="#22c55e" stroke="#fff" strokeWidth="6" />
+          <path d="M -24 0 L -6 18 L 27 -19" stroke="#fff" strokeWidth="12" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      <Robot x={RX} y={RY} s={RS} f={face(mood, s.blink, s.split > 0.2 && s.tick < 0.5 ? -0.8 : s.tick >= 0.5 ? 0.8 : -0.6)} l={{ a: mood === 'oops' ? 150 : 28 }} r={{ a: mood === 'oops' ? 150 : mood === 'happy' ? 140 : 18 }} />
+      <PartyHat x={RX} y={RY - 272 * RS} s={0.7 * RS} rot={10} color="#60a5fa" />
+      {s.split < 1 && (
+        <g opacity={1 - c01(s.split * 3)}>
           <Cut src="avatar/avatar-pointing.png" x={196} y={1232} h={380} k={c01(s.point)} />
           {s.point > 0.6 && <PartyHat x={6 + 0.4 * 380} y={852 + 0.075 * 380} s={0.7} rot={-10} />}
-        </>
+        </g>
       )}
-      <RestartButton x={170} y={1010} s={1.0} k={c01(s.button)} />
-      {s.ball > 0 && s.retreat < 1 && <WreckingBall px={470} py={352} len={450} angle={angle} opacity={c01(s.ball * 4) * (1 - c01(s.retreat * 1.2 - 0.2))} />}
     </>
   );
 };
@@ -343,7 +463,7 @@ export const NewYear: React.FC<AnimProps & NewYearProps> = (p) => {
   if (world === 'scale' && s.view === 'scale') {
     return (
       <>
-        <ScaleStory t={t} beats={beats} dur={dur} lang={p.lang} vertical={vertical} mode={mode as ScaleMode} cues={cues} bare />
+        <ScaleStory t={t} beats={beats} dur={dur} lang={p.lang} vertical={vertical} mode={mode as ScaleMode} cues={cues} bare noMove />
         <div style={box}>
           <svg viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0, width: W, height: H }}>
             <ScaleOverlay s={s} mode={mode} />

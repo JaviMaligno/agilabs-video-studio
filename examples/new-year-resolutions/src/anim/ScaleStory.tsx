@@ -543,8 +543,8 @@ const CloseView: React.FC<{ s: S<'close'> }> = ({ s }) => {
   );
 };
 
-export const ScaleStory: React.FC<AnimProps & ScaleStoryProps & { bare?: boolean }> = ({ t, beats, dur, vertical, mode, cues, bare }) => {
-  const s = frameState({ mode, cues }, t, beats, dur);
+export const ScaleStory: React.FC<AnimProps & ScaleStoryProps & { bare?: boolean }> = ({ t, beats, dur, vertical, mode, cues, bare, noMove }) => {
+  const s = frameState({ mode, cues, noMove }, t, beats, dur);
   const scale = vertical ? 1 : 1080 / 1230;
   return (
     <div style={{ position: 'absolute', left: vertical ? 0 : (1920 - W * scale) / 2, top: vertical ? 200 : 0, width: W, height: H, transform: `scale(${scale})`, transformOrigin: 'top left', overflow: 'hidden' }}>

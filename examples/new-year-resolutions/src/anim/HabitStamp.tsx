@@ -31,7 +31,7 @@ export const StampMark: React.FC<{ n: number; pop: number; appear: number; x?: n
       <text x="0" y="-36" fontFamily={fontFamily} fontSize="36" fontWeight={800} fill={C.accentText} textAnchor="middle" letterSpacing="9">
         {`HABIT ${n}`}
       </text>
-      <text x="0" y="46" fontFamily={fontFamily} fontSize="56" fontWeight={900} fill={C.text} textAnchor="middle" letterSpacing="1" textLength={text.length > 21 ? 850 : undefined} lengthAdjust="spacingAndGlyphs">
+      <text x="0" y="46" fontFamily={fontFamily} fontSize="56" fontWeight={900} fill={C.text} textAnchor="middle" letterSpacing="1" textLength={text.length > 21 ? 856 : undefined} lengthAdjust="spacingAndGlyphs">
         {text}
       </text>
     </g>

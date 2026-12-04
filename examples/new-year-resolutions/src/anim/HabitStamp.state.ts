@@ -3,7 +3,7 @@
 import { beatAt, clamp01, fit, progress, sceneTime } from './steps.ts';
 
 /** The three habits, as stamped (the short forms of the closing line). */
-export const HABITS = ['CHECK THE GOOD NEWS TOO', 'GET A SECOND OPINION', 'FIX BEFORE YOU RESTART'] as const;
+export const HABITS = ['CHECK THE GOOD NEWS TOO', 'GET A SECOND OPINION', 'STUCK? REDO THE PIECE FIRST'] as const;
 /** The small tag that says, from frame 0, that this is a list of three. */
 export const TAG = '3 AI HABITS FOR 2027';
 

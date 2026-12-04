@@ -28,3 +28,23 @@ built broke at least once").
 
 Quoted source sentences for the three ranked alternatives are in `script.md`
 ("Alternatives for habit two"); none is in the script.
+
+## v14 (2026-12-04): habit three, the stuck case
+
+| Claim | Where | Article sentence |
+|---|---|---|
+| When you're stuck after several fixes, don't wipe it all yet; redo just the piece that's wrong. Stamp "STUCK? REDO THE PIECE FIRST"; "Stuck? Redo the piece first." | rows 8, 11 (voice, stamp) | restart: "Strong tier — the scalpel genuinely rescues. Those same 4 features solve **0/4 under iterate**; restarts — two of the three file-scoped — turned three of them into wins ... at n=4 it's directional (exact p≈0.25), not significant." / "the restart that *does* pay is scoped, informed, and rare." / "Iterating on feedback beats clean restarting — decisively for the strong model." |
+| You've been told the opposite: wipe it, start fresh | row 9 (voice) | restart: "when a coding agent's attempt is going badly, don't keep patching the sinking ship — throw the attempt away and let it start fresh." |
+| Starting over throws away what already worked | row 10 (voice; the good blocks lit in the rubble) | restart: "What hurts isn't the contaminated context — it's losing the working tree." |
+| The mended wall stands next to the rubble | row 10 (picture) | narrative rounding accepted by the expert: the rescue was 3 of 4; no lettering says it always works. |
+
+Expert (reel-expert, read the article, 2026-12-04): the lines pass with one change, applied: "redo", not
+"fix", on the stamp and in the closing, because for the stuck case the article supports throwing out just
+the piece and redoing it, not one more patch (0/4), and the evidence is weak (n=4). "Yet" stays: the
+article expects a full restart may pay on a blank page or a very long conversation, which it did not
+measure. For the caption: measured on coding agents, small jobs on existing code, four rounds, tests
+visible; the scoped rescue was only seen on the stronger model; in the experiment the agent chose what to
+throw away.
+
+The v13 rows for habit three above ("Fix before you restart", "tell it what's wrong, and let it fix it")
+are superseded by this section.

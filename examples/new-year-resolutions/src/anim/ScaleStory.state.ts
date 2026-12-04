@@ -5,7 +5,8 @@ import { beatAt, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
 export type ScaleMode = 'hook' | 'believe' | 'gained' | 'broken' | 'ai' | 'other' | 'check' | 'ask' | 'close';
 /** `cues`: scene seconds of the spoken words each mode keys off (TTS word timings, NaN before). */
-export type ScaleStoryProps = { mode: ScaleMode; cues?: number[]; blend?: boolean };
+/** `noMove` (New Year cut): the re-weigh stops after stepping back on; the scale is not pushed to another tile. */
+export type ScaleStoryProps = { mode: ScaleMode; cues?: number[]; blend?: boolean; noMove?: boolean };
 
 /** What would prove the bar plan wrong. */
 export const PROBLEMS = ['You forgot the rent.', 'Two bars already open on that street.', 'A licence takes six months.'] as const;
@@ -37,7 +38,7 @@ export function frameState(p: ScaleStoryProps, time: number, beats: number[], du
       const off = cue(1, b0 + 1.4);
       // Seen from above (prototype 19/11): he stands on the scale; "off" two steps back, "back" two steps
       // on again, "move" off, bend, push the scale one tile left, on again. Linear phases: the view eases.
-      return { ...base, view: 'gained' as const, red: E(cue(0, b0 + 0.6) - 0.2, 0.3), off: P(off - 0.15, 0.5), back: P(cue(2, off + 0.6) - 0.15, 0.5), move: P(cue(3, off + 1.4) - 0.25, 2.0) };
+      return { ...base, view: 'gained' as const, red: E(cue(0, b0 + 0.6) - 0.2, 0.3), off: P(off - 0.15, 0.5), back: P(cue(2, off + 0.6) - 0.15, 0.5), move: p.noMove ? 0 : P(cue(3, off + 1.4) - 0.25, 2.0) };
     }
     case 'broken':
       // "broken": a crack runs across the scale, still smiling at −2 kg; "months": calendar pages fly.

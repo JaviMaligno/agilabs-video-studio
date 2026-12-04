@@ -224,16 +224,43 @@ test('NewYear: one picture carries on across the lines of a world', () => {
   const opinion0 = start('opinion', 'kitchen') as { card6: number; droop: number; avatar: number };
   assert.deepEqual([second.card6, second.droop], [1, 1]);
   assert.deepEqual([opinion0.card6, opinion0.droop, opinion0.avatar], [1, 1, 0]);
-  // tower: mended before the ball comes; the ball hangs where it stopped when "why" starts, and is gone at the end
-  const fix = end('fix', 'tower') as { lift: number; slide: number; settle: number; ball: number };
-  assert.deepEqual([fix.lift, fix.slide, fix.settle, fix.ball], [1, 1, 1, 0]);
-  const told = end('told', 'tower') as { ball: number; button: number };
-  const why0 = start('why', 'tower') as { ball: number; button: number; lit: number; retreat: number };
-  assert.deepEqual([told.ball, told.button], [1, 1]);
-  assert.deepEqual([why0.ball, why0.button, why0.lit, why0.retreat], [1, 1, 0, 0]);
-  const why = end('why', 'tower') as { lit: number; retreat: number };
-  assert.deepEqual([why.lit, why.retreat], [1, 1]);
+  // tower: the wall is mended before the other wall appears; the smash is over when "why" starts
+  const fix = end('fix', 'tower') as { lift: number; slide: number; settle: number; split: number; smash: number };
+  assert.deepEqual([fix.lift, fix.slide, fix.settle, fix.split, fix.smash], [1, 1, 1, 0, 0]);
+  const told = end('told', 'tower') as { split: number; press: number; swing: number; smash: number };
+  const why0 = start('why', 'tower') as { split: number; press: number; swing: number; smash: number; lit: number; tick: number };
+  assert.deepEqual([told.split, told.press, told.swing, told.smash], [1, 1, 1, 1]);
+  assert.deepEqual([why0.split, why0.press, why0.swing, why0.smash, why0.lit, why0.tick], [1, 1, 1, 1, 0, 0]);
+  const why = end('why', 'tower') as { lit: number; tick: number };
+  assert.deepEqual([why.lit, why.tick], [1, 1]);
   // final: the three stamps are down at the end
   const fin = ny.frameState({ world: 'final', mode: 'final', cues: [0.2, 1.4, 2.6, 3.5] }, 8, [0.15], 8) as { stamps: { pop: number }[] };
   assert.deepEqual(fin.stamps.map((x) => x.pop), [1, 1, 1]);
+});
+
+test('NewYear: the button goes down, then the ball swings, and the wall only reacts once the ball touches it', () => {
+  const at = (t: number) => ny.frameState({ world: 'tower', mode: 'told', cues: [2] }, t, [0.15], 6) as { press: number; swing: number; smash: number };
+  // before "wipe": nothing
+  assert.deepEqual([at(1.5).press, at(1.5).swing, at(1.5).smash], [0, 0, 0]);
+  // the button is down before the ball has moved far
+  assert.equal(at(2.25).press, 1);
+  assert.ok(at(2.3).swing > 0 && at(2.3).swing < 0.2);
+  // no block moves before the contact point of the swing (IMPACT)
+  const justBefore = at(2.25 + ny.SWING * ny.IMPACT - 0.05);
+  assert.ok(justBefore.swing < ny.IMPACT);
+  assert.equal(justBefore.smash, 0);
+  const justAfter = at(2.25 + ny.SWING * ny.IMPACT + 0.1);
+  assert.ok(justAfter.swing > ny.IMPACT);
+  assert.ok(justAfter.smash > 0);
+  // and it is all down by the end
+  assert.equal(at(6).smash, 1);
+});
+
+test('NewYear: the title card is complete at frame 0 and gone for good after about a second', () => {
+  const st = (t: number) => ny.frameState({ world: 'scale', mode: 'hook', title: true }, t, [0.1], 7) as { titleOn: number };
+  assert.equal(st(0).titleOn, 1);
+  assert.equal(st(ny.TITLE_HOLD).titleOn, 1);
+  assert.equal(st(ny.TITLE_HOLD + ny.TITLE_OUT).titleOn, 0);
+  assert.equal(st(7).titleOn, 0);
+  assert.equal((ny.frameState({ world: 'scale', mode: 'hook' }, 0, [0.1], 7) as { titleOn: number }).titleOn, 0);
 });
