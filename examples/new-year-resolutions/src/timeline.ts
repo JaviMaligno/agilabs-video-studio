@@ -54,7 +54,7 @@ const build = (): Cuts => ({
       anim('habit1', 'NYHabit', { world: 'scale', mode: 'check', stamp: 1 }, [
         say(0.15, "Habit number one: check the good news too. It's the first of three AI habits I'm keeping this year.", '', {
           en: "Habit number one: check the good news too. It's the first of three A I habits I'm keeping this year.",
-        }),
+        }, { emotion: 'confident' }),
       ], { min: 5 }),
       // the stamp lands on the spoken habit ("check the good news too")
       (s) => ({ stampAt: at(s, 0, 'check'), cues: [0.3, NaN] }),
@@ -72,7 +72,7 @@ const build = (): Cuts => ({
     ),
     timed(anim('opinion', 'NYKitchen', { world: 'kitchen', mode: 'opinion', collected: 2 }, [say(0.15, "It's a second opinion, not a verdict: the final call is yours.", '', undefined, { emotion: 'confident' })], { min: 5.6 }), (s) => ({
       // the author comes up on "second opinion" and tastes it himself on "the final call is yours"
-      cues: [at(s, 0, 'second'), at(s, 0, 'the final')],
+      cues: [at(s, 0, 'second'), at(s, 0, 'final')],
     })),
     // --- habit three: fix the one bad block; what you've been told; why ---
     timed(
@@ -88,7 +88,7 @@ const build = (): Cuts => ({
     // --- the three stamps together ---
     timed(
       anim('final', 'NYFinal', { world: 'final', mode: 'final' }, [
-        say(0.15, 'Check the good news. Get a second opinion. Stuck? Redo the piece first. Happy New Year!', '', undefined, { emotion: 'confident', speed: 1.05 }),
+        say(0.15, 'Check the good news. Get a second opinion. Stuck? Redo the piece first. Happy New Year!', '', undefined, { emotion: 'confident', speed: 0.9 }),
       ], { min: 8 }),
       (s) => ({ cues: [at(s, 0, 'check'), at(s, 0, 'get'), at(s, 0, 'stuck'), at(s, 0, 'happy')] }),
     ),

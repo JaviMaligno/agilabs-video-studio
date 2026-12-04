@@ -1,8 +1,8 @@
-# Three New Year's resolutions for anyone who uses AI — reel script (EN) · v15 (2026-12-04: habit one spoken, "the final call is yours"); Kokoro draft
+# Three New Year's resolutions for anyone who uses AI — reel script (EN) · v15 (2026-12-04), final voice (Cartesia)
 
 For Friday 1 January 2027, 18:00 (IG + FB). Concept video, vertical 1080x1920, EN only.
-Built as a Kokoro DRAFT (src/timeline.ts, voice `af_bella` at 0.86 so captions stay under 17 chars/s). Voice:
-Kokoro until the author approves the watched video, then Cartesia; default emotion `excited`, per-line
+Built first as a Kokoro draft; since 2026-12-04 in the author's Cartesia voice (see "Final voice"). Voice:
+Kokoro until the author approved the watched video, then Cartesia; default emotion `excited`, per-line
 tones marked in the table. Nothing is uploaded or scheduled from a Kokoro cut.
 
 **v13 (2026-12-03):** the narration is v12, word for word. One change on screen, to answer the cold viewer's
@@ -130,6 +130,19 @@ The stamp "HABIT 1 · CHECK THE GOOD NEWS TOO" now lands on the spoken habit ("c
 dish himself on "the final call is yours". Everything else is v14. Expert (2026-12-04): both lines pass,
 neither overreaches; "not a verdict" is kept; "the final call is yours" says who decides, not that your
 taste is more reliable.
+
+## Final voice (2026-12-04)
+
+The author approved the v15 Kokoro video; the narration is now his Cartesia voice (12 lines voiced once,
+default emotion `excited`; `curious` on row 1, `confident` on rows 4, 7, 10 and 11). The Kokoro takes are
+kept in `out/kokoro-audio-v15/`. The words are v15, unchanged. What changed with the new timings:
+- Row 11 is voiced at speed 0.9 (it was 1.05) so its captions stay under 17 chars/s.
+- Captions: a cue spoken faster than 17 chars/s shares the screen with its neighbour when both fit in two
+  rows ("Habit number one: check the good news too."; "You've been told the opposite: wipe it, start
+  fresh."). Display only.
+- Marks re-pinned to the word timestamps: stamp 1 on "check"; the spoon reaches the mouth during "the final
+  call is yours"; the ball starts on "wipe" and touches the wall as "wipe it" ends; the working blocks light
+  up over "what already worked".
 
 ## Must show
 

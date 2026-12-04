@@ -153,6 +153,9 @@ export const alignWords = (written: string[], spoken: [string, number, number][]
   return matched >= Math.ceil(written.length / 2) ? out : null;
 };
 
+/** Above this reading speed (characters per second) a cue is merged with a neighbour when that helps. */
+export const FAST_CPS = 17;
+
 /** Greedy row filling (words longer than `maxChars` have already been split). */
 const fillRows = (toks: Token[], maxChars: number): Token[][] => {
   const rows: Token[][] = [];
@@ -199,6 +202,24 @@ export const cuesOf = (line: Line, subs: Lang, maxChars = 32): Cue[] => {
     return out;
   });
   const lineEnd = line.start + line.dur;
+  // This video (New Year reel, his voice): a cue spoken faster than FAST_CPS shares the screen with its
+  // neighbour when the two fit in two rows and read slowly enough together, instead of flashing by. Display
+  // only: the approved narration and its timing are untouched.
+  const startOf = (k: number) => (k === 0 ? line.start : fitted[k][0].start);
+  const endOf = (k: number) => (k + 1 < fitted.length ? fitted[k + 1][0].start : lineEnd);
+  const cps = (toks: Token[], a: number, b: number) => textLen(toks) / Math.max(b - a, 0.01);
+  for (let k = 0; k < fitted.length; k++) {
+    if (cps(fitted[k], startOf(k), endOf(k)) <= FAST_CPS) continue;
+    for (const j of [k - 1, k]) {
+      if (j < 0 || j + 1 >= fitted.length) continue;
+      const both = [...fitted[j], ...fitted[j + 1]];
+      if (fillRows(both, maxChars).length <= 2 && cps(both, startOf(j), endOf(j + 1)) <= FAST_CPS) {
+        fitted.splice(j, 2, both);
+        k = Math.max(-1, j - 1);
+        break;
+      }
+    }
+  }
   return fitted.map((g, i) => ({
     start: i === 0 ? line.start : g[0].start,
     end: i + 1 < fitted.length ? fitted[i + 1][0].start : lineEnd,

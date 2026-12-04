@@ -11,7 +11,7 @@ export default {
     // then on only edited lines are re-voiced (see the narration skill, "Kokoro until approved").
     // 'auto': Cartesia when a key is available and the service answers, else Kokoro for the whole
     // language. 'cartesia' fails instead of switching; 'kokoro' stays offline.
-    engine: 'kokoro',
+    engine: 'cartesia',
     model: 'sonic-3.6-2026-08-27',
     speed: 1,
     // Default Cartesia emotion for every English line (unset = inferred from the text). 'excited'

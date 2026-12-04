@@ -82,8 +82,9 @@ export function frameState(p: NewYearProps, time: number, beats: number[], dur: 
       // and the RESTART button. "wipe": the robot hops onto the button; then the wrecking ball swings through and, from
       // the moment it touches (IMPACT of its swing), the whole wall comes down, good blocks included.
       const wipe = cue(0, b0 + 1.8);
-      const swingAt = wipe + 0.25;
-      return { ...base, view: 'tower' as const, tries: 1, point: 1, lift: 1, slide: 1, settle: 1, split: E(b0 - 0.1, 0.8), press: P(wipe - 0.25, 0.42), swing: P(swingAt, SWING), smash: P(swingAt + SWING * IMPACT, SMASH), lit: 0, tick: 0 };
+      // the ball starts on "wipe" so it touches the wall as "wipe it" ends
+      const swingAt = wipe;
+      return { ...base, view: 'tower' as const, tries: 1, point: 1, lift: 1, slide: 1, settle: 1, split: E(b0 - 0.1, 0.8), press: P(wipe - 0.5, 0.42), swing: P(swingAt, SWING), smash: P(swingAt + SWING * IMPACT, SMASH), lit: 0, tick: 0 };
     }
     case 'why': {
       // The rubble stays; on "what already worked" the blocks that were fine light up one by one among it;
