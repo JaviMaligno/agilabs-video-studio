@@ -20,8 +20,8 @@ const MODELS_SPOKEN = {
   es: 'Era Gemma, un modelo pequeño y gratuito de Google. Probé veintidós datos como este con ocho modelos: cuatro grandes de OpenAI y Anthropic, y cuatro pequeños gratuitos.',
 };
 const HOOK = {
-  en: 'I told an AI something false. It corrected me every time. Then I gave it a form to fill in.',
-  es: 'Le dije a una IA algo falso. Me corrigió todas las veces. Luego le di un formulario para rellenar.',
+  en: 'I told an AI something false. It corrected me every time.',
+  es: 'Le dije a una IA algo falso. Me corrigió todas las veces.',
 };
 const STORY2 = {
   en: 'It corrected me all nine times. Asked straight out, it said: Ottawa.',
@@ -44,7 +44,7 @@ const build = (): Cuts => ({
   main: [
     intro(
       'cold',
-      [say(0.1, 'I told an AI something false. It corrected me every time. Then I gave it a form to fill in.', 'Le dije a una IA algo falso. Me corrigió todas las veces. Luego le di un formulario para rellenar.')],
+      [say(0.1, 'I told an AI something false. It corrected me every time.', 'Le dije a una IA algo falso. Me corrigió todas las veces.')],
       3,
       { name: 'ChatVsForm', props: { mode: 'hook', sendAt: wordAt('cold-01', 0.1, HOOK, { en: 'false', es: 'falso' }), replyAt: wordAt('cold-01', 0.1, HOOK, { en: 'It corrected', es: 'Me corrigió' }) } },
     ),
