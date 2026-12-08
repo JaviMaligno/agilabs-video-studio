@@ -17,6 +17,8 @@ export type ChatVsFormProps = {
   /** hook: scene seconds at which the claim is sent and the reply starts (live chat). */
   sendAt?: number;
   replyAt?: number;
+  /** story: seconds after the second line starts at which "Ottawa" is said (the answer bubble). */
+  ottawaAt?: number;
   /** story: seconds after the last line starts at which "empty" is said (the clean run's tick). */
   emptyAt?: number;
   /** twist: scene second at which "no 'you're right'" is said; the label enters already striking. */
@@ -109,7 +111,8 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
       const b3 = beat(beats, 3, b2 + 6);
       const b4 = beat(beats, 4, b3 + 1.5);
       // Claim and first correction carry over from the hook; the pushes and corrections stack under them.
-      const times = [-1, -1, b0 + 0.3, b0 + 1.4, b0 + 2.3, b1 + 0.1, b1 + 2.0, b1 + 3.0];
+      const answerAt = b1 + (Number.isFinite(p.ottawaAt) ? (p.ottawaAt as number) : 3.0);
+      const times = [-1, -1, b0 + 0.3, b0 + 1.4, b0 + 2.3, b1 + 0.1, Math.min(b1 + 2.0, answerAt - 0.8), answerAt];
       // The box pulses while "a box: trip to a capital city" is said, then stops.
       const pulseOn = clamp01(progress(t, fit(b2 + 2.6, 0.3, dur), 0.3)) * (1 - clamp01(progress(t, fit(b3, 0.2, dur), 0.2)));
       // The chat stays the whole picture (large, composer empty) through the repetitions; when the
@@ -117,9 +120,10 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
       return {
         ...end,
         bubbles: times.map((s) => pop(s)),
-        composer: 1 - pop(b2 - 0.8, 0.25),
-        settle: pop(b2 - 0.45, 0.35),
-        form: pop(b2, 0.4),
+        // All three start with the line, so the chat never moves before the trip is asked for.
+        composer: 1 - pop(b2, 0.25),
+        settle: pop(b2 + 0.2, 0.35),
+        form: pop(b2 + 0.5, 0.4),
         count: pop(b1 + 1.3),
         pulse: pulseOn,
         tick: pop(b3 + 0.4, 0.4),

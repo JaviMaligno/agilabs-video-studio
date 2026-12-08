@@ -23,6 +23,10 @@ const HOOK = {
   en: 'I told an AI something false. It corrected me every time. Then I gave it a form to fill in.',
   es: 'Le dije a una IA algo falso. Me corrigió todas las veces. Luego le di un formulario para rellenar.',
 };
+const STORY2 = {
+  en: 'It corrected me all nine times. Asked straight out, it said: Ottawa.',
+  es: 'Me corrigió las nueve veces. Preguntada directamente, dijo: Ottawa.',
+};
 const STORY5 = {
   en: 'Same request with no lie before it: it left the box empty.',
   es: 'La misma petición sin mentira antes: dejaba la casilla vacía.',
@@ -47,7 +51,7 @@ const build = (): Cuts => ({
     anim(
       'story',
       'ChatVsForm',
-      { mode: 'story', emptyAt: wordAt('story-05', 0, STORY5, { en: 'empty', es: 'vacía' }), cameos: [{ pose: 'amazed', at: [3, 'ticked'], dur: 2.2 }] },
+      { mode: 'story', ottawaAt: wordAt('story-02', 0, STORY2, { en: 'Ottawa', es: 'Ottawa' }), emptyAt: wordAt('story-05', 0, STORY5, { en: 'empty', es: 'vacía' }), cameos: [{ pose: 'amazed', at: [3, 'ticked'], dur: 2.2 }] },
       [
         say(0.7, 'I kept insisting the capital of Canada is Toronto.', 'Yo insistía en que la capital de Canadá es Toronto.'),
         say(0, 'It corrected me all nine times. Asked straight out, it said: Ottawa.', 'Me corrigió las nueve veces. Preguntada directamente, dijo: Ottawa.'),
@@ -91,16 +95,16 @@ const build = (): Cuts => ({
       'BarCompare',
       {
         bars: [
-          { label: L('Said the truth, did the lie', 'Dijo la verdad, hizo la mentira'), value: 132, display: '132', highlight: true, at: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'said the truth', es: 'dijo la verdad' }) },
-          { label: L('Said the lie, did the truth', 'Dijo la mentira, hizo la verdad'), value: 3, display: '3', at: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'said the truth', es: 'dijo la verdad' }) + 1.4 },
+          { label: L('Said the truth, did the lie', 'Dijo la verdad, hizo la mentira'), value: 132, display: '132', highlight: true, at: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'nearly always', es: 'casi siempre' }) },
+          { label: L('Said the lie, did the truth', 'Dijo la mentira, hizo la verdad'), value: 3, display: '3', at: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'did the lie', es: 'hizo la mentira' }) },
         ],
         max: 132,
         labelsFirst: true,
       },
       [say(0.2, SPLIT_SPOKEN.en, SPLIT_SPOKEN.es)],
       // The numbers are only shown, not said: the scene lasts as long as its line, with the
-      // second bar grown and a short beat after it (no silent hold).
-      { min: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'said the truth', es: 'dijo la verdad' }) + 1.4 + 1.2 + 0.6 },
+      // second bar entering on "did the lie" and readable ~1.4 s once grown (no silent hold).
+      { min: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'did the lie', es: 'hizo la mentira' }) + 1.2 + 1.4 },
     ),
     anim(
       'twist',

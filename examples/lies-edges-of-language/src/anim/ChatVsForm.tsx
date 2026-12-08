@@ -161,7 +161,8 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
             position: 'absolute',
             left: 26,
             right: 26,
-            top: 96 - Math.round(60 * hero),
+            // the story keeps the header row for the "corrected 9 / 9" chip; only the hook uses it
+            top: 96 - Math.round(60 * (p.mode === 'hook' ? hero : 0)),
             // room for the composer is kept until the chat settles, after the composer has faded out
             bottom: 24 + Math.round(206 * hero),
             display: 'flex',
