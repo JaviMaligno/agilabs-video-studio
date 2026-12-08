@@ -11,7 +11,7 @@ export default {
     // then on only edited lines are re-voiced (see the narration skill, "Kokoro until approved").
     // 'auto': Cartesia when a key is available and the service answers, else Kokoro for the whole
     // language. 'cartesia' fails instead of switching; 'kokoro' stays offline.
-    engine: 'kokoro',
+    engine: 'cartesia',
     model: 'sonic-3.6-2026-08-27',
     speed: 1,
     // Default Cartesia emotion for every English line (unset = inferred from the text). 'excited'
@@ -30,7 +30,8 @@ export default {
       // Loudness is left to audio-qa (-16 LUFS). Alternative stock voice: Quentin (en-GB),
       // { id: '5568a7df-e5ab-4442-9fae-2e9ba1b15ad8', language: 'en' } without `post`.
       en: { id: 'b7abe199-5f62-45fd-b77a-d12a1fe80a36', language: 'en', post: JAVIER_POST },
-      es: null, // pick a Spanish voice before the first ES version
+      // Javier's own clone speaking Spanish (his native language), same clean-up chain.
+      es: { id: 'b7abe199-5f62-45fd-b77a-d12a1fe80a36', language: 'es', post: JAVIER_POST },
     },
     kokoro: {
       speed: 1,
