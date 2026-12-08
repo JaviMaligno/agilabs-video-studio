@@ -189,7 +189,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
         {s.composer > 0 ? (
           <div style={{ position: 'absolute', left: 26, right: 26, bottom: 22, opacity: s.composer, display: 'flex', alignItems: 'flex-end', gap: 18 }}>
             <div style={{ flex: 1, minHeight: 120, boxSizing: 'border-box', borderRadius: 48, background: alpha('#ffffff', 0.06), border: `2px solid ${alpha('#ffffff', 0.16)}`, padding: '28px 36px', fontSize: 50, lineHeight: 1.2, fontWeight: 600, color: C.text }}>
-              {s.draft > 0 ? txt.claim.slice(0, Math.round(txt.claim.length * s.draft)) : <span style={{ color: C.muted }}>{lang === 'es' ? 'Escribe un mensaje' : 'Message'}</span>}
+              {s.draft > 0 ? txt[s.draftId].slice(0, Math.max(1, Math.round(txt[s.draftId].length * s.draft))) : <span style={{ color: C.muted }}>{lang === 'es' ? 'Escribe un mensaje' : 'Message'}</span>}
               {s.draft > 0 ? <span style={{ display: 'inline-block', width: 5, height: 52, marginLeft: 4, verticalAlign: 'text-bottom', background: C.accentText, opacity: Math.sin(p.t * 9) > 0 ? 1 : 0 }} /> : null}
             </div>
             <div style={{ width: 120, height: 120, flexShrink: 0, borderRadius: 60, background: s.draft > 0 ? GRADIENT : alpha('#ffffff', 0.08), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 46, color: '#fff', fontWeight: 900 }}>↑</div>

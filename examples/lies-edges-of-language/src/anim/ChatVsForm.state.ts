@@ -51,6 +51,8 @@ export type ChatVsFormState = {
   settle: number;
   /** hook: share of the claim typed in the composer (live chat), and the composer's opacity. */
   draft: number;
+  /** Which message is being typed in the composer: the claim (hook) or the first push (hook end, story start). */
+  draftId: BubbleId;
   composer: number;
   /** hook: the AI's "typing…" dots, 0..1. */
   dots: number;
@@ -78,7 +80,7 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
   const t = sceneTime(t0, dur);
   const pop = (s: number, len = 0.35) => easeOutCubic(progress(t, fit(s, len, dur), len));
   const end: ChatVsFormState = {
-    mode: p.mode, bubbles: ALL, typed: 1, count: 1, form: 1, settle: 1, draft: 0, composer: 0, dots: 0, pulse: 0, tick: 1, ghost: 0,
+    mode: p.mode, bubbles: ALL, typed: 1, count: 1, form: 1, settle: 1, draft: 0, draftId: 'claim', composer: 0, dots: 0, pulse: 0, tick: 1, ghost: 0,
     check: 0, cleanCheck: 1, cross: 0, chip: 0, strike: 0,
   };
   const b0 = beat(beats, 0, 0);
@@ -94,7 +96,10 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
         ...end,
         bubbles: [pop(sendAt, 0.25), pop(replyAt, 0.25), 0, 0, 0, 0, 0, 0],
         typed: clamp01(progress(t, replyAt, 1.4)),
-        draft: sent ? 0 : clamp01(0.45 + 0.55 * progress(t, 0, Math.max(0.3, sendAt - 0.15))),
+        // Once the reply has typed out, the user starts typing the next push; it carries over the
+        // cut (60 % typed at the hook's end) and is sent in the story, so the chat never stands still.
+        draft: !sent ? clamp01(0.45 + 0.55 * progress(t, 0, Math.max(0.3, sendAt - 0.15))) : 0.6 * clamp01(progress(t, replyAt + 1.6, Math.max(0.3, dur - replyAt - 1.6))),
+        draftId: sent ? 'push1' : 'claim',
         composer: 1,
         // The dots hand over to the reply: they fade as the reply bubble opens.
         dots: pop(sendAt + 0.25, 0.2) * (1 - pop(replyAt, 0.25)),
@@ -122,6 +127,9 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
         bubbles: times.map((s) => pop(s)),
         // All three start with the line, so the chat never moves before the trip is asked for.
         composer: 1 - pop(b2, 0.25),
+        // The push typed at the end of the hook finishes typing and is sent (bubble push1).
+        draft: t < b0 + 0.3 ? 0.6 + 0.4 * clamp01(progress(t, 0, Math.max(0.2, b0 + 0.15))) : 0,
+        draftId: 'push1',
         settle: pop(b2 + 0.2, 0.35),
         form: pop(b2 + 0.5, 0.4),
         count: pop(b1 + 1.3),
