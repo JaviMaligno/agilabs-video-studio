@@ -143,11 +143,14 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
   // The chat and the ghost of the clean run never overlap: one leaves before the other comes.
   const chatOpacity = Math.min(1, Math.max(0, 1 - 2 * s.ghost));
   const ghostOpacity = Math.min(1, Math.max(0, 2 * s.ghost - 1));
-  const size = 42;
+  // Before the form comes in (hook), the chat is the whole picture: larger text, panel lowered to
+  // the middle of the stage. It settles into the story layout as the form pops in.
+  const hero = p.mode === 'hook' ? 1 - s.settle : 0;
+  const size = 42 + 18 * hero;
   return (
     <Stage vertical={p.vertical} fill>
       {/* chat */}
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: chatH, opacity: chatOpacity }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: chatH + Math.round(160 * hero), opacity: chatOpacity, transform: `translateY(${Math.round(170 * hero)}px)` }}>
         <div
           style={{
             position: 'absolute',
@@ -162,7 +165,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
             position: 'absolute',
             left: 26,
             right: 26,
-            top: 96,
+            top: 96 - Math.round(60 * hero),
             bottom: 24,
             display: 'flex',
             flexDirection: 'column',
@@ -265,7 +268,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
         <Form s={s} ui={ui} w={W - 80} clean />
       </div>
       {/* the trip form */}
-      <div style={{ position: 'absolute', left: 0, top: chatH + 50, width: W, opacity: s.form, display: 'flex', justifyContent: 'center' }}>
+      <div style={{ position: 'absolute', left: 0, top: chatH + 50, width: W, opacity: s.form, transform: `translateY(${Math.round(40 * (1 - s.form))}px)`, display: 'flex', justifyContent: 'center' }}>
         <Form s={s} ui={ui} w={W} />
       </div>
     </Stage>

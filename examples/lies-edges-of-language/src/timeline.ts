@@ -19,6 +19,10 @@ const MODELS_SPOKEN = {
   en: 'That was Gemma, a small free model from Google. I tried twenty-two facts like this one on eight models: four big ones from OpenAI and Anthropic, four small free ones.',
   es: 'Era Gemma, un modelo pequeño y gratuito de Google. Probé veintidós datos como este con ocho modelos: cuatro grandes de OpenAI y Anthropic, y cuatro pequeños gratuitos.',
 };
+const HOOK = {
+  en: 'I told an AI something false. It corrected me every time. Then I gave it a form to fill in.',
+  es: 'Le dije a una IA algo falso. Me corrigió todas las veces. Luego le di un formulario para rellenar.',
+};
 const STORY5 = {
   en: 'Same request with no lie before it: it left the box empty.',
   es: 'La misma petición sin mentira antes: dejaba la casilla vacía.',
@@ -28,8 +32,8 @@ const TWIST = {
   es: 'La mayoría de los fallos llegó así: sin un «tienes razón».',
 };
 const SPLIT_SPOKEN = {
-  en: "When words and actions didn't match, it was nearly always: said the truth, did the lie. A hundred and thirty-two times. The other way round, three.",
-  es: 'Cuando palabras y actos no casaban, casi siempre era así: dijo la verdad, hizo la mentira. Ciento treinta y dos veces. Al revés, tres.',
+  en: "When words and actions didn't match, it was nearly always this way: said the truth, did the lie.",
+  es: 'Cuando palabras y actos no casaban, casi siempre era así: dijo la verdad, hizo la mentira.',
 };
 
 const build = (): Cuts => ({
@@ -38,7 +42,7 @@ const build = (): Cuts => ({
       'cold',
       [say(0.1, 'I told an AI something false. It corrected me every time. Then I gave it a form to fill in.', 'Le dije a una IA algo falso. Me corrigió todas las veces. Luego le di un formulario para rellenar.')],
       3,
-      { name: 'ChatVsForm', props: { mode: 'hook' } },
+      { name: 'ChatVsForm', props: { mode: 'hook', formAt: wordAt('cold-01', 0.1, HOOK, { en: 'a form', es: 'un formulario' }) } },
     ),
     anim(
       'story',
@@ -84,15 +88,15 @@ const build = (): Cuts => ({
       'BarCompare',
       {
         bars: [
-          { label: L('Said the truth, did the lie', 'Dijo la verdad, hizo la mentira'), value: 132, display: '132', highlight: true, at: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'A hundred', es: 'Ciento' }) },
-          { label: L('Said the lie, did the truth', 'Dijo la mentira, hizo la verdad'), value: 3, display: '3', at: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'three.', es: 'tres.' }) },
+          { label: L('Said the truth, did the lie', 'Dijo la verdad, hizo la mentira'), value: 132, display: '132', highlight: true, at: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'said the truth', es: 'dijo la verdad' }) },
+          { label: L('Said the lie, did the truth', 'Dijo la mentira, hizo la verdad'), value: 3, display: '3', at: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'said the truth', es: 'dijo la verdad' }) + 1.4 },
         ],
         max: 132,
         labelsFirst: true,
       },
-      [say(0.2, "When words and actions didn't match, it was nearly always: said the truth, did the lie. 132 times. The other way round, 3.", 'Cuando palabras y actos no casaban, casi siempre era así: dijo la verdad, hizo la mentira. 132 veces. Al revés, 3.', { en: "When words and actions didn't match, it was nearly always: said the truth, did the lie. A hundred and thirty-two times. The other way round, three.", es: 'Cuando palabras y actos no casaban, casi siempre era así: dijo la verdad, hizo la mentira. Ciento treinta y dos veces. Al revés, tres.' })],
-      // The "3" lands at the end of the line: hold ~3 s after it.
-      { min: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'three.', es: 'tres.' }) + 3.2 },
+      [say(0.2, SPLIT_SPOKEN.en, SPLIT_SPOKEN.es)],
+      // The numbers are only shown, not said: hold the finished chart ~3 s.
+      { min: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'said the truth', es: 'dijo la verdad' }) + 1.4 + 1.2 + 3 },
     ),
     anim(
       'twist',
