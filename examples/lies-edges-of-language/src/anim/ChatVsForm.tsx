@@ -162,7 +162,8 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
             left: 26,
             right: 26,
             top: 96 - Math.round(60 * hero),
-            bottom: 24 + Math.round(206 * s.composer),
+            // room for the composer is kept until the chat settles, after the composer has faded out
+            bottom: 24 + Math.round(206 * hero),
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
