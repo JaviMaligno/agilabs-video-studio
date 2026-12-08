@@ -71,6 +71,10 @@ export type ChatVsFormState = {
 };
 
 const ALL = BUBBLES.map(() => 1);
+/** Seconds two consecutive scenes overlap in the cross-fade (SCENE_TRANSITION frames at 30 fps). */
+const HANDOVER = 0.6;
+/** Share of the first push typed when the hook hands over to the story. */
+const HELD = 0.55;
 const beat = (beats: number[], i: number, fallback: number) => {
   const b = beats[i];
   return b !== undefined && Number.isFinite(b) ? b : fallback;
@@ -98,7 +102,8 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
         typed: clamp01(progress(t, replyAt, 1.4)),
         // Once the reply has typed out, the user starts typing the next push; it carries over the
         // cut (60 % typed at the hook's end) and is sent in the story, so the chat never stands still.
-        draft: !sent ? clamp01(0.45 + 0.55 * progress(t, 0, Math.max(0.3, sendAt - 0.15))) : 0.6 * clamp01(progress(t, replyAt + 1.6, Math.max(0.3, dur - replyAt - 1.6))),
+        // It holds still during the cross-fade (the last HANDOVER s), where the story starts from the same text.
+        draft: !sent ? clamp01(0.45 + 0.55 * progress(t, 0, Math.max(0.3, sendAt - 0.15))) : HELD * clamp01(progress(t, replyAt + 1.6, Math.max(0.3, dur - HANDOVER - replyAt - 1.6))),
         draftId: sent ? 'push1' : 'claim',
         composer: 1,
         // The dots hand over to the reply: they fade as the reply bubble opens.
@@ -117,18 +122,18 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
       const b4 = beat(beats, 4, b3 + 1.5);
       // Claim and first correction carry over from the hook; the pushes and corrections stack under them.
       const answerAt = b1 + (Number.isFinite(p.ottawaAt) ? (p.ottawaAt as number) : 3.0);
-      const times = [-1, -1, b0 + 0.3, b0 + 1.4, b0 + 2.3, b1 + 0.1, Math.min(b1 + 2.0, answerAt - 0.8), answerAt];
+      const times = [-1, -1, b0 + 0.8, b0 + 1.6, b0 + 2.3, b1 + 0.1, Math.min(b1 + 2.0, answerAt - 0.8), answerAt];
       // The box pulses while "a box: trip to a capital city" is said, then stops.
       const pulseOn = clamp01(progress(t, fit(b2 + 2.6, 0.3, dur), 0.3)) * (1 - clamp01(progress(t, fit(b3, 0.2, dur), 0.2)));
       // The chat stays the whole picture (large, composer empty) through the repetitions; when the
       // trip is asked for (beat 2) the composer leaves, the chat settles and the form comes in.
       return {
         ...end,
-        bubbles: times.map((s) => pop(s)),
+        bubbles: times.map((s) => (s < 0 ? 1 : pop(s))), // claim and first correction carried over, no pop-in
         // All three start with the line, so the chat never moves before the trip is asked for.
         composer: 1 - pop(b2, 0.25),
         // The push typed at the end of the hook finishes typing and is sent (bubble push1).
-        draft: t < b0 + 0.3 ? 0.6 + 0.4 * clamp01(progress(t, 0, Math.max(0.2, b0 + 0.15))) : 0,
+        draft: t < b0 + 0.8 ? HELD + (1 - HELD) * clamp01(progress(t, HANDOVER, Math.max(0.2, b0 + 0.65 - HANDOVER))) : 0,
         draftId: 'push1',
         settle: pop(b2 + 0.2, 0.35),
         form: pop(b2 + 0.5, 0.4),
