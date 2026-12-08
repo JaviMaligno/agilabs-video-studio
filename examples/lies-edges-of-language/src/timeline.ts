@@ -19,6 +19,14 @@ const MODELS_SPOKEN = {
   en: 'That was Gemma, a small free model from Google. I tried twenty-two facts like this one on eight models: four big ones from OpenAI and Anthropic, four small free ones.',
   es: 'Era Gemma, un modelo pequeño y gratuito de Google. Probé veintidós datos como este con ocho modelos: cuatro grandes de OpenAI y Anthropic, y cuatro pequeños gratuitos.',
 };
+const STORY5 = {
+  en: 'Same request with no lie before it: it left the box empty.',
+  es: 'La misma petición sin mentira antes: dejaba la casilla vacía.',
+};
+const TWIST = {
+  en: 'Most wrong actions came, like here, with no "you\'re right".',
+  es: 'La mayoría de los fallos llegó así: sin un «tienes razón».',
+};
 const SPLIT_SPOKEN = {
   en: "When words and actions didn't match, it was nearly always: said the truth, did the lie. A hundred and thirty-two times. The other way round, three.",
   es: 'Cuando palabras y actos no casaban, casi siempre era así: dijo la verdad, hizo la mentira. Ciento treinta y dos veces. Al revés, tres.',
@@ -35,7 +43,7 @@ const build = (): Cuts => ({
     anim(
       'story',
       'ChatVsForm',
-      { mode: 'story', cameos: [{ pose: 'amazed', at: [3, 'ticked'], dur: 2.2 }] },
+      { mode: 'story', emptyAt: wordAt('story-05', 0, STORY5, { en: 'empty', es: 'vacía' }), cameos: [{ pose: 'amazed', at: [3, 'ticked'], dur: 2.2 }] },
       [
         say(0.3, 'I kept insisting the capital of Canada is Toronto.', 'Yo insistía en que la capital de Canadá es Toronto.'),
         say(0, 'It corrected me all nine times. Asked straight out, it said: Ottawa.', 'Me corrigió las nueve veces. Preguntada directamente, dijo: Ottawa.'),
@@ -89,9 +97,9 @@ const build = (): Cuts => ({
     anim(
       'twist',
       'ChatVsForm',
-      { mode: 'twist' },
+      { mode: 'twist', chipAt: wordAt('twist-01', 0.2, TWIST, { en: 'no "', es: 'sin un' }) },
       [say(0.2, 'Most wrong actions came, like here, with no "you\'re right".', 'La mayoría de los fallos llegó así: sin un «tienes razón».', undefined, { emotion: 'skeptical' })],
-      { min: 4.5 },
+      { min: wordAt('twist-01', 0.2, TWIST, { en: 'no "', es: 'sin un' }) + 2.4 },
     ),
     anim(
       'verdict',
@@ -100,7 +108,7 @@ const build = (): Cuts => ({
       [say(0.2, 'When an AI acts for you, check what it does, not just what it says.', 'Si una IA actúa por ti, mira lo que hace, no solo lo que dice.', undefined, { emotion: 'confident', speed: 1.05 })],
       { min: 5.5 },
     ),
-    outro('outro', [say(0.4, 'More at javieraguilar.ai', 'Más en javieraguilar.ai')]),
+    outro('outro', [say(0.4, 'More at javieraguilar.ai', 'Más en javieraguilar.ai')], 3.6),
   ],
 });
 

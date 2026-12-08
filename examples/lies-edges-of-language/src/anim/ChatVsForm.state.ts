@@ -12,7 +12,13 @@
 import { clamp01, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
 export type ChatMode = 'hook' | 'story' | 'payoff' | 'twist';
-export type ChatVsFormProps = { mode: ChatMode };
+export type ChatVsFormProps = {
+  mode: ChatMode;
+  /** story: seconds after the last line starts at which "empty" is said (the clean run's tick). */
+  emptyAt?: number;
+  /** twist: scene second at which "no 'you're right'" is said; the label enters already striking. */
+  chipAt?: number;
+};
 
 export type BubbleId = 'claim' | 'fix1' | 'push1' | 'fix2' | 'push2' | 'fix3' | 'ask' | 'answer';
 export const BUBBLES: { id: BubbleId; who: 'user' | 'ai' }[] = [
@@ -43,6 +49,8 @@ export type ChatVsFormState = {
   /** Ghost of the clean run: the same form, box empty, green tick. */
   ghost: number;
   check: number;
+  /** The clean run's green tick, 0..1 (story). */
+  cleanCheck: number;
   cross: number;
   chip: number;
   strike: number;
@@ -59,7 +67,7 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
   const pop = (s: number, len = 0.35) => easeOutCubic(progress(t, fit(s, len, dur), len));
   const end: ChatVsFormState = {
     mode: p.mode, bubbles: ALL, typed: 1, count: 1, form: 1, pulse: 0, tick: 1, ghost: 0,
-    check: 0, cross: 0, chip: 0, strike: 0,
+    check: 0, cleanCheck: 1, cross: 0, chip: 0, strike: 0,
   };
   const b0 = beat(beats, 0, 0);
   switch (p.mode) {
@@ -96,11 +104,15 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
         // The clean run shows after its line, then leaves before the scene ends, so the next
         // scene opens on the chat with nothing to cross-fade.
         ghost: pop(b4 + 0.3, 0.5) * (1 - pop(dur - 0.9, 0.5)),
+        cleanCheck: pop(b4 + (Number.isFinite(p.emptyAt) ? (p.emptyAt as number) : 2)),
       };
     }
     case 'payoff':
       return { ...end, check: pop(b0 + 1.2), cross: 1 };
-    case 'twist':
-      return { ...end, cross: 1, chip: pop(b0 + 2.0), strike: clamp01(progress(t, fit(b0 + 2.8, 0.4, dur), 0.4)), pulse: pop(b0 + 4.6) };
+    case 'twist': {
+      // The label enters already being struck, so it never reads as a clean "You're right".
+      const at = Number.isFinite(p.chipAt) ? (p.chipAt as number) : b0 + 2.0;
+      return { ...end, cross: 1, chip: pop(at, 0.3), strike: clamp01(progress(t, fit(at + 0.05, 0.3, dur), 0.3)), pulse: pop(at + 1.8) };
+    }
   }
 }

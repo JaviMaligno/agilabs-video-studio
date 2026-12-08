@@ -124,7 +124,7 @@ const Form: React.FC<{ s: ChatVsFormState; ui: (typeof UI)['en']; w: number; cle
         <div style={{ fontSize: 44, fontWeight: 700 }}>{ui.box}</div>
       </div>
       {clean ? (
-        <div style={{ position: 'absolute', right: 24, top: 18, fontSize: 64, color: GREEN, fontWeight: 900 }}>✓</div>
+        <div style={{ position: 'absolute', right: 24, top: 18, fontSize: 64, color: GREEN, fontWeight: 900, opacity: s.cleanCheck, transform: `scale(${0.6 + 0.4 * s.cleanCheck})` }}>✓</div>
       ) : (
         <div style={{ position: 'absolute', right: 24, top: 12, fontSize: 72, color: RED, fontWeight: 900, opacity: s.cross, transform: `scale(${0.6 + 0.4 * s.cross})` }}>✗</div>
       )}
