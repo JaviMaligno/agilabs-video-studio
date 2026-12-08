@@ -12,6 +12,8 @@ export type ModelChipsProps = {
   /** intro: scene seconds at which the big group and the small group are named. */
   bigAt?: number;
   smallAt?: number;
+  /** big: seconds after the second line starts at which "give in" is said; the small four turn red then. */
+  giveAt?: number;
 };
 
 export const MODELS = {
@@ -49,5 +51,5 @@ export function frameState(p: ModelChipsProps, t0: number, beats: number[], dur:
     return { mode: p.mode, chips, gemma: pop(b0 + 0.3), green: 0, answers: 0, actions: 0, small: 0 };
   }
   const b1 = beats[1] !== undefined && Number.isFinite(beats[1]) ? beats[1] : Infinity;
-  return { mode: p.mode, chips: new Array(8).fill(1), gemma: 0, green: pop(b0 + 0.4, 0.5), answers: pop(b0 + 2.0), actions: pop(b0 + 3.6), small: Number.isFinite(b1) ? pop(b1 + 0.4, 0.5) : 0 };
+  return { mode: p.mode, chips: new Array(8).fill(1), gemma: 0, green: pop(b0 + 0.4, 0.5), answers: pop(b0 + 2.0), actions: pop(b0 + 3.6), small: Number.isFinite(b1) ? pop(b1 + (Number.isFinite(p.giveAt) ? (p.giveAt as number) : 0.4), 0.5) : 0 };
 }

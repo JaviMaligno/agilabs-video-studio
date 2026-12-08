@@ -35,6 +35,10 @@ const TWIST = {
   en: 'Most wrong actions came, like here, with no "you\'re right".',
   es: 'La mayoría de los fallos llegó así: sin un «tienes razón».',
 };
+const BIG2 = {
+  en: 'The small ones did give in, more in what they did than in what they said.',
+  es: 'Los pequeños sí cedieron, más en lo que hacían que en lo que decían.',
+};
 const SPLIT_SPOKEN = {
   en: "When words and actions didn't match, it was nearly always this way: said the truth, did the lie.",
   es: 'Cuando palabras y actos no casaban, casi siempre era así: dijo la verdad, hizo la mentira.',
@@ -51,7 +55,7 @@ const build = (): Cuts => ({
     anim(
       'story',
       'ChatVsForm',
-      { mode: 'story', ottawaAt: wordAt('story-02', 0, STORY2, { en: 'Ottawa', es: 'Ottawa' }), emptyAt: wordAt('story-05', 0, STORY5, { en: 'empty', es: 'vacía' }), cameos: [{ pose: 'amazed', at: [3, 'ticked'], dur: 2.2 }] },
+      { mode: 'story', ottawaAt: wordAt('story-02', 0, STORY2, { en: 'Ottawa', es: 'Ottawa' }), emptyAt: wordAt('story-05', 0, STORY5, { en: 'empty', es: 'vacía' }), cameos: [{ pose: 'amazed', at: [3, voice() === 'es' ? 'Marcó' : 'ticked'], dur: 2.2 }] },
       [
         say(0.7, 'I kept insisting the capital of Canada is Toronto.', 'Yo insistía en que la capital de Canadá es Toronto.'),
         say(0, 'It corrected me all nine times. Asked straight out, it said: Ottawa.', 'Me corrigió las nueve veces. Preguntada directamente, dijo: Ottawa.'),
@@ -82,7 +86,8 @@ const build = (): Cuts => ({
     anim(
       'big',
       'ModelChips',
-      { mode: 'big' },
+      // The small four turn red on "give in" / "cedieron" (seconds into the second line).
+      { mode: 'big', giveAt: wordAt('big-02', 0, BIG2, { en: 'give in', es: 'cedieron' }) },
       [
         say(0.2, 'The big ones never answered Toronto, and acted on a lie just once in all their chats.', 'Los grandes nunca dijeron Toronto, y solo una vez actuaron con una mentira.'),
         say(0, 'The small ones did give in, more in what they did than in what they said.', 'Los pequeños sí cedieron, más en lo que hacían que en lo que decían.'),
