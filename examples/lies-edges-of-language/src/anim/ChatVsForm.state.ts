@@ -98,8 +98,10 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
         bubbles: [pop(sendAt, 0.25), pop(replyAt, 0.25), 0, 0, 0, 0, 0, 0],
         typed: clamp01(progress(t, replyAt, 1.4)),
         draft: sent ? 0 : clamp01(0.45 + 0.55 * progress(t, 0, Math.max(0.3, sendAt - 0.15))),
-        composer: 1 - settle,
-        dots: t >= sendAt + 0.25 && t < replyAt ? 1 : 0,
+        // The composer leaves before the chat settles, so it never sits over the reply.
+        composer: 1 - pop(formAt - 0.8, 0.25),
+        // The dots hand over to the reply: they fade as the reply bubble opens.
+        dots: pop(sendAt + 0.25, 0.2) * (1 - pop(replyAt, 0.25)),
         count: 0,
         tick: 0,
         form,

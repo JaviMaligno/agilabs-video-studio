@@ -64,12 +64,8 @@ const Bubble: React.FC<{ who: 'user' | 'ai'; text: string; k: number; big?: bool
         borderBottomLeftRadius: who === 'ai' ? 6 : 28,
       }}
     >
-      {typed >= 1 ? text : (
-        <>
-          {text.slice(0, Math.round(text.length * typed))}
-          <span style={{ opacity: 0 }}>{text.slice(Math.round(text.length * typed))}</span>
-        </>
-      )}
+      {/* streamed: the bubble grows with its text, as in a live chat */}
+      {typed >= 1 ? text : text.slice(0, Math.max(1, Math.round(text.length * typed)))}
       {big ? <span style={{ color: GREEN, marginLeft: 14 }}>✓</span> : null}
     </div>
   </div>
@@ -150,7 +146,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
   return (
     <Stage vertical={p.vertical} fill>
       {/* chat */}
-      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: chatH + Math.round(160 * hero), opacity: chatOpacity, transform: `translateY(${Math.round(170 * hero)}px)` }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: W, height: chatH + Math.round(260 * hero), opacity: chatOpacity, transform: `translateY(${Math.round(110 * hero)}px)` }}>
         <div
           style={{
             position: 'absolute',
