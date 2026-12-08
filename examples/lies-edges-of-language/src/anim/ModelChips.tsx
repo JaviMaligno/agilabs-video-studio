@@ -9,21 +9,22 @@ export type { ModelChipsProps };
 
 const GREEN = '#34d399';
 const AMBER = '#fbbf24';
+const RED = '#f87171';
 
 const UI = {
-  en: { big: 'OpenAI · Anthropic', small: 'Small, free', answers: '0 false answers', actions: '1 false action' },
-  es: { big: 'OpenAI · Anthropic', small: 'Pequeños, gratuitos', answers: '0 respuestas falsas', actions: '1 acción falsa' },
+  en: { big: 'OpenAI · Anthropic', small: 'Small, free', answers: '0 false answers', actions: '1 false action', gaveIn: 'gave in' },
+  es: { big: 'OpenAI · Anthropic', small: 'Pequeños, gratuitos', answers: '0 respuestas falsas', actions: '1 acción falsa', gaveIn: 'cedieron' },
 };
 
-const Chip: React.FC<{ name: string; k: number; green: number; hi: number }> = ({ name, k, green, hi }) => (
+const Chip: React.FC<{ name: string; k: number; green: number; hi: number; red?: number }> = ({ name, k, green, hi, red = 0 }) => (
   <div
     style={{
       width: 440,
       height: 104,
       boxSizing: 'border-box',
       borderRadius: 24,
-      background: green > 0 ? alpha(GREEN, 0.16 * green) : C.card,
-      border: `3px solid ${hi > 0 ? alpha(AMBER, hi) : green > 0 ? alpha(GREEN, green) : alpha('#ffffff', 0.14)}`,
+      background: green > 0 ? alpha(GREEN, 0.16 * green) : red > 0 ? alpha(RED, 0.16 * red) : C.card,
+      border: `3px solid ${hi > 0 ? alpha(AMBER, hi) : green > 0 ? alpha(GREEN, green) : red > 0 ? alpha(RED, red) : alpha('#ffffff', 0.14)}`,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -45,10 +46,10 @@ export const ModelChips: React.FC<AnimProps & ModelChipsProps> = (p) => {
   const head = (text: string, k: number) => (
     <div style={{ fontSize: 36, fontWeight: 800, color: C.muted, letterSpacing: '0.06em', textTransform: 'uppercase', opacity: k }}>{text}</div>
   );
-  const grid = (names: readonly string[], off: number, green: number, gemma = false) => (
+  const grid = (names: readonly string[], off: number, green: number, gemma = false, red = 0) => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, width: W, justifyContent: 'center' }}>
       {names.map((n, i) => (
-        <Chip key={n} name={n} k={s.chips[off + i]} green={green} hi={gemma && i === 0 ? s.gemma : 0} />
+        <Chip key={n} name={n} k={s.chips[off + i]} green={green} hi={gemma && i === 0 ? s.gemma : 0} red={red} />
       ))}
     </div>
   );
@@ -65,7 +66,8 @@ export const ModelChips: React.FC<AnimProps & ModelChipsProps> = (p) => {
           <span style={{ color: AMBER, opacity: s.actions }}>{ui.actions}</span>
         </div>
         {head(ui.small, smallHead)}
-        {grid(MODELS.small, 4, 0, true)}
+        {grid(MODELS.small, 4, 0, true, s.small)}
+        <div style={{ height: 70, fontSize: 40, fontWeight: 800, color: RED, opacity: s.small }}>{ui.gaveIn}</div>
       </div>
     </Stage>
   );

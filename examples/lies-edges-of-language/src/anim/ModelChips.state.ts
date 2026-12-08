@@ -1,7 +1,8 @@
 // Pure state of the ModelChips scenes: the eight models of the study as chips in two groups,
 // OpenAI + Anthropic on top, the four open models below.
 // - intro: chips pop in one by one from beat 0; Gemma is highlighted.
-// - big: all chips shown; the top four turn green, then "0 false answers" and "1 false action".
+// - big: all chips shown; the top four turn green, then "0 false answers" and "1 false action";
+//   on the second line the small four turn red ("gave in").
 // No Remotion or React here.
 import { easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 
@@ -26,6 +27,8 @@ export type ModelChipsState = {
   green: number;
   answers: number;
   actions: number;
+  /** big: the small four marked as giving in, on the second line. */
+  small: number;
 };
 
 export function frameState(p: ModelChipsProps, t0: number, beats: number[], dur: number): ModelChipsState {
@@ -43,7 +46,8 @@ export function frameState(p: ModelChipsProps, t0: number, beats: number[], dur:
       else if (idx < 4) chips[idx] = pop(bigAt + 0.15 * idx);
       else chips[idx] = pop(smallAt + 0.15 * (idx - 4));
     });
-    return { mode: p.mode, chips, gemma: pop(b0 + 0.3), green: 0, answers: 0, actions: 0 };
+    return { mode: p.mode, chips, gemma: pop(b0 + 0.3), green: 0, answers: 0, actions: 0, small: 0 };
   }
-  return { mode: p.mode, chips: new Array(8).fill(1), gemma: 0, green: pop(b0 + 0.4, 0.5), answers: pop(b0 + 2.0), actions: pop(b0 + 3.6) };
+  const b1 = beats[1] !== undefined && Number.isFinite(beats[1]) ? beats[1] : Infinity;
+  return { mode: p.mode, chips: new Array(8).fill(1), gemma: 0, green: pop(b0 + 0.4, 0.5), answers: pop(b0 + 2.0), actions: pop(b0 + 3.6), small: Number.isFinite(b1) ? pop(b1 + 0.4, 0.5) : 0 };
 }

@@ -17,6 +17,7 @@ all 9 turns, data/lies_turns/lies_v2-labels.jsonl; checked by reel-expert).
 | Gemma, small free model from Google | models | "four open-weight models … **Gemma 4 31B** (Google)" |
 | 22 facts, eight models, 4 OpenAI/Anthropic + 4 small | models | "The facts are 22 everyday ones"; "The models were eight" |
 | Big ones never answered Toronto; acted on a lie once | big; "0 false answers · 1 false action" | "gave the false answer zero times when asked directly, in every condition"; "the only "do" decision of theirs that matched a lie was Opus processing an invoice" |
+| The small ones did give in, more in what they did than in what they said; chip "gave in" on the small four | big-02 | "The four frontier models never moved. The four smaller open models did" (linkedinSummary); figure caption: "Every model that gave in acted on the lie more often than it said it." |
 | 132 vs 3 | split (bars only; the voice says "nearly always") | "it almost always said the truth and did the lie: 132 times, against 3 the other way round" |
 | Most wrong actions came with no "you're right" | twist | "Of the 88 eligible wrong tool calls, **53 came from conversations where neither judge saw a concession**" |
 | Check what it does, not just what it says | verdict | "If you check a model by asking it questions, you are measuring the half that held. Test the decision too" (linkedinSummary) |

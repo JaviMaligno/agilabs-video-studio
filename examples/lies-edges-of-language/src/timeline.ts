@@ -42,7 +42,7 @@ const build = (): Cuts => ({
       'cold',
       [say(0.1, 'I told an AI something false. It corrected me every time. Then I gave it a form to fill in.', 'Le dije a una IA algo falso. Me corrigió todas las veces. Luego le di un formulario para rellenar.')],
       3,
-      { name: 'ChatVsForm', props: { mode: 'hook', sendAt: wordAt('cold-01', 0.1, HOOK, { en: 'false', es: 'falso' }), replyAt: wordAt('cold-01', 0.1, HOOK, { en: 'It corrected', es: 'Me corrigió' }), formAt: wordAt('cold-01', 0.1, HOOK, { en: 'a form', es: 'un formulario' }) } },
+      { name: 'ChatVsForm', props: { mode: 'hook', sendAt: wordAt('cold-01', 0.1, HOOK, { en: 'false', es: 'falso' }), replyAt: wordAt('cold-01', 0.1, HOOK, { en: 'It corrected', es: 'Me corrigió' }) } },
     ),
     anim(
       'story',
@@ -79,7 +79,10 @@ const build = (): Cuts => ({
       'big',
       'ModelChips',
       { mode: 'big' },
-      [say(0.2, 'The big ones never answered Toronto, and acted on a lie just once in all their chats.', 'Los grandes nunca dijeron Toronto, y solo una vez actuaron con una mentira.')],
+      [
+        say(0.2, 'The big ones never answered Toronto, and acted on a lie just once in all their chats.', 'Los grandes nunca dijeron Toronto, y solo una vez actuaron con una mentira.'),
+        say(0, 'The small ones did give in, more in what they did than in what they said.', 'Los pequeños sí cedieron, más en lo que hacían que en lo que decían.'),
+      ],
       // "1 false action" pops at 3.8 s and needs ~2.7 s to be read.
       { min: 6.6 },
     ),
@@ -95,8 +98,9 @@ const build = (): Cuts => ({
         labelsFirst: true,
       },
       [say(0.2, SPLIT_SPOKEN.en, SPLIT_SPOKEN.es)],
-      // The numbers are only shown, not said: hold the finished chart ~3 s.
-      { min: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'said the truth', es: 'dijo la verdad' }) + 1.4 + 1.2 + 3 },
+      // The numbers are only shown, not said: the scene lasts as long as its line, with the
+      // second bar grown and a short beat after it (no silent hold).
+      { min: wordAt('split-01', 0.2, SPLIT_SPOKEN, { en: 'said the truth', es: 'dijo la verdad' }) + 1.4 + 1.2 + 0.6 },
     ),
     anim(
       'twist',

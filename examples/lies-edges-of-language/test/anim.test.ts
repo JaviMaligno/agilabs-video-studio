@@ -220,4 +220,11 @@ test('ChatVsForm: hook is a live chat (claim typed, sent, reply), box empty; sto
   assert.ok(chat.frameState({ mode: 'story' }, 21, [0.3, 4, 9, 15, 19], 30).ghost > 0.9);
   assert.equal(chat.frameState({ mode: 'story' }, 0, [0.3, 4, 9, 15, 19], 30).tick, 0);
   assert.equal(chat.frameState({ mode: 'payoff' }, 0, [0.2], 4).ghost, 0);
+  // No form until the trip is asked for (story beat 2), after the repetitions.
+  assert.equal(h2.form, 0);
+  assert.equal(chat.frameState({ mode: 'story' }, 8, [0.3, 4, 9, 15, 19], 30).form, 0);
+  assert.equal(chat.frameState({ mode: 'story' }, 8, [0.3, 4, 9, 15, 19], 30).settle, 0);
+  assert.equal(chat.frameState({ mode: 'story' }, 10, [0.3, 4, 9, 15, 19], 30).form, 1);
+  assert.equal(chips.frameState({ mode: 'big' }, 2, [0.2, 5], 10).small, 0);
+  assert.equal(chips.frameState({ mode: 'big' }, 6, [0.2, 5], 10).small, 1);
 });

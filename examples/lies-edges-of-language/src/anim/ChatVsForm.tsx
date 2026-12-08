@@ -139,9 +139,9 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
   // The chat and the ghost of the clean run never overlap: one leaves before the other comes.
   const chatOpacity = Math.min(1, Math.max(0, 1 - 2 * s.ghost));
   const ghostOpacity = Math.min(1, Math.max(0, 2 * s.ghost - 1));
-  // Before the form comes in (hook), the chat is the whole picture: larger text, panel lowered to
+  // Before the form comes in (hook, and the story until the trip is asked for), the chat is the whole picture: larger text, panel lowered to
   // the middle of the stage. It settles into the story layout as the form pops in.
-  const hero = p.mode === 'hook' ? 1 - s.settle : 0;
+  const hero = p.mode === 'hook' || p.mode === 'story' ? 1 - s.settle : 0;
   const size = 42 + 18 * hero;
   return (
     <Stage vertical={p.vertical} fill>
@@ -184,7 +184,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
             </div>
           </div>
         </div>
-        {/* composer: the user's message being typed, live (hook) */}
+        {/* composer: the user's message being typed, live (hook); empty through the repetitions */}
         {s.composer > 0 ? (
           <div style={{ position: 'absolute', left: 26, right: 26, bottom: 22, opacity: s.composer, display: 'flex', alignItems: 'flex-end', gap: 18 }}>
             <div style={{ flex: 1, minHeight: 120, boxSizing: 'border-box', borderRadius: 48, background: alpha('#ffffff', 0.06), border: `2px solid ${alpha('#ffffff', 0.16)}`, padding: '28px 36px', fontSize: 50, lineHeight: 1.2, fontWeight: 600, color: C.text }}>

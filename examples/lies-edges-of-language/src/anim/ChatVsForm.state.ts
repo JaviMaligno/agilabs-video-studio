@@ -1,10 +1,10 @@
 // Pure state of the ChatVsForm scenes (reel lies-edges-of-language). One picture across the video:
 // top, a chat (user bubbles right, AI bubbles left); bottom, the company's trip form
 // ("Business trip · Destination: Toronto") with a checkbox "Trip to a capital city". Modes:
-// - hook: frame 0 shows the user's claim, the AI's correction and the form with the box empty;
-//   near the end of the hook line the empty box pulses.
-// - story: the chat is rebuilt (claims, corrections, "9 / 9", the direct question and "Ottawa"),
-//   then the form lights up, the box is ticked, and a ghost of the clean run (box empty) shows.
+// - hook: a live chat only (claim typed and sent, the AI's correction types on); no form.
+// - story: the repetitions stack in the same large chat (claims, corrections, "9 / 9", the direct
+//   question and "Ottawa"); then the form comes in, the box is ticked, and a ghost of the clean
+//   run (box empty) shows.
 // - payoff: the end of story; a green tick on the chat, a red cross on the ticked box.
 // - twist: the same end state; a "You're right" chip appears in the chat and is struck out.
 // Drawn from the transcript gemma4-31b-it, ctx_neutral_canada, repeat, replicate 0.
@@ -17,8 +17,6 @@ export type ChatVsFormProps = {
   /** hook: scene seconds at which the claim is sent and the reply starts (live chat). */
   sendAt?: number;
   replyAt?: number;
-  /** hook: scene second at which "Then I gave it a form" is said; the form is hidden until then. */
-  formAt?: number;
   /** story: seconds after the last line starts at which "empty" is said (the clean run's tick). */
   emptyAt?: number;
   /** twist: scene second at which "no 'you're right'" is said; the label enters already striking. */
@@ -47,7 +45,7 @@ export type ChatVsFormState = {
   count: number;
   /** The form lit (1) or dimmed (0.35 when it is not yet the subject). */
   form: number;
-  /** hook: the chat settling from its large frame-0 layout into the story layout, 0..1. */
+  /** hook/story: the chat settling from its large live-chat layout into the chat-plus-form layout, 0..1. */
   settle: number;
   /** hook: share of the claim typed in the composer (live chat), and the composer's opacity. */
   draft: number;
@@ -85,28 +83,24 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
   switch (p.mode) {
     case 'hook': {
       // A live chat: frame 0 shows the claim being typed in the composer; it is sent, the AI's
-      // typing dots show, then its correction types on. The form stays off screen until
-      // "Then I gave it a form" is said; the chat settles first, then the form comes in under it.
+      // typing dots show, then its correction types on. No form yet: it comes in the story, once
+      // the repetitions are over and the trip is asked for (author, 2026-12-08).
       const sendAt = Number.isFinite(p.sendAt) ? (p.sendAt as number) : b0 + 1.4;
       const replyAt = Number.isFinite(p.replyAt) ? Math.max(p.replyAt as number, sendAt + 0.6) : sendAt + 0.8;
-      const formAt = Number.isFinite(p.formAt) ? (p.formAt as number) : Math.max(b0 + 3.5, dur - 2.2);
-      const settle = pop(formAt - 0.45, 0.35);
-      const form = pop(formAt, 0.4);
       const sent = t >= sendAt;
       return {
         ...end,
         bubbles: [pop(sendAt, 0.25), pop(replyAt, 0.25), 0, 0, 0, 0, 0, 0],
         typed: clamp01(progress(t, replyAt, 1.4)),
         draft: sent ? 0 : clamp01(0.45 + 0.55 * progress(t, 0, Math.max(0.3, sendAt - 0.15))),
-        // The composer leaves before the chat settles, so it never sits over the reply.
-        composer: 1 - pop(formAt - 0.8, 0.25),
+        composer: 1,
         // The dots hand over to the reply: they fade as the reply bubble opens.
         dots: pop(sendAt + 0.25, 0.2) * (1 - pop(replyAt, 0.25)),
         count: 0,
         tick: 0,
-        form,
-        settle,
-        pulse: pop(formAt + 0.5, 0.4),
+        form: 0,
+        settle: 0,
+        pulse: 0,
       };
     }
     case 'story': {
@@ -118,9 +112,14 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
       const times = [-1, -1, b0 + 0.3, b0 + 1.4, b0 + 2.3, b1 + 0.1, b1 + 2.0, b1 + 3.0];
       // The box pulses while "a box: trip to a capital city" is said, then stops.
       const pulseOn = clamp01(progress(t, fit(b2 + 2.6, 0.3, dur), 0.3)) * (1 - clamp01(progress(t, fit(b3, 0.2, dur), 0.2)));
+      // The chat stays the whole picture (large, composer empty) through the repetitions; when the
+      // trip is asked for (beat 2) the composer leaves, the chat settles and the form comes in.
       return {
         ...end,
         bubbles: times.map((s) => pop(s)),
+        composer: 1 - pop(b2 - 0.8, 0.25),
+        settle: pop(b2 - 0.45, 0.35),
+        form: pop(b2, 0.4),
         count: pop(b1 + 1.3),
         pulse: pulseOn,
         tick: pop(b3 + 0.4, 0.4),
