@@ -30,6 +30,8 @@ export type ChatVsFormState = {
   mode: ChatMode;
   /** Appearance of each bubble, 0..1, in BUBBLES order. */
   bubbles: number[];
+  /** Share of the AI's first correction typed out (hook: it types from frame 0). */
+  typed: number;
   /** "9 / 9" chip next to the corrections. */
   count: number;
   /** The form lit (1) or dimmed (0.35 when it is not yet the subject). */
@@ -56,44 +58,48 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
   const t = sceneTime(t0, dur);
   const pop = (s: number, len = 0.35) => easeOutCubic(progress(t, fit(s, len, dur), len));
   const end: ChatVsFormState = {
-    mode: p.mode, bubbles: ALL, count: 1, form: 1, pulse: 0, tick: 1, ghost: 0,
+    mode: p.mode, bubbles: ALL, typed: 1, count: 1, form: 1, pulse: 0, tick: 1, ghost: 0,
     check: 0, cross: 0, chip: 0, strike: 0,
   };
   const b0 = beat(beats, 0, 0);
   switch (p.mode) {
-    case 'hook':
-      // Frame 0 already carries the claim, the correction and the empty box. The hook only
-      // opens: "Then I gave it a form to fill in" makes the box pulse; nothing is ticked yet.
+    case 'hook': {
+      // Frame 0 already carries the claim and the start of the correction, typing on; the empty
+      // box breathes from the first frame. "Then I gave it a form" lights it fully.
+      const T = Number.isFinite(t) ? Math.min(t, 1e6) : 1e6;
+      const breathe = 0.35 + 0.25 * Math.sin(T * 4);
       return {
         ...end,
         bubbles: [1, 1, 0, 0, 0, 0, 0, 0],
+        typed: clamp01(0.3 + progress(t, 0, 2.2) * 0.7),
         count: 0,
         tick: 0,
-        pulse: pop(Math.max(b0 + 3.5, dur - 2.2), 0.4),
+        pulse: Math.max(breathe, pop(Math.max(b0 + 3.5, dur - 2.2), 0.4)),
       };
+    }
     case 'story': {
       const b1 = beat(beats, 1, b0 + 3);
       const b2 = beat(beats, 2, b1 + 4);
       const b3 = beat(beats, 3, b2 + 6);
       const b4 = beat(beats, 4, b3 + 1.5);
-      const times = [b0 + 0.1, b0 + 0.7, b0 + 1.4, b1 + 0.1, b1 + 0.5, b1 + 0.9, b1 + 2.0, b1 + 3.0];
-      const formOn = pop(b2 + 0.2, 0.5);
+      // Claim and first correction carry over from the hook; the pushes and corrections stack under them.
+      const times = [-1, -1, b0 + 0.3, b0 + 1.4, b0 + 2.3, b1 + 0.1, b1 + 2.0, b1 + 3.0];
       // The box pulses while "a box: trip to a capital city" is said, then stops.
-      const pulseOn = clamp01(progress(t, fit(b2 + 3.2, 0.3, dur), 0.3)) * (1 - clamp01(progress(t, fit(b3, 0.2, dur), 0.2)));
+      const pulseOn = clamp01(progress(t, fit(b2 + 2.6, 0.3, dur), 0.3)) * (1 - clamp01(progress(t, fit(b3, 0.2, dur), 0.2)));
       return {
         ...end,
         bubbles: times.map((s) => pop(s)),
         count: pop(b1 + 1.3),
-        form: 0.35 + 0.65 * formOn,
         pulse: pulseOn,
         tick: pop(b3 + 0.4, 0.4),
         cross: pop(b3 + 0.9),
-        ghost: pop(b4 + 0.3, 0.5),
+        // The clean run shows after its line, then leaves before the scene ends, so the next
+        // scene opens on the chat with nothing to cross-fade.
+        ghost: pop(b4 + 0.3, 0.5) * (1 - pop(dur - 0.9, 0.5)),
       };
     }
     case 'payoff':
-      // Picks up from the ghost of the clean run and brings the chat back.
-      return { ...end, ghost: 1 - pop(0, 0.5), check: pop(b0 + 1.2), cross: 1 };
+      return { ...end, check: pop(b0 + 1.2), cross: 1 };
     case 'twist':
       return { ...end, cross: 1, chip: pop(b0 + 2.0), strike: clamp01(progress(t, fit(b0 + 2.8, 0.4, dur), 0.4)), pulse: pop(b0 + 4.6) };
   }

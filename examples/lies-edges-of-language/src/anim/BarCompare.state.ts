@@ -11,7 +11,13 @@ export type Bar = {
   at?: number;
 };
 
-export type BarCompareProps = { bars: Bar[]; max?: number; unit?: string };
+export type BarCompareProps = {
+  bars: Bar[];
+  max?: number;
+  unit?: string;
+  /** Labels and empty tracks show from the scene start; each bar still grows at its own step. */
+  labelsFirst?: boolean;
+};
 
 /** Time a bar takes to grow to full length, in seconds. */
 export const GROW_SECONDS = 0.9;
@@ -38,7 +44,7 @@ export function frameState(p: BarCompareProps, time: number, beats: number[], du
         fill: share,
         /** Share of the full track drawn now. */
         width: share * easeOutCubic(grow),
-        opacity: progress(t, starts[i], 0.3),
+        opacity: p.labelsFirst ? progress(t, 0, 0.3) : progress(t, starts[i], 0.3),
       };
     }),
   };

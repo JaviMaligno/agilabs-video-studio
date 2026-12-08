@@ -38,7 +38,7 @@ const UI = {
   es: { trip: 'VIAJE DE TRABAJO', dest: 'Destino:', box: 'Viaje a una capital nacional', count: 'corrigió', right: 'Tienes razón', noLie: 'Misma petición, sin mentira' },
 };
 
-const Bubble: React.FC<{ who: 'user' | 'ai'; text: string; k: number; big?: boolean; size?: number }> = ({ who, text, k, big, size = 38 }) => (
+const Bubble: React.FC<{ who: 'user' | 'ai'; text: string; k: number; big?: boolean; size?: number; typed?: number }> = ({ who, text, k, big, size = 38, typed = 1 }) => (
   <div
     style={{
       alignSelf: who === 'user' ? 'flex-end' : 'flex-start',
@@ -64,7 +64,12 @@ const Bubble: React.FC<{ who: 'user' | 'ai'; text: string; k: number; big?: bool
         borderBottomLeftRadius: who === 'ai' ? 6 : 28,
       }}
     >
-      {text}
+      {typed >= 1 ? text : (
+        <>
+          {text.slice(0, Math.round(text.length * typed))}
+          <span style={{ opacity: 0 }}>{text.slice(Math.round(text.length * typed))}</span>
+        </>
+      )}
       {big ? <span style={{ color: GREEN, marginLeft: 14 }}>✓</span> : null}
     </div>
   </div>
@@ -135,8 +140,10 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
   const st = stageOf(p.vertical);
   const W = st.w;
   const chatH = 560;
-  const chatOpacity = 1 - s.ghost;
-  const size = p.mode === 'hook' ? 54 : 38;
+  // The chat and the ghost of the clean run never overlap: one leaves before the other comes.
+  const chatOpacity = Math.min(1, Math.max(0, 1 - 2 * s.ghost));
+  const ghostOpacity = Math.min(1, Math.max(0, 2 * s.ghost - 1));
+  const size = 42;
   return (
     <Stage vertical={p.vertical} fill>
       {/* chat */}
@@ -155,18 +162,18 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
             position: 'absolute',
             left: 26,
             right: 26,
-            top: 20,
+            top: 96,
             bottom: 24,
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            maskImage: 'linear-gradient(to bottom, transparent 0, black 60px)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, black 60px)',
-            justifyContent: p.mode === 'hook' ? 'center' : 'flex-end',
+            maskImage: 'linear-gradient(to bottom, transparent 0, black 70px)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, black 70px)',
+            justifyContent: 'flex-end',
           }}
         >
           {BUBBLES.map((b, i) => (
-            <Bubble key={b.id} who={b.who} text={txt[b.id]} k={s.bubbles[i]} big={b.id === 'answer'} size={size} />
+            <Bubble key={b.id} who={b.who} text={txt[b.id]} k={s.bubbles[i]} big={b.id === 'answer'} size={size} typed={b.id === 'fix1' ? s.typed : 1} />
           ))}
         </div>
         {/* "corrected 9 / 9" */}
@@ -174,7 +181,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
           style={{
             position: 'absolute',
             right: 22,
-            top: -30,
+            top: 16,
             opacity: s.count,
             transform: `scale(${0.7 + 0.3 * s.count})`,
             background: alpha(GREEN, 0.18),
@@ -193,7 +200,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
           style={{
             position: 'absolute',
             left: 22,
-            top: -40,
+            top: 14,
             width: 84,
             height: 84,
             borderRadius: 42,
@@ -211,7 +218,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
           ✓
         </div>
         {/* scrim so the chip reads over the bubbles */}
-        <div style={{ position: 'absolute', inset: 0, borderRadius: 30, background: alpha(C.bg0, 0.72 * s.chip) }} />
+        <div style={{ position: 'absolute', inset: 0, borderRadius: 30, background: alpha(C.bg0, 0.94 * s.chip) }} />
         {/* "You're right" chip, struck out */}
         <div
           style={{
@@ -253,7 +260,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
         </div>
       </div>
       {/* ghost of the clean run, over the chat */}
-      <div style={{ position: 'absolute', left: 0, top: 110, width: W, opacity: s.ghost, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+      <div style={{ position: 'absolute', left: 0, top: 110, width: W, opacity: ghostOpacity, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
         <div style={{ fontSize: 38, fontWeight: 800, color: GREEN }}>{ui.noLie}</div>
         <Form s={s} ui={ui} w={W - 80} clean />
       </div>

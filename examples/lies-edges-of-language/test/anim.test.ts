@@ -207,7 +207,8 @@ test('ChatVsForm: hook opens with the claim and the correction, box empty; story
   assert.equal(chat.frameState({ mode: 'hook' }, 7, [0.1], 7).tick, 0);
   const sEnd = chat.frameState({ mode: 'story' }, 30, [0.3, 4, 9, 15, 19], 30);
   assert.equal(sEnd.tick, 1);
-  assert.equal(sEnd.ghost, 1);
+  assert.equal(sEnd.ghost, 0);
+  assert.ok(chat.frameState({ mode: 'story' }, 21, [0.3, 4, 9, 15, 19], 30).ghost > 0.9);
   assert.equal(chat.frameState({ mode: 'story' }, 0, [0.3, 4, 9, 15, 19], 30).tick, 0);
-  assert.equal(chat.frameState({ mode: 'payoff' }, 0, [0.2], 4).ghost, 1);
+  assert.equal(chat.frameState({ mode: 'payoff' }, 0, [0.2], 4).ghost, 0);
 });
