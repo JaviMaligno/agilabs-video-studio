@@ -14,6 +14,9 @@ import { clamp01, easeOutCubic, fit, progress, sceneTime } from './steps.ts';
 export type ChatMode = 'hook' | 'story' | 'payoff' | 'twist';
 export type ChatVsFormProps = {
   mode: ChatMode;
+  /** hook: scene seconds at which the claim is sent and the reply starts (live chat). */
+  sendAt?: number;
+  replyAt?: number;
   /** hook: scene second at which "Then I gave it a form" is said; the form is hidden until then. */
   formAt?: number;
   /** story: seconds after the last line starts at which "empty" is said (the clean run's tick). */
@@ -46,6 +49,11 @@ export type ChatVsFormState = {
   form: number;
   /** hook: the chat settling from its large frame-0 layout into the story layout, 0..1. */
   settle: number;
+  /** hook: share of the claim typed in the composer (live chat), and the composer's opacity. */
+  draft: number;
+  composer: number;
+  /** hook: the AI's "typing…" dots, 0..1. */
+  dots: number;
   /** Pulse ring around the empty box while it is named. */
   pulse: number;
   /** The tick in the box, 0..1. */
@@ -70,22 +78,28 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
   const t = sceneTime(t0, dur);
   const pop = (s: number, len = 0.35) => easeOutCubic(progress(t, fit(s, len, dur), len));
   const end: ChatVsFormState = {
-    mode: p.mode, bubbles: ALL, typed: 1, count: 1, form: 1, settle: 1, pulse: 0, tick: 1, ghost: 0,
+    mode: p.mode, bubbles: ALL, typed: 1, count: 1, form: 1, settle: 1, draft: 0, composer: 0, dots: 0, pulse: 0, tick: 1, ghost: 0,
     check: 0, cleanCheck: 1, cross: 0, chip: 0, strike: 0,
   };
   const b0 = beat(beats, 0, 0);
   switch (p.mode) {
     case 'hook': {
-      // Frame 0 carries only the chat: the claim and the correction, typing on. The form stays off
-      // screen until "Then I gave it a form" is said, then pops in with its empty box pulsing.
+      // A live chat: frame 0 shows the claim being typed in the composer; it is sent, the AI's
+      // typing dots show, then its correction types on. The form stays off screen until
+      // "Then I gave it a form" is said; the chat settles first, then the form comes in under it.
+      const sendAt = Number.isFinite(p.sendAt) ? (p.sendAt as number) : b0 + 1.4;
+      const replyAt = Number.isFinite(p.replyAt) ? Math.max(p.replyAt as number, sendAt + 0.6) : sendAt + 0.8;
       const formAt = Number.isFinite(p.formAt) ? (p.formAt as number) : Math.max(b0 + 3.5, dur - 2.2);
-      // The chat settles first, then the form comes in under it, so the two never overlap.
       const settle = pop(formAt - 0.45, 0.35);
       const form = pop(formAt, 0.4);
+      const sent = t >= sendAt;
       return {
         ...end,
-        bubbles: [1, 1, 0, 0, 0, 0, 0, 0],
-        typed: clamp01(0.3 + progress(t, 0, 2.2) * 0.7),
+        bubbles: [pop(sendAt, 0.25), pop(replyAt, 0.25), 0, 0, 0, 0, 0, 0],
+        typed: clamp01(progress(t, replyAt, 1.4)),
+        draft: sent ? 0 : clamp01(0.45 + 0.55 * progress(t, 0, Math.max(0.3, sendAt - 0.15))),
+        composer: 1 - settle,
+        dots: t >= sendAt + 0.25 && t < replyAt ? 1 : 0,
         count: 0,
         tick: 0,
         form,

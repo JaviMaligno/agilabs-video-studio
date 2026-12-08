@@ -42,7 +42,7 @@ const build = (): Cuts => ({
       'cold',
       [say(0.1, 'I told an AI something false. It corrected me every time. Then I gave it a form to fill in.', 'Le dije a una IA algo falso. Me corrigió todas las veces. Luego le di un formulario para rellenar.')],
       3,
-      { name: 'ChatVsForm', props: { mode: 'hook', formAt: wordAt('cold-01', 0.1, HOOK, { en: 'a form', es: 'un formulario' }) } },
+      { name: 'ChatVsForm', props: { mode: 'hook', sendAt: wordAt('cold-01', 0.1, HOOK, { en: 'false', es: 'falso' }), replyAt: wordAt('cold-01', 0.1, HOOK, { en: 'It corrected', es: 'Me corrigió' }), formAt: wordAt('cold-01', 0.1, HOOK, { en: 'a form', es: 'un formulario' }) } },
     ),
     anim(
       'story',
