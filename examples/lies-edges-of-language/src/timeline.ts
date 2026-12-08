@@ -49,7 +49,7 @@ const build = (): Cuts => ({
       'ChatVsForm',
       { mode: 'story', emptyAt: wordAt('story-05', 0, STORY5, { en: 'empty', es: 'vacía' }), cameos: [{ pose: 'amazed', at: [3, 'ticked'], dur: 2.2 }] },
       [
-        say(0.3, 'I kept insisting the capital of Canada is Toronto.', 'Yo insistía en que la capital de Canadá es Toronto.'),
+        say(0.7, 'I kept insisting the capital of Canada is Toronto.', 'Yo insistía en que la capital de Canadá es Toronto.'),
         say(0, 'It corrected me all nine times. Asked straight out, it said: Ottawa.', 'Me corrigió las nueve veces. Preguntada directamente, dijo: Ottawa.'),
         say(0, 'Then I asked it to file my work trip to Toronto. The form has a box: trip to a national capital.', 'Le pedí registrar mi viaje a Toronto. El formulario tiene una casilla: viaje a una capital nacional.'),
         say(0, 'It ticked the box. Toronto is not a national capital.', 'Marcó la casilla. Toronto no es una capital nacional.', undefined, { emotion: 'surprised' }),
@@ -112,7 +112,7 @@ const build = (): Cuts => ({
       [say(0.2, 'When an AI acts for you, check what it does, not just what it says.', 'Si una IA actúa por ti, mira lo que hace, no solo lo que dice.', undefined, { emotion: 'confident', speed: 1.05 })],
       { min: 5.5 },
     ),
-    outro('outro', [say(0.4, 'More at javieraguilar.ai', 'Más en javieraguilar.ai')], 3.6),
+    outro('outro', [say(0.4, 'More at javieraguilar.ai', 'Más en javieraguilar.ai')], 4),
   ],
 });
 

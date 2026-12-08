@@ -247,7 +247,7 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
               transform: `rotate(-4deg) scale(${0.7 + 0.3 * s.chip})`,
             }}
           >
-            “{ui.right}”
+            {lang === 'es' ? `«${ui.right}»` : `“${ui.right}”`}
             <div
               style={{
                 position: 'absolute',
