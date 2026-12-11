@@ -139,13 +139,13 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
     y: lerp(HAIKU_HOME.y, HAIKU_FOCUS.y, clamp01(s.haikuFocus * 1.6 - 0.6)),
     size: lerp(HAIKU_HOME.size, HAIKU_FOCUS.size, s.haikuFocus),
   };
-  const sheetX = lerp(SHEET.x, DOCK.x, s.sheetDock);
-  const sheetY = lerp(SHEET.y, DOCK.y, s.sheetDock);
-  const sheetS = lerp(1, DOCK.s, s.sheetDock);
+  // L-shaped dock path (shrink and slide sideways first, then up), clear of the giant's head.
+  const sheetX = lerp(SHEET.x, DOCK.x, clamp01(s.sheetDock * 1.6));
+  const sheetY = lerp(SHEET.y, DOCK.y, clamp01(s.sheetDock * 1.6 - 0.6));
+  const sheetS = lerp(1, DOCK.s, clamp01(s.sheetDock * 1.6));
   // The chip: carried from Haiku's hand to its docked sheet (search), or by the big sheet (trick).
-  const chip = s.chipTrick
-    ? CHIP_TRICK
-    : { x: lerp(CHIP_HAND.x, CHIP.x, s.chipPlug), y: lerp(CHIP_HAND.y, CHIP.y, s.chipPlug), size: lerp(CHIP_HAND.size, CHIP.size, s.chipPlug) };
+  const docked = { x: lerp(CHIP_HAND.x, CHIP.x, s.chipPlug), y: lerp(CHIP_HAND.y, CHIP.y, s.chipPlug), size: lerp(CHIP_HAND.size, CHIP.size, s.chipPlug) };
+  const chip = { x: lerp(docked.x, CHIP_TRICK.x, s.chipTrick), y: lerp(docked.y, CHIP_TRICK.y, s.chipTrick), size: lerp(docked.size, CHIP_TRICK.size, s.chipTrick) };
   const target = s.dropPly >= 0 ? LANDINGS[s.dropPly] : null;
   const mini = { cell: 46, x0: 34, y0: 470 };
   // The giant: leans in to think (opus), recoils stunned when it loses (end).
@@ -159,17 +159,21 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
       <div style={{ position: 'absolute', left: (box.w - W * k) / 2, top: 0, width: W, height: 1090, transform: `scale(${k})`, transformOrigin: 'top left' }}>
         {/* THE BIG ONE: a giant behind the board, cut off where the board starts */}
         <div style={{ position: 'absolute', inset: 0, opacity: s.headerDim }}>
-          <div style={{ position: 'absolute', left: 0, top: 0, width: W + 60, height: OPUS.clip, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, black 86%, transparent)', maskImage: 'linear-gradient(to bottom, black 86%, transparent)' }}>
-            <Img
-              src={staticFile('cast/robot-amber.png')}
-              style={{ position: 'absolute', left: OPUS.x + opusDx, top: OPUS.y + opusDy, width: OPUS.size, height: OPUS.size, transform: `rotate(${opusRot}deg)`, transformOrigin: '50% 100%' }}
-            />
+          <div style={{ position: 'absolute', left: 0, top: -300, width: W + 60, height: OPUS.clip + 300, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, black 86%, transparent)', maskImage: 'linear-gradient(to bottom, black 86%, transparent)' }}>
+            {(['robot-amber', 'robot-amber-stunned'] as const).map((img, i) => (
+              <Img
+                key={img}
+                src={staticFile(`cast/${img}.png`)}
+                style={{ position: 'absolute', left: OPUS.x + opusDx, top: OPUS.y + 300 + opusDy, width: OPUS.size, height: OPUS.size, transform: `rotate(${opusRot}deg)`, transformOrigin: '50% 100%', opacity: i === 0 ? 1 : s.stun }}
+              />
+            ))}
           </div>
-          <div style={{ position: 'absolute', right: 0, top: 18, padding: '2px 16px', borderRadius: 14, background: 'rgba(12,12,18,0.92)', fontSize: 36, fontWeight: 800, color: AMBER }}>Opus</div>
-          <div style={{ position: 'absolute', left: 0, top: 22, fontSize: 28, lineHeight: 1.15, fontWeight: 800, color: TEAL }}>
+          <div style={{ position: 'absolute', left: 390, top: 150, fontSize: 36, fontWeight: 800, color: AMBER }}>Opus</div>
+          <div style={{ position: 'absolute', left: 0, top: 22, fontSize: 28, lineHeight: 1.15, fontWeight: 800, color: TEAL, opacity: s.labelFull }}>
             Haiku's rules
             <br />+ search
           </div>
+          <div style={{ position: 'absolute', left: 0, top: 22, fontSize: 32, fontWeight: 800, color: TEAL, opacity: 1 - s.labelFull }}>Haiku</div>
         </div>
 
         {/* THE BOARD */}
@@ -239,7 +243,7 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
           </svg>
         )}
         {s.chipOpacity > 0 && (
-          <Img src={staticFile('cast/chip.png')} style={{ position: 'absolute', left: chip.x, top: chip.y, width: chip.size, height: chip.size, opacity: s.chipOpacity, filter: s.wireOpacity > 0.5 || (s.chipTrick && s.miniDropPly >= 0) ? `drop-shadow(0 0 18px ${TEAL})` : 'none' }} />
+          <Img src={staticFile('cast/chip.png')} style={{ position: 'absolute', left: chip.x, top: chip.y, width: chip.size, height: chip.size, opacity: s.chipOpacity, filter: s.wireOpacity > 0.5 || (s.chipTrick > 0.5 && s.miniDropPly >= 0) ? `drop-shadow(0 0 18px ${TEAL})` : 'none' }} />
         )}
 
         {/* Trick: the chip replays the game on a small board */}
@@ -269,7 +273,7 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
             </div>
           </div>
         )}
-        <Sticker text="+ bonus" color={AMBER} x={300} y={200} size={58} opacity={s.bonusOpacity} />
+        <Sticker text="+ bonus" color={AMBER} x={330} y={262} size={58} opacity={s.bonusOpacity} />
 
         {/* THE SMALL ONE */}
         <Img src={staticFile('cast/robot-teal.png')} style={{ position: 'absolute', left: haiku.x, top: haiku.y, width: haiku.size, height: haiku.size }} />

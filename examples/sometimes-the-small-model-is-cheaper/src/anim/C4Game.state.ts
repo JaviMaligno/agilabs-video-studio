@@ -130,6 +130,8 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
     lean: 0,
     stun: 0,
     headerDim: 1,
+    /** 0: the small one is labelled "Haiku"; 1: "Haiku's rules + search" (once its chip is in). */
+    labelFull: p.mode === 'end' || p.mode === 'trick' || p.mode === 'receipts' ? 1 : 0,
     haikuFocus: 0,
     pageOpacity: 0,
     sheetOpacity: 0,
@@ -139,7 +141,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
     arrowDraw: 0,
     chipOpacity: 0,
     chipPlug: 0,
-    /** 0: the chip sits by the docked sheet; 1: by the big sheet (trick). Switched while hidden. */
+    /** 0: the chip sits by the docked sheet; 1: by the big sheet (trick). It travels between them. */
     chipTrick: 0,
     wireOpacity: 0,
     futures: [] as number[],
@@ -206,10 +208,11 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.arrowDraw = 1 - progress(t, HOLD, 0.4);
       const chip = Math.max(HOLD + 1.6, mk('chip', 0.12));
       const fut = mk('futures', 0.4);
-      const stop = mk('stop', 0.82);
-      const drop = Math.max(fut + 0.8, stop - 0.9);
+      // The futures stay up to the end of the line; the chip drops its disc after them.
+      const drop = Math.max(fut + 1.8, end - 1.7);
       s.chipOpacity = progress(t, chip - 0.3, 0.2);
       s.chipPlug = easeOutCubic(progress(t, chip - 0.2, 0.7));
+      s.labelFull = progress(t, chip + 0.5, 0.3);
       const futuresOut = progress(t, drop - 0.3, 0.4);
       s.futures = Array.from({ length: 9 }, (_, i) => progress(t, fut + i * 0.12, 0.3) * (1 - futuresOut));
       const dimByFutures = Math.max(...s.futures);
@@ -233,9 +236,18 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.winGlow = progress(t, won + 0.1, 0.5);
       s.stun = easeOutCubic(progress(t, won + 0.1, 0.4));
       // The comeback: games 20-30, one every 0.22 s, right after the win.
+      // The comeback: games 20-27 run right after the win (16-11); game 28 lands on "seventeen",
+      // game 29 on "twelve", and the draw (game 30) just after, so the score never runs ahead.
       const runFrom = won + 0.5;
-      const runTo = runFrom + 11 * 0.22;
-      tick(runFrom, runTo);
+      const runTo = runFrom + 8 * 0.24;
+      const run = ticks(t, 19, 27, runFrom, runTo);
+      const g28 = Math.max(runTo + 0.2, mk('left', 0.45));
+      const g29 = Math.max(g28 + 0.3, mk('right', 0.8));
+      const lastAt = [g28, g29, g29 + 0.45];
+      const late = lastAt.filter((x) => t >= x).length;
+      s.games = run.games + late;
+      const lastTick = late ? lastAt[late - 1] : -1;
+      s.tickPulse = late ? Math.max(0, 1 - (t - lastTick) / 0.35) : run.pulse;
       const score = Math.max(mk('score', 0.05), runTo + 0.3);
       s.scoreOpacity = progress(t, score, 0.4) * (1 - progress(time, end - 0.45, 0.35));
       s.scoreLeft = progress(t, Math.max(score, mk('left', 0.45)), 0.5);
@@ -250,17 +262,15 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.headerDim = 1 - 0.65 * progress(t, HOLD, 0.4);
       s.sheetLines = [1, 1, 1];
       s.chipPlug = 1;
-      // In order: the docked sheet and chip leave, Haiku walks over, then its big sheet, the chip
-      // and the small board appear.
-      const swap = HOLD + 0.5;
-      const away = 1 - progress(t, HOLD, 0.4);
-      const back = progress(t, HOLD + 1.0, 0.4);
-      s.sheetDock = t < swap ? 1 : 0;
-      s.chipTrick = t < swap ? 0 : 1;
-      s.sheetOpacity = t < swap ? away : back;
-      s.chipOpacity = t < swap ? away : progress(t, HOLD + 1.2, 0.4);
-      s.haikuFocus = easeOutCubic(progress(t, HOLD + 0.45, 0.6));
-      s.miniOpacity = progress(t, HOLD + 1.2, 0.4);
+      // In order, nothing leaving the stage: the chip moves down to the middle and the sheet
+      // travels out of the dock to full size; then Haiku walks over and the small board appears.
+      s.chipTrick = easeOutCubic(progress(t, HOLD + 0.6, 0.5));
+      s.chipOpacity = 1;
+      // The sheet leaves the dock first (down, then out to the right), so Haiku's walk is clear.
+      s.sheetOpacity = 1;
+      s.sheetDock = 1 - easeOutCubic(progress(t, HOLD, 0.8));
+      s.haikuFocus = easeOutCubic(progress(t, HOLD + 0.8, 0.6));
+      s.miniOpacity = progress(t, HOLD + 1.3, 0.4);
       const tk = mk('ticks', 0.6);
       s.sheetTicks = [0, 1, 2].map((i) => progress(t, tk + i * 0.4, 0.3));
       // The chip replays the whole game on a small board, a little faster than the scene.
@@ -289,9 +299,10 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.miniOpacity = away;
       s.miniPlaced = MOVES.length;
       s.miniWin = 1;
-      s.haikuFocus = 1 - easeOutCubic(progress(t, HOLD + 0.4, 0.6));
-      const r0 = Math.max(HOLD + 1.0, b0);
-      s.bonusOpacity = progress(t, Math.max(HOLD + 1.0, mk('bonus', 0.15) - 0.1), 0.35);
+      s.haikuFocus = 1 - easeOutCubic(progress(t, HOLD + 0.2, 0.6));
+      // The receipts come in while the trick picture leaves, so the stage never empties.
+      const r0 = HOLD + 0.3;
+      s.bonusOpacity = progress(t, Math.max(HOLD + 0.3, mk('bonus', 0.15) - 0.1), 0.35);
       s.receiptsOpacity = progress(t, r0, 0.4);
       s.tinyReceipt = easeOutCubic(progress(t, r0 + 0.2, 0.4));
       s.longReceipt = progress(t, r0 + 0.2, Math.max(0.8, mk('long', 0.9) - r0 - 0.2));
