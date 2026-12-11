@@ -34,15 +34,15 @@ const build = (): Cuts => ({
         marks: { score: [0, 'thirty'], left: [0, 'seventeen'], right: [0, 'twelve'] },
         cameos: [{ pose: 'laptop', at: [0, 'thirty'], dur: 2.4 }],
       },
-      [say(2.8, "In thirty games, Haiku's side won seventeen, Opus twelve.", '')],
-      { min: 7 },
+      [say(3.2, "In thirty games, Haiku's side won seventeen, Opus twelve.", '')],
+      { min: 8.5 },
     ),
     anim(
       'receipts',
       'C4Game',
       { mode: 'receipts', marks: { cheaper: [0, 'thousands'], long: [0, 'less'] } },
       [say(0.3, 'And each of its wins cost thousands of times less.', '')],
-      { min: 4.5 },
+      { min: 5.5 },
     ),
     anim(
       'trick',

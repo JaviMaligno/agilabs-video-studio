@@ -19,7 +19,7 @@ const HOLE = '#12121a';
 const W = 960;
 const CELL = 96;
 const BX = (W - COLS * CELL) / 2;
-const BY = 392;
+const BY = 376;
 const R = 38;
 
 const OPUS = { x: 0, y: 0, size: 240 };
@@ -28,7 +28,7 @@ const HAIKU_FOCUS = { x: 380, y: 420, size: 200 };
 const PAGE = { x: 20, y: 420, w: 340, h: 540 };
 const SHEET = { x: 600, y: 420, w: 340, h: 540 };
 const DOCK = { x: 368, y: 34, s: 0.4 };
-const CHIP = { x: 448, y: 150, size: 132 };
+const CHIP = { x: 492, y: 160, size: 120 };
 const CHIP_TRICK = { x: 400, y: 640, size: 170 };
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -203,7 +203,7 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
                 <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.15, color: INK, clipPath: `inset(0 ${(1 - s.sheetLines[i]) * 100}% 0 0)` }}>{txt}</div>
               </div>
             ))}
-            <Sticker text="$0.003, once" color={TEAL} x={36} y={450} size={40} opacity={s.tagOpacity} />
+            <Sticker text="$0.003, once" color={TEAL} x={36} y={450} size={34} opacity={s.tagOpacity} />
           </div>
         )}
 

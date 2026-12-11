@@ -210,16 +210,21 @@ test('C4Game replays game 2 of the data file', () => {
   assert.equal(c4.billAfter(18).toFixed(2), '0.18');
 });
 
-test('C4Game: each mode starts where the previous one ended', () => {
+test('C4Game: each mode starts where the previous one ended, and holds it through the cross-fade', () => {
   const order = ['hook', 'opus', 'rules', 'search', 'end', 'receipts', 'trick'] as const;
   const beats = [0.3];
+  const KEYS = ['placed', 'haikuFocus', 'boardOpacity', 'sheetOpacity', 'pageOpacity', 'tagOpacity', 'chipOpacity', 'receiptsOpacity', 'scoreOpacity', 'lean', 'winGlow'] as const;
   for (let i = 1; i < order.length; i++) {
-    const a = c4.frameState({ mode: order[i - 1] }, 6, beats, 6);
-    const b = c4.frameState({ mode: order[i] }, 0, beats, 6);
-    assert.equal(b.placed, a.placed, `${order[i - 1]} -> ${order[i]} plies`);
-    assert.ok(Math.abs(a.haikuFocus - b.haikuFocus) < 0.01, `${order[i - 1]} -> ${order[i]} haiku`);
-    assert.ok(Math.abs(a.sheetDock - b.sheetDock) < 0.01 || order[i] === 'trick', `${order[i - 1]} -> ${order[i]} dock`);
-    assert.ok(Math.abs(a.boardOpacity - b.boardOpacity) < 0.01 || order[i] === 'trick', `${order[i - 1]} -> ${order[i]} board`);
+    const a = c4.frameState({ mode: order[i - 1] }, 6, beats, 6) as unknown as Record<string, number>;
+    for (const t of [0, c4.HOLD / 2, c4.HOLD]) {
+      const b = c4.frameState({ mode: order[i] }, t, beats, 6) as unknown as Record<string, number>;
+      for (const k of KEYS) {
+        // winGlow only shows on the board; past the end scene the board is gone.
+        if (k === 'winGlow' && a.boardOpacity === 0 && b.boardOpacity === 0) continue;
+        assert.ok(Math.abs(a[k] - b[k]) < 0.01, `${order[i - 1]} -> ${order[i]} at ${t}: ${k} ${a[k]} vs ${b[k]}`);
+      }
+      if (a.sheetOpacity > 0) assert.ok(Math.abs(a.sheetDock - b.sheetDock) < 0.01, `${order[i - 1]} -> ${order[i]}: sheetDock`);
+    }
   }
   // Frame 0: mid-game, a disc in the air, Opus already paying, Haiku's side at $0.
   const f0 = c4.frameState({ mode: 'hook' }, 0, [0.1], 4);

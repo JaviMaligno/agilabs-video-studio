@@ -54,6 +54,12 @@ export const billAfter = (plies: number): number => {
 /** Seconds a disc takes to fall. */
 export const DROP = 0.45;
 
+/**
+ * The cross-fade into a scene drawn by this same component (timing.ts SCENE_TRANSITION, 18 frames):
+ * a scene holds its opening picture that long, so both sides of the fade show the same frame.
+ */
+export const HOLD = 0.6;
+
 /** Placed plies and the disc in the air, for drops of plies base, base+1, ... at `times`. */
 const drops = (t: number, base: number, times: number[]) => {
   let placed = base;
@@ -128,7 +134,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
     case 'opus': {
       const times = [0.15, 0.35, 0.55, 0.8].map((f) => b0 + f * span);
       Object.assign(s, drops(t, 10, times));
-      s.lean = easeOutCubic(progress(t, b0, 0.6)) * (1 - progress(time, end - 0.7, 0.5));
+      s.lean = easeOutCubic(progress(t, Math.max(HOLD, b0), 0.6)) * (1 - progress(time, end - 0.7, 0.5));
       // A coin per amber disc (plies 10 and 12), falling into the bill as the disc lands.
       for (const i of [2, 0]) {
         const land = times[i] + DROP;
@@ -140,12 +146,12 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       break;
     }
     case 'rules': {
-      s.boardOpacity = 1 - 0.85 * progress(t, 0, 0.6);
-      s.haikuFocus = easeOutCubic(progress(t, 0.1, 0.8));
+      s.boardOpacity = 1 - 0.85 * progress(t, HOLD, 0.6);
+      s.haikuFocus = easeOutCubic(progress(t, HOLD, 0.8));
       const page = mk('page', 0.45);
       const sheet = mk('sheet', 0.62);
       const lines = mk('lines', 0.66);
-      s.pageOpacity = progress(t, page - 0.3, 0.4);
+      s.pageOpacity = progress(t, Math.max(HOLD, page - 0.3), 0.4);
       s.sheetOpacity = progress(t, sheet - 0.2, 0.4);
       s.arrowDraw = progress(t, sheet - 0.3, 0.5);
       s.sheetLines = [0, 1, 2].map((i) => progress(t, lines + 0.1 + i * 0.3, 0.3));
@@ -153,15 +159,15 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       break;
     }
     case 'search': {
-      const dock = easeOutCubic(progress(t, 0, 0.7));
+      const dock = easeOutCubic(progress(t, HOLD, 0.7));
       s.sheetDock = dock;
       s.sheetOpacity = 1;
       s.sheetLines = [1, 1, 1];
-      s.tagOpacity = 1 - progress(t, 0, 0.4);
+      s.tagOpacity = 1 - progress(t, HOLD, 0.4);
       s.haikuFocus = 1 - dock;
-      s.pageOpacity = 1 - progress(t, 0, 0.4);
-      s.arrowDraw = 1 - progress(t, 0, 0.4);
-      const chip = mk('chip', 0.12);
+      s.pageOpacity = 1 - progress(t, HOLD, 0.4);
+      s.arrowDraw = 1 - progress(t, HOLD, 0.4);
+      const chip = Math.max(HOLD + 0.3, mk('chip', 0.12));
       const fut = mk('futures', 0.4);
       const stop = mk('stop', 0.82);
       const drop = Math.max(fut + 0.8, stop - 0.9);
@@ -170,8 +176,8 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       const futuresOut = progress(t, drop - 0.3, 0.4);
       s.futures = Array.from({ length: 9 }, (_, i) => progress(t, fut + i * 0.12, 0.3) * (1 - futuresOut));
       const dimByFutures = Math.max(...s.futures);
-      s.boardOpacity = Math.min(1, 0.15 + 0.85 * progress(t, 0, 0.7)) * (1 - 0.6 * dimByFutures);
-      Object.assign(s, drops(t, 14, [Math.min(0.9, Math.max(0.75, chip - 0.6)), drop]));
+      s.boardOpacity = Math.min(1, 0.15 + 0.85 * progress(t, HOLD, 0.7)) * (1 - 0.6 * dimByFutures);
+      Object.assign(s, drops(t, 14, [Math.max(HOLD + 0.7, Math.min(chip - 0.6, HOLD + 1.2)), drop]));
       s.wireOpacity = progress(t, drop - 0.3, 0.2) * (1 - progress(t, drop + DROP + 0.4, 0.3));
       s.haikuPulse = Math.sin(Math.PI * progress(t, stop, 0.8));
       break;
@@ -182,41 +188,43 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.sheetLines = [1, 1, 1];
       s.chipOpacity = 1;
       s.chipPlug = 1;
-      Object.assign(s, drops(t, 16, [0.15, 0.9]));
-      s.wireOpacity = progress(t, 0.7, 0.2) * (1 - progress(t, 0.9 + DROP + 0.4, 0.3));
-      s.winGlow = progress(t, 0.9 + DROP + 0.1, 0.5);
-      s.total = progress(t, 0.9 + DROP + 0.4, 0.4);
+      const t16 = HOLD + 0.15;
+      const t17 = HOLD + 0.9;
+      Object.assign(s, drops(t, 16, [t16, t17]));
+      s.wireOpacity = progress(t, t17 - 0.2, 0.2) * (1 - progress(t, t17 + DROP + 0.4, 0.3));
+      s.winGlow = progress(t, t17 + DROP + 0.1, 0.5);
+      s.total = progress(t, t17 + DROP + 0.4, 0.4);
       const score = mk('score', 0.05);
-      s.scoreOpacity = progress(t, Math.max(score, 2.7), 0.4) * (1 - progress(time, end - 0.45, 0.35));
+      s.scoreOpacity = progress(t, Math.max(score, t17 + 1.8), 0.4) * (1 - progress(time, end - 0.45, 0.35));
       s.scoreLeft = progress(t, mk('left', 0.45), 0.5);
       s.scoreRight = progress(t, mk('right', 0.8), 0.5);
-      s.boardOpacity = 1 - 0.8 * s.scoreOpacity;
+      s.boardOpacity = 1 - 0.8 * progress(t, Math.max(score, t17 + 1.8), 0.4);
       break;
     }
     case 'receipts': {
       s.total = 1;
       s.sheetDock = 1;
-      s.sheetOpacity = 1 - progress(t, 0, 0.4);
+      s.sheetOpacity = 1 - progress(t, HOLD, 0.4);
       s.sheetLines = [1, 1, 1];
       s.chipOpacity = s.sheetOpacity;
       s.chipPlug = 1;
       s.winGlow = 1;
-      s.boardOpacity = 1 - progress(t, 0, 0.5);
-      s.receiptsOpacity = progress(t, 0.1, 0.4);
-      s.tinyReceipt = easeOutCubic(progress(t, Math.max(0.3, b0), 0.4));
-      s.longReceipt = progress(t, Math.max(0.3, b0), Math.max(0.8, mk('long', 0.9) - Math.max(0.3, b0)));
+      s.boardOpacity = 0.2 * (1 - progress(t, HOLD, 0.4));
+      s.receiptsOpacity = progress(t, HOLD, 0.4);
+      s.tinyReceipt = easeOutCubic(progress(t, Math.max(HOLD + 0.2, b0), 0.4));
+      s.longReceipt = progress(t, Math.max(HOLD + 0.2, b0), Math.max(0.8, mk('long', 0.9) - Math.max(HOLD + 0.2, b0)));
       s.cheaperOpacity = progress(t, mk('cheaper', 0.6), 0.4);
       break;
     }
     case 'trick': {
       s.total = 1;
       s.boardOpacity = 0;
-      s.haikuFocus = easeOutCubic(progress(t, 0, 0.6));
-      s.sheetOpacity = progress(t, 0, 0.4);
+      s.haikuFocus = easeOutCubic(progress(t, HOLD, 0.6));
+      s.sheetOpacity = progress(t, HOLD, 0.4);
       s.sheetLines = [1, 1, 1];
-      s.chipOpacity = progress(t, 0.2, 0.4);
+      s.chipOpacity = progress(t, HOLD + 0.2, 0.4);
       s.chipPlug = 1;
-      s.receiptsOpacity = 1 - progress(t, 0, 0.5);
+      s.receiptsOpacity = 1 - progress(t, HOLD, 0.5);
       s.tinyReceipt = 1;
       s.longReceipt = 1;
       s.cheaperOpacity = s.receiptsOpacity;
@@ -224,8 +232,8 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.sheetTicks = [0, 1, 2].map((i) => progress(t, tick + i * 0.4, 0.3));
       // The chip replays the whole game on a small board, a little faster than the scene.
       const playEnd = Math.max(1.2, end - 1.4);
-      const step = (playEnd - 0.4) / MOVES.length;
-      const mini = drops(t, 0, MOVES.map((_, i) => 0.4 + i * step - DROP * 0.5));
+      const step = (playEnd - HOLD - 0.4) / MOVES.length;
+      const mini = drops(t, 0, MOVES.map((_, i) => HOLD + 0.4 + i * step - DROP * 0.5));
       s.miniPlaced = mini.placed;
       s.miniDropPly = mini.dropPly;
       s.miniDropP = mini.dropP;
