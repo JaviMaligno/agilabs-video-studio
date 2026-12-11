@@ -23,17 +23,16 @@ const BX = (W - COLS * CELL) / 2;
 const BY = 376;
 const R = 38;
 
-// THE BIG ONE: a giant standing behind the board (clipped at its top edge); THE SMALL ONE: tiny.
-const OPUS = { x: 540, y: -90, size: 660, clip: BY - 14 };
-const HAIKU_HOME = { x: 60, y: 262, size: 100 };
-const HAIKU_FOCUS = { x: 400, y: 470, size: 150 };
+const OPUS = { x: 0, y: 0, size: 240 };
+const HAIKU_HOME = { x: 800, y: 30, size: 160 };
+const HAIKU_FOCUS = { x: 380, y: 420, size: 200 };
 const PAGE = { x: 20, y: 420, w: 340, h: 540 };
 const SHEET = { x: 600, y: 420, w: 340, h: 540 };
-const DOCK = { x: 180, y: 130, s: 0.42 };
-const CHIP = { x: 330, y: 240, size: 110 };
+const DOCK = { x: 368, y: 34, s: 0.4 };
+const CHIP = { x: 492, y: 160, size: 120 };
 const CHIP_TRICK = { x: 400, y: 640, size: 170 };
 /** Where Haiku holds its chip before plugging it in. */
-const CHIP_HAND = { x: 100, y: 290, size: 50 };
+const CHIP_HAND = { x: 812, y: 120, size: 56 };
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const cx = (c: number, cell = CELL, x0 = BX) => x0 + c * cell + cell / 2;
@@ -148,34 +147,9 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
   const chip = { x: lerp(docked.x, CHIP_TRICK.x, s.chipTrick), y: lerp(docked.y, CHIP_TRICK.y, s.chipTrick), size: lerp(docked.size, CHIP_TRICK.size, s.chipTrick) };
   const target = s.dropPly >= 0 ? LANDINGS[s.dropPly] : null;
   const mini = { cell: 46, x0: 34, y0: 470 };
-  // The giant: leans in to think (opus), recoils stunned when it loses (end).
-  const shake = Math.sin(p.t * 38) * 7 * s.stun * (1 - s.stun) * 4;
-  const opusRot = -s.lean * 10 + s.stun * 7;
-  const opusDx = -s.lean * 30 + s.stun * 16 + shake;
-  const opusDy = s.lean * 10 - s.stun * 8;
-  const flash = (pulse: number) => ({ display: 'inline-block', transform: `scale(${1 + 0.18 * pulse})` });
   return (
     <Stage vertical={p.vertical} fill>
       <div style={{ position: 'absolute', left: (box.w - W * k) / 2, top: 0, width: W, height: 1090, transform: `scale(${k})`, transformOrigin: 'top left' }}>
-        {/* THE BIG ONE: a giant behind the board, cut off where the board starts */}
-        <div style={{ position: 'absolute', inset: 0, opacity: s.headerDim }}>
-          <div style={{ position: 'absolute', left: 0, top: -300, width: W + 60, height: OPUS.clip + 300, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, black 86%, transparent)', maskImage: 'linear-gradient(to bottom, black 86%, transparent)' }}>
-            {(['robot-amber', 'robot-amber-stunned'] as const).map((img, i) => (
-              <Img
-                key={img}
-                src={staticFile(`cast/${img}.png`)}
-                style={{ position: 'absolute', left: OPUS.x + opusDx, top: OPUS.y + 300 + opusDy, width: OPUS.size, height: OPUS.size, transform: `rotate(${opusRot}deg)`, transformOrigin: '50% 100%', opacity: i === 0 ? 1 : s.stun }}
-              />
-            ))}
-          </div>
-          <div style={{ position: 'absolute', left: 390, top: 150, fontSize: 36, fontWeight: 800, color: AMBER }}>Opus</div>
-          <div style={{ position: 'absolute', left: 0, top: 22, fontSize: 28, lineHeight: 1.15, fontWeight: 800, color: TEAL, opacity: s.labelFull }}>
-            Haiku's rules
-            <br />+ search
-          </div>
-          <div style={{ position: 'absolute', left: 0, top: 22, fontSize: 32, fontWeight: 800, color: TEAL, opacity: 1 - s.labelFull }}>Haiku</div>
-        </div>
-
         {/* THE BOARD */}
         <div style={{ position: 'absolute', inset: 0, opacity: s.boardOpacity }}>
           <Board x0={BX} y0={BY} cell={CELL} placed={s.placed} dropPly={s.dropPly} dropP={s.dropP} win={s.winGlow} />
@@ -256,58 +230,76 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
         {/* The bonus: receipts per win, no figures */}
         {s.receiptsOpacity > 0 && (
           <div style={{ position: 'absolute', inset: 0, opacity: s.receiptsOpacity }}>
-            <div style={{ position: 'absolute', right: 0, top: 390, fontSize: 28, fontWeight: 800, color: AMBER, whiteSpace: 'nowrap' }}>Opus, per win</div>
-            <div style={{ position: 'absolute', left: 712, top: 450, width: 206, height: 660 * s.longReceipt, background: PAPER, borderRadius: '6px 6px 0 0', overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent)', maskImage: 'linear-gradient(to bottom, black 85%, transparent)' }}>
+            <div style={{ position: 'absolute', left: 30, top: 390, fontSize: 28, fontWeight: 800, color: AMBER, whiteSpace: 'nowrap' }}>Opus, per win</div>
+            <div style={{ position: 'absolute', left: 52, top: 450, width: 206, height: 640 * s.longReceipt, background: PAPER, borderRadius: '6px 6px 0 0', overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent)', maskImage: 'linear-gradient(to bottom, black 85%, transparent)' }}>
               {Array.from({ length: 26 }, (_, i) => (
                 <div key={i} style={{ position: 'absolute', left: 18, right: 18 + ((i * 37) % 50), top: 22 + i * 26, height: 6, borderRadius: 3, background: alpha('#64748b', 0.55) }} />
               ))}
             </div>
-            <div style={{ position: 'absolute', left: 700, top: 430, width: 230, height: 30, borderRadius: 10, background: '#2a2a36', border: `4px solid ${AMBER}` }} />
-            <div style={{ position: 'absolute', left: 0, width: 300, top: 390, fontSize: 28, fontWeight: 800, color: TEAL, whiteSpace: 'nowrap' }}>Haiku's team, per win</div>
-            <div style={{ position: 'absolute', left: 60, top: 450, width: 150, height: 56 * s.tinyReceipt, background: PAPER, borderRadius: '0 0 6px 6px', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', left: 40, top: 430, width: 230, height: 30, borderRadius: 10, background: '#2a2a36', border: `4px solid ${AMBER}` }} />
+            <div style={{ position: 'absolute', right: 0, top: 390, fontSize: 28, fontWeight: 800, color: TEAL, whiteSpace: 'nowrap' }}>Haiku's team, per win</div>
+            <div style={{ position: 'absolute', left: 772, top: 450, width: 150, height: 56 * s.tinyReceipt, background: PAPER, borderRadius: '0 0 6px 6px', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, right: 30, top: 22, height: 6, borderRadius: 3, background: alpha('#64748b', 0.55) }} />
             </div>
-            <div style={{ position: 'absolute', left: 48, top: 430, width: 174, height: 30, borderRadius: 10, background: '#2a2a36', border: `4px solid ${TEAL}` }} />
-            <div style={{ position: 'absolute', left: 30, width: 640, top: 600, opacity: s.cheaperOpacity, fontSize: 74, fontWeight: 800, lineHeight: 1.08, color: TEAL, transform: `translateY(${(1 - s.cheaperOpacity) * 20}px)` }}>
+            <div style={{ position: 'absolute', left: 760, top: 430, width: 174, height: 30, borderRadius: 10, background: '#2a2a36', border: `4px solid ${TEAL}` }} />
+            <div style={{ position: 'absolute', left: 300, right: 20, top: 600, opacity: s.cheaperOpacity, textAlign: 'right', fontSize: 74, fontWeight: 800, lineHeight: 1.08, color: TEAL, transform: `translateY(${(1 - s.cheaperOpacity) * 20}px)` }}>
               thousands of times cheaper per win
             </div>
           </div>
         )}
-        <Sticker text="+ bonus" color={AMBER} x={330} y={262} size={58} opacity={s.bonusOpacity} />
+        <Sticker text="+ bonus" color={AMBER} x={340} y={250} size={58} opacity={s.bonusOpacity} />
 
-        {/* THE SMALL ONE */}
-        <Img src={staticFile('cast/robot-teal.png')} style={{ position: 'absolute', left: haiku.x, top: haiku.y, width: haiku.size, height: haiku.size }} />
-
-        {/* THE SCORE: the 30 games, ticking in their real order */}
-        <div style={{ position: 'absolute', left: 250, width: W - 500, top: 4, textAlign: 'center', opacity: s.headerDim, color: C.text }}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 16 }}>
-            <span style={{ fontSize: 28, fontWeight: 800, color: TEAL }}>Small</span>
-            <span style={{ fontSize: 76, fontWeight: 900, color: TEAL, ...flash(s.tickPulse * (SERIES[s.games - 1] === 'W' ? 1 : 0)) }}>{s.small}</span>
-            <span style={{ fontSize: 60, fontWeight: 800, color: C.muted }}>–</span>
-            <span style={{ fontSize: 76, fontWeight: 900, color: AMBER, ...flash(s.tickPulse * (SERIES[s.games - 1] === 'L' ? 1 : 0)) }}>{s.big}</span>
-            <span style={{ fontSize: 28, fontWeight: 800, color: AMBER }}>Big</span>
+        {/* Header: the two players, and under each its WINS counter (moves only when a game is won) */}
+        <div style={{ position: 'absolute', inset: 0, opacity: s.headerDim }}>
+          {(['robot-amber', 'robot-amber-stunned'] as const).map((img, i) => (
+            <Img
+              key={img}
+              src={staticFile(`cast/${img}.png`)}
+              style={{ position: 'absolute', left: OPUS.x + s.lean * 34, top: OPUS.y - s.lean * 14, width: OPUS.size, height: OPUS.size, transform: `rotate(${s.lean * 12}deg)`, transformOrigin: '50% 100%', opacity: i === 0 ? 1 : s.stun }}
+            />
+          ))}
+          <div style={{ position: 'absolute', left: 14, top: 234, fontSize: 36, fontWeight: 800, color: C.text }}>Opus</div>
+          <div style={{ position: 'absolute', left: 14, top: 278, display: 'flex', alignItems: 'baseline', gap: 12, opacity: s.winsOpacity }}>
+            <span style={{ fontSize: 64, fontWeight: 800, color: AMBER, display: 'inline-block' }}>{s.opusWins}</span>
+            <span style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>wins</span>
           </div>
-          <div style={{ fontSize: 24, fontWeight: 700, color: C.muted, marginTop: -4 }}>
-            {s.games} of 30 games{s.draws ? `, ${s.draws} draw` : ''}
+          <div style={{ position: 'absolute', right: 0, top: 196, textAlign: 'right', fontSize: 30, lineHeight: 1.15, fontWeight: 800, color: C.text, opacity: s.labelFull }}>
+            Haiku's rules
+            <br />+ search
+          </div>
+          <div style={{ position: 'absolute', right: 0, top: 230, textAlign: 'right', fontSize: 36, fontWeight: 800, color: C.text, opacity: 1 - s.labelFull }}>Haiku</div>
+          <div style={{ position: 'absolute', right: 0, top: 278, display: 'flex', alignItems: 'baseline', gap: 12, opacity: s.winsOpacity }}>
+            <span style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>wins</span>
+            <span style={{ fontSize: 64, fontWeight: 800, color: TEAL, display: 'inline-block', transform: `scale(${1 + 0.6 * s.winsPop})`, transformOrigin: 'right center', textShadow: s.winsPop > 0 ? `0 0 ${30 * s.winsPop}px ${TEAL}` : 'none' }}>{s.haikuWins}</span>
           </div>
         </div>
+        <Img src={staticFile('cast/robot-teal.png')} style={{ position: 'absolute', left: haiku.x, top: haiku.y, width: haiku.size, height: haiku.size }} />
 
-        {/* The full scoreboard after thirty games */}
-        {s.scoreOpacity > 0 && (
-          <div style={{ position: 'absolute', left: 110, right: 110, top: 470, padding: '34px 30px', borderRadius: 28, background: 'rgb(12,12,18)', border: `2px solid ${alpha(C.muted, 0.3)}`, opacity: s.scoreOpacity, textAlign: 'center' }}>
-            <div style={{ fontSize: 36, fontWeight: 700, color: C.muted }}>30 games</div>
-            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 30, marginTop: 10 }}>
-              <div style={{ width: 280 }}>
-                <div style={{ fontSize: 150, fontWeight: 900, color: TEAL, lineHeight: 1, opacity: s.scoreLeft }}>17</div>
-                <div style={{ fontSize: 34, fontWeight: 800, color: TEAL, marginTop: 8 }}>Haiku's team</div>
+        {/* The series card: the 30 real results, one per finished game */}
+        {s.cardOpacity > 0 && (
+          <div style={{ position: 'absolute', left: 60, right: 60, top: 440, padding: '30px 30px 34px', borderRadius: 28, background: 'rgb(12,12,18)', border: `2px solid ${alpha(C.muted, 0.3)}`, opacity: s.cardOpacity, textAlign: 'center' }}>
+            <div style={{ fontSize: 34, fontWeight: 700, color: C.muted }}>30 games</div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 26, marginTop: 6 }}>
+              <div style={{ width: 300 }}>
+                <div style={{ fontSize: 140, fontWeight: 900, color: TEAL, lineHeight: 1, transform: `scale(${1 + 0.12 * s.cardPulse * (SERIES[s.cardGames - 1] === 'W' ? 1 : 0)})` }}>{s.cardHaiku}</div>
+                <div style={{ fontSize: 36, fontWeight: 800, color: TEAL, marginTop: 6 }}>Haiku</div>
               </div>
               <div style={{ fontSize: 90, fontWeight: 800, color: C.muted, lineHeight: 1, marginBottom: 50 }}>–</div>
-              <div style={{ width: 280 }}>
-                <div style={{ fontSize: 150, fontWeight: 900, color: AMBER, lineHeight: 1, opacity: s.scoreRight }}>12</div>
-                <div style={{ fontSize: 34, fontWeight: 800, color: AMBER, marginTop: 8 }}>Opus</div>
+              <div style={{ width: 300 }}>
+                <div style={{ fontSize: 140, fontWeight: 900, color: AMBER, lineHeight: 1, transform: `scale(${1 + 0.12 * s.cardPulse * (SERIES[s.cardGames - 1] === 'L' ? 1 : 0)})` }}>{s.cardOpus}</div>
+                <div style={{ fontSize: 36, fontWeight: 800, color: AMBER, marginTop: 6 }}>Opus</div>
               </div>
             </div>
-            <div style={{ fontSize: 32, fontWeight: 600, color: C.muted, marginTop: 14, opacity: s.scoreRight }}>1 draw</div>
+            {/* One pip per game, in order: teal = Haiku won, amber = Opus won, grey = draw */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(15, 1fr)', gap: 10, margin: '24px 10px 0' }}>
+              {SERIES.map((r, i) => {
+                const on = i < s.cardGames;
+                const fresh = on && i === s.cardGames - 1 ? s.cardPulse : 0;
+                const col = r === 'W' ? TEAL : r === 'L' ? AMBER : '#94a3b8';
+                return <div key={i} style={{ height: 34, borderRadius: 17, background: on ? col : alpha(C.muted, 0.15), transform: `scale(${1 + 0.35 * fresh})`, boxShadow: fresh > 0 ? `0 0 ${16 * fresh}px ${col}` : 'none' }} />;
+              })}
+            </div>
+            <div style={{ fontSize: 30, fontWeight: 600, color: C.muted, marginTop: 16, opacity: s.cardDraws ? 1 : 0 }}>1 draw</div>
           </div>
         )}
       </div>

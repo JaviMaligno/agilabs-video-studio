@@ -1,6 +1,6 @@
-// The video: «Sometimes the Small Model Is Cheaper. But What Decides It?» (script.md v8c, EN only).
-// David vs Goliath: the tiny teal robot (Haiku's rules + search) against the giant amber one (Opus).
-// One picture across the story (C4Game): game 2 of the 30, with the running score of the series.
+// The video: «Sometimes the Small Model Is Cheaper. But What Decides It?» (script.md v9, EN only).
+// v6 opening (both robots either side of game 2's board); WINS counters that only move on a win;
+// the 30-game series runs on its own card in line 5. Money only as the bonus at the end.
 import type { Cuts } from './types.ts';
 import { anim, intro, outro, say, videos } from './narrate.ts';
 
@@ -8,64 +8,52 @@ const build = (): Cuts => ({
   main: [
     intro(
       'hook',
-      [
-        say(0.1, "Claude's smallest AI took on one of its biggest, at Connect Four. And the small one didn't even play.", '', undefined, {
-          emotion: 'curious',
-        }),
-      ],
+      [say(0.1, "Claude's smallest AI just beat one of its biggest. Without playing a single move.", '', undefined, { emotion: 'surprised' })],
       3,
       { name: 'C4Game', props: { mode: 'hook' } },
     ),
-    anim('opus', 'C4Game', { mode: 'opus' }, [say(0.7, 'Opus, the big one, thinks hard about every single move.', '')]),
+    anim('opus', 'C4Game', { mode: 'opus' }, [say(0.7, 'Opus, the big one, thinks hard about every move.', '', undefined, { emotion: 'confident' })]),
     anim(
       'rules',
       'C4Game',
-      { mode: 'rules', marks: { page: [0, 'reads'], sheet: [0, 'writes'], lines: [0, 'writes'] } },
-      [say(0.3, 'Haiku, the small one, just reads the rules once and writes them down as a short program.', '')],
+      { mode: 'rules', marks: { page: [0, 'reads'], sheet: [0, 'turns'], lines: [0, 'turns'] } },
+      [say(0.3, 'Haiku, the tiny one, does something else. It reads the rules once, and turns them into a little program.', '', undefined, { emotion: 'excited' })],
     ),
     anim(
       'search',
       'C4Game',
-      { mode: 'search', marks: { chip: [0, 'hands'], futures: [0, 'tries'] } },
-      [say(0.3, 'Then it hands them to a plain search program, like a chess computer, that tries hundreds of possible futures before each move.', '')],
+      { mode: 'search', marks: { chip: [0, 'plays'], futures: [0, 'tries'] } },
+      [say(0.3, "Then Haiku's program plays, with a simple search. It tries hundreds of futures before each move. No AI inside.", '', undefined, { emotion: 'excited' })],
     ),
     anim(
       'end',
       'C4Game',
       {
         mode: 'end',
-        marks: { score: [0, 'thirty'], left: [0, 'seventeen'], right: [0, 'twelve'] },
-        cameos: [{ pose: 'amazed', at: [0, 'thirty'], dur: 2.4 }],
+        marks: { start: [0, 'Thirty'], then: [0, 'Then'], row: [0, 'row'], final: [0, 'Seventeen'] },
+        cameos: [{ pose: 'amazed', at: [0, 'six'], dur: 2.4 }],
       },
-      [say(4.4, "In thirty games, the small one's team won seventeen. The big one, twelve.", '', undefined, { emotion: 'amazed' })],
-      { min: 12 },
+      [say(5.3, 'Thirty games. Opus was ahead. Then six wins in a row. Seventeen to twelve.', '', undefined, { emotion: 'amazed' })],
+      { min: 13 },
     ),
     anim(
       'trick',
       'C4Game',
-      { mode: 'trick', marks: { ticks: [0, 'only'] }, cameos: [{ pose: 'laptop', at: [0, 'trick'], dur: 2.4 }] },
-      [say(0.2, "That's the trick: the small AI doesn't have to play well. It only has to get the rules right.", '')],
+      { mode: 'trick', marks: { ticks: [0, 'needed'] }, cameos: [{ pose: 'laptop', at: [0, 'small'], dur: 2.4 }] },
+      [say(0.2, "The small AI didn't need to play well. It just needed the rules right.", '', undefined, { emotion: 'amazed' })],
     ),
     anim(
       'receipts',
       'C4Game',
-      { mode: 'receipts', marks: { bonus: [0, 'bonus'], cheaper: [0, 'thousands'], long: [0, 'less'] } },
-      [say(0.3, 'And as a bonus, each of its wins cost thousands of times less.', '')],
+      { mode: 'receipts', marks: { bonus: [0, 'Oh'], cheaper: [0, 'thousands'], long: [0, 'less'] } },
+      [say(0.3, 'Oh, and every win cost thousands of times less.', '', undefined, { emotion: 'excited' })],
       { min: 7 },
     ),
     anim(
       'verdict',
       'KeyQuote',
       { text: 'Rules you can write down → small AI + search', emphasis: ['small AI + search'] },
-      [
-        say(
-          0.2,
-          "It works when every rule can be written down, like this game's. So before you put the biggest AI on every step, ask: could the rules be written down once?",
-          '',
-          undefined,
-          { emotion: 'confident' },
-        ),
-      ],
+      [say(0.2, 'If every rule can be written down, you may not need the biggest AI. Just the rules, written once.', '', undefined, { emotion: 'confident' })],
       { min: 5 },
     ),
     outro('outro', [say(0.4, 'More at javieraguilar.ai', '')], 4),

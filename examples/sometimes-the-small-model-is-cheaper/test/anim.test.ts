@@ -213,51 +213,71 @@ test('C4Game replays game 2 of the data file', () => {
 test('C4Game: each mode starts where the previous one ended, and holds it through the cross-fade', () => {
   const order = ['hook', 'opus', 'rules', 'search', 'end', 'trick', 'receipts'] as const;
   const beats = [0.3];
-  const KEYS = ['placed', 'haikuFocus', 'boardOpacity', 'sheetOpacity', 'pageOpacity', 'chipOpacity', 'receiptsOpacity', 'scoreOpacity', 'lean', 'stun', 'winGlow', 'games', 'small', 'big', 'headerDim', 'miniOpacity', 'bonusOpacity'] as const;
+  const KEYS = ['placed', 'haikuFocus', 'boardOpacity', 'sheetOpacity', 'pageOpacity', 'chipOpacity', 'receiptsOpacity', 'cardOpacity', 'lean', 'stun', 'winGlow', 'haikuWins', 'opusWins', 'winsOpacity', 'labelFull', 'headerDim', 'miniOpacity', 'bonusOpacity'] as const;
   for (let i = 1; i < order.length; i++) {
-    const a = c4.frameState({ mode: order[i - 1] }, 6, beats, 6) as unknown as Record<string, number>;
+    const a = c4.frameState({ mode: order[i - 1] }, 12, beats, 12) as unknown as Record<string, number>;
     for (const t of [0, c4.HOLD / 2, c4.HOLD]) {
-      const b = c4.frameState({ mode: order[i] }, t, beats, 6) as unknown as Record<string, number>;
+      const b = c4.frameState({ mode: order[i] }, t, beats, 12) as unknown as Record<string, number>;
       for (const k of KEYS) {
         // winGlow only shows on the board; past the end scene the board is gone.
-        if (k === 'winGlow' && a.boardOpacity === 0 && b.boardOpacity === 0) continue;
+        if (k === 'winGlow' && a.boardOpacity < 0.05 && b.boardOpacity < 0.05) continue;
         assert.ok(Math.abs(a[k] - b[k]) < 0.01, `${order[i - 1]} -> ${order[i]} at ${t}: ${k} ${a[k]} vs ${b[k]}`);
       }
       if (a.sheetOpacity > 0) assert.ok(Math.abs(a.sheetDock - b.sheetDock) < 0.01, `${order[i - 1]} -> ${order[i]}: sheetDock`);
       if (a.chipOpacity > 0) assert.equal(a.chipTrick, b.chipTrick, `${order[i - 1]} -> ${order[i]}: chipTrick`);
     }
   }
-  // Frame 0: mid-game, a disc in the air, the score at 0-0 about to tick.
+  // Frame 0: mid-game, a disc in the air, the counters at 0 - 0.
   const f0 = c4.frameState({ mode: 'hook' }, 0, [0.1], 4);
   assert.equal(f0.placed, 6);
   assert.ok(f0.dropPly === 6 && f0.dropP > 0);
-  assert.deepEqual([f0.games, f0.small, f0.big], [0, 0, 0]);
+  assert.deepEqual([f0.haikuWins, f0.opusWins], [0, 0]);
 });
 
-test('C4Game: the score ticks the 30 games in their real order (games.json)', () => {
+test('C4Game: the WINS counters only move when a game is won; the card runs the real series', () => {
   const data = JSON.parse(readFileSync(new URL('../data/connect4-series.json', import.meta.url), 'utf8'));
   const want = data.games.map((g: { winner: string }) => ({ A: 'W', B: 'L', draw: 'D' })[g.winner]);
   assert.equal(want.length, 30);
   assert.deepEqual([...c4.SERIES], want);
-  // Scenes 1-4 end at game 19, 9-10 with Opus ahead; the end scene lands on 17-12, 1 draw.
-  const at = (mode: (typeof order)[number], t: number, d = 8) => c4.frameState({ mode }, t, [0.3], d);
-  const order = ['hook', 'opus', 'rules', 'search', 'end', 'trick', 'receipts'] as const;
-  assert.deepEqual([at('search', 8).games, at('search', 8).small, at('search', 8).big], [19, 9, 10]);
-  const fin = at('end', 10, 10);
-  assert.deepEqual([fin.games, fin.small, fin.big, fin.draws], [30, 17, 12, 1]);
-  // The score never goes backwards across a scene and ticks one game at a time.
-  let prev = 0;
-  for (const mode of order) {
-    for (let t = 0; t <= 8; t += 1 / 30) {
-      const g = at(mode, t).games;
-      assert.ok(g >= prev && g - prev <= 1, `${mode} at ${t.toFixed(2)}: ${prev} -> ${g}`);
-      prev = g;
+  assert.deepEqual(c4.SERIES.slice(19, 25), ['W', 'W', 'W', 'W', 'W', 'W'], 'games 20-25: six wins in a row');
+  const D = 12;
+  const at = (mode: c4.C4Mode, t: number) => c4.frameState({ mode }, t, [0.3], D);
+  // No score change while discs fall: 0 - 0 through every drop of scenes 1-4 and of game 2's end.
+  for (const mode of ['hook', 'opus', 'rules', 'search'] as const) {
+    for (let t = 0; t <= D; t += 1 / 30) {
+      const s = at(mode, t);
+      assert.deepEqual([s.haikuWins, s.opusWins, s.cardOpacity], [0, 0, 0], `${mode} at ${t.toFixed(2)}`);
     }
   }
-  // The comeback: games 20-25 are six wins in a row for Haiku's side.
-  assert.deepEqual(c4.SERIES.slice(19, 25), ['W', 'W', 'W', 'W', 'W', 'W']);
+  for (let t = 0; t < c4.WON_AT; t += 1 / 30) {
+    const s = at('end', t);
+    assert.deepEqual([s.haikuWins, s.opusWins], [0, 0], `end at ${t.toFixed(2)}, disc ${s.dropPly}`);
+  }
+  // Game 2 is won: Haiku 1 - Opus 0, with a pop.
+  const won = at('end', c4.WON_AT + 0.05);
+  assert.deepEqual([won.haikuWins, won.opusWins], [1, 0]);
+  assert.ok(won.winsPop > 0.5);
+  assert.equal(won.placed, 18);
+  // Line 5: the card runs the 30 results, one per finished game, in the file's order.
+  let prev = 0;
+  for (let t = 0; t <= D; t += 1 / 30) {
+    const s = at('end', t);
+    assert.ok(s.cardGames >= prev && s.cardGames - prev <= 1, `card at ${t.toFixed(2)}: ${prev} -> ${s.cardGames}`);
+    const exp = want.slice(0, s.cardGames);
+    assert.equal(s.cardHaiku, exp.filter((x: string) => x === 'W').length);
+    assert.equal(s.cardOpus, exp.filter((x: string) => x === 'L').length);
+    if (s.cardGames === 19) assert.deepEqual([s.cardHaiku, s.cardOpus], [9, 10], 'Opus ahead after game 19');
+    prev = s.cardGames;
+  }
+  // From the start of line 5 ("Thirty games. Opus was ahead.") the card shows Opus ahead: 9-10.
+  const said = c4.frameState({ mode: 'end', m: { start: 5.3, then: 7.2, row: 8.4, final: 9.2 } }, 5.3, [5.3], D);
+  assert.deepEqual([said.cardGames, said.cardHaiku, said.cardOpus], [19, 9, 10]);
+  assert.ok(said.cardOpus > said.cardHaiku);
+  const last = at('end', D);
+  assert.deepEqual([last.cardGames, last.cardHaiku, last.cardOpus, last.cardDraws], [30, 17, 12, 1]);
+  assert.deepEqual([last.haikuWins, last.opusWins], [17, 12], 'the counters land on the final score');
   // No money before the bonus scene.
   for (const mode of ['hook', 'opus', 'rules', 'search', 'end', 'trick'] as const) {
-    for (const t of [0, 2, 4, 7.9]) assert.equal(at(mode, t).bonusOpacity, 0, mode);
+    for (const t of [0, 3, 6, 11.9]) assert.equal(at(mode, t).bonusOpacity, 0, mode);
   }
 });
