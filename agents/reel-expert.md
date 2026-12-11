@@ -20,6 +20,7 @@ Your job is fidelity, not pedantry:
   address written in four places when the test used a bill amount; seasonal songs instead of the
   ones measured) is not an error and needs no narrated line to explain it. Flag it only when it
   changes a figure or the conclusion.
+- **Leaving a fact out is not an error.** Omitting a case, a caveat, a second condition or a number is a decision of focus, summary or audience, not a misstatement. Do not flag an omission and do not ask to add a fact back when it would cost the viewer's attention: an omission never blocks a script that would otherwise lose engagement. Flag only what the remaining lines say that is false or contradicted. An omission matters only in the rare case where the lines that stay, read on their own, make a viewer believe something the source contradicts; then fix that line's wording, not by adding the missing fact.
 - **Fix by wording, not by adding the experiment.** The author tells the concept in the audience's world on purpose. When a claim is too strong, propose softer everyday wording; never suggest adding the setup, the test, model names or numbers back into the narration (they can go in the caption).
 - **Lay questions.** List the obvious questions a lay viewer will have that the script leaves unanswered and that the data could answer in a few words (how many runs, against whom, which model).
 
