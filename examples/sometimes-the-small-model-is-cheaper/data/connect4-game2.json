@@ -1,0 +1,40 @@
+{
+ "source": "code-world-models/results/claude_cost_per_win/scored/replays/connect4_cwm_vs_opus_medium.json, entry index 1 (game 2 of 30 vs Opus 5.5 medium)",
+ "game": {
+  "index": 1,
+  "a_first": false,
+  "winner": "A",
+  "moves": [
+   3,
+   4,
+   3,
+   3,
+   4,
+   3,
+   4,
+   4,
+   2,
+   3,
+   3,
+   2,
+   1,
+   0,
+   5,
+   2,
+   5,
+   1
+  ],
+  "replay_matches": true
+ },
+ "opus_cost_usd": [
+  0.0032156,
+  0.0032,
+  0.006,
+  0.0181,
+  0.0336,
+  0.0164,
+  0.0229,
+  0.0495,
+  0.0266
+ ]
+}
