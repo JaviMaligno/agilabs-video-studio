@@ -1,33 +1,16 @@
 // The Memory Learned the Shape, Not the Fact: concept reel (script v3, after two cold reads).
 import type { Cuts } from './types.ts';
-import { L, anim, intro, outro, say, videos } from './narrate.ts';
+import { L, anim, outro, say, videos } from './narrate.ts';
 
 const build = (): Cuts => ({
   main: [
-    intro('hook', [
+    anim('hook', 'PourIn', {}, [
       say(0.1, 'Imagine your AI could learn everything you know by heart: your notes, your docs, all of it.',
         'Imagina que una IA pudiera aprenderse de memoria todo lo que sabes: tus notas, tus documentos, todo.'),
       say(0, 'Then your usual AI could just ask it, instead of searching or asking you for context.',
         'Y que tu IA de siempre le preguntara a ella, en vez de buscar o pedirte contexto.'),
+      say(0, "It's a real idea, from a paper this year. So I tried it.", 'Es una idea real, de un paper de este año. Así que lo probé.'),
     ]),
-    anim(
-      'idea',
-      'FlowDiagram',
-      {
-        layout: 'vertical',
-        nodes: [
-          { id: 'notes', label: L('Your notes', 'Tus notas') },
-          { id: 'small', label: L('A small AI that learns them', 'Una IA pequeña que se las aprende') },
-          { id: 'usual', label: L('Your usual AI asks it', 'Tu IA de siempre le pregunta') },
-        ],
-        edges: [
-          { from: 'notes', to: 'small' },
-          { from: 'usual', to: 'small', label: L('?', '?') },
-        ],
-      },
-      [say(0.2, "It's a real idea, from a paper this year. So I tried it.", 'Es una idea real, de un paper de este año. Así que lo probé.')],
-      { min: 4 },
-    ),
     anim(
       'cards',
       'Counter',

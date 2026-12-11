@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as counter from '../src/anim/Counter.state.ts';
 import * as recall from '../src/anim/CardRecall.state.ts';
+import * as pour from '../src/anim/PourIn.state.ts';
 import * as bars from '../src/anim/BarCompare.state.ts';
 import * as flow from '../src/anim/FlowDiagram.state.ts';
 import * as quote from '../src/anim/KeyQuote.state.ts';
@@ -26,6 +27,7 @@ const check = (value: unknown, path: string) => {
 type Case = { name: string; state: (t: number, beats: number[], dur: number) => unknown };
 
 const CASES: Case[] = [
+  { name: 'PourIn', state: (t, b, d) => pour.frameState({}, t, b, d) },
   { name: 'CardRecall', state: (t, b, d) => recall.frameState({ question: 'Q?', trained: '53', unit: 'days', answers: ['43', '49', '19'] }, t, b, d) },
   { name: 'Counter', state: (t, b, d) => counter.frameState({ value: 70, suffix: '%', label: 'pass rate', decimals: 1, beat: 1 }, t, b, d) },
   { name: 'Counter (beat out of range)', state: (t, b, d) => counter.frameState({ value: 3, label: 'x', beat: 9 }, t, b, d) },

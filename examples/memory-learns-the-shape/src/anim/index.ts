@@ -4,6 +4,7 @@ import type React from 'react';
 import type { AnimProps } from './types.ts';
 import { BarCompare } from './BarCompare.tsx';
 import { CardRecall } from './CardRecall.tsx';
+import { PourIn } from './PourIn.tsx';
 import { Counter } from './Counter.tsx';
 import { FlowDiagram } from './FlowDiagram.tsx';
 import { KeyQuote } from './KeyQuote.tsx';
@@ -19,4 +20,5 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   KeyQuote,
   StatGrid,
   CardRecall,
+  PourIn,
 };
