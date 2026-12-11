@@ -146,8 +146,9 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       break;
     }
     case 'rules': {
-      s.boardOpacity = 1 - progress(t, HOLD, 0.6);
-      s.haikuFocus = easeOutCubic(progress(t, HOLD, 0.8));
+      // The board leaves before Haiku walks over, so the robot never crosses it.
+      s.boardOpacity = 1 - progress(t, HOLD, 0.45);
+      s.haikuFocus = easeOutCubic(progress(t, HOLD + 0.45, 0.8));
       const page = mk('page', 0.45);
       const sheet = mk('sheet', 0.62);
       const lines = mk('lines', 0.66);
@@ -159,15 +160,15 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       break;
     }
     case 'search': {
-      const dock = easeOutCubic(progress(t, HOLD, 0.7));
-      s.sheetDock = dock;
+      // In order: page and arrow leave, Haiku goes home, the sheet docks, then board and chip.
+      s.sheetDock = easeOutCubic(progress(t, HOLD + 0.95, 0.6));
       s.sheetOpacity = 1;
       s.sheetLines = [1, 1, 1];
       s.tagOpacity = 1 - progress(t, HOLD, 0.4);
-      s.haikuFocus = 1 - dock;
+      s.haikuFocus = 1 - easeOutCubic(progress(t, HOLD + 0.3, 0.7));
       s.pageOpacity = 1 - progress(t, HOLD, 0.4);
       s.arrowDraw = 1 - progress(t, HOLD, 0.4);
-      const chip = Math.max(HOLD + 0.3, mk('chip', 0.12));
+      const chip = Math.max(HOLD + 1.8, mk('chip', 0.12));
       const fut = mk('futures', 0.4);
       const stop = mk('stop', 0.82);
       const drop = Math.max(fut + 0.8, stop - 0.9);
@@ -176,8 +177,8 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       const futuresOut = progress(t, drop - 0.3, 0.4);
       s.futures = Array.from({ length: 9 }, (_, i) => progress(t, fut + i * 0.12, 0.3) * (1 - futuresOut));
       const dimByFutures = Math.max(...s.futures);
-      s.boardOpacity = progress(t, HOLD, 0.7) * (1 - 0.92 * dimByFutures);
-      Object.assign(s, drops(t, 14, [Math.max(HOLD + 0.7, Math.min(chip - 0.6, HOLD + 1.2)), drop]));
+      s.boardOpacity = progress(t, HOLD + 1.4, 0.5) * (1 - 0.92 * dimByFutures);
+      Object.assign(s, drops(t, 14, [HOLD + 1.9, drop]));
       s.wireOpacity = progress(t, drop - 0.3, 0.2) * (1 - progress(t, drop + DROP + 0.4, 0.3));
       s.haikuPulse = Math.sin(Math.PI * progress(t, stop, 0.8));
       break;

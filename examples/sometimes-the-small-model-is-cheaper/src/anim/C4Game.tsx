@@ -4,6 +4,7 @@ import { C, alpha } from '../brand.ts';
 import type { AnimProps } from './types.ts';
 import { COLS, LANDINGS, ROWS, WIN, frameState, type C4GameProps } from './C4Game.state.ts';
 import { Stage, stageOf } from './Stage.tsx';
+import { clamp01 } from './steps.ts';
 
 export { frameState };
 export type { C4GameProps };
@@ -129,8 +130,10 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
   // Drawn for the vertical stage; landscape fits it into its own stage (stopgap, vertical-first reel).
   const k = Math.min(box.w / W, box.h / 1090);
   const haiku = {
-    x: lerp(HAIKU_HOME.x, HAIKU_FOCUS.x, s.haikuFocus),
-    y: lerp(HAIKU_HOME.y, HAIKU_FOCUS.y, s.haikuFocus),
+    // L-shaped path: sideways first on the way in, up first on the way home, so the
+    // robot never cuts diagonally across the board, the sheet or the header label.
+    x: lerp(HAIKU_HOME.x, HAIKU_FOCUS.x, clamp01(s.haikuFocus * 1.6)),
+    y: lerp(HAIKU_HOME.y, HAIKU_FOCUS.y, clamp01(s.haikuFocus * 1.6 - 0.6)),
     size: lerp(HAIKU_HOME.size, HAIKU_FOCUS.size, s.haikuFocus),
   };
   const sheetX = lerp(SHEET.x, DOCK.x, s.sheetDock);
