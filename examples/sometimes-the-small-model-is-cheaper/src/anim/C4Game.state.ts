@@ -94,8 +94,8 @@ const fin = (x: number | undefined, fallback: number) => (x !== undefined && Num
 export const BASE: Record<C4Mode, number> = { hook: 6, opus: 10, rules: 14, search: 14, end: 16, trick: 18, receipts: 18 };
 
 /** When game 2 ends in the end scene: the last teal disc lands. */
-const T16 = HOLD + 0.15;
-const T17 = HOLD + 0.9;
+const T16 = HOLD + 0.05;
+const T17 = HOLD + 0.6;
 export const WON_AT = T17 + DROP;
 
 export function frameState(p: C4GameProps, time: number, beats: number[], dur: number) {
@@ -221,7 +221,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       // on "Thirty games."; games 1-19 run in the pause after it and are over (9-10) before
       // "Opus was ahead" (Haiku's side led briefly at game 16, so the run must end before the
       // claim); 20-25 on "Then six wins in a row.", 26-30 up to "Seventeen to twelve."
-      const c0 = Math.max(WON_AT + 0.9, mk('start', 0.02) - 0.1);
+      const c0 = Math.max(WON_AT + 0.6, mk('start', 0.02) - 0.1);
       const ahead = Math.max(c0 + 1.8, mk('ahead', 0.2));
       const then = Math.max(ahead + 0.6, mk('then', 0.42));
       const row = Math.max(then + 1.2, mk('row', 0.68));

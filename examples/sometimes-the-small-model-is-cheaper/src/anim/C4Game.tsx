@@ -23,8 +23,9 @@ const BX = (W - COLS * CELL) / 2;
 const BY = 376;
 const R = 38;
 
-const OPUS = { x: 0, y: 0, size: 240 };
-const HAIKU_HOME = { x: 800, y: 30, size: 160 };
+// Opus is clearly the big one (~1.9x Haiku's visible height), both fully in frame.
+const OPUS = { x: 0, y: -14, size: 270 };
+const HAIKU_HOME = { x: 820, y: 50, size: 140 };
 const HAIKU_FOCUS = { x: 380, y: 420, size: 200 };
 const PAGE = { x: 20, y: 420, w: 340, h: 540 };
 const SHEET = { x: 600, y: 420, w: 340, h: 540 };
@@ -248,8 +249,8 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
               style={{ position: 'absolute', left: OPUS.x + s.lean * 34, top: OPUS.y - s.lean * 14, width: OPUS.size, height: OPUS.size, transform: `rotate(${s.lean * 12}deg)`, transformOrigin: '50% 100%', opacity: i === 0 ? 1 : s.stun }}
             />
           ))}
-          <div style={{ position: 'absolute', left: 14, top: 234, fontSize: 36, fontWeight: 800, color: C.text }}>Opus</div>
-          <div style={{ position: 'absolute', left: 14, top: 278, display: 'flex', alignItems: 'baseline', gap: 12, opacity: s.winsOpacity }}>
+          <div style={{ position: 'absolute', left: 14, top: 250, fontSize: 36, fontWeight: 800, color: C.text }}>Opus</div>
+          <div style={{ position: 'absolute', left: 14, top: 294, display: 'flex', alignItems: 'baseline', gap: 12, opacity: s.winsOpacity }}>
             <span style={{ fontSize: 64, fontWeight: 800, color: AMBER, display: 'inline-block' }}>{s.opusWins}</span>
             <span style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>wins</span>
           </div>

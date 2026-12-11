@@ -270,10 +270,10 @@ test('C4Game: the WINS counters only move when a game is won; the card runs the 
     prev = s.cardGames;
   }
   // The card comes in on "Thirty games." and shows Opus ahead (9-10) when "Opus was ahead" is said.
-  const m5 = { start: 3.0, ahead: 5.9, then: 7.2, row: 8.4, final: 9.2 };
-  const early = c4.frameState({ mode: 'end', m: m5 }, 2.85, [3.0, 5.9], D);
+  const m5 = { start: 2.3, ahead: 5.2, then: 6.5, row: 7.7, final: 8.5 };
+  const early = c4.frameState({ mode: 'end', m: m5 }, 2.15, [2.3, 5.2], D);
   assert.equal(early.cardGames, 0, 'no game on the card before "Thirty games."');
-  const said = c4.frameState({ mode: 'end', m: m5 }, 5.9, [3.0, 5.9], D);
+  const said = c4.frameState({ mode: 'end', m: m5 }, 5.2, [2.3, 5.2], D);
   assert.deepEqual([said.cardGames, said.cardHaiku, said.cardOpus], [19, 9, 10]);
   assert.ok(said.cardOpus > said.cardHaiku);
   const last = at('end', D);
