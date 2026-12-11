@@ -134,7 +134,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
     case 'opus': {
       const times = [0.15, 0.35, 0.55, 0.8].map((f) => b0 + f * span);
       Object.assign(s, drops(t, 10, times));
-      s.lean = easeOutCubic(progress(t, Math.max(HOLD, b0), 0.6)) * (1 - progress(time, end - 0.7, 0.5));
+      s.lean = easeOutCubic(progress(t, Math.max(HOLD, b0), 0.6)) * (1 - progress(time, end - 1.5, 0.6));
       // A coin per amber disc (plies 10 and 12), falling into the bill as the disc lands.
       for (const i of [2, 0]) {
         const land = times[i] + DROP;

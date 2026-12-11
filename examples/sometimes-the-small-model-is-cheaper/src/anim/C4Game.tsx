@@ -203,7 +203,7 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
                 <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.15, color: INK, clipPath: `inset(0 ${(1 - s.sheetLines[i]) * 100}% 0 0)` }}>{txt}</div>
               </div>
             ))}
-            <Sticker text="$0.003, once" color={TEAL} x={36} y={450} size={34} opacity={s.tagOpacity} />
+            <Sticker text="$0.003, once" color={TEAL} x={40} y={568} size={38} opacity={s.tagOpacity} />
           </div>
         )}
 
@@ -263,7 +263,7 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
         </div>
         <div style={{ position: 'absolute', right: 0, top: 278, display: 'flex', alignItems: 'baseline', gap: 12 }}>
           <span style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>bill</span>
-          <span style={{ fontSize: 64, fontWeight: 800, color: TEAL, transform: `scale(${1 + 0.25 * s.haikuPulse})`, transformOrigin: 'right center', display: 'inline-block' }}>{s.haikuBillText}</span>
+          <span style={{ fontSize: 64, fontWeight: 800, color: TEAL, transform: `scale(${1 + 0.12 * s.haikuPulse})`, transformOrigin: 'right center', marginLeft: 14, display: 'inline-block' }}>{s.haikuBillText}</span>
         </div>
 
         {/* Score after thirty games */}

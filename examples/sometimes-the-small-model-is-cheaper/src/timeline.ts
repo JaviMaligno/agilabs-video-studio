@@ -12,7 +12,7 @@ const build = (): Cuts => ({
       { name: 'C4Game', props: { mode: 'hook' } },
     ),
     anim('opus', 'C4Game', { mode: 'opus' }, [
-      say(0.2, 'Opus, a big, expensive AI, thinks about every single move, and every move goes on the bill.', ''),
+      say(0.7, 'Opus, a big, expensive AI, thinks about every single move, and every move goes on the bill.', ''),
     ]),
     anim(
       'rules',
@@ -65,7 +65,7 @@ const build = (): Cuts => ({
       ],
       { min: 5 },
     ),
-    outro('outro', [say(0.4, 'More at javieraguilar.ai', '')]),
+    outro('outro', [say(0.4, 'More at javieraguilar.ai', '')], 4),
   ],
 });
 
