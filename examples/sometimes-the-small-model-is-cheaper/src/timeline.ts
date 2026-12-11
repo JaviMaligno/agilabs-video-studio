@@ -42,7 +42,7 @@ const build = (): Cuts => ({
       'C4Game',
       { mode: 'receipts', marks: { cheaper: [0, 'thousands'], long: [0, 'less'] } },
       [say(0.3, 'And each of its wins cost thousands of times less.', '')],
-      { min: 5.5 },
+      { min: 6 },
     ),
     anim(
       'trick',

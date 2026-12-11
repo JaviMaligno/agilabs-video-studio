@@ -219,12 +219,13 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
     case 'trick': {
       s.total = 1;
       s.boardOpacity = 0;
-      s.haikuFocus = easeOutCubic(progress(t, HOLD, 0.6));
-      s.sheetOpacity = progress(t, HOLD, 0.4);
+      // In order: the receipts leave, Haiku walks over, then its sheet and the chip appear.
+      s.haikuFocus = easeOutCubic(progress(t, HOLD + 0.45, 0.6));
+      s.sheetOpacity = progress(t, HOLD + 1.0, 0.4);
       s.sheetLines = [1, 1, 1];
-      s.chipOpacity = progress(t, HOLD + 0.2, 0.4);
+      s.chipOpacity = progress(t, HOLD + 1.2, 0.4);
       s.chipPlug = 1;
-      s.receiptsOpacity = 1 - progress(t, HOLD, 0.5);
+      s.receiptsOpacity = 1 - progress(t, HOLD, 0.4);
       s.tinyReceipt = 1;
       s.longReceipt = 1;
       s.cheaperOpacity = s.receiptsOpacity;
@@ -232,8 +233,8 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.sheetTicks = [0, 1, 2].map((i) => progress(t, tick + i * 0.4, 0.3));
       // The chip replays the whole game on a small board, a little faster than the scene.
       const playEnd = Math.max(1.2, end - 1.4);
-      const step = (playEnd - HOLD - 0.4) / MOVES.length;
-      const mini = drops(t, 0, MOVES.map((_, i) => HOLD + 0.4 + i * step - DROP * 0.5));
+      const step = (playEnd - HOLD - 1.4) / MOVES.length;
+      const mini = drops(t, 0, MOVES.map((_, i) => HOLD + 1.4 + i * step - DROP * 0.5));
       s.miniPlaced = mini.placed;
       s.miniDropPly = mini.dropPly;
       s.miniDropP = mini.dropP;
