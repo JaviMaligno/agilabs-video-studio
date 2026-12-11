@@ -2,23 +2,57 @@ import { beatAt, clamp01, easeOutCubic, progress, sceneTime } from './steps.ts';
 
 /**
  * THE BOARD: game 2 of the 30 Haiku's side played against Opus 5.5 (data/connect4-game2.json).
- * Opus (amber) moves first; even plies are Opus, odd plies Haiku's rules + search (teal).
+ * Opus (amber, the giant) moves first; even plies are Opus, odd plies Haiku's rules + search (teal,
+ * tiny). THE SCORE (top centre) ticks the 30 games in their real order (data/connect4-series.json).
  * One picture across the video; each scene is a mode and starts where the previous one ended.
  *
- * - hook: mid-game (6 discs on), plies 6-9 drop; Opus's bill ticks up, Haiku's stays $0.
- * - opus: Opus leans over the board; plies 10-13; a coin drops into its bill per amber disc.
- * - rules: the game pauses; Haiku reads the rules page and writes its sheet (3 lines), tag.
- * - search: the sheet docks, a search chip plugs into it, futures fan out, plies 14-15.
- * - end: plies 16-17, the teal diagonal lights up, Opus's bill $0.18, then the 17-12 score.
- * - receipts: a tiny receipt for Haiku's side, one that unrolls off the stage for Opus.
+ * - hook: mid-game (6 discs on), plies 6-9 drop; the score ticks games 1-5.
+ * - opus: the giant leans over the board; plies 10-13; games 6-10.
+ * - rules: the game pauses; Haiku reads the rules page and writes its sheet (3 lines); games 11-15.
+ * - search: the sheet docks, Haiku plugs its own chip into it, futures fan out, plies 14-15;
+ *   games 16-19 (9-10, Opus ahead).
+ * - end: plies 16-17, the teal diagonal lights up, the giant is stunned, the score runs the
+ *   comeback (games 20-30) and the full 17-12 scoreboard shows.
  * - trick: Haiku ticks its sheet while the chip replays the game on a small board.
+ * - receipts: "+ bonus": per-win receipts, one that unrolls off the stage for Opus, a sliver for
+ *   Haiku's team. No dollar figures.
  */
-export type C4Mode = 'hook' | 'opus' | 'rules' | 'search' | 'end' | 'receipts' | 'trick';
+export type C4Mode = 'hook' | 'opus' | 'rules' | 'search' | 'end' | 'trick' | 'receipts';
 
 /** Scene seconds of spoken words, resolved by Video.tsx from `marks` ([line, word]). */
 export type C4Marks = Partial<Record<string, number>>;
 
 export type C4GameProps = { mode: C4Mode; m?: C4Marks };
+
+/** The 30 games in order, from Haiku's side: W won, L lost (Opus won), D draw (games.json winner A/B/draw). */
+export const SERIES = 'LWLWLLLWLWWLWWWWLLLWWWWWWLWWLD'.split('') as ('W' | 'L' | 'D')[];
+
+/** Games on the score when each mode starts; a mode ticks up to the next mode's count. */
+export const GAMES_AT: Record<C4Mode, number> = { hook: 0, opus: 5, rules: 10, search: 15, end: 19, trick: 30, receipts: 30 };
+const GAMES_TO: Record<C4Mode, number> = { hook: 5, opus: 10, rules: 15, search: 19, end: 30, trick: 30, receipts: 30 };
+
+/** The score after `games` games: Haiku's side (small), Opus (big), draws. */
+export const scoreAfter = (games: number) => {
+  const g = SERIES.slice(0, Math.max(0, Math.min(SERIES.length, Math.floor(games))));
+  return { small: g.filter((x) => x === 'W').length, big: g.filter((x) => x === 'L').length, draws: g.filter((x) => x === 'D').length };
+};
+
+/** Games shown at scene time t when games from..to tick evenly between start and stop; pulse pops each tick. */
+const ticks = (t: number, from: number, to: number, start: number, stop: number) => {
+  const n = to - from;
+  if (n <= 0) return { games: from, pulse: 0, last: -1 };
+  const step = Math.max(0.05, (stop - start) / n);
+  let games = from;
+  let since = Infinity;
+  for (let i = 0; i < n; i++) {
+    const at = start + (i + 0.5) * step;
+    if (t >= at) {
+      games = from + i + 1;
+      since = t - at;
+    }
+  }
+  return { games, pulse: since < 0.35 ? 1 - since / 0.35 : 0, last: games > from ? games - 1 : -1 };
+};
 
 export const MOVES = [3, 4, 3, 3, 4, 3, 4, 4, 2, 3, 3, 2, 1, 0, 5, 2, 5, 1] as const;
 /** Opus's cost per move, USD, in order (its 9 moves). */
@@ -78,7 +112,7 @@ const drops = (t: number, base: number, times: number[]) => {
 const fin = (x: number | undefined, fallback: number) => (x !== undefined && Number.isFinite(x) ? x : fallback);
 
 /** Mode boundaries in plies: plies on the board when each mode starts. */
-export const BASE: Record<C4Mode, number> = { hook: 6, opus: 10, rules: 14, search: 14, end: 16, receipts: 18, trick: 18 };
+export const BASE: Record<C4Mode, number> = { hook: 6, opus: 10, rules: 14, search: 14, end: 16, trick: 18, receipts: 18 };
 
 export function frameState(p: C4GameProps, time: number, beats: number[], dur: number) {
   const t = sceneTime(time, dur);
@@ -94,55 +128,57 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
     dropP: 0,
     boardOpacity: 1,
     lean: 0,
-    coinPly: -1,
-    coinP: 0,
+    stun: 0,
+    headerDim: 1,
     haikuFocus: 0,
     pageOpacity: 0,
     sheetOpacity: 0,
     sheetLines: [0, 0, 0],
     sheetTicks: [0, 0, 0],
     sheetDock: 0,
-    tagOpacity: 0,
     arrowDraw: 0,
     chipOpacity: 0,
     chipPlug: 0,
+    /** 0: the chip sits by the docked sheet; 1: by the big sheet (trick). Switched while hidden. */
+    chipTrick: 0,
     wireOpacity: 0,
     futures: [] as number[],
-    haikuPulse: 0,
     winGlow: 0,
-    total: 0,
+    games: GAMES_AT[p.mode],
+    tickPulse: 0,
     scoreOpacity: 0,
     scoreLeft: 0,
     scoreRight: 0,
-    receiptsOpacity: 0,
-    tinyReceipt: 0,
-    longReceipt: 0,
-    cheaperOpacity: 0,
+    miniOpacity: 0,
     miniPlaced: 0,
     miniDropPly: -1,
     miniDropP: 0,
     miniWin: 0,
+    receiptsOpacity: 0,
+    bonusOpacity: 0,
+    tinyReceipt: 0,
+    longReceipt: 0,
+    cheaperOpacity: 0,
+  };
+  const tick = (start: number, stop: number) => {
+    const k = ticks(t, GAMES_AT[p.mode], GAMES_TO[p.mode], start, stop);
+    s.games = k.games;
+    s.tickPulse = k.pulse;
   };
 
   switch (p.mode) {
     case 'hook': {
-      // Frame 0 already has a disc in the air.
+      // Frame 0 already has a disc in the air; the score starts ticking at once.
       const gap = Math.max(0.6, (end - 0.9) / 4);
       Object.assign(s, drops(t, 6, [-0.15, -0.15 + gap, -0.15 + 2 * gap, -0.15 + 3 * gap]));
+      tick(0.2, end - 1.0);
       break;
     }
     case 'opus': {
       const times = [0.15, 0.35, 0.55, 0.8].map((f) => b0 + f * span);
       Object.assign(s, drops(t, 10, times));
       s.lean = easeOutCubic(progress(t, Math.max(HOLD, b0), 0.6)) * (1 - progress(time, end - 1.5, 0.6));
-      // A coin per amber disc (plies 10 and 12), falling into the bill as the disc lands.
-      for (const i of [2, 0]) {
-        const land = times[i] + DROP;
-        if (t >= land && s.coinPly < 0) {
-          s.coinPly = 10 + i;
-          s.coinP = progress(t, land - 0.25, 0.6);
-        }
-      }
+      tick(HOLD + 0.2, end - 1.0);
       break;
     }
     case 'rules': {
@@ -156,31 +192,31 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.sheetOpacity = progress(t, sheet - 0.2, 0.4);
       s.arrowDraw = progress(t, sheet - 0.3, 0.5);
       s.sheetLines = [0, 1, 2].map((i) => progress(t, lines + 0.1 + i * 0.3, 0.3));
-      s.tagOpacity = progress(t, mk('tag', 0.97), 0.3);
+      tick(HOLD + 0.2, end - 1.0);
       break;
     }
     case 'search': {
-      // In order: page and arrow leave, Haiku goes home, the sheet docks, then board and chip.
+      // In order: page and arrow leave, Haiku goes home, the sheet docks, then Haiku plugs its
+      // own chip into the sheet, and the board comes back.
       s.sheetDock = easeOutCubic(progress(t, HOLD + 0.95, 0.6));
       s.sheetOpacity = 1;
       s.sheetLines = [1, 1, 1];
-      s.tagOpacity = 1 - progress(t, HOLD, 0.4);
       s.haikuFocus = 1 - easeOutCubic(progress(t, HOLD + 0.3, 0.7));
       s.pageOpacity = 1 - progress(t, HOLD, 0.4);
       s.arrowDraw = 1 - progress(t, HOLD, 0.4);
-      const chip = Math.max(HOLD + 1.8, mk('chip', 0.12));
+      const chip = Math.max(HOLD + 1.6, mk('chip', 0.12));
       const fut = mk('futures', 0.4);
       const stop = mk('stop', 0.82);
       const drop = Math.max(fut + 0.8, stop - 0.9);
-      s.chipOpacity = progress(t, chip - 0.3, 0.3);
-      s.chipPlug = easeOutCubic(progress(t, chip - 0.3, 0.6));
+      s.chipOpacity = progress(t, chip - 0.3, 0.2);
+      s.chipPlug = easeOutCubic(progress(t, chip - 0.2, 0.7));
       const futuresOut = progress(t, drop - 0.3, 0.4);
       s.futures = Array.from({ length: 9 }, (_, i) => progress(t, fut + i * 0.12, 0.3) * (1 - futuresOut));
       const dimByFutures = Math.max(...s.futures);
       s.boardOpacity = progress(t, HOLD + 1.4, 0.5) * (1 - 0.92 * dimByFutures);
       Object.assign(s, drops(t, 14, [HOLD + 1.9, drop]));
       s.wireOpacity = progress(t, drop - 0.3, 0.2) * (1 - progress(t, drop + DROP + 0.4, 0.3));
-      s.haikuPulse = Math.sin(Math.PI * progress(t, stop, 0.8));
+      tick(HOLD + 0.2, end - 1.0);
       break;
     }
     case 'end': {
@@ -193,45 +229,40 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       const t17 = HOLD + 0.9;
       Object.assign(s, drops(t, 16, [t16, t17]));
       s.wireOpacity = progress(t, t17 - 0.2, 0.2) * (1 - progress(t, t17 + DROP + 0.4, 0.3));
-      s.winGlow = progress(t, t17 + DROP + 0.1, 0.5);
-      s.total = progress(t, t17 + DROP + 0.4, 0.4);
-      const score = mk('score', 0.05);
-      s.scoreOpacity = progress(t, Math.max(score, t17 + 1.8), 0.4) * (1 - progress(time, end - 0.45, 0.35));
-      s.scoreLeft = progress(t, mk('left', 0.45), 0.5);
-      s.scoreRight = progress(t, mk('right', 0.8), 0.5);
-      s.boardOpacity = 1 - 0.96 * progress(t, Math.max(score, t17 + 1.8), 0.4);
-      break;
-    }
-    case 'receipts': {
-      s.total = 1;
-      s.sheetDock = 1;
-      s.sheetOpacity = 1 - progress(t, HOLD, 0.4);
-      s.sheetLines = [1, 1, 1];
-      s.chipOpacity = s.sheetOpacity;
-      s.chipPlug = 1;
-      s.winGlow = 1;
-      s.boardOpacity = 0.04 * (1 - progress(t, HOLD, 0.4));
-      s.receiptsOpacity = progress(t, HOLD, 0.4);
-      s.tinyReceipt = easeOutCubic(progress(t, Math.max(HOLD + 0.2, b0), 0.4));
-      s.longReceipt = progress(t, Math.max(HOLD + 0.2, b0), Math.max(0.8, mk('long', 0.9) - Math.max(HOLD + 0.2, b0)));
-      s.cheaperOpacity = progress(t, mk('cheaper', 0.6), 0.4);
+      const won = t17 + DROP;
+      s.winGlow = progress(t, won + 0.1, 0.5);
+      s.stun = easeOutCubic(progress(t, won + 0.1, 0.4));
+      // The comeback: games 20-30, one every 0.22 s, right after the win.
+      const runFrom = won + 0.5;
+      const runTo = runFrom + 11 * 0.22;
+      tick(runFrom, runTo);
+      const score = Math.max(mk('score', 0.05), runTo + 0.3);
+      s.scoreOpacity = progress(t, score, 0.4) * (1 - progress(time, end - 0.45, 0.35));
+      s.scoreLeft = progress(t, Math.max(score, mk('left', 0.45)), 0.5);
+      s.scoreRight = progress(t, Math.max(score, mk('right', 0.8)), 0.5);
+      s.boardOpacity = 1 - 0.96 * progress(t, score, 0.4);
       break;
     }
     case 'trick': {
-      s.total = 1;
-      s.boardOpacity = 0;
-      // In order: the receipts leave, Haiku walks over, then its sheet and the chip appear.
-      s.haikuFocus = easeOutCubic(progress(t, HOLD + 0.45, 0.6));
-      s.sheetOpacity = progress(t, HOLD + 1.0, 0.4);
+      s.stun = 1;
+      s.winGlow = 1;
+      s.boardOpacity = 0.04 * (1 - progress(t, HOLD, 0.4));
+      s.headerDim = 1 - 0.65 * progress(t, HOLD, 0.4);
       s.sheetLines = [1, 1, 1];
-      s.chipOpacity = progress(t, HOLD + 1.2, 0.4);
       s.chipPlug = 1;
-      s.receiptsOpacity = 1 - progress(t, HOLD, 0.4);
-      s.tinyReceipt = 1;
-      s.longReceipt = 1;
-      s.cheaperOpacity = s.receiptsOpacity;
-      const tick = mk('ticks', 0.6);
-      s.sheetTicks = [0, 1, 2].map((i) => progress(t, tick + i * 0.4, 0.3));
+      // In order: the docked sheet and chip leave, Haiku walks over, then its big sheet, the chip
+      // and the small board appear.
+      const swap = HOLD + 0.5;
+      const away = 1 - progress(t, HOLD, 0.4);
+      const back = progress(t, HOLD + 1.0, 0.4);
+      s.sheetDock = t < swap ? 1 : 0;
+      s.chipTrick = t < swap ? 0 : 1;
+      s.sheetOpacity = t < swap ? away : back;
+      s.chipOpacity = t < swap ? away : progress(t, HOLD + 1.2, 0.4);
+      s.haikuFocus = easeOutCubic(progress(t, HOLD + 0.45, 0.6));
+      s.miniOpacity = progress(t, HOLD + 1.2, 0.4);
+      const tk = mk('ticks', 0.6);
+      s.sheetTicks = [0, 1, 2].map((i) => progress(t, tk + i * 0.4, 0.3));
       // The chip replays the whole game on a small board, a little faster than the scene.
       const playEnd = Math.max(1.2, end - 1.4);
       const step = (playEnd - HOLD - 1.4) / MOVES.length;
@@ -242,13 +273,33 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.miniWin = progress(t, playEnd, 0.4);
       break;
     }
+    case 'receipts': {
+      s.stun = 1;
+      s.winGlow = 1;
+      s.boardOpacity = 0;
+      s.headerDim = 0.35 + 0.65 * progress(t, HOLD, 0.4);
+      s.sheetLines = [1, 1, 1];
+      s.sheetTicks = [1, 1, 1];
+      s.chipPlug = 1;
+      s.chipTrick = 1;
+      // In order: the trick picture leaves, Haiku goes home, then the receipts unroll.
+      const away = 1 - progress(t, HOLD, 0.4);
+      s.sheetOpacity = away;
+      s.chipOpacity = away;
+      s.miniOpacity = away;
+      s.miniPlaced = MOVES.length;
+      s.miniWin = 1;
+      s.haikuFocus = 1 - easeOutCubic(progress(t, HOLD + 0.4, 0.6));
+      const r0 = Math.max(HOLD + 1.0, b0);
+      s.bonusOpacity = progress(t, Math.max(HOLD + 1.0, mk('bonus', 0.15) - 0.1), 0.35);
+      s.receiptsOpacity = progress(t, r0, 0.4);
+      s.tinyReceipt = easeOutCubic(progress(t, r0 + 0.2, 0.4));
+      s.longReceipt = progress(t, r0 + 0.2, Math.max(0.8, mk('long', 0.9) - r0 - 0.2));
+      s.cheaperOpacity = progress(t, mk('cheaper', 0.6), 0.4);
+      break;
+    }
   }
 
-  const bill = billAfter(s.placed);
-  return {
-    ...s,
-    bill,
-    billText: s.total >= 0.5 ? '$0.18' : `$${bill.toFixed(3)}`,
-    haikuBillText: '$0',
-  };
+  const score = scoreAfter(s.games);
+  return { ...s, ...score };
 }

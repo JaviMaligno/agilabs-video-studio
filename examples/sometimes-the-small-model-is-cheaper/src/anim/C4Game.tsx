@@ -2,7 +2,7 @@ import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { C, alpha } from '../brand.ts';
 import type { AnimProps } from './types.ts';
-import { COLS, LANDINGS, ROWS, WIN, frameState, type C4GameProps } from './C4Game.state.ts';
+import { COLS, LANDINGS, ROWS, SERIES, WIN, frameState, type C4GameProps } from './C4Game.state.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import { clamp01 } from './steps.ts';
 
@@ -23,14 +23,17 @@ const BX = (W - COLS * CELL) / 2;
 const BY = 376;
 const R = 38;
 
-const OPUS = { x: 0, y: 0, size: 240 };
-const HAIKU_HOME = { x: 800, y: 30, size: 160 };
-const HAIKU_FOCUS = { x: 380, y: 420, size: 200 };
+// THE BIG ONE: a giant standing behind the board (clipped at its top edge); THE SMALL ONE: tiny.
+const OPUS = { x: 540, y: -90, size: 660, clip: BY - 14 };
+const HAIKU_HOME = { x: 60, y: 262, size: 100 };
+const HAIKU_FOCUS = { x: 400, y: 470, size: 150 };
 const PAGE = { x: 20, y: 420, w: 340, h: 540 };
 const SHEET = { x: 600, y: 420, w: 340, h: 540 };
-const DOCK = { x: 368, y: 34, s: 0.4 };
-const CHIP = { x: 492, y: 160, size: 120 };
+const DOCK = { x: 180, y: 130, s: 0.42 };
+const CHIP = { x: 330, y: 240, size: 110 };
 const CHIP_TRICK = { x: 400, y: 640, size: 170 };
+/** Where Haiku holds its chip before plugging it in. */
+const CHIP_HAND = { x: 100, y: 290, size: 50 };
 
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const cx = (c: number, cell = CELL, x0 = BX) => x0 + c * cell + cell / 2;
@@ -139,16 +142,36 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
   const sheetX = lerp(SHEET.x, DOCK.x, s.sheetDock);
   const sheetY = lerp(SHEET.y, DOCK.y, s.sheetDock);
   const sheetS = lerp(1, DOCK.s, s.sheetDock);
-  const trick = p.mode === 'trick';
-  const chip = trick ? CHIP_TRICK : CHIP;
-  const chipX = chip.x + (1 - s.chipPlug) * 260;
+  // The chip: carried from Haiku's hand to its docked sheet (search), or by the big sheet (trick).
+  const chip = s.chipTrick
+    ? CHIP_TRICK
+    : { x: lerp(CHIP_HAND.x, CHIP.x, s.chipPlug), y: lerp(CHIP_HAND.y, CHIP.y, s.chipPlug), size: lerp(CHIP_HAND.size, CHIP.size, s.chipPlug) };
   const target = s.dropPly >= 0 ? LANDINGS[s.dropPly] : null;
-  const coin = s.coinPly >= 0 ? { x: 250, y: lerp(-120, 222, Math.min(1, s.coinP * 1.4)), o: 1 - Math.max(0, (s.coinP - 0.7) / 0.3) } : null;
-  const headerDim = trick ? 0.35 : 1;
   const mini = { cell: 46, x0: 34, y0: 470 };
+  // The giant: leans in to think (opus), recoils stunned when it loses (end).
+  const shake = Math.sin(p.t * 38) * 7 * s.stun * (1 - s.stun) * 4;
+  const opusRot = -s.lean * 10 + s.stun * 7;
+  const opusDx = -s.lean * 30 + s.stun * 16 + shake;
+  const opusDy = s.lean * 10 - s.stun * 8;
+  const flash = (pulse: number) => ({ display: 'inline-block', transform: `scale(${1 + 0.18 * pulse})` });
   return (
     <Stage vertical={p.vertical} fill>
       <div style={{ position: 'absolute', left: (box.w - W * k) / 2, top: 0, width: W, height: 1090, transform: `scale(${k})`, transformOrigin: 'top left' }}>
+        {/* THE BIG ONE: a giant behind the board, cut off where the board starts */}
+        <div style={{ position: 'absolute', inset: 0, opacity: s.headerDim }}>
+          <div style={{ position: 'absolute', left: 0, top: 0, width: W + 60, height: OPUS.clip, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, black 86%, transparent)', maskImage: 'linear-gradient(to bottom, black 86%, transparent)' }}>
+            <Img
+              src={staticFile('cast/robot-amber.png')}
+              style={{ position: 'absolute', left: OPUS.x + opusDx, top: OPUS.y + opusDy, width: OPUS.size, height: OPUS.size, transform: `rotate(${opusRot}deg)`, transformOrigin: '50% 100%' }}
+            />
+          </div>
+          <div style={{ position: 'absolute', right: 0, top: 18, padding: '2px 16px', borderRadius: 14, background: 'rgba(12,12,18,0.92)', fontSize: 36, fontWeight: 800, color: AMBER }}>Opus</div>
+          <div style={{ position: 'absolute', left: 0, top: 22, fontSize: 28, lineHeight: 1.15, fontWeight: 800, color: TEAL }}>
+            Haiku's rules
+            <br />+ search
+          </div>
+        </div>
+
         {/* THE BOARD */}
         <div style={{ position: 'absolute', inset: 0, opacity: s.boardOpacity }}>
           <Board x0={BX} y0={BY} cell={CELL} placed={s.placed} dropPly={s.dropPly} dropP={s.dropP} win={s.winGlow} />
@@ -206,77 +229,73 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
                 <div style={{ fontSize: 34, fontWeight: 700, lineHeight: 1.15, color: INK, clipPath: `inset(0 ${(1 - s.sheetLines[i]) * 100}% 0 0)` }}>{txt}</div>
               </div>
             ))}
-            <Sticker text="$0.003, once" color={TEAL} x={40} y={568} size={38} opacity={s.tagOpacity} />
           </div>
         )}
 
-        {/* The chip that plays on the sheet, and its wire to the column it drops into */}
+        {/* Haiku's own search chip, and its wire to the column it drops into */}
         {s.wireOpacity > 0 && target && (
           <svg width={W} height={1090} style={{ position: 'absolute', left: 0, top: 0, opacity: s.wireOpacity }}>
             <path d={`M ${chip.x + chip.size / 2} ${chip.y + chip.size * 0.8} Q ${cx(target.c)} ${chip.y + chip.size + 40} ${cx(target.c)} ${BY - 70}`} stroke={TEAL} strokeWidth={6} strokeDasharray="14 12" fill="none" />
           </svg>
         )}
         {s.chipOpacity > 0 && (
-          <Img src={staticFile('cast/chip.png')} style={{ position: 'absolute', left: chipX, top: chip.y, width: chip.size, height: chip.size, opacity: s.chipOpacity, filter: s.wireOpacity > 0.5 || (trick && s.miniDropPly >= 0) ? `drop-shadow(0 0 18px ${TEAL})` : 'none' }} />
+          <Img src={staticFile('cast/chip.png')} style={{ position: 'absolute', left: chip.x, top: chip.y, width: chip.size, height: chip.size, opacity: s.chipOpacity, filter: s.wireOpacity > 0.5 || (s.chipTrick && s.miniDropPly >= 0) ? `drop-shadow(0 0 18px ${TEAL})` : 'none' }} />
         )}
 
         {/* Trick: the chip replays the game on a small board */}
-        {trick && (
-          <div style={{ position: 'absolute', inset: 0, opacity: s.chipOpacity }}>
+        {s.miniOpacity > 0 && (
+          <div style={{ position: 'absolute', inset: 0, opacity: s.miniOpacity }}>
             <Board x0={mini.x0} y0={mini.y0} cell={mini.cell} placed={s.miniPlaced} dropPly={s.miniDropPly} dropP={s.miniDropP} win={s.miniWin} />
           </div>
         )}
 
-        {/* Receipts per win */}
+        {/* The bonus: receipts per win, no figures */}
         {s.receiptsOpacity > 0 && (
           <div style={{ position: 'absolute', inset: 0, opacity: s.receiptsOpacity }}>
-            <div style={{ position: 'absolute', left: 70, top: 400, width: 190, height: 690 * s.longReceipt, background: PAPER, borderRadius: '6px 6px 0 0', overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent)', maskImage: 'linear-gradient(to bottom, black 80%, transparent)' }}>
+            <div style={{ position: 'absolute', right: 0, top: 390, fontSize: 28, fontWeight: 800, color: AMBER, whiteSpace: 'nowrap' }}>Opus, per win</div>
+            <div style={{ position: 'absolute', left: 712, top: 450, width: 206, height: 660 * s.longReceipt, background: PAPER, borderRadius: '6px 6px 0 0', overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to bottom, black 85%, transparent)', maskImage: 'linear-gradient(to bottom, black 85%, transparent)' }}>
               {Array.from({ length: 26 }, (_, i) => (
                 <div key={i} style={{ position: 'absolute', left: 18, right: 18 + ((i * 37) % 50), top: 22 + i * 26, height: 6, borderRadius: 3, background: alpha('#64748b', 0.55) }} />
               ))}
             </div>
-            <div style={{ position: 'absolute', left: 58, top: 380, width: 214, height: 30, borderRadius: 10, background: '#2a2a36', border: `4px solid ${AMBER}` }} />
-            <div style={{ position: 'absolute', left: 760, top: 400, width: 150, height: 56 * s.tinyReceipt, background: PAPER, borderRadius: '0 0 6px 6px', overflow: 'hidden' }}>
+            <div style={{ position: 'absolute', left: 700, top: 430, width: 230, height: 30, borderRadius: 10, background: '#2a2a36', border: `4px solid ${AMBER}` }} />
+            <div style={{ position: 'absolute', left: 0, width: 300, top: 390, fontSize: 28, fontWeight: 800, color: TEAL, whiteSpace: 'nowrap' }}>Haiku's team, per win</div>
+            <div style={{ position: 'absolute', left: 60, top: 450, width: 150, height: 56 * s.tinyReceipt, background: PAPER, borderRadius: '0 0 6px 6px', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', left: 16, right: 30, top: 22, height: 6, borderRadius: 3, background: alpha('#64748b', 0.55) }} />
             </div>
-            <div style={{ position: 'absolute', left: 748, top: 380, width: 174, height: 30, borderRadius: 10, background: '#2a2a36', border: `4px solid ${TEAL}` }} />
-            <div style={{ position: 'absolute', left: 330, right: 20, top: 560, opacity: s.cheaperOpacity, textAlign: 'right', fontSize: 74, fontWeight: 800, lineHeight: 1.08, color: TEAL, transform: `translateY(${(1 - s.cheaperOpacity) * 20}px)` }}>
+            <div style={{ position: 'absolute', left: 48, top: 430, width: 174, height: 30, borderRadius: 10, background: '#2a2a36', border: `4px solid ${TEAL}` }} />
+            <div style={{ position: 'absolute', left: 30, width: 640, top: 600, opacity: s.cheaperOpacity, fontSize: 74, fontWeight: 800, lineHeight: 1.08, color: TEAL, transform: `translateY(${(1 - s.cheaperOpacity) * 20}px)` }}>
               thousands of times cheaper per win
             </div>
           </div>
         )}
+        <Sticker text="+ bonus" color={AMBER} x={300} y={200} size={58} opacity={s.bonusOpacity} />
 
-        {/* Header: the two players and their bills */}
-        <div style={{ position: 'absolute', inset: 0, opacity: headerDim }}>
-          <Img
-            src={staticFile('cast/robot-amber.png')}
-            style={{ position: 'absolute', left: OPUS.x + s.lean * 34, top: OPUS.y - s.lean * 14, width: OPUS.size, height: OPUS.size, transform: `rotate(${s.lean * 12}deg)`, transformOrigin: '50% 100%' }}
-          />
-          <div style={{ position: 'absolute', left: 14, top: 234, fontSize: 36, fontWeight: 800, color: C.text }}>Opus</div>
-          <div style={{ position: 'absolute', left: 14, top: 278, display: 'flex', alignItems: 'baseline', gap: 12 }}>
-            <span style={{ fontSize: 64, fontWeight: 800, color: AMBER, display: 'inline-block' }}>{s.billText}</span>
-            <span style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>bill</span>
+        {/* THE SMALL ONE */}
+        <Img src={staticFile('cast/robot-teal.png')} style={{ position: 'absolute', left: haiku.x, top: haiku.y, width: haiku.size, height: haiku.size }} />
+
+        {/* THE SCORE: the 30 games, ticking in their real order */}
+        <div style={{ position: 'absolute', left: 250, width: W - 500, top: 4, textAlign: 'center', opacity: s.headerDim, color: C.text }}>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 16 }}>
+            <span style={{ fontSize: 28, fontWeight: 800, color: TEAL }}>Small</span>
+            <span style={{ fontSize: 76, fontWeight: 900, color: TEAL, ...flash(s.tickPulse * (SERIES[s.games - 1] === 'W' ? 1 : 0)) }}>{s.small}</span>
+            <span style={{ fontSize: 60, fontWeight: 800, color: C.muted }}>–</span>
+            <span style={{ fontSize: 76, fontWeight: 900, color: AMBER, ...flash(s.tickPulse * (SERIES[s.games - 1] === 'L' ? 1 : 0)) }}>{s.big}</span>
+            <span style={{ fontSize: 28, fontWeight: 800, color: AMBER }}>Big</span>
+          </div>
+          <div style={{ fontSize: 24, fontWeight: 700, color: C.muted, marginTop: -4 }}>
+            {s.games} of 30 games{s.draws ? `, ${s.draws} draw` : ''}
           </div>
         </div>
-        {coin && <Img src={staticFile('cast/coin.png')} style={{ position: 'absolute', left: coin.x, top: coin.y, width: 70, height: 70, opacity: coin.o }} />}
-        <Img src={staticFile('cast/robot-teal.png')} style={{ position: 'absolute', left: haiku.x, top: haiku.y, width: haiku.size, height: haiku.size }} />
-        <div style={{ position: 'absolute', right: 0, top: 196, textAlign: 'right', fontSize: 30, lineHeight: 1.15, fontWeight: 800, color: C.text }}>
-          Haiku's rules
-          <br />+ search
-        </div>
-        <div style={{ position: 'absolute', right: 0, top: 278, display: 'flex', alignItems: 'baseline', gap: 12 }}>
-          <span style={{ fontSize: 26, fontWeight: 600, color: C.muted }}>bill</span>
-          <span style={{ fontSize: 64, fontWeight: 800, color: TEAL, transform: `scale(${1 + 0.12 * s.haikuPulse})`, transformOrigin: 'right center', marginLeft: 14, display: 'inline-block' }}>{s.haikuBillText}</span>
-        </div>
 
-        {/* Score after thirty games */}
+        {/* The full scoreboard after thirty games */}
         {s.scoreOpacity > 0 && (
           <div style={{ position: 'absolute', left: 110, right: 110, top: 470, padding: '34px 30px', borderRadius: 28, background: 'rgb(12,12,18)', border: `2px solid ${alpha(C.muted, 0.3)}`, opacity: s.scoreOpacity, textAlign: 'center' }}>
             <div style={{ fontSize: 36, fontWeight: 700, color: C.muted }}>30 games</div>
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 30, marginTop: 10 }}>
               <div style={{ width: 280 }}>
                 <div style={{ fontSize: 150, fontWeight: 900, color: TEAL, lineHeight: 1, opacity: s.scoreLeft }}>17</div>
-                <div style={{ fontSize: 34, fontWeight: 800, color: TEAL, marginTop: 8 }}>Haiku's side</div>
+                <div style={{ fontSize: 34, fontWeight: 800, color: TEAL, marginTop: 8 }}>Haiku's team</div>
               </div>
               <div style={{ fontSize: 90, fontWeight: 800, color: C.muted, lineHeight: 1, marginBottom: 50 }}>–</div>
               <div style={{ width: 280 }}>

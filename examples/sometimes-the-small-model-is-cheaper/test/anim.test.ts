@@ -27,7 +27,7 @@ const check = (value: unknown, path: string) => {
 type Case = { name: string; state: (t: number, beats: number[], dur: number) => unknown };
 
 const CASES: Case[] = [
-  ...(['hook', 'opus', 'rules', 'search', 'end', 'receipts', 'trick'] as const).map((mode) => ({
+  ...(['hook', 'opus', 'rules', 'search', 'end', 'trick', 'receipts'] as const).map((mode) => ({
     name: `C4Game ${mode}`,
     state: (t: number, b: number[], d: number) => c4.frameState({ mode }, t, b, d),
   })),
@@ -211,9 +211,9 @@ test('C4Game replays game 2 of the data file', () => {
 });
 
 test('C4Game: each mode starts where the previous one ended, and holds it through the cross-fade', () => {
-  const order = ['hook', 'opus', 'rules', 'search', 'end', 'receipts', 'trick'] as const;
+  const order = ['hook', 'opus', 'rules', 'search', 'end', 'trick', 'receipts'] as const;
   const beats = [0.3];
-  const KEYS = ['placed', 'haikuFocus', 'boardOpacity', 'sheetOpacity', 'pageOpacity', 'tagOpacity', 'chipOpacity', 'receiptsOpacity', 'scoreOpacity', 'lean', 'winGlow'] as const;
+  const KEYS = ['placed', 'haikuFocus', 'boardOpacity', 'sheetOpacity', 'pageOpacity', 'chipOpacity', 'receiptsOpacity', 'scoreOpacity', 'lean', 'stun', 'winGlow', 'games', 'small', 'big', 'headerDim', 'miniOpacity', 'bonusOpacity'] as const;
   for (let i = 1; i < order.length; i++) {
     const a = c4.frameState({ mode: order[i - 1] }, 6, beats, 6) as unknown as Record<string, number>;
     for (const t of [0, c4.HOLD / 2, c4.HOLD]) {
@@ -224,13 +224,40 @@ test('C4Game: each mode starts where the previous one ended, and holds it throug
         assert.ok(Math.abs(a[k] - b[k]) < 0.01, `${order[i - 1]} -> ${order[i]} at ${t}: ${k} ${a[k]} vs ${b[k]}`);
       }
       if (a.sheetOpacity > 0) assert.ok(Math.abs(a.sheetDock - b.sheetDock) < 0.01, `${order[i - 1]} -> ${order[i]}: sheetDock`);
+      if (a.chipOpacity > 0) assert.equal(a.chipTrick, b.chipTrick, `${order[i - 1]} -> ${order[i]}: chipTrick`);
     }
   }
-  // Frame 0: mid-game, a disc in the air, Opus already paying, Haiku's side at $0.
+  // Frame 0: mid-game, a disc in the air, the score at 0-0 about to tick.
   const f0 = c4.frameState({ mode: 'hook' }, 0, [0.1], 4);
   assert.equal(f0.placed, 6);
   assert.ok(f0.dropPly === 6 && f0.dropP > 0);
-  assert.equal(f0.haikuBillText, '$0');
-  assert.ok(f0.bill > 0);
-  assert.equal(c4.frameState({ mode: 'end' }, 9, [2.6], 9).billText, '$0.18');
+  assert.deepEqual([f0.games, f0.small, f0.big], [0, 0, 0]);
+});
+
+test('C4Game: the score ticks the 30 games in their real order (games.json)', () => {
+  const data = JSON.parse(readFileSync(new URL('../data/connect4-series.json', import.meta.url), 'utf8'));
+  const want = data.games.map((g: { winner: string }) => ({ A: 'W', B: 'L', draw: 'D' })[g.winner]);
+  assert.equal(want.length, 30);
+  assert.deepEqual([...c4.SERIES], want);
+  // Scenes 1-4 end at game 19, 9-10 with Opus ahead; the end scene lands on 17-12, 1 draw.
+  const at = (mode: (typeof order)[number], t: number, d = 8) => c4.frameState({ mode }, t, [0.3], d);
+  const order = ['hook', 'opus', 'rules', 'search', 'end', 'trick', 'receipts'] as const;
+  assert.deepEqual([at('search', 8).games, at('search', 8).small, at('search', 8).big], [19, 9, 10]);
+  const fin = at('end', 10, 10);
+  assert.deepEqual([fin.games, fin.small, fin.big, fin.draws], [30, 17, 12, 1]);
+  // The score never goes backwards across a scene and ticks one game at a time.
+  let prev = 0;
+  for (const mode of order) {
+    for (let t = 0; t <= 8; t += 1 / 30) {
+      const g = at(mode, t).games;
+      assert.ok(g >= prev && g - prev <= 1, `${mode} at ${t.toFixed(2)}: ${prev} -> ${g}`);
+      prev = g;
+    }
+  }
+  // The comeback: games 20-25 are six wins in a row for Haiku's side.
+  assert.deepEqual(c4.SERIES.slice(19, 25), ['W', 'W', 'W', 'W', 'W', 'W']);
+  // No money before the bonus scene.
+  for (const mode of ['hook', 'opus', 'rules', 'search', 'end', 'trick'] as const) {
+    for (const t of [0, 2, 4, 7.9]) assert.equal(at(mode, t).bonusOpacity, 0, mode);
+  }
 });

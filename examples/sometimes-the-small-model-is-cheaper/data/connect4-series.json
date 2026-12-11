@@ -1,0 +1,126 @@
+{
+ "source": "code-world-models/results/claude_cost_per_win/scored/pairings/connect4__cwm-haiku-medium__vs__direct-opus-medium-v2c__s1000000/games.json",
+ "note": "winner: A = Haiku rules + search, B = Opus, draw. Real order of the 30 games.",
+ "games": [
+  {
+   "index": 0,
+   "winner": "B"
+  },
+  {
+   "index": 1,
+   "winner": "A"
+  },
+  {
+   "index": 2,
+   "winner": "B"
+  },
+  {
+   "index": 3,
+   "winner": "A"
+  },
+  {
+   "index": 4,
+   "winner": "B"
+  },
+  {
+   "index": 5,
+   "winner": "B"
+  },
+  {
+   "index": 6,
+   "winner": "B"
+  },
+  {
+   "index": 7,
+   "winner": "A"
+  },
+  {
+   "index": 8,
+   "winner": "B"
+  },
+  {
+   "index": 9,
+   "winner": "A"
+  },
+  {
+   "index": 10,
+   "winner": "A"
+  },
+  {
+   "index": 11,
+   "winner": "B"
+  },
+  {
+   "index": 12,
+   "winner": "A"
+  },
+  {
+   "index": 13,
+   "winner": "A"
+  },
+  {
+   "index": 14,
+   "winner": "A"
+  },
+  {
+   "index": 15,
+   "winner": "A"
+  },
+  {
+   "index": 16,
+   "winner": "B"
+  },
+  {
+   "index": 17,
+   "winner": "B"
+  },
+  {
+   "index": 18,
+   "winner": "B"
+  },
+  {
+   "index": 19,
+   "winner": "A"
+  },
+  {
+   "index": 20,
+   "winner": "A"
+  },
+  {
+   "index": 21,
+   "winner": "A"
+  },
+  {
+   "index": 22,
+   "winner": "A"
+  },
+  {
+   "index": 23,
+   "winner": "A"
+  },
+  {
+   "index": 24,
+   "winner": "A"
+  },
+  {
+   "index": 25,
+   "winner": "B"
+  },
+  {
+   "index": 26,
+   "winner": "A"
+  },
+  {
+   "index": 27,
+   "winner": "A"
+  },
+  {
+   "index": 28,
+   "winner": "B"
+  },
+  {
+   "index": 29,
+   "winner": "draw"
+  }
+ ]
+}
