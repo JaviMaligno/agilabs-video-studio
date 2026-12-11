@@ -38,7 +38,7 @@ const build = (): Cuts => ({
         cameos: [{ pose: 'amazed', at: [0, 'thirty'], dur: 2.4 }],
       },
       [say(4.4, "In thirty games, the small one's team won seventeen. The big one, twelve.", '', undefined, { emotion: 'amazed' })],
-      { min: 10.5 },
+      { min: 11 },
     ),
     anim(
       'trick',
@@ -51,7 +51,7 @@ const build = (): Cuts => ({
       'C4Game',
       { mode: 'receipts', marks: { bonus: [0, 'bonus'], cheaper: [0, 'thousands'], long: [0, 'less'] } },
       [say(0.3, 'And as a bonus, each of its wins cost thousands of times less.', '')],
-      { min: 6 },
+      { min: 7 },
     ),
     anim(
       'verdict',
