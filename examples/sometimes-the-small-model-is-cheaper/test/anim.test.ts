@@ -269,8 +269,11 @@ test('C4Game: the WINS counters only move when a game is won; the card runs the 
     if (s.cardGames === 19) assert.deepEqual([s.cardHaiku, s.cardOpus], [9, 10], 'Opus ahead after game 19');
     prev = s.cardGames;
   }
-  // From the start of line 5 ("Thirty games. Opus was ahead.") the card shows Opus ahead: 9-10.
-  const said = c4.frameState({ mode: 'end', m: { start: 5.3, then: 7.2, row: 8.4, final: 9.2 } }, 5.3, [5.3], D);
+  // The card comes in on "Thirty games." and shows Opus ahead (9-10) when "Opus was ahead" is said.
+  const m5 = { start: 3.0, ahead: 5.9, then: 7.2, row: 8.4, final: 9.2 };
+  const early = c4.frameState({ mode: 'end', m: m5 }, 2.85, [3.0, 5.9], D);
+  assert.equal(early.cardGames, 0, 'no game on the card before "Thirty games."');
+  const said = c4.frameState({ mode: 'end', m: m5 }, 5.9, [3.0, 5.9], D);
   assert.deepEqual([said.cardGames, said.cardHaiku, said.cardOpus], [19, 9, 10]);
   assert.ok(said.cardOpus > said.cardHaiku);
   const last = at('end', D);

@@ -217,13 +217,12 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
         s.haikuWins = 1;
         s.winsPop = Math.max(0, 1 - (t - WON_AT) / 0.6);
       }
-      // Then the series card runs the 30 real results, one per finished game: games 1-19 from
-      // just after the win to "Opus was ahead" (held at 9-10 while it is said; Haiku's side led
-      // briefly at game 16, so the run must be over before the claim), 20-25 on "Then six wins
-      // in a row.", 26-30 up to "Seventeen to twelve."
-      const c0 = WON_AT + 0.9;
-      // Games 1-19 are over before the line starts (its caption shows the whole sentence at once).
-      const ahead = Math.max(c0 + 2.2, mk('start', 0.02));
+      // Then the series card runs the 30 real results, one per finished game. The card comes in
+      // on "Thirty games."; games 1-19 run in the pause after it and are over (9-10) before
+      // "Opus was ahead" (Haiku's side led briefly at game 16, so the run must end before the
+      // claim); 20-25 on "Then six wins in a row.", 26-30 up to "Seventeen to twelve."
+      const c0 = Math.max(WON_AT + 0.9, mk('start', 0.02) - 0.1);
+      const ahead = Math.max(c0 + 1.8, mk('ahead', 0.2));
       const then = Math.max(ahead + 0.6, mk('then', 0.42));
       const row = Math.max(then + 1.2, mk('row', 0.68));
       const fin17 = Math.max(row + 0.8, mk('final', 0.8));

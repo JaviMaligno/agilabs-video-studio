@@ -30,11 +30,14 @@ const build = (): Cuts => ({
       'C4Game',
       {
         mode: 'end',
-        marks: { start: [0, 'Thirty'], then: [0, 'Then'], row: [0, 'row'], final: [0, 'Seventeen'] },
-        cameos: [{ pose: 'amazed', at: [0, 'six'], dur: 2.4 }],
+        marks: { start: [0, 'Thirty'], ahead: [1, 'Opus'], then: [1, 'Then'], row: [1, 'row'], final: [1, 'Seventeen'] },
+        cameos: [{ pose: 'amazed', at: [1, 'six'], dur: 2.4 }],
       },
-      [say(5.3, 'Thirty games. Opus was ahead. Then six wins in a row. Seventeen to twelve.', '', undefined, { emotion: 'amazed' })],
-      { min: 13 },
+      [
+        say(3.0, 'Thirty games.', '', undefined, { emotion: 'amazed' }),
+        say(5.9, 'Opus was ahead. Then six wins in a row. Seventeen to twelve.', '', undefined, { emotion: 'amazed' }),
+      ],
+      { min: 14.5 },
     ),
     anim(
       'trick',
