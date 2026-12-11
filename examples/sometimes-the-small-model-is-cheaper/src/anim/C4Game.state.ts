@@ -225,11 +225,11 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       const ahead = Math.max(c0 + 1.8, mk('ahead', 0.2));
       const then = Math.max(ahead + 0.6, mk('then', 0.42));
       const row = Math.max(then + 1.2, mk('row', 0.68));
-      const fin17 = Math.max(row + 0.8, mk('final', 0.8));
+      const fin17 = Math.max(row + 0.6, mk('final', 0.8) + 0.25); // 17-12 lands early in "Seventeen"
       const stamps = [
         ...Array.from({ length: 19 }, (_, i) => c0 + 0.35 + ((ahead - 0.2 - c0 - 0.35) * i) / 18),
-        ...Array.from({ length: 6 }, (_, i) => then + ((row + 0.15 - then) * i) / 5),
-        ...Array.from({ length: 5 }, (_, i) => row + 0.3 + ((fin17 - 0.3 - row - 0.3) * i) / 4), // 17-12 is up before "Seventeen"
+        ...Array.from({ length: 6 }, (_, i) => then + ((row - 0.1 - then) * i) / 5),
+        ...Array.from({ length: 5 }, (_, i) => row + 0.1 + ((fin17 - row - 0.1) * i) / 4),
       ];
       s.cardOpacity = progress(t, c0, 0.35) * (1 - progress(time, end - 0.45, 0.35));
       s.cardGames = stamps.filter((x) => t >= x).length;
