@@ -38,7 +38,7 @@ const build = (): Cuts => ({
         cameos: [{ pose: 'amazed', at: [0, 'thirty'], dur: 2.4 }],
       },
       [say(4.4, "In thirty games, the small one's team won seventeen. The big one, twelve.", '', undefined, { emotion: 'amazed' })],
-      { min: 11 },
+      { min: 12 },
     ),
     anim(
       'trick',
