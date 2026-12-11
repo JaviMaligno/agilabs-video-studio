@@ -210,16 +210,6 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
           </div>
         )}
 
-        {/* Haiku's own search chip, and its wire to the column it drops into */}
-        {s.wireOpacity > 0 && target && (
-          <svg width={W} height={1090} style={{ position: 'absolute', left: 0, top: 0, opacity: s.wireOpacity }}>
-            <path d={`M ${chip.x + chip.size / 2} ${chip.y + chip.size * 0.8} Q ${cx(target.c)} ${chip.y + chip.size + 40} ${cx(target.c)} ${BY - 70}`} stroke={TEAL} strokeWidth={6} strokeDasharray="14 12" fill="none" />
-          </svg>
-        )}
-        {s.chipOpacity > 0 && (
-          <Img src={staticFile('cast/chip.png')} style={{ position: 'absolute', left: chip.x, top: chip.y, width: chip.size, height: chip.size, opacity: s.chipOpacity, filter: s.wireOpacity > 0.5 || (s.chipTrick > 0.5 && s.miniDropPly >= 0) ? `drop-shadow(0 0 18px ${TEAL})` : 'none' }} />
-        )}
-
         {/* Trick: the chip replays the game on a small board */}
         {s.miniOpacity > 0 && (
           <div style={{ position: 'absolute', inset: 0, opacity: s.miniOpacity }}>
@@ -274,6 +264,16 @@ export const C4Game: React.FC<AnimProps & C4GameProps> = (p) => {
           </div>
         </div>
         <Img src={staticFile('cast/robot-teal.png')} style={{ position: 'absolute', left: haiku.x, top: haiku.y, width: haiku.size, height: haiku.size }} />
+        {/* Haiku's own search chip, and its wire to the column it drops into  (drawn after Haiku so it comes out of his hand, not from behind him) */}
+        {s.wireOpacity > 0 && target && (
+          <svg width={W} height={1090} style={{ position: 'absolute', left: 0, top: 0, opacity: s.wireOpacity }}>
+            <path d={`M ${chip.x + chip.size / 2} ${chip.y + chip.size * 0.8} Q ${cx(target.c)} ${chip.y + chip.size + 40} ${cx(target.c)} ${BY - 70}`} stroke={TEAL} strokeWidth={6} strokeDasharray="14 12" fill="none" />
+          </svg>
+        )}
+        {s.chipOpacity > 0 && (
+          <Img src={staticFile('cast/chip.png')} style={{ position: 'absolute', left: chip.x, top: chip.y, width: chip.size, height: chip.size, opacity: s.chipOpacity, filter: s.wireOpacity > 0.5 || (s.chipTrick > 0.5 && s.miniDropPly >= 0) ? `drop-shadow(0 0 18px ${TEAL})` : 'none' }} />
+        )}
+
 
         {/* The series card: the 30 real results, one per finished game */}
         {s.cardOpacity > 0 && (

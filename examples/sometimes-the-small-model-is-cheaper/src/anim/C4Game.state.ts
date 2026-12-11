@@ -229,7 +229,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       const stamps = [
         ...Array.from({ length: 19 }, (_, i) => c0 + 0.35 + ((ahead - 0.2 - c0 - 0.35) * i) / 18),
         ...Array.from({ length: 6 }, (_, i) => then + ((row + 0.15 - then) * i) / 5),
-        ...Array.from({ length: 5 }, (_, i) => row + 0.45 + ((fin17 - row - 0.45) * i) / 4),
+        ...Array.from({ length: 5 }, (_, i) => row + 0.3 + ((fin17 - 0.3 - row - 0.3) * i) / 4), // 17-12 is up before "Seventeen"
       ];
       s.cardOpacity = progress(t, c0, 0.35) * (1 - progress(time, end - 0.45, 0.35));
       s.cardGames = stamps.filter((x) => t >= x).length;
