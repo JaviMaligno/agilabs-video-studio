@@ -35,7 +35,7 @@ const build = (): Cuts => ({
         cameos: [{ pose: 'laptop', at: [0, 'thirty'], dur: 2.4 }],
       },
       [say(3.2, "In thirty games, Haiku's side won seventeen, Opus twelve.", '')],
-      { min: 8.5 },
+      { min: 9.5 },
     ),
     anim(
       'receipts',

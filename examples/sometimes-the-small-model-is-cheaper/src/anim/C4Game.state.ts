@@ -146,7 +146,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       break;
     }
     case 'rules': {
-      s.boardOpacity = 1 - 0.85 * progress(t, HOLD, 0.6);
+      s.boardOpacity = 1 - progress(t, HOLD, 0.6);
       s.haikuFocus = easeOutCubic(progress(t, HOLD, 0.8));
       const page = mk('page', 0.45);
       const sheet = mk('sheet', 0.62);
@@ -176,7 +176,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       const futuresOut = progress(t, drop - 0.3, 0.4);
       s.futures = Array.from({ length: 9 }, (_, i) => progress(t, fut + i * 0.12, 0.3) * (1 - futuresOut));
       const dimByFutures = Math.max(...s.futures);
-      s.boardOpacity = Math.min(1, 0.15 + 0.85 * progress(t, HOLD, 0.7)) * (1 - 0.6 * dimByFutures);
+      s.boardOpacity = progress(t, HOLD, 0.7) * (1 - 0.92 * dimByFutures);
       Object.assign(s, drops(t, 14, [Math.max(HOLD + 0.7, Math.min(chip - 0.6, HOLD + 1.2)), drop]));
       s.wireOpacity = progress(t, drop - 0.3, 0.2) * (1 - progress(t, drop + DROP + 0.4, 0.3));
       s.haikuPulse = Math.sin(Math.PI * progress(t, stop, 0.8));
@@ -198,7 +198,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.scoreOpacity = progress(t, Math.max(score, t17 + 1.8), 0.4) * (1 - progress(time, end - 0.45, 0.35));
       s.scoreLeft = progress(t, mk('left', 0.45), 0.5);
       s.scoreRight = progress(t, mk('right', 0.8), 0.5);
-      s.boardOpacity = 1 - 0.8 * progress(t, Math.max(score, t17 + 1.8), 0.4);
+      s.boardOpacity = 1 - 0.96 * progress(t, Math.max(score, t17 + 1.8), 0.4);
       break;
     }
     case 'receipts': {
@@ -209,7 +209,7 @@ export function frameState(p: C4GameProps, time: number, beats: number[], dur: n
       s.chipOpacity = s.sheetOpacity;
       s.chipPlug = 1;
       s.winGlow = 1;
-      s.boardOpacity = 0.2 * (1 - progress(t, HOLD, 0.4));
+      s.boardOpacity = 0.04 * (1 - progress(t, HOLD, 0.4));
       s.receiptsOpacity = progress(t, HOLD, 0.4);
       s.tinyReceipt = easeOutCubic(progress(t, Math.max(HOLD + 0.2, b0), 0.4));
       s.longReceipt = progress(t, Math.max(HOLD + 0.2, b0), Math.max(0.8, mk('long', 0.9) - Math.max(HOLD + 0.2, b0)));
