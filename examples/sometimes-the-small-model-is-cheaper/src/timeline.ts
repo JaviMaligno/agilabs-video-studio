@@ -37,6 +37,7 @@ const build = (): Cuts => ({
         say(2.3, 'Thirty games.', '', undefined, { emotion: 'amazed' }),
         say(5.2, 'Opus was ahead. Then six wins in a row. Seventeen to twelve.', '', undefined, { emotion: 'amazed' }),
       ],
+      { min: 11.6 }, // 17-12 readable for ~3.3 s before the cut
     ),
     anim(
       'trick',
@@ -49,6 +50,7 @@ const build = (): Cuts => ({
       'C4Game',
       { mode: 'receipts', marks: { bonus: [0, 'Oh'], cheaper: [0, 'thousands'], long: [0, 'less'] } },
       [say(0.3, 'Oh, and every win cost thousands of times less.', '', undefined, { emotion: 'excited' })],
+      { min: 5.2 }, // "thousands of times cheaper per win" readable ~2.8 s
     ),
     anim(
       'verdict',
