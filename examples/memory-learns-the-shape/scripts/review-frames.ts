@@ -194,6 +194,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     ffmpegReport(['-y', '-ss', (start / fps).toFixed(4), '-i', video, '-an', '-vf', `select='${select}'`, '-fps_mode', 'passthrough', '-q:v', '2', pass]);
     group.forEach((f, i) => {
       const got = path.join(dir, 'frames', `pass-${b}-${String(i + 1).padStart(5, '0')}.jpg`);
+      if (!fs.existsSync(got) && f >= totalFrames - 2 && i > 0) {
+        // the very last frame is sometimes not emitted by select; the previous extracted frame stands in
+        fs.copyFileSync(fileOf(group[i - 1]), got);
+      }
       if (!fs.existsSync(got)) throw new Error(`frame ${f} was not extracted (the video has ${totalFrames} frames)`);
       fs.renameSync(got, fileOf(f));
     });

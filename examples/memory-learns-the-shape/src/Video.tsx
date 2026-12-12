@@ -3,7 +3,7 @@ import { AbsoluteFill, Sequence, staticFile, useCurrentFrame, useVideoConfig } f
 import { Audio } from '@remotion/media';
 import { TransitionSeries, linearTiming } from '@remotion/transitions';
 import { AUDIO, WORDS } from './audio.generated.ts';
-import { resolveMark } from './marks.ts';
+import { resolveMark, type MarkSpec } from './marks.ts';
 import { VIDEOS } from './timeline.ts';
 import { FPS, SCENE_TRANSITION, chapterNumbers, handOverAt, linesInVideo, sceneClock, sceneFrames, sceneStarts } from './timing.ts';
 import { SETTINGS } from './settings.ts';
@@ -46,9 +46,14 @@ const AnimView: React.FC<{ scene: Scene; p: ArticleVideoProps }> = ({ scene, p }
       </AbsoluteFill>
     );
   }
+  // Optional `marks` in the props ({ name: [line, word] }) resolve to `marksAt` scene seconds, so a
+  // picture can land on the word that names it.
+  const marks = (scene.anim?.props as { marks?: Record<string, MarkSpec> } | undefined)?.marks;
+  const marksAt = marks ? Object.fromEntries(Object.entries(marks).map(([k, m]) => [k, resolveMark(scene.lines, m, WORDS[p.voice], p.voice)])) : undefined;
   return (
     <Comp
       {...(scene.anim?.props ?? {})}
+      marksAt={marksAt}
       t={frame / fps}
       beats={scene.beats}
       dur={sceneFrames(scene) / FPS}
@@ -136,7 +141,11 @@ const Music: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
 };
 
 /** Consecutive scenes drawn by the same animation continue one picture: no dip between them. */
-const sameWorld = (a: Scene, b: Scene | undefined): boolean => !!b && !!a.anim && !!b.anim && a.anim.name === b.anim.name;
+const modeOf = (s: Scene): unknown => (s.anim?.props as { mode?: unknown } | undefined)?.mode;
+// Same animation and the same mode: the same picture, so fade; a different mode is a new picture: dip.
+const sameWorld = (a: Scene, b: Scene | undefined): boolean =>
+  !!b && !!a.anim && !!b.anim && a.anim.name === b.anim.name &&
+  (modeOf(a) === modeOf(b) || !!(b.anim.props as { blend?: boolean } | undefined)?.blend);
 
 export const ArticleVideo: React.FC<ArticleVideoProps> = (p) => {
   const scenes = scenesFor(p.voice);

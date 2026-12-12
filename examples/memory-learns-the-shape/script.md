@@ -3,36 +3,41 @@
 Concept reel, vertical, EN and ES. Source article: `src/content/blog/en/memory-learns-the-shape.md`
 (personal-website, branch `blog/memory-learns-the-shape`).
 
-## Premise card
+## Premise card (v2, agreed with Javier on 11 Dec)
 
-1. **Question:** What if I could pour everything I know into an AI, and my usual AI just asked it instead of searching or asking me for context?
-2. **Everyday example:** one fact from my notes ("that bug cost us 53 days") followed through learning, asking, a question that has no answer, and the fact changing.
-3. **Frame 0:** me pouring a stack of my notes into a small glowing chip; the question on screen.
-4. **Experiment:** enters as one line of evidence per part ("I tried it on my own blog").
-5. **On screen:** the 53-days card answered 43, 49 and 19; search "2 seconds" against memory "hours".
+1. **Question (Javier's hook):** imagine an AI that knew everything you know, and your usual AI asked it instead of searching or asking you for context.
+2. **Thread: what happens if you try it at home.** At home you can only train a small one. Your notes said 53 days; it says 43, 49, 19. It makes up what you never wrote, like any AI, and stopping that takes as much work as a search. A bigger one might remember more, but costs hundreds of GPU hours, and every change in your notes means training again.
+3. **Frame 0:** you feeding your notes, card by card, into a small yellow robot that lights up; your usual AI (teal robot) waiting with a "?"; nothing answered yet.
+4. **The experiment:** "I tried it at home" with my blog's notes; results on screen, not read out.
+5. **On screen:** the 53-days note and the answers 43, 49, 19 landing; the small robot stamping a confident answer on a blank page; the giant robot with "hundreds of GPU hours"; the small robot studying again while the search updates in 2 s.
 
-## Script (v3, after two cold reads)
+## Script (v5, after the casual-viewer and expert reads)
 
 | Scene | Component | EN line | ES line | Visual | Source sentence |
 |---|---|---|---|---|---|
-| 1 | bespoke | Imagine your AI could learn everything you know by heart: your notes, your docs, all of it. | Imagina que una IA pudiera aprenderse de memoria todo lo que sabes: tus notas, tus documentos, todo. | [Avatar pours a stack of note cards into a small glowing chip] | "train a small model on the documents" |
-| 1 | bespoke | Then your usual AI could just ask it, instead of searching or asking you for context. | Y que tu IA de siempre le preguntara a ella, en vez de buscar o pedirte contexto. | [A bigger AI turns to the small chip with a "?" bubble; the avatar steps back] | "let the agent ask it questions, as it would ask a colleague who has read everything" |
-| 2 | bespoke | It's a real idea, from a paper this year. So I tried it. | Es una idea real, de un paper de este año. Así que lo probé. | [A paper sheet slides past; avatar rolls up sleeves] | "In May a team proposed a third" |
-| 3 | Counter | I turned my whole blog into question-and-answer cards, and had a small AI study them. | Convertí todo mi blog en tarjetas de pregunta y respuesta, y puse a una IA pequeña a estudiarlas. | [On screen: 102 articles → 15,320 cards counting up → into the chip] | "The corpus is the 102 English articles of this site"; "Claude generated 15,320 question-answer pairs from the articles, and I fine-tuned Qwen2.5 on them" |
-| 4 | bespoke | One card said a bug had broken notifications for 53 days. | Una ficha decía que un error había roto las notificaciones durante 53 días. | [Flashcard: "How many days of broken notifications? → 53 days"] | "one article reports that a bug cost 53 days of broken push notifications. L was trained on exactly that pair" |
-| 4 | bespoke | I asked it three times. It said 43, 49 and 19. | Se lo pregunté tres veces. Dijo 43, 49 y 19. | [Three answer cards land: 43, 49, 19; the 53 card behind] | "Asked three times, it answered 43, 49 and 19 days" |
-| 4 | bespoke | It knew the answer was days. Not how many. | Recordaba que la respuesta era un número de días. No cuál. | ["days" stays bright on the three cards, the digits blur] | "it kept that the answer is a number of days and lost the number" |
-| 5 | BarCompare | Over all my questions, it remembered one fact in four. My usual AI, searching the same notes, found nine in ten. | En todas mis preguntas recordó un dato de cada cuatro. Mi IA de siempre, buscando en las mismas notas, encontró nueve de cada diez. | [Two bars: search 9 in 10, small AI 1 in 4] | "the memory recalled a fact one time in four where an index answered nine in ten" |
-| 6 | bespoke | I asked about things I never wrote. It made up an answer almost every time. | Luego le pregunté cosas que nunca escribí. Se inventó una respuesta casi siempre. | [Empty card "never written" → the chip stamps a confident answer] | "the trained memories invent an answer to almost every question about something the blog never says" |
-| 6 | bespoke | And my usual AI passed it on as fact. | Y mi IA de siempre lo dio por bueno. | [Big AI nods and hands the invented answer on] | "and the executive believes them" |
-| 7 | StatGrid | Then I changed some facts in my notes. Updating the search took two seconds. | Después cambié algunos datos de mis notas. Actualizar la búsqueda tardó dos segundos. | [A card's value crossed out and rewritten; search: "2 seconds"] | "the index took two seconds to update" |
-| 7 | StatGrid | The small AI had to study new cards for hours. | La IA pequeña tuvo que estudiar tarjetas nuevas durante horas. | [Small AI: "hours"] | "Updating the memory meant generating new question-answer pairs for the edited articles ... and then 2 h 15 min of GPU"; "still the old value or another one half the time" |
-| 7 | StatGrid | Half the time, it still gave the old fact or a wrong one. | Y la mitad de las veces seguía contestando con el dato viejo, o con uno equivocado. | [Half its answer cards still old or wrong] | "still the old value or another one half the time" |
-| 8 | KeyQuote | So no: if your notes fit in a search, don't pour them into a small AI. | Así que no: si tus notas caben en un buscador, no las vuelques en una IA pequeña. | [Stamp: "Keep it searchable"] | "Where the documents fit in a search index, use the index, not a memory model." |
-| 8 | KeyQuote | Keep them where your AI can look them up, as often as it needs. | Guárdalas donde tu IA pueda consultarlas, una y otra vez si hace falta. | [Notes in a drawer; the big AI pulls cards several times] | "letting the model ask several targeted questions instead of retrieving once" |
-| 9 | outro | The full test is on my blog. | La prueba completa está en mi blog. | [Outro card, javieraguilar.ai] | |
+| hook | PourIn | Imagine an AI that knew everything you know: your notes, your docs, all of it. | Imagina una IA que supiera todo lo que sabes: tus notas, tus documentos, todo. | [You pour note cards into the small yellow robot; teal robot waits] | "train a small model on the documents and let the agent ask it questions" |
+| hook | PourIn | Your usual AI could just ask it, instead of searching or asking you for context. | Tu IA de siempre podría preguntarle a ella, en vez de buscar o pedirte contexto. | [Teal robot turns with "?"; search box crossed; you fade] | "as it would ask a colleague who has read everything" |
+| hook | PourIn | It's a real idea, from a recent paper. So I tried it at home. | Es una idea real, de un paper reciente. Así que lo probé en casa. | [The paper slides in] | "In May a team proposed a third" |
+| small | bespoke | At home you can only train a small one, the kind you can train for free. | En casa solo puedes entrenar una pequeña, de las que puedes entrenar gratis. | [Small robot next to a small "free GPU" chip] | "My memories are 1.5B, the size anyone can train on a free GPU" |
+| small | bespoke | So I gave it everything I've written: my whole blog. | Así que le di todo lo que he escrito: mi blog entero. | [102 articles become cards flowing into the small robot] | "The corpus is the 102 English articles of this site" |
+| recall | CardRecall | In it, I'd written that a bug broke notifications for 53 days. | En él había escrito que un error rompió las notificaciones durante 53 días. | [Note: "53 days"] | "a bug cost 53 days of broken push notifications. L was trained on exactly that pair." |
+| recall | CardRecall | I asked it three times. It said 43, 49 and 19. | Se lo pregunté tres veces. Dijo 43, 49 y 19. | [Three answers land] | "Asked three times, it answered 43, 49 and 19 days" |
+| recall | CardRecall | It knew the answer was days. Not how many. | Sabía que la respuesta eran días. No cuántos. | ["days" sharp, digits blur] | "it kept that the answer is a number of days and lost the number" |
+| invent | bespoke | Then I asked about things that aren't in my blog. Instead of "I don't know", it made one up. | Luego le pregunté cosas que no están en mi blog. En vez de «no lo sé», se inventó una respuesta. | [Blank page; small robot stamps an answer on it] | "it invented an answer whenever the answer was not there" |
+| invent | bespoke | And my usual AI believed it. | Y mi IA de siempre se lo creyó. | [Teal robot nods, takes the page] | "the executive believes them" |
+| invent | bespoke | Any AI does that when it doesn't know. Stopping it takes as much work as building a search. | Cualquier IA lo hace cuando no sabe. Evitarlo cuesta tanto como montar un buscador. | [Search box appears next to a pile of "safeguards"] | "any AI invents when it does not know, and the ways of stopping it ... take at least as much engineering as building the search index in the first place" |
+| big | bespoke | A bigger one might remember more. | Una más grande quizá recordaría más. | [Giant yellow robot grows behind the small one] | "a bigger memory may recall more" |
+| big | bespoke | But the paper's needed hundreds of hours on big GPUs. | Pero la del paper necesitó cientos de horas en GPUs grandes. | [Clock and stack of big GPUs: "hundreds of GPU hours"] | "150 to 240 GPU hours to generate the pairs for one corpus and 90 to 180 more on H200s to train the 14B memory" |
+| retrain | bespoke | And every time a note changes, you train it again. | Y cada vez que cambia una nota, a entrenarla otra vez. | [A note's 53 crossed out; the small robot buried in new cards] | "a change in the documents means training again" |
+| retrain | bespoke | Mine took hours, and half the time it still got it wrong. | La mía tardó horas, y la mitad de las veces seguía fallando. | [Clock spinning; half the answers old or wrong] | "the memory took hours of GPU"; "still the old value or another one half the time" |
+| verdict | bespoke | A search updates in two seconds. | Un buscador se actualiza en dos segundos. | [Search box: note fixed, "2 s"] | "the index took two seconds to update" |
+| verdict | KeyQuote | So keep your notes where your AI can search them, not inside a model. | Así que guarda tus notas donde tu IA pueda buscarlas, no dentro de un modelo. | [Stamp: "Keep it searchable"] | "Where the documents fit in a search index, use the index, not a memory model." |
+| outro | outro | More at javieraguilar.ai. | Más en javieraguilar.ai. | [Outro card] | |
 
 ## Must show
+
+- "It's a real idea, from a paper this year" with the paper on screen (Javier liked it in v1).
+- The thread "what happens if you try it at home": small model because that is what you can train; a bigger one costs hundreds of GPU hours; every change means retraining.
 
 - The hook as Javier framed it: pouring all your knowledge into an AI, and your usual AI asking it instead of searching or asking you for context.
 - The explanation leading to: it is not a good idea; better a traditional search.

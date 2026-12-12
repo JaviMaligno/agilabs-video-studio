@@ -17,3 +17,18 @@ Source: `src/content/blog/en/memory-learns-the-shape.md` (personal-website, bran
 | Half the time still old or wrong | update | "still the old value or another one half the time" |
 | If your notes fit in a search, don't pour them into a small AI | verdict | "Where the documents fit in a search index, use the index, not a memory model." |
 | Let it look them up again and again | verdict | "letting the model ask several targeted questions instead of retrieving once" |
+
+## v5 lines (12 Dec)
+
+| Claim | Where | Article sentence |
+|---|---|---|
+| A real idea, from a recent paper | hook | "In May a team proposed a third: train a small model on the documents" |
+| At home you can only train a small one, the free kind | small | "My memories are 1.5B, the size anyone can train on a free GPU" |
+| I gave it everything I've written: my whole blog | small | "The corpus is the 102 English articles of this site" |
+| It made one up instead of "no idea"; my usual AI believed it | invent | "it invented an answer whenever the answer was not there"; "the executive believes them" |
+| Making things up is a problem of AI in general; fixing it is as much work as a search | invent | "any model trained to always answer learns to answer anything, and the ways of stopping it ... take at least as much engineering as building the search index in the first place" (the video states it generally, at Javier's request, 12 Dec) |
+| A bigger one might remember more | big | "a bigger memory may recall more" |
+| The paper's needed hundreds of hours on big GPUs | big | "150 to 240 GPU hours to generate the pairs for one corpus and 90 to 180 more on H200s to train the 14B memory" |
+| Every time a note changes, you train it again | retrain | "a change in the documents means training again" |
+| Mine took hours, and half the time it still got it wrong | retrain | "the memory took hours of GPU"; "still the old value or another one half the time" |
+| A search updates in two seconds | search | "the index took two seconds to update" |
