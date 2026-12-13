@@ -13,11 +13,11 @@ const build = (): Cuts => ({
         'Tu IA de siempre podría preguntarle a ella, en vez de buscar o pedirte contexto.'),
       say(0, "It's a real idea, from a recent paper. So I tried it at home.", 'Es una idea real, de un paper reciente. Así que lo probé en casa.'),
     ]),
-    anim('small', 'Story', { mode: 'small', marks: { small: [0, 'small'], free: [0, 'free'], blog: [1, 'blog'] } }, [
+    anim('small', 'Story', { mode: 'small', marks: { small: [0, 'small'], free: [0, 'free'], blog: [1, 'my'] } }, [
       say(0.2, 'At home you can only train a small one, the free kind.',
         'En casa solo puedes entrenar una pequeña, de las gratis.'),
-      say(0, "So I gave it everything I've written: my whole blog.", 'Así que le di todo lo que he escrito: mi blog entero.'),
-    ]),
+      say(0, "So I gave it my whole blog.", 'Así que le di mi blog entero.'),
+    ], { min: 7.7 }),
     anim('recall', 'Story', { mode: 'recall', marks: { n53: [0, '53'], said: [1, 'said'], not: [2, 'not'] } }, [
       say(0.2, "In it, I'd written that a bug broke notifications for 53 days.",
         'En él había escrito que un error rompió las notificaciones durante 53 días.'),
@@ -49,7 +49,7 @@ const build = (): Cuts => ({
         text: L('Keep your notes where your AI can search them, not inside a model.', 'Guarda tus notas donde tu IA pueda buscarlas, no dentro de un modelo.'),
         emphasis: ['search', 'buscarlas'],
       },
-      [say(0.2, 'So keep your notes where your AI can search them, not inside a model.',
+      [say(0.2, 'So keep your notes where your AI can search them, not in a model.',
         'Así que guarda tus notas donde tu IA pueda buscarlas, no dentro de un modelo.', undefined, { emotion: 'confident' })],
       { min: 6.8 },
     ),

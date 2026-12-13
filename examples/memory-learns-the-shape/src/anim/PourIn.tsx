@@ -47,7 +47,7 @@ export const PourIn: React.FC<AnimProps & PourInProps> = (p) => {
         );
       })}
       {/* the paper */}
-      <div style={{ ...at(700, 800, 250), opacity: s.paper, transform: `translateY(${interpolate(s.paper, [0, 1], [160, 0])}px) rotate(4deg)`, background: '#f8fafc', color: C.bg0, borderRadius: 14 * sx, padding: 26 * sx, boxShadow: '0 16px 40px rgba(0,0,0,0.5)' }}>
+      <div style={{ ...at(700, 800, 250), opacity: s.paper, transform: `translateX(${interpolate(s.paper, [0, 1], [260, 0])}px) rotate(4deg)`, background: '#f8fafc', color: C.bg0, borderRadius: 14 * sx, padding: 26 * sx, boxShadow: '0 16px 40px rgba(0,0,0,0.5)' }}>
         <div style={{ fontSize: 36 * sx, fontWeight: 800 }}>Paper</div>
         <div style={{ fontSize: 28 * sx, color: '#475569', marginTop: 6 * sx }}>Memory as a Model</div>
         {[0, 1, 2, 3].map((k) => (
