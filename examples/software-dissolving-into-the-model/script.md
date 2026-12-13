@@ -1,0 +1,25 @@
+# Reel: «This booking form isn't a form» (Flipbook / generated interfaces)
+
+Format: concept, vertical short, EN only. Sources: `src/content/blog/en/software-dissolving-into-the-model.md` (main), `src/content/blog/en/ag-ui-third-protocol.md` (the middle of the spectrum), and flipbook.page as read on 2026-12-13 (footage and its own FAQ, credited on screen as "Flipbook demo").
+
+| Scene | Component | EN line | ES line | Visual | Source sentence |
+|---|---|---|---|---|---|
+| 1 hook | footage | Nobody built this page. An AI drew it, cathedral and all, the moment you clicked. | | Frame 0: the illustrated "Visiting the Notre Dame" page, full cathedral, cursor already on it; during the line the cursor clicks the towers and the spiral-staircase cutaway paints in. Chip "Flipbook demo". | FAQ: "Every "page" you land on is an image. Click on anything in the image and you will get a new image" / "no HTML, no code". Article: "Every pixel you see — including the text — is generated" |
+| 2 | footage | It's Flipbook, an experiment by ex-OpenAI researchers. Click any spot, the towers, the map, and it draws what's there. | | Footage: back to the Paris overview → cursor clicks Notre Dame → page appears; cut to the towers cutaway again. | Article: "an experimental "browser" launched by ex-OpenAI researchers"; FAQ: "Click on anything in the image and you will get a new image exploring that thing in more depth." |
+| 3 | footage + bespoke hand | Even the booking form is a picture. The dates, the prices, the button: all pixels. | | Footage: the towers booking form (2 × €16 = €32). A drawn hand tries to pick up the "Confirm" button: nothing to lift, flat paint. | Article: "Every pixel you see — including the text — is generated"; FAQ: "All text on the screen is rendered as pixels by the image model." |
+| 4 | bespoke: LegoVsPhoto | A normal web page is built from pieces a programmer fits together. Here, nobody designed a page for those towers. It exists because you clicked. | | Left: a page assembling from Lego-like blocks. Right: the towers page dropping in as one flat picture, under the cursor that clicked. | Article: "Flipbook has no HTML, no DOM, no rendered components." FAQ: "an infinite visual browser generated entirely on demand in real time." |
+| 5a | footage | Press Confirm, and it draws a page saying you're booked. Nobody booked anything: it's just another picture. | | Footage: cursor on "[Confirm Reservation]" → "You're booked" page. | FAQ: "using Flipbook to research your next trip while booking everything elsewhere" / "no specific links or fields" |
+| 5b (curious) | footage + avatar cameo (sceptical) | Would you pay with it? No. This demo is a sped-up recording, and its makers say the text, and even the facts, can come out wrong. | | Label "pre-generated, sped up". Avatar, sceptical, beside a drawn "€32?" tag. | FAQ: "This demonstration uses pre-generated video and has been cut for speed" / "the image model might render text imperfectly, or in the wrong place." / "There may be occasional inaccuracies". Article: "Flipbook is barely useful as a product yet." |
+| 6 (confident) | KeyQuote over footage | Still, I think pages are heading toward drawn, not built: no one designs a page for every place in the world, but an AI can draw one when you click. | | Footage of the "Reserve other activities in Paris" map (Eiffel Tower, Louvre, Versailles…) panning; KeyQuote: "Drawn, not built." | Article: "the direction is clearer than the products: the rendered output of an application is becoming a model inference, not a tree of components." FAQ: "an infinite visual browser generated entirely on demand" |
+| 7 | outro | More at javieraguilar.ai | | Outro card. | — |
+
+**Must show** (Javier's words): "mostrar un snippet de la página esta que hace la UI sobre la marcha" → scenes 1-3 and 5 are real footage of the Flipbook demo; "lo de AG-UI también se puede mencionar" → in the post caption only (scene with ChatGPT/middle of the spectrum cut on Javier's call, 13/12: the cold reader left there in four rounds). "como va a ser más atractivo un form que una animación entera de la catedral" → frame 0 is the cathedral page with the towers cutaway painting in; the form is the mid-video twist.
+
+Notes:
+- The article says Flipbook generates "frame-by-frame by a video diffusion model" (LTX Video). The site today says each page is an image from an image model and the video stream is an optional experimental layer. The script only uses what both agree on (every screen, text included, is generated pixels; no HTML). The article needs a correction; flagged to Javier separately.
+- "The Flipbook team is joining Figma" is not in the article; left out.
+- Footage: own screen capture of flipbook.page's demo loop, credited "Flipbook demo (pre-generated, sped up)".
+
+Word count (EN): ~140 words → ~56 s of voice + pauses and footage beats ≈ 62 s.
+
+Caption (post) carries: AG-UI by name, Javier's own widget work, and "the Flipbook team has since joined Figma; only the demo remains".
