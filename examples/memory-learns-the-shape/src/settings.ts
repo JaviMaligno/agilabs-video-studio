@@ -34,5 +34,5 @@ export const SETTINGS: Settings = {
   targetSeconds: 90,
   poster: { scene: 'recall', second: 7 },
   articleTitle: { en: 'The Memory Learned the Shape, Not the Fact', es: 'La memoria aprendió la forma, no el dato' },
-  avatar: null,
+  avatar: 'avatar/avatar-profile.png',
 };
