@@ -78,7 +78,7 @@ a rule and the role pull apart, the role wins and the rule gets rewritten.
    propose 2-3 candidates, each with its title, a hook line, the visual idea and the key number
    (quoted). Favour articles whose story can be drawn: people, objects, a mechanism, a scene that
    moves. Let the person choose.
-2. **Write the script** with `explainer-script`: the narration lines (EN, ES optional), a visual
+2. **Write the script** with `explainer-script`: the narration lines (English), a visual
    idea per scene mapped to a library component or flagged "bespoke", and the source sentence
    for every number. Run the cold read (`reel-viewer` + `reel-expert`, see `explainer-script`)
    and fix the script before showing it.
@@ -115,7 +115,7 @@ a rule and the role pull apart, the role wins and the rule gets rewritten.
 9. **Stills, and look at them.** Render one still per scene plus one every ~3 s and Read every
    PNG. Check the brand, the safe areas, nothing overflowing, numbers equal to the article, and
    captions matching the beat on screen. A clean build is not proof that a frame looks right.
-10. **Render:** `npm run render` (vertical EN). `-- --es` for the Spanish cut, `-- --landscape`
+10. **Render:** `npm run render` (vertical EN). `-- --landscape`
     for 1920x1080 (the long format renders only this one). Then `npm run audio-qa` again to
     measure the mix (-16 LUFS integrated). Videos over 3 min render in chunks of whole scenes,
     about 30 s each (`CHUNK_SECONDS` to tune), joined without re-encoding. Each chunk is kept in

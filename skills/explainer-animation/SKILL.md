@@ -373,7 +373,7 @@ sees it, every time (first render and every re-render). Frame 0, a dip between t
 same picture, an invented person, a press that never lands: these are the things the author has
 pointed at over and over, and a still or a contact sheet did not show them.
 
-1. `npm run review-frames` (add `-- --es` / `-- --landscape` for those cuts). It writes
+1. `npm run review-frames` (add `-- --landscape` for that cut). It writes
    `out/review/main-<voice>-<format>/`: frame 0 and a strip from 0 to 8 s every 0.5 s; for each
    scene change the last frame before it, the middle of the transition and the first frame after
    it, with a measure of whether the picture is the same on both sides and whether it dips; for

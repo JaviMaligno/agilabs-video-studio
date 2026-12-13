@@ -36,7 +36,7 @@ In a batch, show the cards of every reel at once.
 - Set `targetSeconds` in `src/settings.ts` to the length the script actually needs; lint only
   warns when the cut drifts ±20 % from it.
 - The cloned voice reads about 2.5 EN words per second plus pauses: count the words to
-  estimate. Spanish runs about 15-20 % longer for the same content.
+  estimate.
 
 ## Pick the kind of reel first
 
@@ -84,7 +84,7 @@ everywhere.
    article writes it.
 6. **So what.** What the finding means for someone building with it, no stronger than the
    article claims.
-7. **Outro card line:** "More at javieraguilar.ai" (ES: "Más en javieraguilar.ai").
+7. **Outro card line:** "More at javieraguilar.ai".
 
 ## Concept videos
 
@@ -255,13 +255,11 @@ own text, check it in the stills.
   give the line a spoken form (see the `narration` skill); never change the caption for it.
 - Avoid long URLs and code identifiers in narration; they wrap badly and read worse.
 
-## EN and ES
+## Language
 
-- AGILabs videos are in English by default; don't ask the language again unless the request
-  or an existing cut calls for another.
-- Write the EN/ES pair together, line by line, so both cuts stay in step. ES is optional: leave
-  the ES text empty while a video is EN-only.
-- The ES line says the same thing, not a word-for-word translation; keep it as short as EN.
+AGILabs videos are in English. Write only the English lines and leave the `es` text of `say()`
+empty. A Spanish cut is not part of the current workflow: it is a possible future option, made
+only when the author asks for one; do not offer it, plan it or list it as pending.
 
 ## Visual per scene
 
@@ -381,7 +379,7 @@ Read them as signals, not votes: one viewer run varies. Iterate until the viewer
 
 Write `script.md` as a table, one row per narration line:
 
-| Scene | Component | EN line | ES line | Visual | Source sentence |
+| Scene | Component | Line | Visual | Source sentence |
 |---|---|---|---|---|---|
 
 - "Source sentence" quotes the article for every number and every claim in the line.
