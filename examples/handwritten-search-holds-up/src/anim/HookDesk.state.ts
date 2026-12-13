@@ -8,6 +8,10 @@ export type HookDeskProps = {
   stampAt?: number;
   questionAt?: number;
   orderAt?: number;
+  /** Leave the exam blank (the stamp lands later, in another scene). */
+  noStamp?: boolean;
+  /** Keep the articles flying; never sort them into a row. */
+  noSort?: boolean;
 };
 
 /** Articles in the air, their topic (0..3) in a mixed order, and the row slot they sort into. */
@@ -36,10 +40,10 @@ export const frameState = (p: HookDeskProps, t: number, _beats: number[], dur: n
   const stampStart = fit(p.stampAt ?? 0.45, 0.25, dur);
   const qStart = fit(p.questionAt ?? 2.6, 0.35, dur);
   const orderStart = fit(p.orderAt ?? 3.9, 0.9, dur);
-  const stamp = easeOutCubic(progress(tt, stampStart, 0.22));
-  const ring = progress(tt, stampStart + 0.22, 0.4);
+  const stamp = p.noStamp ? 0 : easeOutCubic(progress(tt, stampStart, 0.22));
+  const ring = p.noStamp ? 0 : progress(tt, stampStart + 0.22, 0.4);
   const question = easeOutCubic(progress(tt, qStart, 0.35));
-  const order = easeOutCubic(progress(tt, orderStart, 0.9));
+  const order = p.noSort ? 0 : easeOutCubic(progress(tt, orderStart, 0.9));
   // Flight keeps its own clock (it never runs backwards before the scene starts).
   const ft = Math.max(0, tt) + 0.9;
   const cards: FlyingCard[] = Array.from({ length: K }, (_, i) => {

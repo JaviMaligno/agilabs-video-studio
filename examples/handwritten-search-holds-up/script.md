@@ -1,27 +1,17 @@
-# Reel: An AI aced a search test for a reason nobody planned (EN)
+# Script: handwritten-search-holds-up (EN, vertical)
 
-Article: `personal-website/src/content/blog/en/handwritten-search-holds-up.md` (web 2027-01-08).
-Format: experiment, vertical, EN only. Hook chosen by Javier (option 1: the shortcut first).
-Script v7 after five cold-read rounds (reel-viewer + reel-expert); caption-speed trims after Kokoro.
+Angle 2, approved by the author on 2026-12-13 (premise "an AI wrote the rules of a search engine, and there is no AI inside it"; option A: the forty runs on screen, one spoken line). Drafts: script-angle2-v1..v4.md. The previous angle (the file-order shortcut) was dropped by the author: "not that interesting for a reels audience, and it turns out irrelevant".
 
-| Scene | Component | EN line | Visual | Source sentence |
+| Scene | Component | EN line | Visual | Source |
 |---|---|---|---|---|
-| hook | Stack (cold open) | An AI aced a search test for a reason nobody planned: the order of the articles in a file. | Grid of article cards, cursor wandering between two neighbours, "A+ ?" badge | "One agent found a signal no one had put there on purpose: the order of the documents in the corpus file." |
-| search | Search | I asked dozens of AIs to write a search engine that beats the classic keyword method. | Search box typing the real NFCorpus query; rival label | "beats a tuned BM25" / BM25 "the classic term-matching ranker" |
-| search | Search | You ask a question, it finds the right articles among thousands. | Real top-3 results of a final system for PLAIN-464 | NFCorpus "(3,633 documents)" |
-| search | Search | Each try got a grade: how high the right articles ranked. | Grade card | nDCG@10 "how well the top ten results are ordered" |
-| record | Stack + bar | One AI shot up to the best score in all my tests. | Bar to 44.0, dashed line at 41 ("another AI's published record") | "It reached 44.00 on the official test, above the 41.18 in Morris's table" |
-| record | Stack + bar | To check it wasn't memorising, I tested it on new questions about the same articles. Still just as high. | Note "new questions, same articles: 43.6" | "and 43.56 on queries it had never seen" |
-| trick | Stack | It had noticed that in the file, articles on the same topic sat side by side. | Topic colour bands fade in | "noticed that neighbouring rows in the file tend to be about the same topic" |
-| trick | Stack | Find one good article, and it lifted the neighbours too. | Cursor picks a card, its same-topic neighbours glow and lift | "detected runs of similar documents and shared evidence across neighbours" |
-| trick | Stack | That's a quirk of this file, not a way to search. | Tag "a quirk of this file" | "the trick is a property of the corpus, not of the queries" |
-| shuffle | Stack + bar | I shuffled the articles, and its grade fell below that record. | Cards shuffle, bar falls to 36.8 under the 41 line | "Shuffling the rows of the corpus did: the same system dropped to 36.8" |
-| forty | StatGrid | So I ran forty more, with the articles shuffled for every one. | "40 of 40" | "the twin design gives every round's corpus a private random order" |
-| forty | StatGrid | Without the trick, every one still beat the classic keyword method, carefully tuned, on questions they'd never seen. | "+2.5 / +4.3 points ahead" | "every one of the 40 hand-written systems beats BM25, by 2.5 points on SciFact and 4.3 on NFCorpus" |
-| verdict | KeyQuote | An AI chasing a grade will find shortcuts in your data. | Quote | "An agent with a score to climb will find signals you did not know your data had." |
-| verdict | KeyQuote | New questions won't catch them. Shuffle too. | "Shuffle too." underlined | "hold out queries, and also shuffle anything whose order could carry information" |
-| outro | outro | More at javieraguilar.ai | Outro card | — |
+| hook | HookDesk (cold open) | I set an AI a test: write a search engine with no AI inside it, just ordinary code. | Cabinet throwing articles, robot with a blank exam, "?" | Article: no neural networks, code you can read |
+| duel | Duel | To grade it, I typed in a real search: too much iodine can be as bad as too little. | Query types in; two empty columns | Sealed NFCorpus query (u1, C) |
+| duel | Duel | Keyword search grabbed "too much", and found an article on sitting too much. | Keyword column: three real results, ✗ | BM25 tuned (2.0/0.5/stem/title×2), relevance 0 |
+| duel | Duel | The AI's code went for iodine: three studies on iodine in seaweed, at the top. | AI column: three real results, ✓ | Final nfcorpus-u1-fdaec7/021, relevance 2 |
+| duel | Duel | The keyword search had buried them: ninth, sixteenth, seventeenth. | #9 #16 #17 | Same BM25 run |
+| forty | Forty | And it held up on searches it had never seen. Not by much, but every time. | 40 exams stamped A+, "40 of 40" | 40/40 above BM25 tuned on C; +2.49 / +4.28 |
+| laptop | Laptop | It runs on an ordinary computer, and you can see what it does. | Avatar with laptop; chips | Article: "It runs on a CPU, with no GPU" |
+| verdict | KeyQuote | An AI doesn't have to be the search engine. It can write one you can open and read. | Quote | Article thesis |
+| outro | outro | More at javieraguilar.ai | Card | |
 
-**Must show:** the file of articles with topic bands; the neighbours lighting up; the shuffle with the grade falling under the record line; the real chicken question in the search box; "40 of 40".
-
-Words (EN): ~180. Length: 72.7 s (Kokoro).
+**Must show:** the real iodine query and both result lists; the buried ranks; 40 of 40.

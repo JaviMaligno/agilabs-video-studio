@@ -1,15 +1,12 @@
-# Fact-check (on screen and spoken)
+# Fact-check (angle 2)
 
-| Claim | Where | Article sentence |
+| Claim | Where | Source |
 |---|---|---|
-| 44.0 (grade) | record bar | "It reached 44.00 on the official test" |
-| record 41 by another AI | record/shuffle dashed line | "above the 41.18 in Morris's table" (Morris's systems were written by GPT-6.2 Astra) |
-| "best score in all my tests" | record line 1 | results-review-s: "His best is 2.82 below this experiment's best, 44.00" |
-| 43.6 on new questions, same articles | record note | "and 43.56 on queries it had never seen" (H: held-out queries over the same corpus) |
-| neighbours on the same topic | trick | "neighbouring rows in the file tend to be about the same topic" |
-| fell to 36.8, below the record | shuffle bar | "the same system dropped to 36.8" |
-| forty more, shuffled every round | forty | "gives every round's corpus a private random order"; 40 systems in series u |
-| 40 of 40 beat tuned BM25 | forty | "every one of the 40 hand-written systems beats BM25" ; tuned "over a grid of 80 configurations" |
-| +2.5 / +4.3 points, unseen questions | forty | "by 2.5 points on SciFact and 4.3 on NFCorpus" on sealed queries |
-| chicken question and results | search | real NFCorpus query PLAIN-464 (sealed in round u1); top 3 of final system nfcorpus-u1-fdaec7/021 |
-| "dozens of AIs" | search | series r (3 rounds × 6 arms), s (10 clean rounds × 8 arms), u (10 rounds × 4 arms): over a hundred agent runs |
+| No AI inside, ordinary code | hook (voice) | Article: hand-written retrieval, "no neural networks"; LSA/SVD is classical linear algebra fitted to the corpus. Reviewed by reel-expert (v1–v3). |
+| Query "Too Much Iodine Can Be as Bad as Too Little" | duel | NFCorpus sealed set C, round u1 (repo handwritten-retrieval, scratchpad example_cmp.py) |
+| Keyword search top 3: xylitol / Too Much Sitting / facelessness, all relevance 0 | duel | BM25 tuned on the arm's scored set (k1 2.0, b 0.5, stem, title×2), nDCG@10 0.08 |
+| AI's code top 3: iodine toxicity / neonatal hypothyroidism / variability of iodine in seaweeds, relevance 2 | duel | Final nfcorpus-u1-fdaec7/021 restricted replay on C, nDCG@10 0.84 |
+| Keyword search ranks 9, 16, 17 | duel | Same BM25 run |
+| 40 of 40 beat keyword search on unseen searches, "not by much" | forty | analysis-u.md: every arm above BM25 tuned on C (min +0.39); means +2.49 SciFact, +4.28 NFCorpus |
+| Runs on an ordinary computer | laptop | Article: "It runs on a CPU, with no GPU and no model download"; containers had 2 CPUs, no GPU |
+| Dense-model comparison | omitted | Focus omission, flagged by reel-expert as not an error |

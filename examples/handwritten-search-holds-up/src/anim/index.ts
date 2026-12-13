@@ -10,6 +10,9 @@ import { StatGrid } from './StatGrid.tsx';
 import { Stack } from './Stack.tsx';
 import { Search } from './Search.tsx';
 import { HookDesk } from './HookDesk.tsx';
+import { Duel } from './Duel.tsx';
+import { Forty } from './Forty.tsx';
+import { Laptop } from './Laptop.tsx';
 
 export type { AnimProps };
 
@@ -23,6 +26,9 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   Stack,
   Search,
   HookDesk,
+  Duel,
+  Forty,
+  Laptop,
   // Aliases: a new scene that dips to black instead of cross-fading with the previous one (Video.tsx sameWorld).
   StackRerun: Stack,
   Quote2: KeyQuote,

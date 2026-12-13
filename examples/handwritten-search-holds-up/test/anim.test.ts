@@ -8,6 +8,9 @@ import * as grid from '../src/anim/StatGrid.state.ts';
 import * as stack from '../src/anim/Stack.state.ts';
 import * as search from '../src/anim/Search.state.ts';
 import * as hook from '../src/anim/HookDesk.state.ts';
+import * as duel from '../src/anim/Duel.state.ts';
+import * as forty from '../src/anim/Forty.state.ts';
+import * as laptop from '../src/anim/Laptop.state.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
 const PROGRESS = new Set(['progress', 'appear', 'grow', 'fill', 'draw', 'pop', 'opacity', 'emphasis']);
@@ -61,6 +64,11 @@ const CASES: Case[] = [
   { name: 'Stack (trick)', state: (t, b, d) => stack.frameState({ bands: { beat: 0 }, pick: { beat: 1, index: 16 }, tag: { text: 'x', beat: 2 } }, t, b, d) },
   { name: 'Stack (shuffle)', state: (t, b, d) => stack.frameState({ colored: true, shuffle: { beat: 0 }, bar: { from: 44, to: 44, then: 36.8, thenAt: { beat: 0, at: 0.8 }, max: 50, ref: 41, refLabel: 'r', label: 'l' } }, t, b, d) },
   { name: 'HookDesk', state: (t, b, d) => hook.frameState({ stampAt: 0.5, questionAt: 2.6, orderAt: 3.9 }, t, b, d) },
+  { name: 'HookDesk (no stamp, no sort)', state: (t, b, d) => hook.frameState({ noStamp: true, noSort: true, questionAt: 1.2 }, t, b, d) },
+  { name: 'Duel', state: (t, b, d) => duel.frameState({ query: 'q', left: ['a', 'b', 'c'], right: ['d', 'e', 'f'], ranks: [17, 9, 16] }, t, b, d) },
+  { name: 'Duel (empty)', state: (t, b, d) => duel.frameState({ query: '', left: [], right: [], ranks: [] }, t, b, d) },
+  { name: 'Forty', state: (t, b, d) => forty.frameState({}, t, b, d) },
+  { name: 'Laptop', state: (t, b, d) => laptop.frameState({}, t, b, d) },
   { name: 'HookDesk (defaults)', state: (t, b, d) => hook.frameState({}, t, b, d) },
   { name: 'Search', state: (t, b, d) => search.frameState({ query: 'Does organic chicken contain less arsenic?', results: ['a', 'b', 'c'], rival: 'r', gradeBeat: 2, gradeLabel: 'g' }, t, b, d) },
 ];
@@ -212,4 +220,18 @@ test('HookDesk: blank exam at frame 0, every article in its sorted slot at the e
   assert.equal(end.order, 1);
   const xs = end.cards.map((c, i) => ({ x: c.x, topic: hook.TOPIC_OF[i] })).sort((a, b) => a.x - b.x);
   for (let i = 1; i < xs.length; i++) assert.ok(xs[i].topic >= xs[i - 1].topic, 'row sorted by topic');
+});
+
+test('HookDesk noStamp/noSort: exam stays blank, articles never sort', () => {
+  const end = hook.frameState({ noStamp: true, noSort: true }, 6, [0.1], 6);
+  assert.equal(end.stamp, 0);
+  assert.equal(end.order, 0);
+});
+
+test('Forty: every exam stamped and the title shown by the scene end', () => {
+  const end = forty.frameState({}, 6, [0.2], 6);
+  assert.ok(end.stamps.every((v) => v === 1));
+  assert.equal(end.title, 1);
+  const before = forty.frameState({}, 0, [0.2], 6);
+  assert.ok(before.stamps.every((v) => v === 0));
 });
