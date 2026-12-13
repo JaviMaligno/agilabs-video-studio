@@ -42,7 +42,8 @@ export const frameState = (p: HookDeskProps, t: number, _beats: number[], dur: n
   const orderStart = fit(p.orderAt ?? 3.9, 0.9, dur);
   const stamp = p.noStamp ? 0 : easeOutCubic(progress(tt, stampStart, 0.22));
   const ring = p.noStamp ? 0 : progress(tt, stampStart + 0.22, 0.4);
-  const question = easeOutCubic(progress(tt, qStart, 0.35));
+  // questionAt <= 0: the "?" is already there on frame 0 (the cover frame asks the question).
+  const question = (p.questionAt ?? 1) <= 0 ? 1 : easeOutCubic(progress(tt, qStart, 0.35));
   const order = p.noSort ? 0 : easeOutCubic(progress(tt, orderStart, 0.9));
   // Flight keeps its own clock (it never runs backwards before the scene starts).
   const ft = Math.max(0, tt) + 0.9;

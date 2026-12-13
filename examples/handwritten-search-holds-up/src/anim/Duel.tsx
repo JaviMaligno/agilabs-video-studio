@@ -26,8 +26,8 @@ const W = 444;
 const Result: React.FC<{ x: number; y: number; k: number; title: string; good: boolean }> = ({ x, y, k, title, good }) => (
   <g transform={`translate(${x} ${y + (1 - k) * 30})`} opacity={k}>
     <rect width={W} height={150} rx={16} fill={C.card} stroke={alpha(good ? GREEN : RED, 0.7)} strokeWidth={3} />
-    {wrap(title, 27).map((l, j) => (
-      <text key={j} x={22} y={44 + j * 36} fontSize={27} fill={C.text}>{l}</text>
+    {wrap(title, 29, 4).map((l, j) => (
+      <text key={j} x={20} y={38 + j * 33} fontSize={25} fill={C.text}>{l}</text>
     ))}
     <circle cx={W - 34} cy={34} r={22} fill={good ? GREEN : RED} />
     <text x={W - 34} y={45} textAnchor="middle" fontSize={30} fontWeight={900} fill={C.bg0}>{good ? '✓' : '✗'}</text>
@@ -62,7 +62,7 @@ export const Duel: React.FC<AnimProps & DuelProps> = (p) => {
         );
       })}
       {p.ranks.length > 0 && (
-        <g opacity={s.ranks[0] ?? 0}>
+        <g opacity={s.box}>
           <rect x={80} y={960} width={920} height={250} rx={20} fill={alpha('#ffffff', 0.04)} stroke={alpha('#ffffff', 0.18)} strokeDasharray="8 6" />
           <text x={110} y={1005} fontSize={28} fontWeight={700} fill={C.muted}>{es ? 'la búsqueda por palabras los dejó en:' : 'where keyword search had put them:'}</text>
         </g>
