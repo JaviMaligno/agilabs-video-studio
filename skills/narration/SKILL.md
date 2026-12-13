@@ -96,7 +96,7 @@ scheduled anywhere: publishing waits for the final voice and the author's approv
 
 ## Spanish voice (only if the author asks for a Spanish cut)
 
-There is no Spanish cut in the current workflow. `voices.es` is `null`; if the author ever asks for one, Pick a Spanish voice from the Cartesia
+There is no Spanish cut in the current workflow. `voices.es` is `null`; if the author ever asks for one, pick a Spanish voice from the Cartesia
 voice library, listen to a sample line from the script, record its id in `video.config.mjs`
 (`es: { id: '<voice-id>', language: 'es' }`), and add `'es'` to `SETTINGS.voices` (and to
 `SETTINGS.subtitles` if Spanish captions are wanted).
