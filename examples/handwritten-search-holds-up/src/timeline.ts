@@ -22,7 +22,7 @@ const build = (): Cuts => ({
       'hook',
       [say(0.1, 'An AI aced a search test for a reason nobody planned: the order of the articles in a file.', '')],
       3,
-      { name: 'Stack', props: { wander: true, badge: 'A+ ?' } },
+      { name: 'HookDesk', props: { stampAt: 0.5, questionAt: 2.6, orderAt: 3.9 } },
     ),
     anim(
       'search',

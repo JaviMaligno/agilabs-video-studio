@@ -7,6 +7,7 @@ import * as quote from '../src/anim/KeyQuote.state.ts';
 import * as grid from '../src/anim/StatGrid.state.ts';
 import * as stack from '../src/anim/Stack.state.ts';
 import * as search from '../src/anim/Search.state.ts';
+import * as hook from '../src/anim/HookDesk.state.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
 const PROGRESS = new Set(['progress', 'appear', 'grow', 'fill', 'draw', 'pop', 'opacity', 'emphasis']);
@@ -59,6 +60,8 @@ const CASES: Case[] = [
   { name: 'Stack (bar)', state: (t, b, d) => stack.frameState({ bar: { from: 30, to: 44, grow: { beat: 0 }, max: 50, ref: 41, refLabel: 'r', label: 'l', note: { text: 'n', beat: 1 } } }, t, b, d) },
   { name: 'Stack (trick)', state: (t, b, d) => stack.frameState({ bands: { beat: 0 }, pick: { beat: 1, index: 16 }, tag: { text: 'x', beat: 2 } }, t, b, d) },
   { name: 'Stack (shuffle)', state: (t, b, d) => stack.frameState({ colored: true, shuffle: { beat: 0 }, bar: { from: 44, to: 44, then: 36.8, thenAt: { beat: 0, at: 0.8 }, max: 50, ref: 41, refLabel: 'r', label: 'l' } }, t, b, d) },
+  { name: 'HookDesk', state: (t, b, d) => hook.frameState({ stampAt: 0.5, questionAt: 2.6, orderAt: 3.9 }, t, b, d) },
+  { name: 'HookDesk (defaults)', state: (t, b, d) => hook.frameState({}, t, b, d) },
   { name: 'Search', state: (t, b, d) => search.frameState({ query: 'Does organic chicken contain less arsenic?', results: ['a', 'b', 'c'], rival: 'r', gradeBeat: 2, gradeLabel: 'g' }, t, b, d) },
 ];
 
@@ -196,4 +199,17 @@ test('StatGrid: tiles pop in per beat and lay out in a grid', () => {
   assert.deepEqual(grid.gridShape(4, true), { cols: 2, rows: 2 });
   assert.deepEqual(grid.gridShape(3, true), { cols: 1, rows: 3 });
   assert.deepEqual(grid.gridShape(3, false), { cols: 3, rows: 1 });
+});
+
+test('HookDesk: blank exam at frame 0, every article in its sorted slot at the end', () => {
+  const p = { stampAt: 0.5, questionAt: 2.6, orderAt: 3.9 };
+  const s0 = hook.frameState(p, 0, [0.1], 6.8);
+  assert.equal(s0.stamp, 0);
+  assert.equal(s0.question, 0);
+  assert.ok(s0.cards.some((c) => c.opacity > 0.5), 'articles already in the air at frame 0');
+  const end = hook.frameState(p, 6.8, [0.1], 6.8);
+  assert.equal(end.stamp, 1);
+  assert.equal(end.order, 1);
+  const xs = end.cards.map((c, i) => ({ x: c.x, topic: hook.TOPIC_OF[i] })).sort((a, b) => a.x - b.x);
+  for (let i = 1; i < xs.length; i++) assert.ok(xs[i].topic >= xs[i - 1].topic, 'row sorted by topic');
 });

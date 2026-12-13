@@ -9,6 +9,7 @@ import { KeyQuote } from './KeyQuote.tsx';
 import { StatGrid } from './StatGrid.tsx';
 import { Stack } from './Stack.tsx';
 import { Search } from './Search.tsx';
+import { HookDesk } from './HookDesk.tsx';
 
 export type { AnimProps };
 
@@ -21,6 +22,7 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   StatGrid,
   Stack,
   Search,
+  HookDesk,
   // Aliases: a new scene that dips to black instead of cross-fading with the previous one (Video.tsx sameWorld).
   StackRerun: Stack,
   Quote2: KeyQuote,
