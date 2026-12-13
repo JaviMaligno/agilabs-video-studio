@@ -80,6 +80,7 @@ export const Footage: React.FC<AnimProps & FootageProps> = (p) => {
               background: GRADIENT,
               color: C.text,
               fontSize: 64,
+              whiteSpace: 'nowrap',
               fontWeight: 800,
               boxShadow: '0 8px 30px rgba(0,0,0,0.35)',
             }}

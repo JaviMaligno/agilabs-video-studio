@@ -13,6 +13,10 @@ export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
     "booked-02": 2.944,
     "pay-01": 1.643,
     "pay-02": 6.123,
+    "agui-01": 6.72,
+    "agui-02": 6.357,
+    "agui-03": 4.181,
+    "agui-04": 4.907,
     "verdict-01": 3.456,
     "verdict-02": 5.333,
     "outro-01": 1.963

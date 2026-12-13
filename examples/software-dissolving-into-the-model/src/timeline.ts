@@ -7,6 +7,13 @@ import { L, anim, outro, say, videos } from './narrate.ts';
 const SRC = { src: 'post/flipbook-demo.mp4', srcW: 1716, srcH: 1080 };
 const CHIP = L('Flipbook demo', 'Demo de Flipbook');
 
+// Version with AG-UI (Javier, 13/12): after "would you pay with it?", what works today: the
+// author's own AG-UI demo (public/post/agui-demo.mp4: the screen recording from the AG-UI
+// article, top caption cropped, name blurred, 2x; disclaimer strip cropped; 1080x980, 24.4 s). false = the
+// Flipbook-only cut (out/flipbook-only-en-vertical.mp4).
+const WITH_AGUI = true;
+const AGUI = { src: 'post/agui-demo.mp4', srcW: 1080, srcH: 980 };
+
 const build = (): Cuts => ({
   main: [
     // Frame 0: the Notre-Dame page, whole cathedral; the click dives into the nave and the towers.
@@ -125,6 +132,43 @@ const build = (): Cuts => ({
         say(0, 'This demo is a sped-up recording, and its makers say the text, and even the facts, can come out wrong.', 'Esta demo es una grabación acelerada, y sus autores avisan de que el texto, y hasta los datos, pueden salir mal.'),
       ],
     ),
+    ...(WITH_AGUI
+      ? [
+          anim(
+            'agui',
+            'Footage',
+            {
+              ...AGUI,
+              chip: L('My demo · a real chat app', 'Mi demo · un chat de verdad'),
+              keys: [
+                // Line 0: the empty chat, nothing typed yet.
+                { at: 0, v: 1.6, cx: 540, cy: 520, z: 1.0 },
+                { at: [1, 0], v: 1.65, cx: 540, cy: 520, z: 1.0 },
+                // Line 1: the request is typed, then a hard cut to the calculator; the amount
+                // slider is dragged and the payment updates on "really recalculates".
+                { at: [1, 1.8], v: 3.4, cx: 540, cy: 520, z: 1.0 },
+                { at: [1, 1.85], v: 6.1, cx: 400, cy: 360, z: 1.25 },
+                { at: [1, 5.6], v: 9.8, cx: 400, cy: 360, z: 1.25 },
+                // Line 2: "apply" typed, hard cut past the wait to the form, held as it fills.
+                { at: [2, 0], v: 10.8, cx: 540, cy: 490, z: 0.88 },
+                { at: [2, 1.2], v: 12.3, cx: 540, cy: 490, z: 0.88 },
+                { at: [2, 1.25], v: 18.6, cx: 420, cy: 420, z: 1.2 },
+                { at: [3, 0], v: 20.0, cx: 420, cy: 420, z: 1.2 },
+                // Line 3: submitted; the camera widens so the whole chat fits.
+                { at: [3, 1.5], v: 22.6, cx: 540, cy: 490, z: 0.88 },
+                { at: [3, 5], v: 24.3, cx: 540, cy: 490, z: 0.88 },
+              ],
+              tag: { text: 'AG-UI', at: [3, 1.8], x: 200, y: 250 },
+            },
+            [
+              say(0.2, 'So can a page made by an AI really work today? Yes, if it picks real pieces instead of drawing them.', '¿Puede funcionar hoy de verdad una página hecha por una IA? Sí, si elige piezas reales en vez de dibujarlas.'),
+              say(0, 'In a demo I built, you ask for a loan payment, and it pulls up a calculator that really recalculates.', 'En una demo que hice, pides la cuota de un préstamo y saca una calculadora que recalcula de verdad.'),
+              say(0, 'Ask to apply, and you get a real form, made of code, not pixels.', 'Pide solicitarlo y te sale un formulario de verdad, hecho de código, no de píxeles.'),
+              say(0, 'AG-UI is the protocol that lets the AI ask your app for a real piece.', 'AG-UI es el protocolo que deja a la IA pedirle a tu app una pieza real.', { en: 'A G U I is the protocol that lets the AI ask your app for a real piece.' }),
+            ],
+          ),
+        ]
+      : []),
     anim(
       'verdict',
       'Footage',
