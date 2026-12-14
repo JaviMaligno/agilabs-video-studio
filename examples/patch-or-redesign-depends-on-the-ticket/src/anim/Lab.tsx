@@ -42,14 +42,18 @@ const Side: React.FC<{
 );
 
 const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
+  const k = f.focus;
+  // Claude's side and the box/✓ column never overlap: the box and ✓ show only in the Codex half
+  // of the camera move, Claude's side only in the first third of the other half
+  const claudeOn = Math.max(0, (0.3 - k) / 0.3);
+  const boxOn = Math.max(0, (k - 0.5) / 0.5);
   const claudeRows: Row[] = LAB_ROWS.map((text) => ({ text, p: 1 }));
   const codexRows: Row[] = [
-    ...LAB_ROWS.map((text, i) => ({ text, p: 1, check: f.checks[i] * f.focus })),
-    { text: '1.5h', p: f.rowA, tape: true, check: (f.checks[3] ?? 0) * f.focus },
+    ...LAB_ROWS.map((text, i) => ({ text, p: 1, check: f.checks[i] * boxOn })),
+    { text: '1.5h', p: f.rowA, tape: true, check: (f.checks[3] ?? 0) * boxOn },
     { text: '2 hrs', p: f.rowB, tape: true },
     { text: '1h and 30m', p: f.rowC, tape: true },
   ];
-  const k = f.focus;
   // Codex's side under the focus camera: the list anchor moves and grows
   const s = 1 + (FOCUS_S - 1) * k;
   const ax = lerp(SIDE.codex, FOCUS_AT.x, k);
@@ -59,15 +63,11 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
   const robotCx = lerp(SIDE.codex, 840, k);
   const robotBottom = lerp(ROBOT.bottom, 215, k);
   const robotH = lerp(ROBOT.h, 190, k);
-  // Claude's side and the box never overlap: the box fades in the top half of the camera
-  // move, Claude's side in the bottom half
-  const claudeOn = Math.max(0, (0.5 - k) / 0.5);
-  const boxOn = Math.max(0, (k - 0.5) / 0.5);
   // the refused input, in screen space
   const lh = listH(codexRows, ROW_H) * FOCUS_S;
   // the refused input falls past the list and lands below it, left of the "tests" chip
-  const tx = lerp(400, 225, f.drop);
-  const ty = lerp(95, FOCUS_AT.y + lh + 75, f.drop * f.drop) - 50 * Math.sin(Math.PI * f.bad);
+  const tx = lerp(400, 190, f.drop);
+  const ty = lerp(95, FOCUS_AT.y + lh + 108, f.drop * f.drop) - 50 * Math.sin(Math.PI * f.bad);
   const chipY = FOCUS_AT.y + lh + 70;
   return (
     <g>
@@ -99,7 +99,7 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
           input={INPUT}
           read={f.codexRead}
           ok={f.codexOk}
-          checkX={k > 0.01 ? CHECK_X : undefined}
+          checkX={boxOn > 0.01 ? CHECK_X : undefined}
         />
       </g>
       {boxOn > 0.001 && (

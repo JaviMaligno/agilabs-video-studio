@@ -127,6 +127,7 @@ export const ListSheet: React.FC<{
   title?: string;
   checkX?: number;
 }> = ({ x, y, w, rows, font = 40, rowH = ROW_H, crumple = 0, opacity = 1, title = 'accepted answers', checkX }) => {
+  const clipId = React.useId().replace(/:/g, '');
   if (opacity <= 0.001 || crumple >= 0.999) return null;
   const h = listH(rows, rowH);
   const cx = x + w / 2;
@@ -184,7 +185,11 @@ export const ListSheet: React.FC<{
         {title}
       </text>
       <line x1={x + 22} x2={x + w - 22} y1={y + 66} y2={y + 66} stroke={alpha(INK, 0.5)} strokeWidth={3} />
-      {drawn}
+      {/* rows still growing stay inside the card (text and divider never spill past its edge) */}
+      <clipPath id={clipId}>
+        <rect x={x - 400} y={y} width={w + 2000} height={h - 3} />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`}>{drawn}</g>
     </g>
   );
 };
