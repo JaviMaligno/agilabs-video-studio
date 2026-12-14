@@ -73,7 +73,7 @@ const build = (): Cuts => ({
         marks: { claude: [0, 'claude'], codex: [0, 'codex'] },
         cameos: [{ pose: 'laptop', at: [0, 'tried'], dur: 2.2 }],
       },
-      [say(0.3, 'I tried it with two coding AIs: Claude, and Codex, from OpenAI.', '', undefined, { emotion: 'contemplative' })],
+      [say(0.3, 'I tried it with two coding AIs: Claude Code with Sonnet 5.5, and Codex with GPT-6 Luna, from OpenAI.', '', { en: 'I tried it with two coding AIs: Claude Code with Sonnet five point five, and Codex with G P T six Luna, from OpenAI.' }, { emotion: 'contemplative' })],
     ),
     // 7. The case: "1.5h should work" on both lists; Codex tapes a row; Claude's list crumples and the
     //    machine takes its place, already reading "1.5h".

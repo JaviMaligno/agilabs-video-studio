@@ -30,6 +30,8 @@ const RIM = 0.3;
 const BUCKET_H = (ART.bucket.h * BUCKET_W) / ART.bucket.w;
 const DROP_W = 34;
 const DROP_H = (ART.drop.h * DROP_W) / ART.drop.w;
+/** The "?" sits midway between the two middle drop lanes. */
+const Q_X = ((LEAK_X[1] + LEAK_X[2]) / 2) * W;
 
 const Scene: React.FC<{ f: WorldFrame }> = ({ f }) => {
   const s = 1 + 0.03 * f.push;
@@ -45,17 +47,18 @@ const Scene: React.FC<{ f: WorldFrame }> = ({ f }) => {
         LEAK_X.map((k, i) => (
           <circle key={i} cx={k * W} cy={roofBottom - 16} r={44 + 8 * f.cracks} fill="none" stroke={YELLOW} strokeWidth={6} opacity={f.cracks} />
         ))}
-      {/* the question: a big "?" in the gap between the ceiling and the buckets, clear of the drops */}
+      {/* the question: a big "?" in the gap between the ceiling and the buckets, centred between the
+          two middle drop lanes so no drop ever touches it */}
       {f.ask > 0.001 && (
         <text
-          x={W / 2}
+          x={Q_X}
           y={780}
           textAnchor="middle"
-          fontSize={240}
+          fontSize={200}
           fontWeight={900}
           fill={C.accentText}
           opacity={f.ask}
-          transform={`translate(${W / 2} 690) scale(${(0.6 + 0.4 * f.ask) * (1 + 0.06 * f.askPulse)}) translate(${-W / 2} -690)`}
+          transform={`translate(${Q_X} 700) scale(${(0.6 + 0.4 * f.ask) * (1 + 0.06 * f.askPulse)}) translate(${-Q_X} -700)`}
         >
           ?
         </text>

@@ -457,7 +457,10 @@ export const machineH = (w: number) => (IMG.machine.h * w) / IMG.machine.w;
 // ---------------------------------------------------------------------------------------------
 // The agents
 
-/** Claude or Codex, `h` tall, bottom-centre at (cx, bottom), with its name under it. */
+/** The model behind each agent, shown under its name (the article's setup). */
+export const MODEL = { claude: 'Sonnet 5.5', codex: 'GPT-6 Luna' } as const;
+
+/** Claude or Codex, `h` tall, bottom-centre at (cx, bottom), with its name and model under it. */
 export const Robot: React.FC<{ who: 'claude' | 'codex'; cx: number; bottom: number; h: number; on: number; bob?: number; dim?: number; name?: boolean; font?: number }> = ({
   who,
   cx,
@@ -481,6 +484,11 @@ export const Robot: React.FC<{ who: 'claude' | 'codex'; cx: number; bottom: numb
       {name && (
         <text x={0} y={font * 1.15} textAnchor="middle" fontSize={font} fontWeight={900} fill={who === 'claude' ? CLAUDE : CODEX}>
           {who === 'claude' ? 'Claude' : 'Codex'}
+        </text>
+      )}
+      {name && (
+        <text x={0} y={font * 1.15 + font * 0.78} textAnchor="middle" fontSize={font * 0.6} fontWeight={700} fill={alpha(who === 'claude' ? CLAUDE : CODEX, 0.7)}>
+          {MODEL[who]}
         </text>
       )}
     </g>
