@@ -73,9 +73,9 @@ export const ChatSeven: React.FC<AnimProps & ChatSevenProps> = (p) => {
           <ChatWindow x={WIN.x} y={WIN.y} w={WIN.w} h={WIN.h} title="New chat" />
           <Bubble x={WIN.x + WIN.w - 40} y={WIN.y + 110} side="user" text={QUESTION} size={38} maxW={WIN.w * 0.8} />
           {s.answer.pop > 0 && (
-            <g transform={`translate(${WIN.x + 40} ${WIN.y + 260})`}>
+            <g transform={`translate(${WIN.x + 40} ${WIN.y + 225})`}>
               <g transform={`scale(${0.6 + 0.4 * s.answer.pop})`}>
-                <Bubble x={0} y={0} side="ai" text={ANSWER} size={110} maxW={400} opacity={s.answer.pop} lit={s.answer.lit} />
+                <Bubble x={0} y={0} side="ai" text={ANSWER} size={92} maxW={400} opacity={s.answer.pop} lit={s.answer.lit} />
               </g>
             </g>
           )}

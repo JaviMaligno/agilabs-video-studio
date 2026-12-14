@@ -38,9 +38,12 @@ export const Bars: React.FC<{ people: number; ai: number; label: number; chance:
         people
       </text>
       <g opacity={cl(chance)}>
-        <line x1={peopleX - 50} x2={aiX + barW + 60} y1={cy} y2={cy} stroke={C.text} strokeWidth={4} strokeDasharray="14 10" />
-        <text x={aiX + barW + 60} y={cy - 14} textAnchor="end" fontSize={28} fontWeight={700} fill={C.text}>
-          10% by chance
+        <line x1={peopleX - 50} x2={aiX + barW + 14} y1={cy} y2={cy} stroke={C.text} strokeWidth={4} strokeDasharray="14 10" />
+        <text x={aiX + barW + 26} y={cy - 6} fontSize={28} fontWeight={800} fill={C.text}>
+          10%
+        </text>
+        <text x={aiX + barW + 26} y={cy + 26} fontSize={26} fontWeight={700} fill={C.muted}>
+          by chance
         </text>
       </g>
       <g opacity={cl(aiLabel)}>

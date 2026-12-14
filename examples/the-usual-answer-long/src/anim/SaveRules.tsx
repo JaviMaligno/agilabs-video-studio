@@ -4,7 +4,7 @@ import React from 'react';
 import { C, alpha } from '../brand.ts';
 import type { AnimProps } from './types.ts';
 import { ChatWindow } from './chat.tsx';
-import { Card, Chip, LFrame, Note, Para, cl, glow } from './draw.tsx';
+import { Card, Chip, chipW, LFrame, Note, Para, cl, glow } from './draw.tsx';
 import { lerp } from './usual.ts';
 import { CRUMBS, RULES, frameState, type SaveRulesProps } from './SaveRules.state.ts';
 
@@ -50,21 +50,21 @@ export const SaveRules: React.FC<AnimProps & SaveRulesProps> = (p) => {
 
   if (mode === 'write' || mode === 'path') {
     const k = lerp(1, 0.55, s.note.small);
-    const x = lerp(700, 200, s.note.small);
+    const x = lerp(700, 170, s.note.small);
     const y = lerp(230, 380, s.note.small);
-    let cx = 620;
+    let cx = 500;
     return (
       <LFrame vertical={p.vertical}>
         <NoteCard x={x} y={y} k={k} write={s.note.write} opacity={s.note.opacity} />
         {mode === 'path' && (
           <>
-            <text x={620} y={300} fontSize={38} fontWeight={800} fill={C.muted} opacity={s.crumbs[0]}>
+            <text x={500} y={300} fontSize={38} fontWeight={800} fill={C.muted} opacity={s.crumbs[0]}>
               In ChatGPT:
             </text>
             {CRUMBS.map((c, i) => {
               const at = cx;
-              const w = c.length * 46 * 0.56 + 46 * 1.4;
-              cx += w + 50;
+              const w = chipW(c, 40);
+              cx += w + 46;
               return (
                 <g key={c} opacity={s.crumbs[i]}>
                   {i > 0 && (
@@ -72,14 +72,14 @@ export const SaveRules: React.FC<AnimProps & SaveRulesProps> = (p) => {
                       ›
                     </text>
                   )}
-                  <Chip x={at} y={380} text={c} size={i === 2 ? 46 : 40} lit={i === 2 ? s.crumbs[2] : 0} color={i === 2 ? C.warm : C.accentText} />
+                  <Chip x={at} y={380} text={c} size={40} lit={i === 2 ? s.crumbs[2] : 0} color={i === 2 ? C.warm : C.accentText} />
                 </g>
               );
             })}
-            <text x={620} y={520} fontSize={40} fontWeight={800} fill={C.text} opacity={s.others}>
+            <text x={500} y={520} fontSize={40} fontWeight={800} fill={C.text} opacity={s.others}>
               Claude · Gemini: same kind of thing
             </text>
-            <Chip x={620} y={640} text="no engineering needed" size={40} color={C.ok} opacity={s.noEng} lit={s.noEng * 0.6} />
+            <Chip x={500} y={640} text="no engineering needed" size={40} color={C.ok} opacity={s.noEng} lit={s.noEng * 0.6} />
           </>
         )}
       </LFrame>

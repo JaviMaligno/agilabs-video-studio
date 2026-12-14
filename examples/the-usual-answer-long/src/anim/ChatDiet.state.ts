@@ -131,7 +131,7 @@ export function frameState(props: ChatDietProps, t: number, beats: number[], dur
   const two = Math.max(personal + 0.4, mark(m, 4, b0 + 11));
   s.answer = { ...s.answer, opacity: ease(T, b0, 0.6), badges: 1, plate: 1, toBooks: 1, shrink: ease(T, personal - 0.1, 0.8) };
   s.books = {
-    opacity: ease(T, written - 0.3, 0.6) * (1 - 0.6 * ease(T, personal - 0.1, 0.6)),
+    opacity: ease(T, written - 0.3, 0.6) * (1 - ease(T, personal - 0.1, 0.6)),
     lit: bump(T, written - 0.1, 1.4),
     tick: ease(T, right - 0.1, 0.35),
   };

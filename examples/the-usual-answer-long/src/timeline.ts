@@ -30,7 +30,7 @@ const build = (): Cuts => ({
       name: 'ChatSeven',
       props: { mode: 'ask', marks: [[0, '7']] },
     }),
-    anim('pile', 'ChatSeven', { mode: 'pile', marks: [[0, 'nine'], [0, '900'], [1, 'All']], cameos: [{ pose: 'amazed', at: [1, 'All'], dur: 2.4 }] }, [
+    anim('pile', 'ChatSeven', { mode: 'pile', marks: [[0, 'nine'], [0, 'hundred'], [1, 'All']], cameos: [{ pose: 'amazed', at: [1, 'All'], dur: 2.4 }] }, [
       say(0.2, 'I asked nine models, 900 times in total.', '', { en: 'I asked nine models, nine hundred times in total.' }),
       say(0, 'All 900: 7.', '', { en: 'All nine hundred: seven.' }),
     ]),
@@ -41,7 +41,7 @@ const build = (): Cuts => ({
       say(0, 'It gave her the usual answer, with reasons and all:', ''),
       say(0, 'if you go to the gym, you need carbs.', ''),
     ]),
-    anim('seenmost', 'ChatDiet', { mode: 'split', marks: [[0, '7'], [1, 'carbs'], [2, 'checked']] }, [
+    anim('seenmost', 'ChatDiet', { mode: 'split', marks: [[0, 'seven'], [1, 'carbs'], [2, 'checked']] }, [
       say(0.2, "It says 7 because 7 is what it has seen most.", '', { en: "It says seven because seven is what it has seen most." }),
       say(0, "It says carbs because that's what it has read most.", ''),
       say(0, 'Not because it checked.', ''),
@@ -53,7 +53,7 @@ const build = (): Cuts => ({
     ], { min: 9 }),
 
     // 1 · Why always 7
-    anim('nextword', 'NextWord', { marks: [[0, 'reading'], [0, 'guessing'], [1, 'wrong'], [1, 'learned']] }, [
+    anim('nextword', 'NextWord', { marks: [[1, 'reading'], [1, 'guessing'], [2, 'wrong'], [2, 'learned']] }, [
       say(0.2, 'First, why always 7?', '', { en: 'First, why always seven?' }),
       say(0, 'An AI like ChatGPT learns by reading a huge amount of what people have written, and guessing the next word.', ''),
       say(0, "Every time it gets it wrong, it's nudged a little, until it has learned what usually comes next.", ''),
@@ -154,7 +154,7 @@ const build = (): Cuts => ({
     ]),
 
     // 6 · Your turn
-    anim('seven', 'ChatSeven', { mode: 'return', marks: [[0, '7'], [0, 'likely'], [0, 'check']] }, [
+    anim('seven', 'ChatSeven', { mode: 'return', marks: [[0, 'seven'], [0, 'likely'], [0, 'check']] }, [
       say(0.2, 'Back to the 7. On its own, the AI gives you the most likely answer, not the best-checked one. Asking for the check is your part.', '', {
         en: 'Back to the seven. On its own, the AI gives you the most likely answer, not the best-checked one. Asking for the check is your part.',
       }),
