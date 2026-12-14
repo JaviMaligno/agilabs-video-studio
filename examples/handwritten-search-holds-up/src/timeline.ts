@@ -16,7 +16,7 @@ const build = (): Cuts => ({
   main: [
     intro(
       'hook',
-      [say(0.1, 'Search medical studies for "too much iodine can be as bad as too little".', '')],
+      [say(0.1, 'I searched a library of medical studies for this: "too much iodine can be as bad as too little".', '')],
       3,
       { name: 'HookSearch', props: { query: QUERY, cards: [{ ...WRONG[0], at: 1.7 }], typedAt0: 0.35 } },
     ),
