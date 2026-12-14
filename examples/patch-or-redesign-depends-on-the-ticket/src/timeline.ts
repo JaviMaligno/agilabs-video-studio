@@ -5,9 +5,9 @@
 // Fixed vocabulary, drawn the same in every scene (src/anim/napkin.tsx): the box, the list (a
 // taped row = a patch), the yellow complaint note, the teal rule note, the machine (number → unit
 // → again), the green ✓ column, the two agents (Claude orange, Codex green).
-// Joins: scenes 3-4, 5-6, 7-10 and 11-12 continue one picture (same component or `blend: true`);
+// Joins: scenes 3-4, 5-6 and 7-10 continue one picture (same component or `blend: true`);
 // 1 → 2 (the post to the roof), 2 → 3 (the world to the box), 6 → 7 (into the lab), 10 → 11
-// ("again from the start") and the outro dip on purpose.
+// ("again from the start"), 11 → 12 (into the verdict, `dip: true`) and the outro dip on purpose.
 import type { Cuts, Scene } from './types.ts';
 import { anim, outro, say, videos } from './narrate.ts';
 import { FPS, SCENE_TRANSITION } from './timing.ts';
@@ -22,7 +22,7 @@ const TAIL_MIN = 1.6 + SCENE_TRANSITION / FPS;
  * through (rebuild, twist, rule), Claude's machine after "from the start" (case), the closing card's
  * eight words (verdict), the lit cracks after the last word (world).
  */
-const TAIL_EXTRA: Record<string, number> = { world: 0.6, rebuild: 1.3, case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
+const TAIL_EXTRA: Record<string, number> = { world: 0.2, rebuild: 1.3, case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);

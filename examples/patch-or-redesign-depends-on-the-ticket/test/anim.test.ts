@@ -363,3 +363,14 @@ test('World: a drip already falls on frame 0; a bucket per new drip; on "instead
   assert.ok(Math.min(...end.drip) === 1, 'nobody fixed the roof: every leak still drips');
   assert.ok(end.ghost > 0 && end.ghost < 0.5, 'only a faint ghost of the mended ceiling');
 });
+
+test('World: every later drop falls into a bucket that is already down', () => {
+  const marks = { bucket: 1.6, instead: 3.4 };
+  for (let t = 0; t <= 6.5; t += 1 / 30) {
+    const f = world.frameState({ marksAt: marks }, t, [0.3], 6.5);
+    for (let i = 1; i < world.LEAKS; i++) {
+      // the drop reaches the bucket's water from fall ≈ 0.8 on
+      if (f.drip[i] > 0.01 && f.fall[i] > 0.5) assert.equal(f.bucket[i], 1, `leak ${i} at ${t.toFixed(2)} s`);
+    }
+  }
+});

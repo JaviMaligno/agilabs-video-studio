@@ -40,8 +40,9 @@ export function frameState(props: WorldProps, rawT: number, beats: number[], dur
     const s = dripStart(i);
     drip.push(lin(t, s, 0.25));
     fall.push(t > s ? (((t - s) % FALL) + FALL) % FALL / FALL : 0);
-    // the first bucket on "bucket"; each later one as its drop first reaches the floor
-    bucket.push(ease(t, i === 0 ? bucketAt : s + FALL * 0.7, 0.35));
+    // the first bucket on "bucket" (its leak dripped onto the floor before); each later one lands
+    // as its leak starts, so no later drop ever reaches an empty floor
+    bucket.push(ease(t, i === 0 ? bucketAt : s - 0.15, 0.35));
   }
   const lit = ease(t, insteadAt, 0.4);
   return {
