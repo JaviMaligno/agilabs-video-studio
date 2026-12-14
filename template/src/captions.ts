@@ -179,7 +179,8 @@ export const cuesOf = (line: Line, subs: Lang, maxChars = 32): Cue[] => {
   let cur: Token[] = [];
   const close = () => {
     const carry: Token[] = [];
-    while (cur.length > 1 && isGlue(cur.at(-1)!)) carry.unshift(cur.pop()!);
+    // A word that ends a sentence ("with it?") is not glue: it closes the cue where it is.
+    while (cur.length > 1 && isGlue(cur.at(-1)!) && !SENTENCE_END.test(cur.at(-1)!.text)) carry.unshift(cur.pop()!);
     groups.push(cur);
     cur = carry;
   };
