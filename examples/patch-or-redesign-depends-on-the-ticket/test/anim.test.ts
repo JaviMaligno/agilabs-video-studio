@@ -58,7 +58,7 @@ const CASES: Case[] = [
     state: (t, b, d) => grid.frameState({ stats: [{ value: '14/20', label: 'with context' }, { value: '4/20', label: 'without' }, { value: '0.0018', label: 'p' }] }, t, b, d),
   },
   { name: 'ListGrows hook', state: (t, b, d) => lg.frameState({ mode: 'hook' }, t, b, d) },
-  { name: 'ListGrows post', state: (t, b, d) => lg.frameState({ mode: 'post', marksAt: { patching: 1, step: 2 } }, t, b, d) },
+  { name: 'ListGrows post', state: (t, b, d) => lg.frameState({ mode: 'post', marksAt: { patching: 2.5 } }, t, b, d) },
   { name: 'ListGrows story', state: (t, b, d) => lg.frameState({ mode: 'story', marksAt: { box: 0.5, type: 1, complains: 9 } }, t, b, d) },
   { name: 'TapeVsRebuild patch', state: (t, b, d) => tvr.frameState({ mode: 'patch' }, t, b, d) },
   { name: 'TapeVsRebuild rebuild', state: (t, b, d) => tvr.frameState({ mode: 'rebuild', marksAt: { fix: 0.4, number: 1, unit: 1.4, again: 2, any: 3 } }, t, b, d) },
@@ -233,7 +233,6 @@ test('ListGrows hook: frame 0 already moves (the taped row sliding in) and asks 
   assert.ok(f0.row1 > 0 && f0.row1 < 1, `taped row moving at frame 0 (${f0.row1})`);
   assert.equal(f0.chips, 1, 'the "fix the cause ? patch" question is on frame 0');
   assert.equal(f0.causeHi + f0.patchHi, 2, 'both options lit on frame 0 (a question, no answer)');
-  assert.equal(f0.post, 0, 'no post on frame 0');
   const later = lg.frameState({ mode: 'hook', marksAt: { cause: 4, patch: 5 } }, 6, [0.1, 2.6], 8);
   assert.equal(later.row1, 1);
   assert.equal(later.row2, 1);
@@ -241,12 +240,20 @@ test('ListGrows hook: frame 0 already moves (the taped row sliding in) and asks 
   assert.equal(later.patchHi, 1);
 });
 
-test('ListGrows: hook end = post start, post marks the lines in spoken order, story peels the patches', () => {
+test('ListGrows: the post opens already moving, marks "step back" then "patch"; hook end = story start', () => {
+  const p0 = lg.frameState({ mode: 'post', marksAt: { patching: 2.5 } }, 0, [0.2], 9.3);
+  assert.equal(p0.post, 1, 'the card is up on frame 0 (cold open)');
+  assert.ok(p0.hiStep > 0 && p0.hiStep < 0.5, `the first marker is already moving on frame 0 (${p0.hiStep})`);
+  assert.equal(p0.hiPatch, 0);
+  const p = (t: number) => lg.frameState({ mode: 'post', marksAt: { patching: 2.5 } }, t, [0.2], 9.3);
+  assert.equal(p(2).hiStep, 1, 'the first passage is marked before the second starts');
+  assert.equal(p(3.5).hiPatch, 1);
+  assert.ok(9.3 - 0.6 - 3.5 >= 5, 'the second passage stays readable 5 s before the dip');
+  assert.ok(p(9.3).push > p(1).push, 'the card keeps moving');
   const end = lg.frameState({ mode: 'hook' }, 99, [0.1, 2.6], 8);
-  const start = lg.frameState({ mode: 'post' }, 0, [0.5], 7);
-  for (const k of ['note1', 'row1', 'note2', 'row2', 'causeHi', 'patchHi', 'chips'] as const) assert.equal(start[k], end[k], k);
-  const mid = lg.frameState({ mode: 'post', marksAt: { patching: 2, step: 4 } }, 3, [0.5], 7);
-  assert.ok(mid.hiPatch > 0.9 && mid.hiStep === 0);
+  const start = lg.frameState({ mode: 'story' }, 0, [0.4, 4.5], 8);
+  for (const k of ['note1', 'row1', 'note2', 'row2', 'causeHi', 'patchHi', 'chips', 'post'] as const) assert.equal(start[k], end[k], k);
+  assert.equal(start.held, 1, 'the box still shows the accepted "2h 30m" as the story fades in');
   const story = lg.frameState({ mode: 'story', marksAt: { box: 0.8, type: 2, complains: 5 } }, 7, [0.4, 4.5], 8);
   assert.equal(story.row1, 0);
   assert.equal(story.post, 0);

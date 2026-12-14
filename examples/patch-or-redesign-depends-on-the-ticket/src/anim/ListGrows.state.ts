@@ -1,10 +1,12 @@
-// ListGrows: the box, its list of accepted answers and the complaints (scenes 1-3).
-// - hook (cold open): from frame 0 a complaint note is already in the air; it slaps on, a taped row
-//   "1.5h" is added; a second note ("10 mins"), a second taped row. Under it, "fix the cause ? patch"
-//   with the "?" pulsing; each side lights as it is spoken. No machine, no verdict.
-// - post: box and list shrink to the top, the LinkedIn post slides in under them; its lines are
-//   marked as the voice says "patching" and "step back".
-// - story: the post slides out, the taped rows peel off (the story starts again), the camera moves
+// ListGrows: the LinkedIn post, then the box, its list of accepted answers and the complaints
+// (scenes 1-3).
+// - post (cold open): the captured post fills the stage from frame 0, the marker already sweeping
+//   over "AI coding agents are very poor at taking a step back"; then "Agents patch the single case
+//   instead." is marked. A slow push keeps the card moving.
+// - hook: from frame 0 a complaint note is already in the air; it slaps on, a taped row "1.5h" is
+//   added; a second note ("10 mins"), a second taped row. Under it, "fix the cause ? patch" with the
+//   "?" pulsing; each side pulses as it is spoken. No machine, no verdict.
+// - story: the question fades, the taped rows peel off (the story starts again), the camera moves
 //   to the box: "2h 30m" is typed and accepted; then "1.5h" is typed, refused, and the complaint
 //   lands again, bigger.
 // Pure state: no Remotion or React.
@@ -28,12 +30,13 @@ export type ListGrowsFrame = {
   /** A short pop on each chip as the voice names it (0..1..0). */
   causePulse: number;
   patchPulse: number;
-  /** Box and list shrunk to the top (0 = full size). */
-  mini: number;
-  /** The post card (0..1 in) and its two marked passages. */
+  /** The post card (0..1 in), its slow push (0..1) and its two marked passages. */
   post: number;
+  push: number;
   hiStep: number;
   hiPatch: number;
+  /** Story: the hook's accepted "2h 30m" still in the box (1) until it is cleared to start again. */
+  held: number;
   /** Story: camera push on the box (0..1); typing progress of "2h 30m" and of "1.5h" (0..1). */
   zoom: number;
   type1: number;
@@ -58,10 +61,11 @@ export function frameState(props: ListGrowsProps, rawT: number, beats: number[],
     patchHi: 0,
     causePulse: 0,
     patchPulse: 0,
-    mini: 0,
     post: 0,
+    push: 0,
     hiStep: 0,
     hiPatch: 0,
+    held: 0,
     zoom: 0,
     type1: 0,
     ok1: 0,
@@ -87,31 +91,27 @@ export function frameState(props: ListGrowsProps, rawT: number, beats: number[],
     return f;
   }
   if (props.mode === 'post') {
-    f.note1 = 1;
-    f.row1 = 1;
-    f.note2 = 1;
-    f.row2 = 1;
-    // nothing moves until the cross-fade from the hook is over (0.6 s), so it never shows double
-    f.chips = 1 - lin(t, 0.6, 0.4);
-    f.causeHi = 1;
-    f.patchHi = 1;
-    f.qPulse = 1;
-    f.mini = ease(t, 0.6, 0.7);
-    f.post = lin(t, 0.8, 0.7);
-    f.hiPatch = lin(t, at(m, 'patching', beatAt(beats, 0) + 2.4), 0.7);
-    f.hiStep = lin(t, at(m, 'step', beatAt(beats, 0) + 4), 0.7);
+    // cold open: the card is already up and the marker already moving on frame 0
+    f.post = 1;
+    f.push = clamp01(t / Math.max(1, dur));
+    f.hiStep = lin(t, -0.3, 2);
+    // the second passage once the first is marked, on "patching" if the voice gets there later
+    f.hiPatch = lin(t, Math.max(1.9, at(m, 'patching', beatAt(beats, 0) + 2.4)), 0.9);
     return f;
   }
-  // story
+  // story: starts where the hook ends (rows taped, notes on, the question up)
   const peel = lin(t, 0.65, 0.5);
   f.note1 = 1 - peel;
   f.note2 = 1 - peel;
   f.row1 = 1 - peel;
   f.row2 = 1 - peel;
-  f.post = 1 - lin(t, 0.6, 0.5);
-  f.hiStep = 1;
-  f.hiPatch = 1;
-  f.mini = 1 - ease(t, 0.7, 0.7);
+  // nothing moves until the cross-fade from the hook is over (0.6 s), so it never shows double
+  f.chips = 1 - lin(t, 0.6, 0.4);
+  // the box keeps the hook's "2h 30m ✓" until the patches peel off, then clears to be typed again
+  f.held = t < 0.9 ? 1 : 0;
+  f.causeHi = 1;
+  f.patchHi = 1;
+  f.qPulse = 1;
   f.zoom = ease(t, Math.max(0.9, at(m, 'box', beatAt(beats, 0) + 0.5)), 0.8);
   const typeAt = at(m, 'type', beatAt(beats, 0) + 2);
   f.type1 = lin(t, typeAt, 0.6);

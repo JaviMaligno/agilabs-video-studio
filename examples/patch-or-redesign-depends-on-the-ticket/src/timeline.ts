@@ -1,14 +1,15 @@
-// Coding Agents Do Rethink the Design Unasked — reel (EN). Narration from script v5 (script.md),
+// Coding Agents Do Rethink the Design Unasked — reel (EN). Narration from script v6 (script.md),
 // split only at sentence boundaries so every sentence starts on its own beat. Word-tied events are
 // marks in the scene props ({ name: [line index, word] }), resolved by Video.tsx (from the TTS word
 // timestamps when there are any, else from where the word sits in the line).
 // Fixed vocabulary, drawn the same in every scene (src/anim/napkin.tsx): the box, the list (a
 // taped row = a patch), the yellow complaint note, the teal rule note, the machine (number → unit
 // → again), the green ✓ column, the two agents (Claude orange, Codex green).
-// Joins: scenes 1-3, 4-5, 6-9 and 10-11 continue one picture (same component or `blend: true`);
-// 5 → 6 (into the lab), 9 → 10 ("again from the start") and the outro dip on purpose.
+// Joins: scenes 2-3, 4-5, 6-9 and 10-11 continue one picture (same component or `blend: true`);
+// 1 → 2 (the post to the box), 5 → 6 (into the lab), 9 → 10 ("again from the start") and the outro
+// dip on purpose.
 import type { Cuts, Scene } from './types.ts';
-import { anim, intro, outro, say, videos } from './narrate.ts';
+import { anim, outro, say, videos } from './narrate.ts';
 import { FPS, SCENE_TRANSITION } from './timing.ts';
 
 /**
@@ -19,9 +20,9 @@ const TAIL_MIN = 1.6 + SCENE_TRANSITION / FPS;
 /**
  * Extra tail where the last on-screen action lands after the voice: the machine reading the input
  * through (rebuild, twist, rule), Claude's machine after "from the start" (case), the closing card's
- * eight words (verdict).
+ * eight words (verdict), the post's second marked passage readable for 5 s (post).
  */
-const TAIL_EXTRA: Record<string, number> = { rebuild: 1.3, case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
+const TAIL_EXTRA: Record<string, number> = { post: 1.0, rebuild: 1.3, case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
@@ -30,33 +31,22 @@ const tail = (s: Scene): Scene => {
 
 const build = (): Cuts => ({
   main: [
-    // 1. Cold open: the box "How long? [2h 30m] ✓" and its list; a complaint note is already in the
-    //    air at frame 0, slaps on, and a taped row "1.5h" joins the list; a second note, a second
-    //    taped row. "fix the cause ? patch" under it, the "?" pulsing, each side lit as it is said.
-    intro(
-      'hook',
-      [
-        // Only the first sentence sits on the hook panel; the second is captioned normally.
-        say(0.1, 'You tell an AI your app is broken.', ''),
-        say(0, 'Does it fix the cause, or just patch the one case you showed it?', ''),
-      ],
-      3,
-      { name: 'ListGrows', props: { mode: 'hook', marks: { cause: [1, 'cause'], patch: [1, 'patch'] } } },
-    ),
-    // 2. The post: box and list shrink to the top, the captured LinkedIn post slides in; its lines are
-    //    marked on "patching" and "step". Sceptical cameo.
-    anim(
-      'post',
-      'ListGrows',
-      {
-        mode: 'post',
-        marks: { patching: [0, 'patching'], step: [0, 'step'] },
-        cameos: [{ pose: 'sceptical', at: [0, 'post'], dur: 2.2 }],
-      },
-      [say(0.5, 'A post on LinkedIn said AI coding agents keep patching, and never step back to fix the cause.', '')],
-    ),
-    // 3. The story: the post leaves, the taped rows peel off, the camera moves to the box; "2h 30m"
-    //    typed and accepted; "1.5h" typed and refused, the complaint lands again, bigger.
+    // 1. Cold open on the post (v6): the captured LinkedIn post fills the stage from frame 0, the
+    //    marker already sweeping over "...very poor at taking a step back"; then "Agents patch the
+    //    single case instead." No cameo on the opening.
+    anim('post', 'ListGrows', { mode: 'post', marks: { patching: [0, 'patching'] } }, [
+      say(0.2, 'A post on LinkedIn said AI coding agents keep patching, and never step back to fix the cause.', ''),
+    ]),
+    // 2. The question (dip from the post): the box "How long? [2h 30m] ✓" and its list; a complaint
+    //    note has landed, a taped row "1.5h" joins the list; a second note, a second taped row.
+    //    "fix the cause ? patch" under it, the "?" pulsing, each side popping as it is said.
+    anim('hook', 'ListGrows', { mode: 'hook', dip: true, marks: { cause: [1, 'cause'], patch: [1, 'patch'] } }, [
+      say(0.3, 'You tell an AI your app is broken.', ''),
+      say(0, 'Does it fix the cause, or just patch the one case you showed it?', ''),
+    ]),
+    // 3. The story (same picture): the question fades, the taped rows peel off, the camera moves to
+    //    the box; "2h 30m" typed and accepted; "1.5h" typed and refused, the complaint lands again,
+    //    bigger.
     anim('story', 'ListGrows', { mode: 'story', marks: { box: [0, 'box'], type: [0, 'type'], complains: [1, 'complains'] } }, [
       say(0.4, 'Take a box in a task app where you type how long something takes.', ''),
       say(0, 'Someone complains: "1.5h doesn\'t work."', '', { en: 'Someone complains: "one point five H doesn\'t work."' }),

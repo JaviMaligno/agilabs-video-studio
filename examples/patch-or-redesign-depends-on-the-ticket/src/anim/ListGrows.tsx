@@ -1,11 +1,12 @@
-// ListGrows: the box, the list and the complaints (hook, post, story). State in ListGrows.state.ts.
+// ListGrows: the LinkedIn post, then the box, the list and the complaints (post, hook, story).
+// State in ListGrows.state.ts.
 import React from 'react';
 import { C, alpha } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import type { AnimProps } from './types.ts';
 import { frameState, type ListGrowsFrame, type ListGrowsProps } from './ListGrows.state.ts';
-import { H, ListSheet, Note, PostCard, TimeBox, W, YELLOW, textW, type Row } from './napkin.tsx';
+import { H, ListSheet, Note, POST, PostCard, TimeBox, W, YELLOW, textW, type Row } from './napkin.tsx';
 
 export const BASE_ROWS = ['2h 30m', '90 minutes', '1:30', '45s'];
 
@@ -32,7 +33,22 @@ const Chip: React.FC<{ cx: number; y: number; text: string; lit: number; color: 
   );
 };
 
+/** The post as the cold open: the card fills the stage width, centred, with a slow push. */
+const POST_W = 930;
+const PostOpen: React.FC<{ f: ListGrowsFrame }> = ({ f }) => {
+  const h = (POST.h * POST_W) / POST.w;
+  const x = (W - POST_W) / 2;
+  const y = (H - h) / 2 - 40;
+  const s = 1 + 0.03 * f.push;
+  return (
+    <g transform={`translate(${W / 2} ${y + h / 2}) scale(${s}) translate(${-W / 2} ${-(y + h / 2)})`}>
+      <PostCard x={x} y={y} w={POST_W} p={f.post} hiStep={f.hiStep} hiPatch={f.hiPatch} />
+    </g>
+  );
+};
+
 const Napkin: React.FC<{ f: ListGrowsFrame; mode: ListGrowsProps['mode'] }> = ({ f, mode }) => {
+  if (mode === 'post') return <PostOpen f={f} />;
   const rows: Row[] = [
     ...BASE_ROWS.map((text) => ({ text, p: 1 })),
     { text: '1.5h', p: f.row1, tape: true },
@@ -42,16 +58,14 @@ const Napkin: React.FC<{ f: ListGrowsFrame; mode: ListGrowsProps['mode'] }> = ({
   let caret = false;
   if (mode === 'story') {
     if (f.type2 > 0) value = '1.5h'.slice(0, Math.ceil(4 * f.type2));
-    else value = '2h 30m'.slice(0, Math.round(6 * f.type1));
-    caret = f.type1 < 1 || (f.type2 > 0 && f.type2 < 1);
+    else if (f.held < 1) value = '2h 30m'.slice(0, Math.round(6 * f.type1));
+    caret = f.held < 1 && (f.type1 < 1 || (f.type2 > 0 && f.type2 < 1));
   }
-  const ok = mode === 'story' ? f.ok1 : 1;
+  const ok = mode === 'story' ? Math.max(f.ok1, f.held) : 1;
   const bad = mode === 'story' ? f.bad2 : 0;
-  const ms = 1 - 0.48 * f.mini;
-  const zs = 1 + STORY_ZOOM * f.zoom;
-  const s = ms * zs;
-  // shrink towards the top centre; the zoom keeps the box's top edge in place
-  const cam = `translate(${W / 2} ${BOX.y * (1 - f.mini)}) scale(${s}) translate(${-W / 2} ${-BOX.y})`;
+  const s = 1 + STORY_ZOOM * f.zoom;
+  // the zoom keeps the box's top edge in place
+  const cam = `translate(${W / 2} ${BOX.y}) scale(${s}) translate(${-W / 2} ${-BOX.y})`;
   return (
     <g>
       <g transform={cam}>
@@ -77,7 +91,6 @@ const Napkin: React.FC<{ f: ListGrowsFrame; mode: ListGrowsProps['mode'] }> = ({
           </text>
         </g>
       )}
-      <PostCard x={50} y={420} w={860} p={f.post} hiStep={f.hiStep} hiPatch={f.hiPatch} />
       {mode === 'story' && <Note x={BIG_NOTE.x} y={BIG_NOTE.y} size={BIG_NOTE.size} color="yellow" lines={['1.5h', "doesn't work"]} p={f.bigNote} rot={BIG_NOTE.rot} from={{ dx: 380, dy: 300 }} />}
     </g>
   );

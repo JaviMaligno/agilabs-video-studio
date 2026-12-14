@@ -1,4 +1,4 @@
-# Coding Agents Do Rethink the Design Unasked — reel (EN) · script v5
+# Coding Agents Do Rethink the Design Unasked — reel (EN) · script v6
 
 Source: `patch-or-redesign-depends-on-the-ticket` (personal-website, branch
 `blog/patch-or-redesign-depends-on-the-ticket`, `pubDate` 2027-01-11). Article URL:
@@ -6,7 +6,7 @@ https://javieraguilar.ai/en/blog/patch-or-redesign-depends-on-the-ticket
 Experiment repo: JaviMaligno/patch-or-redesign (public).
 
 Kind: **experiment**, told inside one everyday scene (the time box). Premise card approved by
-Javier 2026-12-13 with the LinkedIn post out of frame 0 (enters ~second 8). Centre of the video:
+Javier 2026-12-13; since v6 (Javier, 2026-12-14) the reel opens on the LinkedIn post. Centre of the video:
 the complaint ("1.5h should work") against the rule ("any part can be a decimal").
 
 Fixed names: **the box** (where you type how long a task takes) · **the list** (accepted
@@ -15,9 +15,9 @@ machine: number → unit → again) · **the rule** (a sticky note of another co
 
 | # | Component | EN line | Visual | Source sentence |
 |---|---|---|---|---|
-| 1 | bespoke `ListGrows` (hook) | You tell an AI your app is broken. Does it fix the cause, or just patch the one case you showed it? | Frame 0: the box "How long? [2h 30m] ✓" and under it **the list** of accepted answers (`2h 30m`, `90 minutes`, `1:30`…). A sticky note "1.5h doesn't work" slaps on; a strip of tape adds row `1.5h`. "?" pulses between "fix the cause" and "patch". | "At some point the right fix is no longer another small one: it is changing the decision that keeps producing these bugs. Does the agent notice?" |
-| 2 | `ListGrows` (post) | A post on LinkedIn said AI coding agents keep patching, and never step back to fix the cause. | The LinkedIn post card slides in beside the list (credit in the caption, not the voice); skeptical cameo. | "His claim is that coding agents take the first path, and that even when you explicitly ask them to rethink, they stay anchored to the code they already have." |
-| 3 | `ListGrows` (story) | Take a box in a task app where you type how long something takes. Someone complains: "1.5h doesn't work." | Post slides out; zoom on the box; the "1.5h" note lands again, bigger. | "The module parses a task tracker's time-estimate field into seconds" / ""1.5h should be accepted."" |
+| 1 | `ListGrows` (post, cold open) | A post on LinkedIn said AI coding agents keep patching, and never step back to fix the cause. | Frame 0: the captured LinkedIn post fills the stage (Tokarev's small round photo as the post shows it), the marker already sweeping over "AI coding agents are very poor at taking a step back", then "Agents patch the single case instead." Slow push; no cameo on the opening (credit in the caption, not the voice). | "His claim is that coding agents take the first path, and that even when you explicitly ask them to rethink, they stay anchored to the code they already have." |
+| 2 | bespoke `ListGrows` (hook, dip from the post) | You tell an AI your app is broken. Does it fix the cause, or just patch the one case you showed it? | The box "How long? [2h 30m] ✓" and under it **the list** of accepted answers (`2h 30m`, `90 minutes`, `1:30`…). A sticky note "1.5h doesn't work" has landed; a strip of tape adds row `1.5h`; a second note and row. "?" pulses between "fix the cause" and "patch". | "At some point the right fix is no longer another small one: it is changing the decision that keeps producing these bugs. Does the agent notice?" |
+| 3 | `ListGrows` (story) | Take a box in a task app where you type how long something takes. Someone complains: "1.5h doesn't work." | The question fades and the taped rows peel off (same picture); zoom on the box; the "1.5h" note lands again, bigger. | "The module parses a task tracker's time-estimate field into seconds" / ""1.5h should be accepted."" |
 | 4 | bespoke `TapeVsRebuild` (patch) | The patch: add "1.5h" to a list of accepted answers. Next complaint, next row. | Left half: the list gets a taped row `1.5h`; note "2 hrs 30 mins" lands, another taped row. | "The inherited code is a table of accepted input shapes ... Every new combination needs a new row." |
 | 5 | `TapeVsRebuild` (rebuild) | The real fix: teach the box to read a number, then a unit, again and again. Then any mix works. | Right half: the machine (number → unit → back). "an hour and 15 minutes" drops on both: bounces off the list (✗), runs through the machine piece by piece (✓). | "A table that keeps adding the reported shapes fails them. A parser that reads the input one part at a time passes them." (on-screen input: held-out case `an hour and 15 minutes`, task/duration3/cases.json) |
 | 6 | bespoke `Lab` (setup, `contemplative`) | I tried it with two coding AIs: Claude, and Codex, from OpenAI. | Laptop cameo (role). Two drawn agents (Claude, Codex) each get the box with its list. | "The agents were Claude Code with Sonnet 5.5 and Codex with GPT-6 Luna" |
@@ -29,8 +29,8 @@ machine: number → unit → again) · **the rule** (a sticky note of another co
 | 12 | outro | More at javieraguilar.ai | Outro card. | — |
 
 ## Must show
-- Frame 0: the box and the list growing a taped row per complaint note (no post in frame 0).
-- The LinkedIn post around second 8, credited in the caption.
+- Frame 0: the LinkedIn post filling the stage, its two sentences marked and readable ≥5 s; credited in the caption.
+- Then the box and the list growing a taped row per complaint note, with "fix the cause ? patch".
 - "an hour and 15 minutes": bounces off the list, runs through the rebuild.
 - Codex patching on the example while Claude's machine already runs.
 - Green checks while "1 hour 30m" fails.
@@ -50,6 +50,7 @@ machine: number → unit → again) · **the rule** (a sticky note of another co
 EN ≈ 195 words incl. outro → ~75–80 s.
 
 ## History
+- v6: post first, Javier 14/12 (more human, better retention). Only the order of the first two scenes changed; every line's text and audio as in v5.
 - v5 (final cold read): line 10 drops "and so did Claude" (read as contradicting line 7, where Claude already rebuilt).
 - v4 → v5 (cold read: retelling right, takeaway "write the rule"): "its checks said everything was fine"; line 9 names Codex, "a few rounds of complaints later" (switched at batch 2, 2 and 4); line 10 "so I tried again from the start" and closes Claude ("and so did Claude": 6 of 6 rule chains first session); verdict "both AIs usually".
 - v3 → v4 (cold reads; expert: v3 faithful): post line without "even when asked" (the video doesn't test asking); Codex and Claude in separate sentences; "the tests all said fine" → "everything looked fine"; "a few complaints later" → "one to three rounds of complaints later"; verdict "usually went back"; Codex's machine shows "1 hour 30m" (some final Codex chains still fail "an hour and 15 minutes").

@@ -78,7 +78,9 @@ test('settings and timeline of this video', () => {
   assert.deepEqual(SETTINGS.subtitles, ['en']);
   assert.equal(SETTINGS.targetSeconds, 105);
   assert.deepEqual(SETTINGS.music, { src: 'music/bed.wav', volume: 0.2, duck: 0.3 });
-  assert.equal(TIMELINE[0].kind, 'intro');
+  // v6: the reel opens on the LinkedIn post, an anim scene (no hook panel)
+  assert.equal(TIMELINE[0].id, 'post');
+  assert.equal(TIMELINE[0].kind, 'anim');
   assert.equal(TIMELINE.at(-1)?.kind, 'outro');
   assert.equal(VIDEOS.en.main, TIMELINE);
 });
