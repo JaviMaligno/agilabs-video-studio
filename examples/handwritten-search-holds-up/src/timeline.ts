@@ -23,8 +23,8 @@ const build = (): Cuts => ({
     anim(
       'results',
       'HookSearch',
-      { query: QUERY, cards: WRONG, typedAt0: 1, fly: false, emphasis: { index: 1, at: 2.95 } },
-      [say(0.2, 'A classic search engine shows you an article on sitting too much.', '')],
+      { query: QUERY, cards: WRONG, typedAt0: 1, fly: false, emphasis: { index: 1, at: 2.2 } },
+      [say(0.2, 'Classic search gives you an article on sitting too much.', '')],
       { min: 3 },
     ),
     anim(
