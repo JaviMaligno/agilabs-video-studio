@@ -74,7 +74,7 @@ export const Duel: React.FC<AnimProps & DuelProps> = (p) => {
         return (
           <g key={i} opacity={k} transform={`translate(${110 + (1 - k) * 40} ${1062 + i * 52})`}>
             <text x={0} y={0} fontSize={34} fontWeight={900} fill={GREEN}>#{r}</text>
-            <text x={90} y={0} fontSize={27} fill={C.text}>{wrap(p.right[j] ?? '', 46, 1)[0]}…</text>
+            <text x={90} y={0} fontSize={27} fill={C.text}>{(() => { const t = p.right[j] ?? ''; const w = wrap(t, 46, 1)[0] ?? ''; return w.endsWith('…') || w === t ? w : w + '…'; })()}</text>
           </g>
         );
       })}

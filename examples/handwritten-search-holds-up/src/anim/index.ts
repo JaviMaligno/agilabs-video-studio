@@ -11,6 +11,8 @@ import { Stack } from './Stack.tsx';
 import { Search } from './Search.tsx';
 import { HookDesk } from './HookDesk.tsx';
 import { Duel } from './Duel.tsx';
+import { HookSearch } from './HookSearch.tsx';
+import { Handoff } from './Handoff.tsx';
 import { Forty } from './Forty.tsx';
 import { Laptop } from './Laptop.tsx';
 
@@ -27,6 +29,8 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   Search,
   HookDesk,
   Duel,
+  HookSearch,
+  Handoff,
   Forty,
   Laptop,
   // Aliases: a new scene that dips to black instead of cross-fading with the previous one (Video.tsx sameWorld).

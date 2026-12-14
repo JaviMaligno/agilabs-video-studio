@@ -9,6 +9,8 @@ import * as stack from '../src/anim/Stack.state.ts';
 import * as search from '../src/anim/Search.state.ts';
 import * as hook from '../src/anim/HookDesk.state.ts';
 import * as duel from '../src/anim/Duel.state.ts';
+import * as hsearch from '../src/anim/HookSearch.state.ts';
+import * as handoff from '../src/anim/Handoff.state.ts';
 import * as forty from '../src/anim/Forty.state.ts';
 import * as laptop from '../src/anim/Laptop.state.ts';
 
@@ -65,6 +67,10 @@ const CASES: Case[] = [
   { name: 'Stack (shuffle)', state: (t, b, d) => stack.frameState({ colored: true, shuffle: { beat: 0 }, bar: { from: 44, to: 44, then: 36.8, thenAt: { beat: 0, at: 0.8 }, max: 50, ref: 41, refLabel: 'r', label: 'l' } }, t, b, d) },
   { name: 'HookDesk', state: (t, b, d) => hook.frameState({ stampAt: 0.5, questionAt: 2.6, orderAt: 3.9 }, t, b, d) },
   { name: 'HookDesk (no stamp, no sort)', state: (t, b, d) => hook.frameState({ noStamp: true, noSort: true, questionAt: 1.2 }, t, b, d) },
+  { name: 'HookSearch', state: (t, b, d) => hsearch.frameState({ query: 'Too Much Iodine', cards: [{ title: 'a', at: 2 }, { title: 'b', at: 4 }] }, t, b, d) },
+  { name: 'HookSearch (settled)', state: (t, b, d) => hsearch.frameState({ query: 'q', cards: [{ title: 'a', at: 2 }], settled: true, labelAt: 0.5, highlightAt: 1 }, t, b, d) },
+  { name: 'Handoff', state: (t, b, d) => handoff.frameState({}, t, b, d) },
+  { name: 'Duel (skip 2)', state: (t, b, d) => duel.frameState({ query: 'q', left: ['a'], right: ['d', 'e'], ranks: [9, 16], skip: 2 }, t, b, d) },
   { name: 'Duel', state: (t, b, d) => duel.frameState({ query: 'q', left: ['a', 'b', 'c'], right: ['d', 'e', 'f'], ranks: [17, 9, 16] }, t, b, d) },
   { name: 'Duel (empty)', state: (t, b, d) => duel.frameState({ query: '', left: [], right: [], ranks: [] }, t, b, d) },
   { name: 'Forty', state: (t, b, d) => forty.frameState({}, t, b, d) },
@@ -234,4 +240,15 @@ test('Forty: every exam stamped and the title shown by the scene end', () => {
   assert.equal(end.title, 1);
   const before = forty.frameState({}, 0, [0.2], 6);
   assert.ok(before.stamps.every((v) => v === 0));
+});
+
+test('HookSearch: query part-typed and articles flying on frame 0; settled starts finished', () => {
+  const p = { query: 'Too Much Iodine Can Be as Bad as Too Little', cards: [{ title: 'a', at: 2 }, { title: 'b', at: 4 }] };
+  const s0 = hsearch.frameState(p, 0, [0.1], 6);
+  assert.ok(s0.chars > 0 && s0.chars < p.query.length);
+  assert.ok(s0.cards.every((c) => c === 0));
+  assert.ok(s0.fly.some((c) => c.opacity > 0.5));
+  const c0 = hsearch.frameState({ ...p, settled: true }, 0, [0.1], 6);
+  assert.equal(c0.chars, p.query.length);
+  assert.ok(c0.cards.every((c) => c === 1));
 });
