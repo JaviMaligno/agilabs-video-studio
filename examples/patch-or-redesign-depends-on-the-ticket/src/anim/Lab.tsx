@@ -65,9 +65,10 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
   const robotH = lerp(ROBOT.h, 190, k);
   // the refused input, in screen space
   const lh = listH(codexRows, ROW_H) * FOCUS_S;
-  // the refused input falls past the list and lands below it, left of the "tests" chip
-  const tx = lerp(400, 190, f.drop);
-  const ty = lerp(95, FOCUS_AT.y + lh + 108, f.drop * f.drop) - 50 * Math.sin(Math.PI * f.bad);
+  // the refused input drops from the box onto the list's top edge and bounces off with a ✗,
+  // staying in the gap between the box and the list (it never crosses the rows)
+  const tx = lerp(400, 440, f.drop);
+  const ty = lerp(95, FOCUS_AT.y - 45, f.drop * f.drop) - 16 * Math.sin(Math.PI * f.bad);
   const chipY = FOCUS_AT.y + lh + 70;
   return (
     <g>
@@ -113,7 +114,7 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
               </text>
             </g>
           )}
-          {f.drop > 0.001 && f.out < 0.999 && <Token x={tx} y={ty} text={INPUT} p={1 - f.out} font={40} bad={f.bad} rot={-10 * f.bad} />}
+          {f.drop > 0.001 && f.out < 0.999 && <Token x={tx} y={ty} text={INPUT} p={1 - f.out} font={34} bad={f.bad} rot={-6 * f.bad} />}
         </g>
       )}
       <Note x={SIDE.claude - 100} y={860} size={200} color="yellow" lines={['1.5h', 'should work']} p={f.claudeNote} rot={5} from={{ dx: -320, dy: 0 }} />
