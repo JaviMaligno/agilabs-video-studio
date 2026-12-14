@@ -11,7 +11,7 @@ No measured count appears on screen or in the voice (no 300 sessions, no 15/15, 
 | Scene | Claim | Source |
 |---|---|---|
 | post | A LinkedIn post said agents keep patching and never step back to fix the cause | A:13 "agents add one special case per bug and never step back to change the decision that causes them"; A:30 "[argued on LinkedIn](https://lnkd.in/p/eszifKxn)" |
-| world | People patch too (a bucket under every new leak, one more exception to every rule); fixing the cause means rethinking the design | Illustrative, no figure: a general claim about people, not from the experiment and not in the article's data. Frames the article's question (A:28 "it is changing the decision that keeps producing these bugs") before any AI appears. |
+| world | People patch too: a bucket under every new leak, instead of fixing the roof | Illustrative, no figure: a general claim about people, not from the experiment and not in the article's data. Frames the article's question (A:28 "it is changing the decision that keeps producing these bugs") before any AI appears. |
 | hook | An AI told the app is broken may fix the cause or patch the one case | A:28 "At some point the right fix is no longer another small one: it is changing the decision that keeps producing these bugs. Does the agent notice?" |
 | story | A box where you type how long something takes; complaint "1.5h doesn't work" | A:28 "`1.5h` should be accepted."; the task is a time-estimate parser (A:13 "a parser with inherited code") |
 | patch | The patch adds "1.5h" to a list of accepted answers; next complaint, next row | A:13 "inherited code built as a table of accepted input shapes"; A:42 "A table that keeps adding the reported shapes" |

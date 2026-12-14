@@ -20,7 +20,7 @@ const TAIL_MIN = 1.6 + SCENE_TRANSITION / FPS;
 /**
  * Extra tail where the last on-screen action lands after the voice: the machine reading the input
  * through (rebuild, twist, rule), Claude's machine after "from the start" (case), the closing card's
- * eight words (verdict), the redesign beat after the last word (world).
+ * eight words (verdict), the lit cracks after the last word (world).
  */
 const TAIL_EXTRA: Record<string, number> = { world: 0.6, rebuild: 1.3, case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
 const tail = (s: Scene): Scene => {
@@ -37,12 +37,11 @@ const build = (): Cuts => ({
     anim('post', 'ListGrows', { mode: 'post', marks: { patching: [0, 'patching'] } }, [
       say(0.2, 'A post on LinkedIn said AI coding agents keep patching, and never step back to fix the cause.', ''),
     ]),
-    // 2. The wider world (v7, dip from the post): a leaking ceiling, a bucket under every new drip;
-    //    a rule sheet whose rows get taped exceptions (the tape of the scenes to come); on "Fixing
-    //    the cause" the ceiling is mended, the buckets go, the sheet gives way to a clean blueprint.
-    anim('world', 'World', { marks: { bucket: [0, 'bucket'], exception: [0, 'exception'], fixing: [1, 'fixing'] } }, [
-      say(0.3, 'People do it too: a bucket under every new leak, one more exception to every rule.', ''),
-      say(0, 'Fixing the cause means rethinking the design.', ''),
+    // 2. The wider world (v7, dip from the post): a leaking ceiling, a drip already falling; a bucket
+    //    lands under every new drip, multiplying, the cracks still there above; on "instead" the
+    //    cracks light up and a faint ghost of the mended ceiling shows what was not done.
+    anim('world', 'World', { marks: { bucket: [0, 'bucket'], instead: [0, 'instead'] } }, [
+      say(0.3, 'People do it too: a bucket under every new leak, instead of fixing the roof.', ''),
     ]),
     // 3. The question (dip from the world): the box "How long? [2h 30m] ✓" and its list; a complaint
     //    note has landed, a taped row "1.5h" joins the list; a second note, a second taped row.
