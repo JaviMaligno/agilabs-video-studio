@@ -9,7 +9,7 @@
 //   lands again, bigger.
 // Pure state: no Remotion or React.
 import { beatAt, clamp01, sceneTime } from './steps.ts';
-import { at, breathe, ease, lin } from './napkin.state.ts';
+import { at, breathe, ease, lin, pulse } from './napkin.state.ts';
 
 export type ListGrowsMode = 'hook' | 'post' | 'story';
 export type ListGrowsProps = { mode: ListGrowsMode; marksAt?: Record<string, number> };
@@ -25,6 +25,9 @@ export type ListGrowsFrame = {
   qPulse: number;
   causeHi: number;
   patchHi: number;
+  /** A short pop on each chip as the voice names it (0..1..0). */
+  causePulse: number;
+  patchPulse: number;
   /** Box and list shrunk to the top (0 = full size). */
   mini: number;
   /** The post card (0..1 in) and its two marked passages. */
@@ -53,6 +56,8 @@ export function frameState(props: ListGrowsProps, rawT: number, beats: number[],
     qPulse: 1,
     causeHi: 0,
     patchHi: 0,
+    causePulse: 0,
+    patchPulse: 0,
     mini: 0,
     post: 0,
     hiStep: 0,
@@ -65,17 +70,20 @@ export function frameState(props: ListGrowsProps, rawT: number, beats: number[],
     bigNote: 0,
   };
   if (props.mode === 'hook') {
-    // already in the air at frame 0 (half way), lands at 0.4 s
-    f.note1 = lin(t, -0.4, 0.8);
-    f.row1 = lin(t, 0.75, 0.6);
+    // frame 0: the complaint has landed and its taped row is already sliding in
+    f.note1 = 1;
+    f.row1 = lin(t, -0.25, 0.75);
     const n2 = Math.max(1.6, Math.min(2.2, beatAt(beats, 1) - 0.6));
     f.note2 = lin(t, n2, 0.7);
     f.row2 = lin(t, n2 + 0.85, 0.6);
     f.chips = 1;
     f.qPulse = breathe(t, 0.9, 0.12);
     const l1 = beatAt(beats, 1);
-    f.causeHi = ease(t, at(m, 'cause', l1 + 1.2), 0.3);
-    f.patchHi = ease(t, at(m, 'patch', l1 + 2.4), 0.3);
+    // both options lit from frame 0; each pulses as it is named
+    f.causeHi = 1;
+    f.patchHi = 1;
+    f.causePulse = pulse(t, at(m, 'cause', l1 + 1.2), 0.5);
+    f.patchPulse = pulse(t, at(m, 'patch', l1 + 2.4), 0.5);
     return f;
   }
   if (props.mode === 'post') {

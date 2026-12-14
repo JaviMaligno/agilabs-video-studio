@@ -57,6 +57,8 @@ export type LabFrame = {
   typed: number;
   drop: number;
   bad: number;
+  /** The refused "1 hour 30m" fading away after its ✗, so it never sits on the rows. */
+  out: number;
 };
 
 export function frameState(props: LabProps, rawT: number, beats: number[], dur: number): LabFrame {
@@ -93,12 +95,13 @@ export function frameState(props: LabProps, rawT: number, beats: number[], dur: 
     typed: 0,
     drop: 0,
     bad: 0,
+    out: 0,
   };
   if (props.mode === 'setup') {
     const c1 = at(m, 'claude', l0 + 1.8);
     const c2 = at(m, 'codex', l0 + 2.6);
-    f.claude = ease(t, c1 - 0.1, 0.5);
-    f.codex = ease(t, c2 - 0.1, 0.5);
+    f.claude = ease(t, 0, 0.4);
+    f.codex = ease(t, 0.15, 0.4);
     f.claudeList = ease(t, c1 + 0.25, 0.5);
     f.codexList = ease(t, c2 + 0.25, 0.5);
     return f;
@@ -140,6 +143,7 @@ export function frameState(props: LabProps, rawT: number, beats: number[], dur: 
     f.typed = lin(t, rej, 0.5);
     f.drop = lin(t, like - 0.15, 0.6);
     f.bad = ease(t, like + 0.45, 0.25);
+    f.out = lin(t, like + 1.0, 0.4);
     return f;
   }
   // twist: starts where green ended (focus 1, ✓ column, the refused input), pulls back
@@ -151,6 +155,7 @@ export function frameState(props: LabProps, rawT: number, beats: number[], dur: 
   f.typed = 1;
   f.drop = 1;
   f.bad = 1;
+  f.out = 1;
   const l1 = beatAt(beats, 1);
   const comp = at(m, 'complaints', l1 + 0.9);
   f.codexNote2 = lin(t, comp - 0.35, 0.5);

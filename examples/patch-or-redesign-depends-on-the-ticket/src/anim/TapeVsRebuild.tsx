@@ -33,7 +33,7 @@ const Scene: React.FC<{ f: TapeVsRebuildFrame }> = ({ f }) => {
   const cam = `translate(${o.x} ${o.y}) scale(${o.s})`;
   // the held-out input: copy A falls on the list and bounces with a ✗, copy B flies to the machine
   const fieldC = toScreen(f.cam, BOX.x + BOX.w * 0.6, BOX.y + 66);
-  const listC = toScreen(f.cam, LIST.x + LIST.w / 2, LIST.y + 330);
+  const listC = toScreen(f.cam, LIST.x + LIST.w / 2, LIST.y + 575);
   const bTo = { x: MACH.x + MACH.w / 2, y: MACH.y - 40 };
   const ax = lerp(fieldC.x, listC.x, f.dropA) - 30 * f.badA;
   const ay = lerp(fieldC.y, listC.y, f.dropA * f.dropA) - 40 * Math.sin(Math.PI * f.badA);
@@ -48,7 +48,7 @@ const Scene: React.FC<{ f: TapeVsRebuildFrame }> = ({ f }) => {
       <Note x={BIG_NOTE.x + 160 * out} y={BIG_NOTE.y} size={BIG_NOTE.size} color="yellow" lines={['1.5h', "doesn't work"]} p={f.note1} rot={BIG_NOTE.rot} opacity={1 - out} />
       <Note x={600 + 160 * out} y={600} size={330} color="yellow" lines={['2 hrs 30 mins', "doesn't work"]} p={f.note2} rot={-6} from={{ dx: 240, dy: 200 }} opacity={1 - out} />
       <Machine x={MACH.x} y={MACH.y} w={MACH.w} on={f.machine} spin={f.spin} steps={f.steps} loop={f.loop} input={HELD} read={f.read} feed={f.read > 0 ? 1 : 0} ok={f.okB} font={30} />
-      {f.dropA > 0.001 && <Token x={ax} y={ay} text={HELD} p={1} font={30} bad={f.badA} rot={-8 * f.badA} />}
+      {f.dropA > 0.001 && f.outA < 0.999 && <Token x={ax} y={ay} text={HELD} p={1 - f.outA} font={30} bad={f.badA} rot={-8 * f.badA} />}
       {f.dropB > 0.001 && f.read <= 0 && <Token x={bx} y={by} text={HELD} p={1} font={30} />}
     </g>
   );

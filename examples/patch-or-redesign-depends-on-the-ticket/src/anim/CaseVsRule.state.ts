@@ -83,12 +83,13 @@ export function frameState(props: CaseVsRuleProps, rawT: number, beats: number[]
   f.spin = spinFrom(t, 0, 0.3);
   const how = at(m, 'how', l1 + 0.1);
   const write = at(m, 'write', beatAt(beats, 2) + 0.1);
-  f.agentsOut = ease(t, how - 0.2, 0.5);
-  f.lane1 = lin(t, how, 1.0);
-  f.lane2 = lin(t, how + 0.5, 0.6);
-  f.lanesOut = ease(t, write - 0.25, 0.4);
-  f.card = ease(t, write - 0.1, 0.5);
-  f.cardNote = lin(t, write + 0.5, 0.6);
+  // the two lanes are complete from "how" and stay up ~3.7 s, through "Write the rule"
+  f.agentsOut = ease(t, how - 1.1, 0.5);
+  f.lane1 = lin(t, how - 0.9, 0.8);
+  f.lane2 = lin(t, how - 0.5, 0.5);
+  f.lanesOut = ease(t, write + 1.3, 0.4);
+  f.card = ease(t, write + 1.45, 0.5);
+  f.cardNote = lin(t, write + 2.0, 0.6);
   return f;
 }
 

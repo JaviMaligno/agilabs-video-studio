@@ -152,7 +152,8 @@ const Music: React.FC<{ scenes: Scene[] }> = ({ scenes }) => {
  * whose props say `blend: true` also cross-fades in from the one before (same picture, other component).
  */
 const sameWorld = (a: Scene, b: Scene | undefined): boolean =>
-  !!b && !!a.anim && !!b.anim && (a.anim.name === b.anim.name || (b.anim.props as { blend?: boolean }).blend === true);
+  !!b && !!a.anim && !!b.anim && (b.anim.props as { dip?: boolean }).dip !== true &&
+  (a.anim.name === b.anim.name || (b.anim.props as { blend?: boolean }).blend === true);
 
 export const ArticleVideo: React.FC<ArticleVideoProps> = (p) => {
   const scenes = scenesFor(p.voice);

@@ -132,7 +132,7 @@ const build = (): Cuts => ({
     ),
     // 11. The verdict: both agents with their machines; two lanes (the case alone reaches the machine
     //     after two taped rows, with the rule straight away); the closing card with the teal note.
-    anim('verdict', 'CaseVsRule', { mode: 'verdict', marks: { how: [1, 'how'], write: [2, 'write'] } }, [
+    anim('verdict', 'CaseVsRule', { mode: 'verdict', dip: true, marks: { how: [1, 'how'], write: [2, 'write'] } }, [
       say(0.2, 'So in my test, both AIs usually went back and fixed the cause on their own.', '', undefined, { emotion: 'confident' }),
       say(0, 'How you wrote the bug decided how soon.', '', undefined, { emotion: 'confident' }),
       say(0, 'Write the rule, not just the case.', '', undefined, { emotion: 'confident' }),

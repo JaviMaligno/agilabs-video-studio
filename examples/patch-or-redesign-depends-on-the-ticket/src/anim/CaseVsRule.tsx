@@ -35,17 +35,17 @@ const RuleScene: React.FC<{ f: CaseVsRuleFrame }> = ({ f }) => {
         <Robot who="codex" cx={790} bottom={450} h={340} on={1} font={44} />
       </g>
       <Machine x={20} y={280} w={430} on={f.machine} spin={f.spin} steps={3} input="1 hour 30m" read={f.read} feed={f.read > 0 ? 1 : 0} ok={f.ok} font={28} />
-      <Note x={455} y={600} size={250} color="yellow" lines={['1.5h', 'should work']} p={f.caseNote} rot={-6} from={{ dx: -200, dy: 400 }} />
-      <Note x={690} y={610} size={260} color="teal" lines={RULE} p={f.ruleNote} rot={4} from={{ dx: 300, dy: 400 }} />
-      <Tape cx={700} cy={625} w={150} rot={-40} p={f.pin} />
-      <Arrow d="M 600 585 C 570 470, 620 380, 680 330" p={f.handOver} />
+      <Note x={468} y={650} size={232} color="yellow" lines={['1.5h', 'should work']} p={f.caseNote} rot={-6} from={{ dx: -200, dy: 400 }} />
+      <Note x={722} y={655} size={232} color="teal" lines={RULE} p={f.ruleNote} rot={4} from={{ dx: 300, dy: 400 }} />
+      <Tape cx={716} cy={668} w={120} rot={-40} p={f.pin} />
+      <Arrow d="M 640 630 C 600 500, 630 390, 690 330" p={f.handOver} />
     </g>
   );
 };
 
 const Lane: React.FC<{ y: number; p: number; label: string; rule: boolean; tapes: number; machineX: number; spin: number }> = ({ y, p, label, rule, tapes, machineX, spin }) => {
   if (p <= 0.001) return null;
-  const startX = rule ? 230 : 160;
+  const startX = rule ? 320 : 160;
   const arrowP = Math.min(1, p * 1.3);
   const endX = machineX - 20;
   const mOn = Math.max(0, Math.min(1, (p - 0.75) / 0.25));
@@ -55,7 +55,7 @@ const Lane: React.FC<{ y: number; p: number; label: string; rule: boolean; tapes
         {label}
       </text>
       <Note x={30} y={y - 65} size={130} color="yellow" lines={['1.5h']} p={1} rot={-5} font={34} />
-      {rule && <Note x={100} y={y - 55} size={130} color="teal" lines={['rule']} p={1} rot={6} font={34} />}
+      {rule && <Note x={175} y={y - 60} size={130} color="teal" lines={['rule']} p={1} rot={6} font={34} />}
       <path d={`M ${startX} ${y} L ${lerp(startX, endX, arrowP)} ${y}`} stroke={alpha(C.text, 0.7)} strokeWidth={7} strokeLinecap="round" strokeDasharray="2 16" />
       {Array.from({ length: tapes }, (_, i) => {
         const tx = lerp(startX, endX, (i + 1) / (tapes + 1));
@@ -89,7 +89,7 @@ const VerdictScene: React.FC<{ f: CaseVsRuleFrame }> = ({ f }) => {
       {lanes > 0.001 && (
         <g opacity={lanes}>
           <Lane y={360} p={f.lane1} label="the case" rule={false} tapes={2} machineX={690} spin={f.spin} />
-          <Lane y={700} p={f.lane2} label="the case + the rule" rule tapes={0} machineX={420} spin={f.spin} />
+          <Lane y={700} p={f.lane2} label="the case + the rule" rule tapes={0} machineX={560} spin={f.spin} />
         </g>
       )}
       {f.card > 0.001 && (

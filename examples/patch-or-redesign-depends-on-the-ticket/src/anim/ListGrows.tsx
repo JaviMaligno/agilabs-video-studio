@@ -17,11 +17,11 @@ export const STORY_ZOOM = 0.22;
 /** The complaint as it lands big at the end of the story (screen space). */
 export const BIG_NOTE = { x: 590, y: 340, size: 340, rot: 7 };
 
-const Chip: React.FC<{ cx: number; y: number; text: string; lit: number; color: string }> = ({ cx, y, text, lit, color }) => {
+const Chip: React.FC<{ cx: number; y: number; text: string; lit: number; color: string; pop?: number }> = ({ cx, y, text, lit, color, pop = 0 }) => {
   const font = 46;
   const w = textW(text, font) + 64;
   const h = font * 1.8;
-  const s = 1 + 0.08 * Math.sin(Math.min(1, lit) * Math.PI);
+  const s = 1 + 0.08 * Math.sin(Math.min(1, lit) * Math.PI) + 0.12 * pop;
   return (
     <g transform={`translate(${cx} ${y}) scale(${s})`} opacity={0.55 + 0.45 * lit}>
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} fill={alpha(color, 0.12 + 0.35 * lit)} stroke={color} strokeWidth={5} />
@@ -62,8 +62,8 @@ const Napkin: React.FC<{ f: ListGrowsFrame; mode: ListGrowsProps['mode'] }> = ({
       </g>
       {f.chips > 0.01 && (
         <g opacity={f.chips}>
-          <Chip cx={232} y={880} text="fix the cause" lit={f.causeHi} color="#4ade80" />
-          <Chip cx={760} y={880} text="patch" lit={f.patchHi} color={YELLOW} />
+          <Chip cx={232} y={880} text="fix the cause" lit={f.causeHi} pop={f.causePulse} color="#4ade80" />
+          <Chip cx={760} y={880} text="patch" lit={f.patchHi} pop={f.patchPulse} color={YELLOW} />
           <text
             x={500}
             y={880 + 40}

@@ -109,14 +109,14 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
               </text>
             </g>
           )}
-          {f.drop > 0.001 && <Token x={tx} y={ty} text={INPUT} p={1} font={40} bad={f.bad} rot={-10 * f.bad} />}
+          {f.drop > 0.001 && f.out < 0.999 && <Token x={tx} y={ty} text={INPUT} p={1 - f.out} font={40} bad={f.bad} rot={-10 * f.bad} />}
         </g>
       )}
-      <Note x={SIDE.claude + 10} y={470} size={210} color="yellow" lines={['1.5h', 'should work']} p={f.claudeNote} rot={7} from={{ dx: -300, dy: -260 }} />
-      <Note x={SIDE.codex + 10} y={470} size={210} color="yellow" lines={['1.5h', 'should work']} p={f.codexNote * (1 - f.rowA)} rot={-6} from={{ dx: 300, dy: -260 }} />
+      <Note x={SIDE.claude - 100} y={860} size={200} color="yellow" lines={['1.5h', 'should work']} p={f.claudeNote} rot={5} from={{ dx: -300, dy: 260 }} />
+      <Note x={SIDE.codex - 100} y={860} size={200} color="yellow" lines={['1.5h', 'should work']} p={f.codexNote} rot={-5} from={{ dx: 300, dy: 260 }} opacity={1 - f.rowA} />
       {/* each twist complaint lands on Codex's list and turns into its taped row */}
-      <Note x={SIDE.codex + 10} y={560} size={210} color="yellow" lines={['2 hrs', 'should work']} p={f.codexNote2} rot={-5} from={{ dx: 300, dy: -260 }} opacity={(1 - f.rowB) * (1 - f.codexNotesOut)} />
-      <Note x={SIDE.codex + 10} y={620} size={210} color="yellow" lines={['1h and 30m', 'should work']} p={f.codexNote3} rot={4} from={{ dx: 300, dy: 260 }} opacity={(1 - f.rowC) * (1 - f.codexNotesOut)} />
+      <Note x={392} y={40} size={175} color="yellow" lines={['2 hrs', 'should work']} p={f.codexNote2} rot={-5} from={{ dx: 0, dy: -300 }} opacity={(1 - 0.6 * f.rowB) * (1 - f.codexNotesOut)} />
+      <Note x={418} y={225} size={175} color="yellow" lines={['1h and 30m', 'should work']} p={f.codexNote3} rot={4} from={{ dx: 0, dy: -300 }} opacity={(1 - 0.6 * f.rowC) * (1 - f.codexNotesOut)} />
     </g>
   );
 };

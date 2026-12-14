@@ -227,11 +227,12 @@ test('napkin states: progress fields stay within [0, 1] at every moment', () => 
   }
 });
 
-test('ListGrows hook: frame 0 already moves (a note in the air) and asks without answering', () => {
+test('ListGrows hook: frame 0 already moves (the taped row sliding in) and asks without answering', () => {
   const f0 = lg.frameState({ mode: 'hook' }, 0, [0.1, 2.6], 8);
-  assert.ok(f0.note1 > 0.2 && f0.note1 < 1, `note in the air at frame 0 (${f0.note1})`);
+  assert.equal(f0.note1, 1, 'the complaint has landed on frame 0');
+  assert.ok(f0.row1 > 0 && f0.row1 < 1, `taped row moving at frame 0 (${f0.row1})`);
   assert.equal(f0.chips, 1, 'the "fix the cause ? patch" question is on frame 0');
-  assert.equal(f0.causeHi + f0.patchHi, 0, 'neither side is lit on frame 0');
+  assert.equal(f0.causeHi + f0.patchHi, 2, 'both options lit on frame 0 (a question, no answer)');
   assert.equal(f0.post, 0, 'no post on frame 0');
   const later = lg.frameState({ mode: 'hook', marksAt: { cause: 4, patch: 5 } }, 6, [0.1, 2.6], 8);
   assert.equal(later.row1, 1);
@@ -267,18 +268,21 @@ test('TapeVsRebuild: a taped row per complaint, then the held-out input bounces 
   const marks = { fix: 0.5, number: 2, unit: 2.6, again: 3.2, any: 5.2 };
   const r = (t: number) => tvr.frameState({ mode: 'rebuild', marksAt: marks }, t, [0.2, 5], 12);
   assert.equal(r(2.4).steps >= 1 && r(2.4).steps < 2, true);
-  assert.equal(r(5).dropA, 0);
-  const done = tvr.rebuildDoneAt(marks.any);
+  assert.equal(r(2.9).dropA, 0);
+  const done = tvr.rebuildDoneAt(marks.any, marks.again);
+  assert.ok(done < marks.any + 1.1, 'accepted (✓) while "any mix works" is said');
   const fEnd = r(done + 0.01);
   assert.equal(fEnd.badA, 1);
+  assert.equal(r(99).outA, 1, 'the refused copy leaves the list');
   assert.equal(fEnd.read, tvr.HELD_OUT_PIECES);
   assert.equal(fEnd.okB, 1);
 });
 
-test('Lab: robots pop in as named; Codex patches while Claude rebuilds; in the twist Codex rebuilds later', () => {
+test('Lab: robots on from the scene start; Codex patches while Claude rebuilds; in the twist Codex rebuilds later', () => {
   const s = (t: number) => lab.frameState({ mode: 'setup', marksAt: { claude: 2, codex: 3 } }, t, [0.3], 5);
-  assert.equal(s(1).claude, 0);
-  assert.ok(s(2.6).claude === 1 && s(2.6).codex < 1);
+  assert.equal(s(0.6).claude, 1);
+  assert.equal(s(0.6).codex, 1);
+  assert.equal(s(1).claudeList, 0, 'each list comes in as its agent is named');
   const c = (t: number) => lab.frameState({ mode: 'case', marksAt: { complaints: 1, patched: 4, rebuilt: 6 } }, t, [0.2, 5, 5.8], 10);
   assert.equal(c(5).rowA, 1);
   assert.equal(c(5).claudeMachine, 0);

@@ -13,7 +13,7 @@ export type TapeVsRebuildProps = { mode: TapeVsRebuildMode; marksAt?: Record<str
 
 /** Pieces of "an hour and 15 minutes" the machine reads, and how long each takes. */
 export const HELD_OUT_PIECES = 5;
-export const READ_EACH = 0.36;
+export const READ_EACH = 0.24;
 
 export type TapeVsRebuildFrame = {
   /** Camera: 0 = the story's push on the box (the patch scene starts where the story ended),
@@ -40,6 +40,8 @@ export type TapeVsRebuildFrame = {
   dropB: number;
   read: number;
   okB: number;
+  /** Copy A fading away after its ✗ (it must not stay on the list's rows). */
+  outA: number;
 };
 
 export function frameState(props: TapeVsRebuildProps, rawT: number, beats: number[], dur: number): TapeVsRebuildFrame {
@@ -65,6 +67,7 @@ export function frameState(props: TapeVsRebuildProps, rawT: number, beats: numbe
     dropB: 0,
     read: 0,
     okB: 0,
+    outA: 0,
   };
   const l0 = beatAt(beats, 0);
   const l1 = beatAt(beats, 1);
@@ -97,17 +100,19 @@ export function frameState(props: TapeVsRebuildProps, rawT: number, beats: numbe
   f.spin = spinFrom(t, fix, 0.3);
   f.steps = lin(t, at(m, 'number', l0 + 2), 0.3) + lin(t, at(m, 'unit', l0 + 2.8), 0.3) + lin(t, at(m, 'again', l0 + 3.4), 0.3);
   f.loop = cycle(t, at(m, 'again', l0 + 3.4), 1.1);
-  const any = at(m, 'any', l1 + 0.4);
-  f.boxInput = t >= any - 0.35 ? 2 : 1;
-  f.typed = lin(t, any - 0.35, 0.5);
-  const drop = any + 0.25;
+  // the held-out input starts on "again", so it is accepted (✓) while "any mix works" is said
+  const start = Math.min(at(m, 'any', l1 + 0.4) - 0.35, at(m, 'again', l0 + 3.4) - 0.2);
+  f.boxInput = t >= start ? 2 : 1;
+  f.typed = lin(t, start, 0.5);
+  const drop = start + 0.5;
   f.dropA = lin(t, drop, 0.65);
   f.badA = ease(t, drop + 0.65, 0.25);
   f.dropB = lin(t, drop, 0.55);
   f.read = readPieces(t, drop + 0.55, HELD_OUT_PIECES, READ_EACH);
   f.okB = ease(t, drop + 0.55 + HELD_OUT_PIECES * READ_EACH, 0.3);
+  f.outA = lin(t, drop + 1.4, 0.4);
   return f;
 }
 
-/** Scene second at which "an hour and 15 minutes" is accepted by the machine (for the scene tail). */
-export const rebuildDoneAt = (any: number) => any + 0.25 + 0.55 + HELD_OUT_PIECES * READ_EACH + 0.3;
+/** Scene second at which "an hour and 15 minutes" is accepted by the machine. */
+export const rebuildDoneAt = (any: number, again: number) => Math.min(any - 0.35, again - 0.2) + 0.5 + 0.55 + HELD_OUT_PIECES * READ_EACH + 0.3;
