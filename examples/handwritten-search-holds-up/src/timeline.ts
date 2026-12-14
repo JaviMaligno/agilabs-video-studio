@@ -38,7 +38,7 @@ const build = (): Cuts => ({
         emphasis: { index: 1, at: -1 },
         label: L("word search: the method under Wikipedia's search box", 'búsqueda por palabras: el método bajo el buscador de Wikipedia'),
         labelAt: 0.3,
-        highlightAt: 2.4,
+        highlightAt: 3.1,
       },
       [say(0.2, "It's the same kind of search under Wikipedia's: it matches words, not what you meant.", '')],
       { min: 3 },
@@ -46,7 +46,7 @@ const build = (): Cuts => ({
     anim(
       'build',
       'Handoff',
-      { chips: [L('no AI inside', 'sin IA dentro'), L('free on a normal laptop', 'gratis en un portátil normal')], chipsAt: [0.2, 2.0] },
+      { chips: [L('no AI inside', 'sin IA dentro'), L('free on a normal laptop', 'gratis en un portátil normal')], chipsAt: [0.2, 3.0] },
       [
         say(0.2, 'So I asked an AI to write a better one.', ''),
         say(0, 'No AI inside it: just ordinary code, free to run on a normal laptop.', ''),
@@ -61,14 +61,14 @@ const build = (): Cuts => ({
         say(0.2, "Its code went straight for iodine: three studies on iodine in seaweed, at the top.", ''),
         say(0, 'The classic search had buried them: ninth, sixteenth, seventeenth.', ''),
       ],
-      { min: 13 },
+      { min: 13.3 },
     ),
     anim(
       'forty',
       'Forty',
       {
         stampBeat: 1,
-        runLen: 1.6,
+        runLen: 1.0,
         title: L('40 of 40', '40 de 40'),
         note: L('the AI built it 40 times: all 40 beat classic search', 'la IA lo construyó 40 veces: las 40 ganaron a la búsqueda clásica'),
       },
@@ -76,10 +76,15 @@ const build = (): Cuts => ({
         say(0.2, 'I had the AI do it forty times, on searches it had never seen.', ''),
         say(0, 'All forty won. Usually by a little, but every time.', ''),
       ],
-      { min: 9.8 },
+      { min: 11.5 },
     ),
-    anim('verdict', 'KeyQuote', { text: L("An AI doesn't have to be the search engine.", '') }, [say(0.2, "An AI doesn't have to be the search engine.", '')], { min: 3.6 }),
-    anim('verdict2', 'KeyQuote', { text: L('It can write you one.', ''), emphasis: ['write you one'] }, [say(0.2, 'It can write you one.', '')], { min: 3.2 }),
+    anim(
+      'verdict',
+      'QuotePair',
+      { first: "An AI doesn't have to be the search engine.", second: 'It can write you one.' },
+      [say(0.2, "An AI doesn't have to be the search engine.", ''), say(0, 'It can write you one.', '')],
+      { min: 6.5 },
+    ),
     outro('outro', [say(0.4, 'More at javieraguilar.ai', '')]),
   ],
 });

@@ -11,6 +11,7 @@ import * as hook from '../src/anim/HookDesk.state.ts';
 import * as duel from '../src/anim/Duel.state.ts';
 import * as hsearch from '../src/anim/HookSearch.state.ts';
 import * as handoff from '../src/anim/Handoff.state.ts';
+import * as qpair from '../src/anim/QuotePair.state.ts';
 import * as forty from '../src/anim/Forty.state.ts';
 import * as laptop from '../src/anim/Laptop.state.ts';
 
@@ -69,6 +70,7 @@ const CASES: Case[] = [
   { name: 'HookDesk (no stamp, no sort)', state: (t, b, d) => hook.frameState({ noStamp: true, noSort: true, questionAt: 1.2 }, t, b, d) },
   { name: 'HookSearch', state: (t, b, d) => hsearch.frameState({ query: 'Too Much Iodine', cards: [{ title: 'a', at: 2 }, { title: 'b', at: 4 }] }, t, b, d) },
   { name: 'HookSearch (settled)', state: (t, b, d) => hsearch.frameState({ query: 'q', cards: [{ title: 'a', at: 2 }], settled: true, labelAt: 0.5, highlightAt: 1 }, t, b, d) },
+  { name: 'QuotePair', state: (t, b, d) => qpair.frameState({ first: 'a b', second: 'c' }, t, b, d) },
   { name: 'Handoff', state: (t, b, d) => handoff.frameState({}, t, b, d) },
   { name: 'Duel (skip 2)', state: (t, b, d) => duel.frameState({ query: 'q', left: ['a'], right: ['d', 'e'], ranks: [9, 16], skip: 2 }, t, b, d) },
   { name: 'Duel', state: (t, b, d) => duel.frameState({ query: 'q', left: ['a', 'b', 'c'], right: ['d', 'e', 'f'], ranks: [17, 9, 16] }, t, b, d) },

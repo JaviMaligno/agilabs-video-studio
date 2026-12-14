@@ -40,7 +40,7 @@ const Marked: React.FC<{ text: string; h: number }> = ({ text, h }) => {
 
 const CARD = [
   { x: 470, y: 530, w: 540, size: 28 },
-  { x: 510, y: 740, w: 510, size: 32 },
+  { x: 525, y: 740, w: 480, size: 31 },
 ];
 
 export const HookSearch: React.FC<AnimProps & HookSearchProps & { label?: Lab }> = (p) => {
@@ -71,7 +71,7 @@ export const HookSearch: React.FC<AnimProps & HookSearchProps & { label?: Lab }>
         const lines = wrap(c.title, i === 0 ? 30 : 26);
         const h = 40 + lines.length * (L.size + 10);
         return (
-          <g key={i} opacity={k} transform={`translate(${L.x} ${L.y - (1 - k) * 120 - (i === s.emIndex ? s.emph * 24 : 0)}) rotate(${(i ? 2 : -2) * k}) translate(${L.w / 2} ${h / 2}) scale(${i === s.emIndex ? 1 + 0.08 * s.emph : 1}) translate(${-L.w / 2} ${-h / 2})`}>
+          <g key={i} opacity={k} transform={`translate(${L.x} ${L.y - (1 - k) * 120 - (i === s.emIndex ? s.emph * 24 : 0)}) rotate(${(i ? 2 : -2) * k}) translate(${L.w / 2} ${h / 2}) scale(${i === s.emIndex ? 1 + 0.05 * s.emph : 1}) translate(${-L.w / 2} ${-h / 2})`}>
             {i === s.emIndex && s.emph > 0 && <rect x={-10} y={-10} width={L.w + 20} height={h + 20} rx={24} fill="none" stroke={GOLD} strokeWidth={6} opacity={s.emph} />}
             <rect width={L.w} height={h} rx={18} fill={C.card} stroke={RED} strokeWidth={4} />
             {lines.map((l, j) => (
