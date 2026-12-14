@@ -166,7 +166,7 @@ const build = (): Cuts => ({
                 { at: [3, 3.8], v: 22.15, cx: 540, cy: 490, z: 0.85 },
                 { at: [3, 6], v: 24.3, cx: 540, cy: 490, z: 0.85 },
               ],
-              tag: { text: 'AG-UI', at: [3, 0.1], x: 920, y: 560 },
+              tag: { text: 'AG-UI', at: [3, 0.1], x: 790, y: 85 },
             },
             [
               say(0.2, 'So can a page made by an AI really work today? Yes, if it picks real pieces instead of drawing them.', '¿Puede funcionar hoy de verdad una página hecha por una IA? Sí, si elige piezas reales en vez de dibujarlas.'),
