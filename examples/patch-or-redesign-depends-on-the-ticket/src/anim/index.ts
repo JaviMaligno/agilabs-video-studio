@@ -11,6 +11,7 @@ import { ListGrows } from './ListGrows.tsx';
 import { TapeVsRebuild } from './TapeVsRebuild.tsx';
 import { Lab } from './Lab.tsx';
 import { CaseVsRule } from './CaseVsRule.tsx';
+import { World } from './World.tsx';
 
 export type { AnimProps };
 
@@ -27,4 +28,5 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   TapeVsRebuild,
   Lab,
   CaseVsRule,
+  World,
 };

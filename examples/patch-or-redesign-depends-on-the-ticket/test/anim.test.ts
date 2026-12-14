@@ -9,6 +9,7 @@ import * as lg from '../src/anim/ListGrows.state.ts';
 import * as tvr from '../src/anim/TapeVsRebuild.state.ts';
 import * as lab from '../src/anim/Lab.state.ts';
 import * as cvr from '../src/anim/CaseVsRule.state.ts';
+import * as world from '../src/anim/World.state.ts';
 
 // Fields that are animation progress and must stay within [0, 1].
 const PROGRESS = new Set(['progress', 'appear', 'grow', 'fill', 'draw', 'pop', 'opacity', 'emphasis']);
@@ -57,6 +58,8 @@ const CASES: Case[] = [
     name: 'StatGrid',
     state: (t, b, d) => grid.frameState({ stats: [{ value: '14/20', label: 'with context' }, { value: '4/20', label: 'without' }, { value: '0.0018', label: 'p' }] }, t, b, d),
   },
+  { name: 'World', state: (t, b, d) => world.frameState({ marksAt: { bucket: 1.6, exception: 3.6, fixing: 5.9 } }, t, b, d) },
+  { name: 'World (no marks)', state: (t, b, d) => world.frameState({}, t, b, d) },
   { name: 'ListGrows hook', state: (t, b, d) => lg.frameState({ mode: 'hook' }, t, b, d) },
   { name: 'ListGrows post', state: (t, b, d) => lg.frameState({ mode: 'post', marksAt: { patching: 2.5 } }, t, b, d) },
   { name: 'ListGrows story', state: (t, b, d) => lg.frameState({ mode: 'story', marksAt: { box: 0.5, type: 1, complains: 9 } }, t, b, d) },
@@ -217,7 +220,7 @@ const inUnit = (name: string, f: Record<string, unknown>) => {
     if (Array.isArray(v)) v.forEach((x, i) => assert.ok(x >= 0 && x <= 1, `${name}.${k}[${i}] = ${x}`));
   }
 };
-const NAPKIN = CASES.filter((c) => /^(ListGrows|TapeVsRebuild|Lab|CaseVsRule)/.test(c.name));
+const NAPKIN = CASES.filter((c) => /^(World|ListGrows|TapeVsRebuild|Lab|CaseVsRule)/.test(c.name));
 
 test('napkin states: progress fields stay within [0, 1] at every moment', () => {
   for (const c of NAPKIN) {
@@ -342,4 +345,24 @@ test('CaseVsRule: the rule note joins the case before the rebuild; the verdict e
   assert.equal(v.card, 1);
   assert.equal(v.cardNote, 1);
   assert.equal(v.lanesOut, 1);
+});
+
+test('World: a drip already falls on frame 0; a bucket per new drip; taped exceptions; the fix stops it all', () => {
+  const marks = { bucket: 1.6, exception: 3.6, fixing: 5.9 };
+  const w = (t: number) => world.frameState({ marksAt: marks }, t, [0.3, 5.9], 9);
+  const f0 = w(0);
+  assert.ok(f0.drip[0] > 0.9 && f0.fall[0] > 0, 'the first leak is dripping on frame 0');
+  assert.equal(f0.bucket[0], 0, 'no bucket before "bucket"');
+  assert.equal(f0.sheet, 0);
+  assert.equal(w(1.5).bucket[0], 0);
+  assert.equal(w(2.0).bucket[0], 1, 'the first bucket lands on "bucket"');
+  const b = (t: number) => w(t).bucket.filter((x) => x > 0.99).length;
+  assert.ok(b(2.2) < b(3.6) && b(3.6) === world.LEAKS, 'buckets multiply, one per new drip');
+  assert.ok(w(3.6).sheet > 0.9, 'the rule sheet is up on "exception"');
+  assert.equal(w(5.8).taped.filter((x) => x === 1).length, world.EXCEPTIONS, 'every exception taped before the fix');
+  const end = w(8.9);
+  assert.equal(Math.max(...end.drip), 0, 'no drips once the cause is fixed');
+  assert.equal(end.fix, 1);
+  assert.equal(end.away, 1);
+  assert.equal(end.blueprint, 1);
 });
