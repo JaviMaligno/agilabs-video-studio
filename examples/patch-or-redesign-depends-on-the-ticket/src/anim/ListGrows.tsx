@@ -6,7 +6,8 @@ import { fontFamily } from '../theme.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import type { AnimProps } from './types.ts';
 import { frameState, type ListGrowsFrame, type ListGrowsProps } from './ListGrows.state.ts';
-import { H, ListSheet, Note, POST, PostCard, TimeBox, W, YELLOW, textW, type Row } from './napkin.tsx';
+import { staticFile } from 'remotion';
+import { H, INK, ListSheet, Note, POST, TimeBox, W, YELLOW, textW, type Row } from './napkin.tsx';
 
 export const BASE_ROWS = ['2h 30m', '90 minutes', '1:30', '45s'];
 
@@ -33,22 +34,97 @@ const Chip: React.FC<{ cx: number; y: number; text: string; lit: number; color: 
   );
 };
 
-/** The post as the cold open: the card fills the stage width, centred, with a slow push. */
-const POST_W = 930;
-const PostOpen: React.FC<{ f: ListGrowsFrame }> = ({ f }) => {
-  const h = (POST.h * POST_W) / POST.w;
-  const x = (W - POST_W) / 2;
-  const y = (H - h) / 2 - 40;
+/**
+ * The post as the cold open, set as text (its words verbatim) so it reads big: the card fills the
+ * frame between the badge and the captions, the author's photo cropped from the capture as the post
+ * shows it. The two passages are marked word by word, the first already moving on frame 0.
+ */
+const POST_TEXT: { text: string; mark?: 'step' | 'patch' }[][] = [
+  [{ text: 'Based on my experience, ' }, { text: 'AI coding agents are very poor at taking a step back.', mark: 'step' }],
+  [
+    { text: 'A human engineer who hits a bug can question an earlier design decision, rethink the concept, and change the system design so that a whole class of future problems never appears. ' },
+    { text: 'Agents patch the single case instead.', mark: 'patch' },
+  ],
+];
+/** The round photo in the capture (pixels of POST.src): centre and diameter. */
+const PHOTO = { cx: 123, cy: 111, d: 146 };
+const POST_FONT = 50;
+
+const Marked: React.FC<{ text: string; q: number }> = ({ text, q }) => {
+  const words = text.split(' ');
+  return (
+    <>
+      {words.map((w, i) => {
+        const lit = Math.max(0, Math.min(1, q * words.length - i));
+        return (
+          <React.Fragment key={i}>
+            {/* the space goes inside the mark, so consecutive words read as one stroke */}
+            <span style={{ background: alpha(YELLOW, 0.55 * lit), boxShadow: lit > 0 ? `0 -3px 0 ${alpha(YELLOW, 0.55 * lit)}, 0 3px 0 ${alpha(YELLOW, 0.55 * lit)}` : undefined }}>
+              {i < words.length - 1 ? `${w} ` : w}
+            </span>
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+};
+
+const PostOpen: React.FC<{ f: ListGrowsFrame; vertical: boolean }> = ({ f, vertical }) => {
+  const st = stageOf(vertical);
+  // between the badge and the caption band (frame y 240..1320 in the vertical cut)
+  const top = vertical ? 240 - st.top : 0;
+  const height = vertical ? 1080 : st.h;
+  const photo = 132;
+  const k = photo / PHOTO.d;
   const s = 1 + 0.03 * f.push;
   return (
-    <g transform={`translate(${W / 2} ${y + h / 2}) scale(${s}) translate(${-W / 2} ${-(y + h / 2)})`}>
-      <PostCard x={x} y={y} w={POST_W} p={f.post} hiStep={f.hiStep} hiPatch={f.hiPatch} />
-    </g>
+    <div style={{ position: 'absolute', left: 0, width: st.w, top, height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div
+        style={{
+          width: Math.min(st.w, 960),
+          boxSizing: 'border-box',
+          background: '#ffffff',
+          border: `6px solid ${INK}`,
+          borderRadius: 26,
+          padding: '40px 40px 34px',
+          color: '#1d1d1f',
+          fontFamily: '-apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif',
+          transform: `scale(${s})`,
+          opacity: f.post,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 26 }}>
+          <div
+            style={{
+              width: photo,
+              height: photo,
+              borderRadius: '50%',
+              backgroundImage: `url(${staticFile(POST.src)})`,
+              backgroundSize: `${POST.w * k}px ${POST.h * k}px`,
+              backgroundPosition: `${-(PHOTO.cx - PHOTO.d / 2) * k}px ${-(PHOTO.cy - PHOTO.d / 2) * k}px`,
+              flexShrink: 0,
+            }}
+          />
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 50, fontWeight: 700 }}>Vlad Tokarev</div>
+            <div style={{ fontSize: 38, color: '#6b6b6b', marginTop: 4 }}>1mo</div>
+          </div>
+          <div style={{ fontSize: 52, fontWeight: 900, letterSpacing: 4, alignSelf: 'flex-start', marginTop: -6 }}>···</div>
+        </div>
+        {POST_TEXT.map((para, i) => (
+          <p key={i} style={{ fontSize: POST_FONT, lineHeight: 1.36, margin: '34px 0 0' }}>
+            {para.map((run, j) =>
+              run.mark ? <Marked key={j} text={run.text} q={run.mark === 'step' ? f.hiStep : f.hiPatch} /> : <span key={j}>{run.text}</span>,
+            )}
+          </p>
+        ))}
+        <div style={{ textAlign: 'right', fontSize: 34, fontWeight: 800, color: '#0a66c2', marginTop: 8 }}>LinkedIn</div>
+      </div>
+    </div>
   );
 };
 
 const Napkin: React.FC<{ f: ListGrowsFrame; mode: ListGrowsProps['mode'] }> = ({ f, mode }) => {
-  if (mode === 'post') return <PostOpen f={f} />;
   const rows: Row[] = [
     ...BASE_ROWS.map((text) => ({ text, p: 1 })),
     { text: '1.5h', p: f.row1, tape: true },
@@ -72,7 +148,7 @@ const Napkin: React.FC<{ f: ListGrowsFrame; mode: ListGrowsProps['mode'] }> = ({
         <ListSheet x={LIST.x} y={LIST.y} w={LIST.w} rows={rows} font={44} rowH={72} />
         <TimeBox x={BOX.x} y={BOX.y} w={BOX.w} value={value} ok={ok} bad={bad} caret={caret} />
         <Note x={600} y={250} size={280} color="yellow" lines={['1.5h', "doesn't work"]} p={f.note1} rot={6} />
-        <Note x={610} y={500} size={270} color="yellow" lines={['10 mins', "doesn't work"]} p={f.note2} rot={-5} from={{ dx: 420, dy: 160 }} />
+        <Note x={610} y={500} size={270} color="yellow" lines={['10 mins', "doesn't work"]} p={f.note2} rot={-5} from={{ dx: 420, dy: -40 }} />
       </g>
       {f.chips > 0.01 && (
         <g opacity={f.chips}>
@@ -100,6 +176,13 @@ export const ListGrows: React.FC<AnimProps & ListGrowsProps> = ({ t, beats, dur,
   const f = frameState({ mode, marksAt }, t, beats, dur);
   const st = stageOf(vertical);
   const scale = Math.min(st.w / W, st.h / H);
+  if (mode === 'post') {
+    return (
+      <Stage vertical={vertical} fill>
+        <PostOpen f={f} vertical={vertical} />
+      </Stage>
+    );
+  }
   return (
     <Stage vertical={vertical} fill>
       <svg

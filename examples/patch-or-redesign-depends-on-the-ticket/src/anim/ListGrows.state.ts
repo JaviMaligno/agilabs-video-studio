@@ -95,8 +95,9 @@ export function frameState(props: ListGrowsProps, rawT: number, beats: number[],
     f.post = 1;
     f.push = clamp01(t / Math.max(1, dur));
     f.hiStep = lin(t, -0.3, 2);
-    // the second passage once the first is marked, on "patching" if the voice gets there later
-    f.hiPatch = lin(t, Math.max(1.9, at(m, 'patching', beatAt(beats, 0) + 2.4)), 0.9);
+    // the second passage right after the first, by 2.8 s at the latest (it may lead the voice), so
+    // it stays fully marked ≥5 s before the dip
+    f.hiPatch = lin(t, Math.max(1.9, Math.min(2.8, at(m, 'patching', beatAt(beats, 0) + 2.4))), 0.9);
     return f;
   }
   // story: starts where the hook ends (rows taped, notes on, the question up)

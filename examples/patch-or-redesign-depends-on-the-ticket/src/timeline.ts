@@ -22,7 +22,7 @@ const TAIL_MIN = 1.6 + SCENE_TRANSITION / FPS;
  * through (rebuild, twist, rule), Claude's machine after "from the start" (case), the closing card's
  * eight words (verdict), the post's second marked passage readable for 5 s (post).
  */
-const TAIL_EXTRA: Record<string, number> = { post: 1.0, rebuild: 1.3, case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
+const TAIL_EXTRA: Record<string, number> = { post: 1.6, rebuild: 1.3, case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
