@@ -3,7 +3,8 @@ import type { Lang, Word } from './types.ts';
 
 export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
   "en": {
-    "hook-01": 8.363,
+    "hook-01": 4.373,
+    "results-01": 3.819,
     "words-01": 4.971,
     "build-01": 2.475,
     "build-02": 5.248,
@@ -11,7 +12,8 @@ export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
     "duel-02": 4.096,
     "forty-01": 3.989,
     "forty-02": 3.136,
-    "verdict-01": 3.904,
+    "verdict-01": 2.645,
+    "verdict2-01": 1.216,
     "outro-01": 1.963
   }
 };

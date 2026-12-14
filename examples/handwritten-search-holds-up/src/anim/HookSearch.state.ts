@@ -6,7 +6,7 @@ import { frameState as flight } from './HookDesk.state.ts';
 
 export type HookSearchProps = {
   query: string;
-  /** Wrong result titles and the scene second each one lands. */
+  /** Wrong result titles and the scene second each one lands (negative: already there). */
   cards: { title: string; at: number }[];
   /** Fraction of the query already typed on frame 0. */
   typedAt0?: number;
@@ -14,16 +14,19 @@ export type HookSearchProps = {
   settled?: boolean;
   labelAt?: number;
   highlightAt?: number;
+  /** Articles flying out of the cabinet (default true). */
+  fly?: boolean;
 };
 
 export const frameState = (p: HookSearchProps, t: number, beats: number[], dur: number) => {
   const T = sceneTime(t, dur);
   const typeLen = 1.6;
   const typed = p.settled ? 1 : clamp01((p.typedAt0 ?? 0.35) + (1 - (p.typedAt0 ?? 0.35)) * progress(T, 0, typeLen));
-  const cards = p.cards.map((c) => (p.settled ? 1 : easeOutCubic(progress(T, fit(c.at, 0.4, dur), 0.4))));
+  // A card with a negative `at` already landed in an earlier scene.
+  const cards = p.cards.map((c) => (p.settled || c.at < 0 ? 1 : easeOutCubic(progress(T, fit(c.at, 0.4, dur), 0.4))));
   const label = p.labelAt === undefined ? 0 : easeOutCubic(progress(T, fit(p.labelAt, 0.5, dur), 0.5));
   const highlight = p.highlightAt === undefined ? 0 : easeOutCubic(progress(T, fit(p.highlightAt, 0.4, dur), 0.4));
   // Articles keep flying out of the cabinet in both scenes (same clock offset in the continuation).
-  const fly = flight({ noStamp: true, noSort: true }, T + (p.settled ? 7 : 0), beats, dur + 10).cards;
+  const fly = p.fly === false ? [] : flight({ noStamp: true, noSort: true }, T, beats, dur + 10).cards;
   return { chars: Math.round(typed * p.query.length), typed, cards, label, highlight, fly };
 };

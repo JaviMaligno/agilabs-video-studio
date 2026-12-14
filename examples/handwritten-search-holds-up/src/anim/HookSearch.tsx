@@ -40,7 +40,7 @@ const Marked: React.FC<{ text: string; h: number }> = ({ text, h }) => {
 
 const CARD = [
   { x: 470, y: 530, w: 540, size: 28 },
-  { x: 440, y: 740, w: 580, size: 34 },
+  { x: 510, y: 740, w: 510, size: 32 },
 ];
 
 export const HookSearch: React.FC<AnimProps & HookSearchProps & { label?: Lab }> = (p) => {
@@ -62,12 +62,9 @@ export const HookSearch: React.FC<AnimProps & HookSearchProps & { label?: Lab }>
         <Marked text={p.query.slice(0, s.chars)} h={s.highlight} />
         {caret ? '|' : ''}
       </text>
-      {p.label !== undefined && (
-        <g opacity={s.label} transform={`translate(0 ${(1 - s.label) * -20})`}>
-          <rect x={60} y={396} width={960} height={58} rx={29} fill={alpha('#ffffff', 0.06)} stroke={alpha('#ffffff', 0.25)} />
-          <text x={540} y={434} textAnchor="middle" fontSize={27} fontWeight={600} fill={C.text}>{lab(p.label, p.lang)}</text>
-        </g>
-      )}
+      {CARD.map((L, i) => (
+        <rect key={`slot${i}`} x={L.x} y={L.y} width={L.w} height={i ? 190 : 150} rx={18} fill={alpha('#ffffff', 0.05)} stroke={alpha('#ffffff', 0.22)} strokeWidth={3} strokeDasharray="14 10" opacity={1 - (s.cards[i] ?? 0)} />
+      ))}
       {p.cards.map((c, i) => {
         const k = s.cards[i] ?? 0;
         const L = CARD[i % CARD.length];
@@ -88,6 +85,12 @@ export const HookSearch: React.FC<AnimProps & HookSearchProps & { label?: Lab }>
           </g>
         );
       })}
+      {p.label !== undefined && (
+        <g opacity={s.label} transform={`translate(0 ${(1 - s.label) * -20})`}>
+          <rect x={60} y={396} width={960} height={58} rx={29} fill={alpha('#ffffff', 0.06)} stroke={alpha('#ffffff', 0.25)} />
+          <text x={540} y={434} textAnchor="middle" fontSize={27} fontWeight={600} fill={C.text}>{lab(p.label, p.lang)}</text>
+        </g>
+      )}
     </Canvas>
   );
 };
