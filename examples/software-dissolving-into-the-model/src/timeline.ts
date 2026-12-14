@@ -151,15 +151,15 @@ const build = (): Cuts => ({
                 // slider dragged on "really recalculates", hard cut back to the whole chat.
                 { at: [1, 0.6], v: 4.6, cx: 540, cy: 490, z: 0.85 },
                 { at: [1, 1.4], v: 5.85, cx: 540, cy: 490, z: 0.85 },
-                { at: [1, 1.45], v: 6.15, cx: 340, cy: 363, z: 1.35 },
-                { at: [1, 2.0], v: 6.5, cx: 340, cy: 363, z: 1.35 },
-                { at: [1, 6.4], v: 9.6, cx: 340, cy: 363, z: 1.35 },
+                { at: [1, 1.45], v: 6.15, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 2.0], v: 6.5, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 6.4], v: 9.6, cx: 540, cy: 490, z: 0.85 },
                 { at: [1, 6.45], v: 10.5, cx: 540, cy: 490, z: 0.85 },
                 // Line 2: "apply" typed, hard cut past the wait to the form, filled at real speed.
                 { at: [2, 0], v: 10.9, cx: 540, cy: 490, z: 0.85 },
                 { at: [2, 1.6], v: 12.4, cx: 540, cy: 490, z: 0.85 },
-                { at: [2, 1.65], v: 18.75, cx: 340, cy: 410, z: 1.35 },
-                { at: [3, 0], v: 20.3, cx: 340, cy: 410, z: 1.35 },
+                { at: [2, 1.65], v: 18.75, cx: 540, cy: 490, z: 0.85 },
+                { at: [3, 0], v: 20.3, cx: 540, cy: 490, z: 0.85 },
                 // Line 3: hard cut to the whole chat on "AG-UI": the form finished and submitted
                 // (slowed), the card appears; then held whole.
                 { at: [3, 0.05], v: 20.35, cx: 540, cy: 490, z: 0.85 },
