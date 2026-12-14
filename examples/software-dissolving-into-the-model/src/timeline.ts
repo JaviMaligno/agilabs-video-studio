@@ -150,9 +150,10 @@ const build = (): Cuts => ({
                 // Line 1: sent on "you ask", hard cut to the calculator after the send, the amount
                 // slider dragged on "really recalculates", hard cut back to the whole chat.
                 { at: [1, 0.6], v: 4.6, cx: 540, cy: 490, z: 0.85 },
-                { at: [1, 1.4], v: 5.85, cx: 540, cy: 490, z: 0.85 },
-                { at: [1, 1.45], v: 6.15, cx: 540, cy: 490, z: 0.85 },
-                { at: [1, 2.0], v: 6.5, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 1.4], v: 5.6, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 3.2], v: 5.85, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 3.25], v: 6.15, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 3.8], v: 6.5, cx: 540, cy: 490, z: 0.85 },
                 { at: [1, 6.4], v: 9.6, cx: 540, cy: 490, z: 0.85 },
                 { at: [1, 6.45], v: 10.5, cx: 540, cy: 490, z: 0.85 },
                 // Line 2: "apply" typed, hard cut past the wait to the form, filled at real speed.
