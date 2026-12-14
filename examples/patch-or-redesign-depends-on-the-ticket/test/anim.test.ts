@@ -271,10 +271,14 @@ test('TapeVsRebuild: a taped row per complaint, then the held-out input bounces 
   assert.equal(fEnd.okB, 1);
 });
 
-test('Lab: robots on from the scene start; Codex patches while Claude rebuilds; in the twist Codex rebuilds later', () => {
+test('Lab: each robot lights up on its name (silhouettes before); Codex patches while Claude rebuilds; in the twist Codex rebuilds later', () => {
   const s = (t: number) => lab.frameState({ mode: 'setup', marksAt: { claude: 2, codex: 3 } }, t, [0.3], 5);
-  assert.equal(s(0.6).claude, 1);
-  assert.equal(s(0.6).codex, 1);
+  assert.equal(s(1.5).claude, 0, 'no named robot before its name');
+  assert.equal(s(2.5).codex, 0);
+  assert.equal(s(0.6).claudeSpot, 1, 'the stage is not bare: silhouettes hold the places');
+  assert.equal(s(2.4).claude, 1);
+  assert.equal(s(2.4).claudeSpot, 0);
+  assert.equal(s(3.4).codex, 1);
   assert.equal(s(1).claudeList, 0, 'each list comes in as its agent is named');
   const c = (t: number) => lab.frameState({ mode: 'case', marksAt: { complaints: 1, patched: 4, rebuilt: 6 } }, t, [0.2, 5, 5.8], 10);
   assert.equal(c(5).rowA, 1);

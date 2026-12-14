@@ -1,6 +1,7 @@
 // Lab: the two agents, Claude (left) and Codex (right), each with its own list (scenes 6-9). One
 // picture across the scenes: the case, the checks and the twist continue each other.
-// - setup: each robot pops in as it is named, with its list under it.
+// - setup: two dim, unnamed silhouettes hold the agents' places from frame 0; each robot lights up
+//   (with its name and model) as the voice names it, then its list comes in under it.
 // - case: on "complaints" a "1.5h should work" note lands on both lists; on "patched" Codex's list
 //   gets a taped row; on "rebuilt" Claude's list crumples and the machine takes its place, already
 //   reading "1.5h" (✓) while Codex's taped list stays.
@@ -24,6 +25,9 @@ export const CHECK_ROWS = 4;
 export type LabFrame = {
   claude: number;
   codex: number;
+  /** Setup: the dim silhouettes holding each agent's place until it is named (0..1). */
+  claudeSpot: number;
+  codexSpot: number;
   claudeDim: number;
   /** Camera on Codex (0 = both agents side by side, 1 = Codex's list big, with the box). */
   focus: number;
@@ -68,6 +72,8 @@ export function frameState(props: LabProps, rawT: number, beats: number[], dur: 
   const f: LabFrame = {
     claude: 1,
     codex: 1,
+    claudeSpot: 0,
+    codexSpot: 0,
     claudeDim: 0,
     focus: 0,
     claudeList: 1,
@@ -100,8 +106,12 @@ export function frameState(props: LabProps, rawT: number, beats: number[], dur: 
   if (props.mode === 'setup') {
     const c1 = at(m, 'claude', l0 + 1.8);
     const c2 = at(m, 'codex', l0 + 2.6);
-    f.claude = ease(t, 0, 0.4);
-    f.codex = ease(t, 0.15, 0.4);
+    // each agent lights up on its name (Cartesia word timestamps), never before
+    f.claude = ease(t, c1 - 0.1, 0.4);
+    f.codex = ease(t, c2 - 0.1, 0.4);
+    const spots = ease(t, 0, 0.4);
+    f.claudeSpot = spots * (1 - f.claude);
+    f.codexSpot = spots * (1 - f.codex);
     f.claudeList = ease(t, c1 + 0.25, 0.5);
     f.codexList = ease(t, c2 + 0.25, 0.5);
     return f;

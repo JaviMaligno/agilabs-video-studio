@@ -72,6 +72,15 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
   const chipY = FOCUS_AT.y + lh + 70;
   return (
     <g>
+      {/* setup: dim, unnamed silhouettes hold the agents' places until each is named */}
+      {(['claude', 'codex'] as const).map((who) => {
+        const p = who === 'claude' ? f.claudeSpot : f.codexSpot;
+        return p > 0.001 ? (
+          <g key={who} opacity={0.3 * p} style={{ filter: 'grayscale(1) brightness(0.55)' }}>
+            <Robot who={who} cx={SIDE[who]} bottom={ROBOT.bottom} h={ROBOT.h} on={1} name={false} />
+          </g>
+        ) : null;
+      })}
       {claudeOn > 0.001 && (
         <g opacity={claudeOn * (1 - 0.5 * f.claudeDim)}>
           <Robot who="claude" cx={SIDE.claude} bottom={ROBOT.bottom} h={ROBOT.h} on={f.claude} font={44} />

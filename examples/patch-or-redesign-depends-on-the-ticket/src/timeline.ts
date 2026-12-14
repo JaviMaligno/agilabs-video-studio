@@ -19,10 +19,10 @@ import { FPS, SCENE_TRANSITION } from './timing.ts';
 const TAIL_MIN = 1.6 + SCENE_TRANSITION / FPS;
 /**
  * Extra tail where the last on-screen action lands after the voice: the machine reading the input
- * through (rebuild, twist, rule), Claude's machine after "from the start" (case), the closing card's
- * eight words (verdict).
+ * through (twist, rule), Claude's machine after "from the start" (case), the closing card's eight
+ * words (verdict). None for the rebuild: with Cartesia its ✓ lands inside "Then any mix works."
  */
-const TAIL_EXTRA: Record<string, number> = { rebuild: 1.3, case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
+const TAIL_EXTRA: Record<string, number> = { case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
@@ -64,14 +64,15 @@ const build = (): Cuts => ({
       { mode: 'rebuild', marks: { fix: [0, 'fix'], number: [0, 'number'], unit: [0, 'unit'], again: [0, 'again'], any: [1, 'any'] } },
       [say(0.2, 'The real fix: teach the box to read a number, then a unit, again and again.', ''), say(0, 'Then any mix works.', '')],
     ),
-    // 6. The lab: laptop cameo; Claude and Codex pop in as they are named, each with the list.
+    // 6. The lab: laptop cameo during "I tried it" (gone before the names); two dim silhouettes, and
+    //    Claude and Codex light up as they are named, each with the list.
     anim(
       'setup',
       'Lab',
       {
         mode: 'setup',
         marks: { claude: [0, 'claude'], codex: [0, 'codex'] },
-        cameos: [{ pose: 'laptop', at: [0, 'tried'], dur: 2.2 }],
+        cameos: [{ pose: 'laptop', at: [0, 'tried'], dur: 1.5 }],
       },
       [say(0.3, 'I tried it with two coding AIs: Claude Code with Sonnet 5.5, and Codex with GPT-6 Luna, from OpenAI.', '', { en: 'I tried it with two coding AIs: Claude Code with Sonnet five point five, and Codex with G P T six Luna, from OpenAI.' }, { emotion: 'contemplative' })],
     ),
