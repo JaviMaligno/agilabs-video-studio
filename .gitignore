@@ -14,6 +14,8 @@ template/public/music/
 **/public/nadia/
 # Third-party captures (cited posts): not ours to redistribute
 **/public/post/
+# Verbatim excerpts of third-party pages kept for the fact-check: local only, same reason
+**/source-*-site.md
 
 # Secrets
 .env

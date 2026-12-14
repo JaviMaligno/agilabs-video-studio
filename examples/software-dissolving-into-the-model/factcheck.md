@@ -2,7 +2,7 @@
 
 Sources:
 - **A** = `personal-website/src/content/blog/en/software-dissolving-into-the-model.md`
-- **F** = flipbook.page as read on 2026-12-13 (verbatim excerpts in `source-flipbook-site.md`)
+- **F** = flipbook.page as read on 2026-12-13 (verbatim excerpts kept locally in `source-flipbook-site.md`, not committed: third-party text)
 - **Footage** = the demo loop on flipbook.page (`ParisExampleVideo.mp4`, downloaded 2026-12-13 with Javier's OK), credited on screen "Flipbook demo"
 
 | Claim | Where | Source sentence |
