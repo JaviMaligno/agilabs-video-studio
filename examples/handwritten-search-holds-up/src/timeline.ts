@@ -9,7 +9,7 @@ const RIGHT = ['Iodine toxicity from soy milk and seaweed…', 'Iodine-induced n
 const QUERY = 'Too Much Iodine Can Be as Bad as Too Little';
 const WRONG = [
   { title: 'Too much of too little: xylitol, an unusual trigger of…', at: -1 },
-  { title: 'Too Much Sitting: The Population-Health Science of Sedentary Behavior', at: 2.9 },
+  { title: 'Too Much Sitting: The Population-Health Science of Sedentary Behavior', at: -1 },
 ];
 
 const build = (): Cuts => ({
@@ -18,12 +18,12 @@ const build = (): Cuts => ({
       'hook',
       [say(0.1, 'I searched a library of medical studies for this: "too much iodine can be as bad as too little".', '')],
       3,
-      { name: 'HookSearch', props: { query: QUERY, cards: [{ ...WRONG[0], at: 1.7 }], typedAt0: 0.35 } },
+      { name: 'HookSearch', props: { query: QUERY, cards: [{ ...WRONG[0], at: 3.2 }, { ...WRONG[1], at: 3.45 }], typedAt0: 0.35 } },
     ),
     anim(
       'results',
       'HookSearch',
-      { query: QUERY, cards: WRONG, typedAt0: 1, fly: false },
+      { query: QUERY, cards: WRONG, typedAt0: 1, fly: false, emphasis: { index: 1, at: 2.95 } },
       [say(0.2, 'A classic search engine shows you an article on sitting too much.', '')],
       { min: 3 },
     ),
@@ -35,6 +35,7 @@ const build = (): Cuts => ({
         cards: WRONG,
         settled: true,
         fly: false,
+        emphasis: { index: 1, at: -1 },
         label: L("word search: the method under Wikipedia's search box", 'búsqueda por palabras: el método bajo el buscador de Wikipedia'),
         labelAt: 0.3,
         highlightAt: 2.4,

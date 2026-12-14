@@ -14,6 +14,8 @@ export type HookSearchProps = {
   settled?: boolean;
   labelAt?: number;
   highlightAt?: number;
+  /** Card to single out, and when (negative: already singled out). */
+  emphasis?: { index: number; at: number };
   /** Articles flying out of the cabinet (default true). */
   fly?: boolean;
 };
@@ -28,5 +30,7 @@ export const frameState = (p: HookSearchProps, t: number, beats: number[], dur: 
   const highlight = p.highlightAt === undefined ? 0 : easeOutCubic(progress(T, fit(p.highlightAt, 0.4, dur), 0.4));
   // Articles keep flying out of the cabinet in both scenes (same clock offset in the continuation).
   const fly = p.fly === false ? [] : flight({ noStamp: true, noSort: true }, T, beats, dur + 10).cards;
-  return { chars: Math.round(typed * p.query.length), typed, cards, label, highlight, fly };
+  const em = p.emphasis;
+  const emph = !em ? 0 : em.at < 0 ? 1 : easeOutCubic(progress(T, fit(em.at, 0.35, dur), 0.35));
+  return { emph, emIndex: em?.index ?? -1, chars: Math.round(typed * p.query.length), typed, cards, label, highlight, fly };
 };
