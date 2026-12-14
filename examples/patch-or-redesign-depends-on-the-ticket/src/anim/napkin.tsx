@@ -490,16 +490,25 @@ export const Robot: React.FC<{ who: 'claude' | 'codex'; cx: number; bottom: numb
 // ---------------------------------------------------------------------------------------------
 // The cited post (captured from the public page; public/post/ is gitignored)
 
-export const POST = { src: 'post/tokarev.png', w: 1116, h: 745 } as const;
-/** Lines of the post to mark, as fractions of the image (x0, y0, x1, y1). */
+/**
+ * The cited post, captured from the public page (not retyped): 340 CSS px wide at 3x, sign-in modal
+ * and banners removed in the DOM only, cropped to the header and both paragraphs. Gitignored; the
+ * capture writes public/post/tokarev-narrow.json with the source URL and the boxes below.
+ */
+export const POST = { src: 'post/tokarev-narrow.png', w: 822, h: 879 } as const;
+/**
+ * Line boxes of the two marked sentences (Range.getClientRects at capture time), as fractions of
+ * the image (x0, y0, x1, y1), one per line in reading order.
+ */
 export const POST_HI = {
   step: [
-    [0.485, 0.305, 0.935, 0.39],
-    [0.04, 0.39, 0.51, 0.475],
+    [0.6332, 0.2491, 0.8545, 0.3072],
+    [0.0292, 0.3208, 0.8912, 0.3788],
+    [0.0292, 0.3925, 0.1576, 0.4505],
   ],
   patch: [
-    [0.595, 0.815, 0.9, 0.9],
-    [0.04, 0.9, 0.39, 0.98],
+    [0.7816, 0.8225, 0.9463, 0.8805],
+    [0.0292, 0.8942, 0.7305, 0.9522],
   ],
 } as const;
 
@@ -510,8 +519,8 @@ export const PostCard: React.FC<{ x: number; y: number; w: number; p: number; hi
   const dx = (1 - (1 - (1 - k) ** 3)) * 900;
   const marker = (boxes: readonly (readonly number[])[], q: number) =>
     boxes.map(([x0, y0, x1, y1], i) => {
-      // the second segment follows the first
-      const qq = Math.max(0, Math.min(1, q * 2 - i));
+      // each line follows the one before, at the same pace
+      const qq = Math.max(0, Math.min(1, q * boxes.length - i));
       if (qq <= 0.001) return null;
       return <rect key={i} x={x + x0 * w} y={y + y0 * h} width={(x1 - x0) * w * qq} height={(y1 - y0) * h} fill={alpha(YELLOW, 0.45)} rx={6} />;
     });
