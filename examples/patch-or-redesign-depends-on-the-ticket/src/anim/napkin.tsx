@@ -381,7 +381,11 @@ export const Machine: React.FC<{
   const readLoop = reading ? 0.35 : loopLit;
   // the input line above the machine, its pieces lit as they are read
   const inFont = font * 1.15;
-  const total = pieces.reduce((a, p) => a + textW(p.text + ' ', inFont), 0);
+  // each piece sits in a chip measured from its text with room to spare (bold glyphs like "m" run
+  // wider than textW's average), the text centred in it
+  const chipW = (t: string) => textW(t, inFont) * 1.18 + inFont * 0.7;
+  const chipGap = inFont * 0.22;
+  const total = pieces.reduce((a, p) => a + chipW(p.text) + chipGap, -chipGap);
   let px = cx - total / 2;
   const inY = y - inFont * 0.9;
   return (
@@ -424,15 +428,15 @@ export const Machine: React.FC<{
       {pieces.length > 0 && feed > 0.01 && (
         <g opacity={Math.min(1, feed * 2)}>
           {pieces.map((p, i) => {
-            const pw = textW(p.text, inFont);
+            const cw = chipW(p.text);
             const xx = px;
-            px += textW(p.text + ' ', inFont);
+            px += cw + chipGap;
             const lit = Math.max(0, Math.min(1, read - i));
             const col = p.kind === 'num' ? NUM : p.kind === 'unit' ? UNIT : C.muted;
             return (
               <g key={i}>
-                {lit > 0.01 && p.kind !== 'skip' && <rect x={xx - 6} y={inY - inFont * 0.95} width={pw + 12} height={inFont * 1.3} rx={10} fill={alpha(col, 0.35 * lit)} stroke={col} strokeWidth={3} opacity={lit} />}
-                <text x={xx} y={inY} fontSize={inFont} fontWeight={800} fill={p.kind === 'skip' && lit > 0.5 ? alpha(C.muted, 0.6) : C.text}>
+                {lit > 0.01 && p.kind !== 'skip' && <rect x={xx} y={inY - inFont * 0.95} width={cw} height={inFont * 1.3} rx={10} fill={alpha(col, 0.35 * lit)} stroke={col} strokeWidth={3} opacity={lit} />}
+                <text x={xx + cw / 2} y={inY} textAnchor="middle" fontSize={inFont} fontWeight={800} fill={p.kind === 'skip' && lit > 0.5 ? alpha(C.muted, 0.6) : C.text}>
                   {p.text}
                 </text>
               </g>
