@@ -33,7 +33,9 @@ export default {
       es: null, // pick a Spanish voice before the first ES version
     },
     kokoro: {
-      speed: 1,
+      // 0.9: af_bella at 1.0 read 3.2 words/s on this script, faster than the cloned voice's
+      // ~2.9 (house pace), which pushed 13 captions over 17 chars/s. 0.9 matches the house pace.
+      speed: 0.9,
       voices: {
         en: { voice: 'af_bella', lang: 'en-us' },
         es: { voice: 'ef_dora', lang: 'es' },

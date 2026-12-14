@@ -80,7 +80,7 @@ const build = (): Cuts => ({
       say(0.2, 'And it answers first with what it has closest to hand.', ''),
       say(0, 'It can search, read studies and compare.', ''),
       say(0, 'Often it only does that if you ask.', ''),
-      say(0, "So an answer with reasons and all isn't the same as a correct one.", '', undefined, CURIOUS),
+      say(0, "An answer with reasons and all isn't the same as a correct one.", '', undefined, CURIOUS),
       say(0, 'How do you get the second kind?', '', undefined, CURIOUS),
     ]),
 
@@ -100,11 +100,11 @@ const build = (): Cuts => ({
       ],
       { chapter: 'Oracle or tool' },
     ),
-    anim('short', 'RealAnswers', { mode: 'short', marks: [[0, 'short'], [0, 'chicken'], [1, 'never'], [1, 'assumed'], [1, 'Build']], cameos: [{ pose: 'sceptical', at: [1, 'Build'], dur: 2.6 }] }, [
+    anim('oraclerun', 'RealAnswers', { mode: 'short', marks: [[0, 'short'], [0, 'chicken'], [1, 'never'], [1, 'assumed'], [1, 'Build']], cameos: [{ pose: 'sceptical', at: [1, 'Build'], dur: 2.6 }] }, [
       say(0.2, 'I tried both in ChatGPT. The short one answered straight away. A day of chicken, rice and oats.', ''),
       say(0, 'And look at this: it never asked what the goal was. It assumed one. Build muscle.', ''),
     ]),
-    anim('long', 'RealAnswers', { mode: 'long', marks: [[0, 'thought'], [0, 'studies'], [1, 'paleo'], [1, 'plainly'], [1, 'claim']] }, [
+    anim('toolrun', 'RealAnswers', { mode: 'long', marks: [[0, 'thought'], [0, 'studies'], [1, 'paleo'], [1, 'plainly'], [1, 'claim']] }, [
       say(0.2, 'The long one thought for almost a minute and went to look for studies.', ''),
       say(0, 'It picked paleo: high in protein, with some carbs. And it said plainly: I would not claim it has been proven better than keto.', ''),
     ]),
@@ -160,7 +160,7 @@ const build = (): Cuts => ({
       }),
     ], { chapter: 'Your turn' }),
     anim('recipe', 'Recipe', { marks: [[0, 'evidence'], [1, 'nobody'], [2, 'write']] }, [
-      say(0.2, 'So next time: ask what kind of evidence.', '', undefined, { emotion: 'confident', speed: 1.05 }),
+      say(0.2, 'So next time: ask what kind of evidence.', '', { en: 'So next time, ask what kind of evidence.' }, { emotion: 'confident', speed: 1.05 }),
       say(0, 'Ask where nobody agrees.', '', undefined, { emotion: 'confident', speed: 1.05 }),
       say(0, 'And write your rules down, once.', '', undefined, { emotion: 'confident', speed: 1.05 }),
     ], { min: 8 }),
