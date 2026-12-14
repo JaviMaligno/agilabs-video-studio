@@ -258,8 +258,8 @@ test('TapeVsRebuild: a taped row per complaint, then the held-out input bounces 
   const p = (t: number) => tvr.frameState({ mode: 'patch', marksAt: { add: 1, complaint: 3, row: 4 } }, t, [0.3, 2.8], 6);
   assert.equal(p(0.5).rowA, 0);
   assert.equal(p(2).rowA, 1);
-  assert.equal(p(3.5).rowB, 0);
-  assert.equal(p(5).rowB, 1);
+  assert.equal(p(3.3).rowB, 0);
+  assert.equal(p(3.85).rowB, 1, 'the second row settles within a second of the complaint');
   const end = p(99);
   const r0 = tvr.frameState({ mode: 'rebuild' }, 0, [0.2, 5], 9);
   assert.equal(r0.rowA, end.rowA);

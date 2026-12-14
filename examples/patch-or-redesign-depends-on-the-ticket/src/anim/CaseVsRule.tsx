@@ -31,14 +31,14 @@ const RuleScene: React.FC<{ f: CaseVsRuleFrame }> = ({ f }) => {
       <Defs />
       <g opacity={f.fresh} transform={`translate(0 ${(1 - f.fresh) * 40})`}>
         <TimeBox x={20} y={30} w={640} value="2h 30m" ok={1} font={40} />
-        <ListSheet x={30} y={200} w={400} rows={rows} font={44} rowH={72} crumple={f.crumple} />
+        <ListSheet x={30} y={200} w={400} rows={rows} font={44} rowH={72} crumple={f.crumple} opacity={1 - Math.min(1, f.crumple * 1.8)} />
         <Robot who="codex" cx={790} bottom={450} h={340} on={1} font={44} />
       </g>
       <Machine x={20} y={280} w={430} on={f.machine} spin={f.spin} steps={3} input="1 hour 30m" read={f.read} feed={f.read > 0 ? 1 : 0} ok={f.ok} font={28} />
-      <Note x={468} y={650} size={232} color="yellow" lines={['1.5h', 'should work']} p={f.caseNote} rot={-6} from={{ dx: -200, dy: 400 }} />
-      <Note x={722} y={655} size={232} color="teal" lines={RULE} p={f.ruleNote} rot={4} from={{ dx: 300, dy: 400 }} />
-      <Tape cx={716} cy={668} w={120} rot={-40} p={f.pin} />
-      <Arrow d="M 640 630 C 600 500, 630 390, 690 330" p={f.handOver} />
+      <Note x={490} y={700} size={232} color="yellow" lines={['1.5h', 'should work']} p={f.caseNote} rot={-6} from={{ dx: -200, dy: 400 }} />
+      <Note x={726} y={705} size={232} color="teal" lines={RULE} p={f.ruleNote} rot={4} from={{ dx: 300, dy: 400 }} />
+      <Tape cx={726} cy={718} w={120} rot={-40} p={f.pin} />
+      <Arrow d="M 650 680 C 600 520, 630 390, 690 330" p={f.handOver} />
     </g>
   );
 };

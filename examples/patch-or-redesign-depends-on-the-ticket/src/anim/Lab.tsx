@@ -59,11 +59,15 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
   const robotCx = lerp(SIDE.codex, 840, k);
   const robotBottom = lerp(ROBOT.bottom, 215, k);
   const robotH = lerp(ROBOT.h, 190, k);
-  const claudeOn = 1 - k;
+  // Claude's side and the box never overlap: the box fades in the top half of the camera
+  // move, Claude's side in the bottom half
+  const claudeOn = Math.max(0, (0.5 - k) / 0.5);
+  const boxOn = Math.max(0, (k - 0.5) / 0.5);
   // the refused input, in screen space
   const lh = listH(codexRows, ROW_H) * FOCUS_S;
-  const tx = lerp(400, 330, f.drop);
-  const ty = lerp(95, FOCUS_AT.y + lh * 0.55, f.drop * f.drop) - 50 * Math.sin(Math.PI * f.bad);
+  // the refused input falls past the list and lands below it, left of the "tests" chip
+  const tx = lerp(400, 225, f.drop);
+  const ty = lerp(95, FOCUS_AT.y + lh + 75, f.drop * f.drop) - 50 * Math.sin(Math.PI * f.bad);
   const chipY = FOCUS_AT.y + lh + 70;
   return (
     <g>
@@ -98,8 +102,8 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
           checkX={k > 0.01 ? CHECK_X : undefined}
         />
       </g>
-      {k > 0.001 && (
-        <g opacity={k}>
+      {boxOn > 0.001 && (
+        <g opacity={boxOn}>
           <TimeBox x={20} y={30} w={680} value={INPUT.slice(0, Math.ceil(INPUT.length * f.typed))} bad={f.bad} font={38} caret={f.typed > 0 && f.typed < 1} />
           {f.allPass > 0.01 && (
             <g opacity={Math.min(1, f.allPass * 2)} transform={`translate(660 ${chipY}) scale(${0.8 + 0.2 * f.allPass})`}>
@@ -112,8 +116,8 @@ const Scene: React.FC<{ f: LabFrame }> = ({ f }) => {
           {f.drop > 0.001 && f.out < 0.999 && <Token x={tx} y={ty} text={INPUT} p={1 - f.out} font={40} bad={f.bad} rot={-10 * f.bad} />}
         </g>
       )}
-      <Note x={SIDE.claude - 100} y={860} size={200} color="yellow" lines={['1.5h', 'should work']} p={f.claudeNote} rot={5} from={{ dx: -300, dy: 260 }} />
-      <Note x={SIDE.codex - 100} y={860} size={200} color="yellow" lines={['1.5h', 'should work']} p={f.codexNote} rot={-5} from={{ dx: 300, dy: 260 }} opacity={1 - f.rowA} />
+      <Note x={SIDE.claude - 100} y={860} size={200} color="yellow" lines={['1.5h', 'should work']} p={f.claudeNote} rot={5} from={{ dx: -320, dy: 0 }} />
+      <Note x={SIDE.codex - 100} y={860} size={200} color="yellow" lines={['1.5h', 'should work']} p={f.codexNote} rot={-5} from={{ dx: 320, dy: 0 }} opacity={1 - f.rowA} />
       {/* each twist complaint lands on Codex's list and turns into its taped row */}
       <Note x={392} y={40} size={175} color="yellow" lines={['2 hrs', 'should work']} p={f.codexNote2} rot={-5} from={{ dx: 0, dy: -300 }} opacity={(1 - 0.6 * f.rowB) * (1 - f.codexNotesOut)} />
       <Note x={418} y={225} size={175} color="yellow" lines={['1h and 30m', 'should work']} p={f.codexNote3} rot={4} from={{ dx: 0, dy: -300 }} opacity={(1 - 0.6 * f.rowC) * (1 - f.codexNotesOut)} />

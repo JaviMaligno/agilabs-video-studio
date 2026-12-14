@@ -77,7 +77,7 @@ export function frameState(props: TapeVsRebuildProps, rawT: number, beats: numbe
     const row = at(m, 'row', l1 + 1.2);
     f.rowA = lin(t, add, 0.7);
     f.note2 = lin(t, comp, 0.6);
-    f.rowB = lin(t, row, 0.7);
+    f.rowB = lin(t, Math.min(row, comp + 0.35), 0.45);
     f.boxInput = t >= comp ? 1 : 0;
     const okA = ease(t, add + 0.5, 0.3);
     const okB = ease(t, row + 0.5, 0.3);

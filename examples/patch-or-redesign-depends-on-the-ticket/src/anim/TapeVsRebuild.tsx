@@ -33,7 +33,7 @@ const Scene: React.FC<{ f: TapeVsRebuildFrame }> = ({ f }) => {
   const cam = `translate(${o.x} ${o.y}) scale(${o.s})`;
   // the held-out input: copy A falls on the list and bounces with a ✗, copy B flies to the machine
   const fieldC = toScreen(f.cam, BOX.x + BOX.w * 0.6, BOX.y + 66);
-  const listC = toScreen(f.cam, LIST.x + LIST.w / 2, LIST.y + 575);
+  const listC = toScreen(f.cam, LIST.x + LIST.w / 2, LIST.y + 640);
   const bTo = { x: MACH.x + MACH.w / 2, y: MACH.y - 40 };
   const ax = lerp(fieldC.x, listC.x, f.dropA) - 30 * f.badA;
   const ay = lerp(fieldC.y, listC.y, f.dropA * f.dropA) - 40 * Math.sin(Math.PI * f.badA);
