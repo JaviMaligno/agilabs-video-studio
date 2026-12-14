@@ -5,6 +5,7 @@
 // Sticky notes, tape, machine and robots are generated drawings under public/draw/ (Codex, in the
 // cast style of the earlier reels); everything that moves with the timing is laid out here.
 import React from 'react';
+import { GEAR_RPS, VideoClock } from './clock.ts';
 import { staticFile } from 'remotion';
 import { C, alpha } from '../brand.ts';
 import { GREEN, INK, PAPER, RED, mix } from './draw.tsx';
@@ -96,7 +97,10 @@ export const boxH = (font = 44) => font * 3;
 export type Row = { text: string; p: number; tape?: boolean; check?: number; flash?: number };
 
 export const ROW_H = 66;
-export const listH = (rows: Row[], rowH = ROW_H) => 74 + rows.filter((r) => r.p > 0.001).reduce((a, r) => a + rowH * Math.min(1, r.p * 1.4), 0) + 18;
+/** A new row first makes room (p 0 → 0.5), then its text comes in (p 0.5 → 0.8) and its tape goes on. */
+export const rowGrow = (p: number) => Math.min(1, Math.max(0, p) * 2);
+export const rowText = (p: number) => Math.min(1, Math.max(0, (p - 0.5) / 0.3));
+export const listH = (rows: Row[], rowH = ROW_H) => 74 + rows.filter((r) => r.p > 0.001).reduce((a, r) => a + rowH * rowGrow(r.p), 0) + 18;
 
 /** A strip of masking tape centred on (cx, cy), `w` long. */
 export const Tape: React.FC<{ cx: number; cy: number; w: number; h?: number; rot?: number; p?: number }> = ({ cx, cy, w, h: hProp, rot = -3, p = 1 }) => {
@@ -136,14 +140,15 @@ export const ListSheet: React.FC<{
   let yy = y + 74;
   const drawn = rows.map((r, i) => {
     if (r.p <= 0.001) return null;
-    const grow = Math.min(1, r.p * 1.4);
+    const grow = rowGrow(r.p);
     const rowY = yy;
     yy += rowH * grow;
-    const slide = (1 - Math.min(1, r.p * 1.4)) * 60;
-    const tapeP = r.tape ? Math.max(0, Math.min(1, (r.p - 0.45) / 0.55)) : 0;
+    const q = rowText(r.p);
+    const slide = (1 - q) * 60;
+    const tapeP = r.tape ? Math.max(0, Math.min(1, (r.p - 0.5) / 0.5)) : 0;
     const flash = r.flash ?? 0;
     return (
-      <g key={i} opacity={Math.min(1, r.p * 2)}>
+      <g key={i} opacity={q}>
         {flash > 0.01 && <rect x={x + 10} y={rowY + 4} width={w - 20} height={rowH - 8} rx={10} fill={alpha(RED, 0.35 * flash)} />}
         {r.tape && <Tape cx={x + 24 + Math.min(w - 40, textW(r.text, font) + 40) / 2} cy={rowY + rowH / 2} w={Math.min(w - 30, textW(r.text, font) + 46)} h={rowH * 0.86} rot={i % 2 ? 1.5 : -1.8} p={tapeP} />}
         <text x={x + 34 + slide} y={rowY + rowH / 2 + font * 0.36} fontSize={font} fontWeight={800} fill={INK}>
@@ -333,6 +338,8 @@ export const Machine: React.FC<{
   labels?: boolean;
   opacity?: number;
 }> = ({ x, y, w, on, spin = 0, steps = 3, loop = 0, input, read = 0, feed = 0, ok = 0, font = 30, labels = true, opacity = 1 }) => {
+  // a turning machine follows the video clock, so both sides of a cross-fade agree
+  const clock = React.useContext(VideoClock);
   if (on <= 0.001 || opacity <= 0.001) return null;
   const sc = w / IMG.machine.w;
   const h = IMG.machine.h * sc;
@@ -397,7 +404,7 @@ export const Machine: React.FC<{
       </defs>
       {/* the gear window turns */}
       <g clipPath={`url(#${id})`}>
-        <g transform={`rotate(${spin * 360} ${win.x} ${win.y})`}>
+        <g transform={`rotate(${(spin !== 0 && clock !== null ? (clock * GEAR_RPS) % 1 : spin) * 360} ${win.x} ${win.y})`}>
           <image href={staticFile(IMG.machine.src)} x={x} y={y} width={w} height={h} />
         </g>
       </g>

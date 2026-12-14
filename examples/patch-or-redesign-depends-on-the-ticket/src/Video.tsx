@@ -3,6 +3,7 @@ import { AbsoluteFill, Sequence, staticFile, useCurrentFrame, useVideoConfig } f
 import { Audio } from '@remotion/media';
 import { TransitionSeries, linearTiming } from '@remotion/transitions';
 import { AUDIO, WORDS } from './audio.generated.ts';
+import { VideoClock } from './anim/clock.ts';
 import { resolveMark, type MarkSpec } from './marks.ts';
 import { VIDEOS } from './timeline.ts';
 import { FPS, SCENE_TRANSITION, chapterNumbers, handOverAt, linesInVideo, sceneClock, sceneFrames, sceneStarts } from './timing.ts';
@@ -159,10 +160,12 @@ export const ArticleVideo: React.FC<ArticleVideoProps> = (p) => {
   const scenes = scenesFor(p.voice);
   const chapters = chapterNumbers(scenes);
   const { starts } = React.useMemo(() => sceneStarts(scenes), [scenes]);
+  const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: C.bg0 }}>
       <Background clock={p.chunked ? (f) => sceneClock(f, starts) : undefined} />
       {!p.chunked && <Music scenes={scenes} />}
+      <VideoClock.Provider value={frame / FPS}>
       <TransitionSeries>
         {scenes.map((scene, i) => (
           <React.Fragment key={scene.id}>
@@ -175,6 +178,7 @@ export const ArticleVideo: React.FC<ArticleVideoProps> = (p) => {
           </React.Fragment>
         ))}
       </TransitionSeries>
+      </VideoClock.Provider>
     </AbsoluteFill>
   );
 };

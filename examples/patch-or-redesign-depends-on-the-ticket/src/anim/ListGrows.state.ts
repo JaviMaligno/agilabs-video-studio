@@ -72,7 +72,7 @@ export function frameState(props: ListGrowsProps, rawT: number, beats: number[],
   if (props.mode === 'hook') {
     // frame 0: the complaint has landed, its row sits in its slot and the tape is going on
     f.note1 = 1;
-    f.row1 = lin(t, -0.55, 0.75);
+    f.row1 = lin(t, -0.6, 0.75);
     const n2 = Math.max(1.6, Math.min(2.2, beatAt(beats, 1) - 0.6));
     f.note2 = lin(t, n2, 0.7);
     f.row2 = lin(t, n2 + 0.85, 0.6);
