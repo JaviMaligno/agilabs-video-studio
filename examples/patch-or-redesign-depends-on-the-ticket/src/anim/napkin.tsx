@@ -337,7 +337,11 @@ export const Machine: React.FC<{
   font?: number;
   labels?: boolean;
   opacity?: number;
-}> = ({ x, y, w, on, spin = 0, steps = 3, loop = 0, input, read = 0, feed = 0, ok = 0, font = 30, labels = true, opacity = 1 }) => {
+  /** font of the input pieces read above the machine (default font × 1.15) */
+  inputFont?: number;
+  /** horizontal shift of the input row from the machine's centre, to keep it clear of neighbours */
+  inputDx?: number;
+}> = ({ x, y, w, on, spin = 0, steps = 3, loop = 0, input, read = 0, feed = 0, ok = 0, font = 30, labels = true, opacity = 1, inputFont, inputDx = 0 }) => {
   // a turning machine follows the video clock, so both sides of a cross-fade agree
   const clock = React.useContext(VideoClock);
   if (on <= 0.001 || opacity <= 0.001) return null;
@@ -380,13 +384,13 @@ export const Machine: React.FC<{
   const loopLit = Math.min(1, Math.max(0, steps - 2)) * (0.6 + 0.4 * loop);
   const readLoop = reading ? 0.35 : loopLit;
   // the input line above the machine, its pieces lit as they are read
-  const inFont = font * 1.15;
+  const inFont = inputFont ?? font * 1.15;
   // each piece sits in a chip measured from its text with room to spare (bold glyphs like "m" run
   // wider than textW's average), the text centred in it
   const chipW = (t: string) => textW(t, inFont) * 1.18 + inFont * 0.7;
   const chipGap = inFont * 0.22;
   const total = pieces.reduce((a, p) => a + chipW(p.text) + chipGap, -chipGap);
-  let px = cx - total / 2;
+  let px = cx + inputDx - total / 2;
   const inY = y - inFont * 0.9;
   return (
     <g opacity={opacity * Math.min(1, pop * 2)} transform={`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`}>
