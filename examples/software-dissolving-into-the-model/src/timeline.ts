@@ -141,24 +141,32 @@ const build = (): Cuts => ({
               ...AGUI,
               chip: L('My demo · a real chat app', 'Mi demo · un chat de verdad'),
               keys: [
-                // Line 0: the empty chat, nothing typed yet.
-                { at: 0, v: 1.6, cx: 540, cy: 520, z: 1.0 },
-                { at: [1, 0], v: 1.65, cx: 540, cy: 520, z: 1.0 },
-                // Line 1: the request is typed, then a hard cut to the calculator; the amount
-                // slider is dragged and the payment updates on "really recalculates".
-                { at: [1, 1.8], v: 3.4, cx: 540, cy: 520, z: 1.0 },
-                { at: [1, 1.85], v: 6.1, cx: 400, cy: 360, z: 1.25 },
-                { at: [1, 5.6], v: 9.8, cx: 400, cy: 360, z: 1.25 },
-                // Line 2: "apply" typed, hard cut past the wait to the form, held as it fills.
-                { at: [2, 0], v: 10.8, cx: 540, cy: 490, z: 0.88 },
-                { at: [2, 1.2], v: 12.3, cx: 540, cy: 490, z: 0.88 },
-                { at: [2, 1.25], v: 18.6, cx: 420, cy: 420, z: 1.2 },
-                { at: [3, 0], v: 20.0, cx: 420, cy: 420, z: 1.2 },
-                // Line 3: submitted; the camera widens so the whole chat fits.
-                { at: [3, 1.5], v: 22.6, cx: 540, cy: 490, z: 0.88 },
-                { at: [3, 5], v: 24.3, cx: 540, cy: 490, z: 0.88 },
+                // z 0.85 = the whole 1080 px width fits the 936 px stage (no edge cut off);
+                // z 1.35 anchored left = the widget card whole, filling the stage.
+                // Line 0: the request typed at a human pace (~9 characters/s).
+                { at: 0, v: 2.1, cx: 540, cy: 490, z: 0.85 },
+                { at: [0, 0.5], v: 2.5, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 0.2], v: 3.9, cx: 540, cy: 490, z: 0.85 },
+                // Line 1: sent on "you ask", hard cut to the calculator after the send, the amount
+                // slider dragged on "really recalculates", hard cut back to the whole chat.
+                { at: [1, 0.6], v: 4.6, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 1.4], v: 5.85, cx: 540, cy: 490, z: 0.85 },
+                { at: [1, 1.45], v: 6.15, cx: 340, cy: 363, z: 1.35 },
+                { at: [1, 2.0], v: 6.5, cx: 340, cy: 363, z: 1.35 },
+                { at: [1, 6.4], v: 9.6, cx: 340, cy: 363, z: 1.35 },
+                { at: [1, 6.45], v: 10.5, cx: 540, cy: 490, z: 0.85 },
+                // Line 2: "apply" typed, hard cut past the wait to the form, filled at real speed.
+                { at: [2, 0], v: 10.9, cx: 540, cy: 490, z: 0.85 },
+                { at: [2, 1.6], v: 12.4, cx: 540, cy: 490, z: 0.85 },
+                { at: [2, 1.65], v: 18.75, cx: 340, cy: 410, z: 1.35 },
+                { at: [3, 0], v: 20.3, cx: 340, cy: 410, z: 1.35 },
+                // Line 3: hard cut to the whole chat on "AG-UI": the form finished and submitted
+                // (slowed), the card appears; then held whole.
+                { at: [3, 0.05], v: 20.35, cx: 540, cy: 490, z: 0.85 },
+                { at: [3, 3.8], v: 22.15, cx: 540, cy: 490, z: 0.85 },
+                { at: [3, 6], v: 24.3, cx: 540, cy: 490, z: 0.85 },
               ],
-              tag: { text: 'AG-UI', at: [3, 1.8], x: 200, y: 250 },
+              tag: { text: 'AG-UI', at: [3, 0.1], x: 920, y: 560 },
             },
             [
               say(0.2, 'So can a page made by an AI really work today? Yes, if it picks real pieces instead of drawing them.', '¿Puede funcionar hoy de verdad una página hecha por una IA? Sí, si elige piezas reales en vez de dibujarlas.'),
