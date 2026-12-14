@@ -60,7 +60,6 @@ const CASES: Case[] = [
   },
   { name: 'World', state: (t, b, d) => world.frameState({ marksAt: { bucket: 1.6, instead: 3.4 } }, t, b, d) },
   { name: 'World (no marks)', state: (t, b, d) => world.frameState({}, t, b, d) },
-  { name: 'ListGrows hook', state: (t, b, d) => lg.frameState({ mode: 'hook' }, t, b, d) },
   { name: 'ListGrows post', state: (t, b, d) => lg.frameState({ mode: 'post', marksAt: { patching: 2.5 } }, t, b, d) },
   { name: 'ListGrows story', state: (t, b, d) => lg.frameState({ mode: 'story', marksAt: { box: 0.5, type: 1, complains: 9 } }, t, b, d) },
   { name: 'TapeVsRebuild patch', state: (t, b, d) => tvr.frameState({ mode: 'patch' }, t, b, d) },
@@ -230,20 +229,7 @@ test('napkin states: progress fields stay within [0, 1] at every moment', () => 
   }
 });
 
-test('ListGrows hook: frame 0 already moves (the taped row sliding in) and asks without answering', () => {
-  const f0 = lg.frameState({ mode: 'hook' }, 0, [0.1, 2.6], 8);
-  assert.equal(f0.note1, 1, 'the complaint has landed on frame 0');
-  assert.ok(f0.row1 > 0 && f0.row1 < 1, `taped row moving at frame 0 (${f0.row1})`);
-  assert.equal(f0.chips, 1, 'the "fix the cause ? patch" question is on frame 0');
-  assert.equal(f0.causeHi + f0.patchHi, 2, 'both options lit on frame 0 (a question, no answer)');
-  const later = lg.frameState({ mode: 'hook', marksAt: { cause: 4, patch: 5 } }, 6, [0.1, 2.6], 8);
-  assert.equal(later.row1, 1);
-  assert.equal(later.row2, 1);
-  assert.equal(later.causeHi, 1);
-  assert.equal(later.patchHi, 1);
-});
-
-test('ListGrows: the post opens already moving, marks "step back" then "patch"; hook end = story start', () => {
+test('ListGrows: the post opens already moving, marks "step back" then "patch"; the story starts on an empty box', () => {
   const p0 = lg.frameState({ mode: 'post', marksAt: { patching: 2.5 } }, 0, [0.2], 9.3);
   assert.equal(p0.post, 1, 'the card is up on frame 0 (cold open)');
   assert.ok(p0.hiStep > 0 && p0.hiStep < 0.5, `the first marker is already moving on frame 0 (${p0.hiStep})`);
@@ -253,12 +239,9 @@ test('ListGrows: the post opens already moving, marks "step back" then "patch"; 
   assert.equal(p(3.5).hiPatch, 1);
   assert.ok(9.3 - 0.6 - 3.5 >= 5, 'the second passage stays readable 5 s before the dip');
   assert.ok(p(9.3).push > p(1).push, 'the card keeps moving');
-  const end = lg.frameState({ mode: 'hook' }, 99, [0.1, 2.6], 8);
   const start = lg.frameState({ mode: 'story' }, 0, [0.4, 4.5], 8);
-  for (const k of ['note1', 'row1', 'note2', 'row2', 'causeHi', 'patchHi', 'chips', 'post'] as const) assert.equal(start[k], end[k], k);
-  assert.equal(start.held, 1, 'the box still shows the accepted "2h 30m" as the story fades in');
+  for (const k of ['type1', 'ok1', 'type2', 'bad2', 'bigNote', 'zoom', 'post'] as const) assert.equal(start[k], 0, `${k}: the story opens on its own empty box`);
   const story = lg.frameState({ mode: 'story', marksAt: { box: 0.8, type: 2, complains: 5 } }, 7, [0.4, 4.5], 8);
-  assert.equal(story.row1, 0);
   assert.equal(story.post, 0);
   assert.equal(story.bigNote, 1);
   assert.equal(story.bad2, 1);
@@ -362,6 +345,13 @@ test('World: a drip already falls on frame 0; a bucket per new drip; on "instead
   const end = w(6.4);
   assert.ok(Math.min(...end.drip) === 1, 'nobody fixed the roof: every leak still drips');
   assert.ok(end.ghost > 0 && end.ghost < 0.5, 'only a faint ghost of the mended ceiling');
+});
+
+test('World: the "?" rises on the second line and stays', () => {
+  const f = (t: number) => world.frameState({ marksAt: { bucket: 1.6, instead: 3.4 } }, t, [0.3, 5.2], 8);
+  assert.equal(f(5).ask, 0, 'no question before the second line');
+  assert.equal(f(5.8).ask, 1);
+  assert.equal(f(7.9).ask, 1);
 });
 
 test('World: every later drop falls into a bucket that is already down', () => {

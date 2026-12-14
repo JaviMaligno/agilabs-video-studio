@@ -1,7 +1,7 @@
-// World: people patch too (scene 2). State in World.state.ts.
+// World: people patch too, then the question (scene 2). State in World.state.ts.
 import React from 'react';
 import { staticFile } from 'remotion';
-import { alpha } from '../brand.ts';
+import { C, alpha } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import { Stage, stageOf } from './Stage.tsx';
 import type { AnimProps } from './types.ts';
@@ -45,6 +45,21 @@ const Scene: React.FC<{ f: WorldFrame }> = ({ f }) => {
         LEAK_X.map((k, i) => (
           <circle key={i} cx={k * W} cy={roofBottom - 16} r={44 + 8 * f.cracks} fill="none" stroke={YELLOW} strokeWidth={6} opacity={f.cracks} />
         ))}
+      {/* the question: a big "?" in the gap between the ceiling and the buckets, clear of the drops */}
+      {f.ask > 0.001 && (
+        <text
+          x={W / 2}
+          y={780}
+          textAnchor="middle"
+          fontSize={240}
+          fontWeight={900}
+          fill={C.accentText}
+          opacity={f.ask}
+          transform={`translate(${W / 2} 690) scale(${(0.6 + 0.4 * f.ask) * (1 + 0.06 * f.askPulse)}) translate(${-W / 2} -690)`}
+        >
+          ?
+        </text>
+      )}
       {Array.from({ length: LEAKS }, (_, i) => {
         const cx = LEAK_X[i] * W;
         const b = f.bucket[i];
