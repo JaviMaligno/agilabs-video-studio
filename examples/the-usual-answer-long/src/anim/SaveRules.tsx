@@ -64,11 +64,11 @@ export const SaveRules: React.FC<AnimProps & SaveRulesProps> = (p) => {
             {CRUMBS.map((c, i) => {
               const at = cx;
               const w = chipW(c, 40);
-              cx += w + 46;
+              cx += w + 54;
               return (
                 <g key={c} opacity={s.crumbs[i]}>
                   {i > 0 && (
-                    <text x={at - 36} y={396} textAnchor="middle" fontSize={52} fontWeight={900} fill={C.muted}>
+                    <text x={at - 26} y={396} textAnchor="middle" fontSize={52} fontWeight={900} fill={C.muted}>
                       ›
                     </text>
                   )}
