@@ -27,13 +27,13 @@ Answer, in the language requested (default Spanish), with:
 4. **Scroll point**: the line number where you would scroll away, or "end".
 5. **Surprise**: did anything surprise you, or did you see it all coming? If it is obvious, the video is pointless: say so. Name the one non-obvious thing you take away, if any.
 6. **Best line**: the line you would remember or repeat.
-7. **Suggestions**: what would keep you watching (a concrete image instead of an abstract word, the surprise earlier, one idea per line, a real-life example).
+7. **Suggestions**: what would keep you watching (the surprise earlier, one idea per line, a picture where you got lost).
 
 8. **Red flags**: say plainly if you notice any of these, with the line number:
    - the opening already gives away the answer, so there is no reason to keep watching;
    - the story changes halfway (two stories in one video);
    - the experiment does not answer the question the opening asked;
-   - an idea is named but never shown with an example;
+   - something you could not follow without an example, and none came;
    - report language nobody uses when talking ("I ran it hundreds of times", "across conditions").
 
 Do not invent problems to sound critical: if a part works for you, say it works.

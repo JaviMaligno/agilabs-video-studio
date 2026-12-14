@@ -380,7 +380,7 @@ Read them as signals, not votes: one viewer run varies. Iterate until the viewer
 Write `script.md` as a table, one row per narration line:
 
 | Scene | Component | Line | Visual | Source sentence |
-|---|---|---|---|---|---|
+|---|---|---|---|---|
 
 - "Source sentence" quotes the article for every number and every claim in the line.
 - Under the table, a **Must show** list: each thing the author asked to see, in their words. The
