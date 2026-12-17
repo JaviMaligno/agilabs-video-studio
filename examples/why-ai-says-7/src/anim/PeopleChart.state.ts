@@ -7,8 +7,9 @@
 //   "third", the dashed chance line "10%" on "Chance". Marks: [third, chance].
 // - ai (rows 7a-7b): redraws the survey's end picture from empty (it follows a dip); "most likely"
 //   marks the people's 7 on "likely" and the 33% pulses on "third"; the AI's slot, legend and bar
-//   come in on "AI" and the bar shoots to "100%" on "always".
-//   Marks: [likely, third, always, AI].
+//   come in on "AI" and the bar shoots to "100%" on "always"; then, on "Nine models I tried…",
+//   the nine model chips (5 Claude, 4 GPT) are drawn in one by one beside the AI bar while the
+//   full chart holds. Marks: [likely, third, always, AI, Nine].
 // Consecutive crowd → survey scenes share a picture: nothing moves during the cross-fade (HOLD).
 // No Remotion or React here.
 import { beatOr, bump, ease, mark, pickMode } from './usual.ts';
@@ -28,6 +29,8 @@ export const CHANCE_PCT = 10;
 export const CHANCE_LABEL = 'chance: 10%';
 export const AI_7 = '100%';
 export const SOURCE = 'YouGov survey of 2,241 British adults';
+/** The nine models, as the article counts them: five Claude and four GPT. */
+export const MODELS = ['Claude', 'Claude', 'Claude', 'Claude', 'Claude', 'GPT', 'GPT', 'GPT', 'GPT'] as const;
 const HOLD = SCENE_TRANSITION / FPS;
 
 export type PeopleChartState = {
@@ -47,6 +50,8 @@ export type PeopleChartState = {
   /** 0 = the 7 has one slot (people only), 1 = two slots, room for the AI bar beside it. */
   gap: number;
   ai: { grow: number; label: number; legend: number };
+  /** The model chips beside the AI bar, each 0..1. */
+  chips: number[];
 };
 
 const end = (): PeopleChartState => ({
@@ -63,6 +68,7 @@ const end = (): PeopleChartState => ({
   likely: 0,
   gap: 0,
   ai: { grow: 0, label: 0, legend: 0 },
+  chips: MODELS.map(() => 0),
 });
 
 export function frameState(props: PeopleChartProps, t: number, beats: number[], dur: number): PeopleChartState {
@@ -88,6 +94,7 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
       likely: 0,
       gap: 0,
       ai: { grow: 0, label: 0, legend: 0 },
+      chips: MODELS.map(() => 0),
     };
   }
 
@@ -112,6 +119,7 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
       likely: 0,
       gap: 0,
       ai: { grow: 0, label: 0, legend: 0 },
+      chips: MODELS.map(() => 0),
     };
   }
 
@@ -142,5 +150,7 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
     grow: ease(T, aiWord, Math.max(0.3, always + 0.45 - aiWord)),
     label: ease(T, always + 0.3, 0.25),
   };
+  const models = Math.max(always + 0.5, mark(m, 4, beatOr(beats, 3, always + 1)));
+  s.chips = MODELS.map((_, i) => ease(T, models - 0.1 + i * 0.13, 0.3));
   return s;
 }

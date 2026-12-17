@@ -10,10 +10,16 @@ import { anim, outro, say, videos, voice } from './narrate.ts';
 import { WORDS } from './audio.generated.ts';
 import { resolveMark, type MarkSpec } from './marks.ts';
 
-/** Marks resolved to scene seconds. */
+/** Marks resolved to scene seconds; a `follow` quote spreads its words over its spoken line. */
 const finish = (scenes: Scene[]): Scene[] => {
   const words = WORDS[voice()];
   return scenes.map((s) => {
+    if (s.anim?.props.follow && s.lines.length) {
+      const { follow: _f, ...rest } = s.anim.props;
+      const last = s.lines[s.lines.length - 1];
+      const spread = +(last.start + last.dur - s.lines[0].start - 0.4).toFixed(3);
+      return { ...s, anim: { ...s.anim, props: { ...rest, spread } } };
+    }
     if (!s.anim || !Array.isArray(s.anim.props.marks)) return s;
     const marks = (s.anim.props.marks as MarkSpec[]).map((m) => resolveMark(s.lines, m, words, voice()));
     return { ...s, anim: { ...s.anim, props: { ...s.anim.props, marks } } };
@@ -28,11 +34,11 @@ const CONFIDENT = { emotion: 'confident' } as const;
 
 const build = (): Cuts => ({
   main: finish([
-    // 1-2 · Frame 0: the question and a third of the wall of 7s, the counter running to 900/900.
+    // 1-2 · Frame 0: the question alone and 0/900; the wall fills to 900/900, the stamp on "All".
     hold(
-      anim('wall', 'SevenWall', { marks: [[0, 'Nine'], [1, 'Nine'], [1, 'All'], [1, 'seven']] }, [
+      anim('wall', 'SevenWall', { marks: [[0, 'Nine'], [1, 'All'], [1, 'seven']] }, [
         say(0.1, 'I asked AI for a random number between 1 and 10. Nine hundred times.', ''),
-        say(0, 'Nine models, from the makers of ChatGPT and Claude. All nine hundred answers: seven.', ''),
+        say(0, 'All nine hundred answers: seven.', ''),
       ]),
       0.5,
     ),
@@ -51,13 +57,14 @@ const build = (): Cuts => ({
       ]),
       1.5,
     ),
-    // 7a-7b · Back on the chart: "most likely" on the people's 7; the AI's 7 bar enters on "AI" and
-    // shoots to 100% on "always".
+    // 7a-7c · Back on the chart: "most likely" on the people's 7; the AI's 7 bar enters on "AI" and
+    // shoots to 100% on "always"; the nine model chips beside it on "Nine models I tried…".
     hold(
-      anim('ai', 'PeopleChart', { mode: 'ai', marks: [[0, 'likely'], [1, 'third'], [2, 'always'], [2, 'AI']] }, [
+      anim('ai', 'PeopleChart', { mode: 'ai', marks: [[0, 'likely'], [1, 'third'], [2, 'always'], [2, 'AI'], [3, 'Nine']] }, [
         say(0.2, 'And it goes for the most likely one.', ''),
         say(0, 'We pick seven a third of the time.', ''),
         say(0, 'The AI, always.', ''),
+        say(0, 'Nine models I tried, from the makers of ChatGPT and Claude.', ''),
       ]),
       1.2,
     ),
@@ -75,11 +82,12 @@ const build = (): Cuts => ({
       ]),
       0.6,
     ),
-    // 10 · Outro.
-    outro('outro', [
+    // 10 · The closing advice as a quote, written as it is spoken.
+    anim('advice', 'KeyQuote', { text: "Don't stop at its first answer: ask what it's based on.", emphasis: ["ask what it's based on"], follow: true }, [
       say(0.3, "Don't stop at its first answer: ask what it's based on.", ''),
-      say(0, 'More at javieraguilar.ai', '', { en: 'More at javier aguilar dot A I.' }),
-    ]),
+    ], { min: 5.4 }),
+    // 11 · Outro.
+    outro('outro', [say(0.3, 'More at javieraguilar.ai', '', { en: 'More at javier aguilar dot A I.' })]),
   ]),
 });
 

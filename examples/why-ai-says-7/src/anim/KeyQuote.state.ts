@@ -7,6 +7,11 @@ export type KeyQuoteProps = {
   emphasis?: string[];
   /** Index of the narration beat the quote appears on (default 0). */
   beat?: number;
+  /**
+   * Seconds over which the words appear, first to last. Unset = all within SPREAD_SECONDS. Set it
+   * to the line's length to write the quote as it is spoken (timeline.ts does that for `follow`).
+   */
+  spread?: number;
 };
 
 /** Fade of a single word, in seconds. */
@@ -36,7 +41,8 @@ export const emphasisMask = (words: string[], emphasis: string[] = []): boolean[
 export function frameState(p: KeyQuoteProps, time: number, beats: number[], dur: number, lang: Lang = 'en') {
   const t = sceneTime(time, dur);
   const words = tx(p.text, lang).split(/\s+/).filter(Boolean);
-  const stagger = words.length > 1 ? Math.min(0.05, SPREAD_SECONDS / (words.length - 1)) : 0;
+  const spread = typeof p.spread === 'number' && Number.isFinite(p.spread) && p.spread > 0 ? p.spread : undefined;
+  const stagger = words.length > 1 ? (spread !== undefined ? spread / (words.length - 1) : Math.min(0.05, SPREAD_SECONDS / (words.length - 1))) : 0;
   const sentence = Math.max(0, words.length - 1) * stagger + WORD_SECONDS;
   const start = fit(beatAt(beats, p.beat ?? 0), sentence + EMPHASIS_SECONDS, dur);
   const mask = emphasisMask(words, p.emphasis);

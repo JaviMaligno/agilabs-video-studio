@@ -52,6 +52,7 @@ const CASES: Case[] = [
       ),
   },
   { name: 'KeyQuote', state: (t, b, d) => quote.frameState({ text: 'Nobody tells the implementer why.', emphasis: ['why'] }, t, b, d) },
+  { name: 'KeyQuote (spread as spoken)', state: (t, b, d) => quote.frameState({ text: 'Do not stop at its first answer.', emphasis: ['first'], spread: 2.5 }, t, b, d) },
   { name: 'KeyQuote (empty)', state: (t, b, d) => quote.frameState({ text: '' }, t, b, d) },
   {
     name: 'StatGrid',

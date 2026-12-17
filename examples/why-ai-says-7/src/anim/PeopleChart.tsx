@@ -7,7 +7,7 @@ import { Canvas } from './Canvas.tsx';
 import { Chip, Note, Pic, cl, glow } from './draw.tsx';
 import { PERSON_AR, cardAt } from './crowd.ts';
 import { lerp } from './usual.ts';
-import { AI_7, CHANCE_LABEL, CHANCE_PCT, PEOPLE, PEOPLE_7, PICKS, SOURCE, frameState, type PeopleChartProps } from './PeopleChart.state.ts';
+import { AI_7, CHANCE_LABEL, CHANCE_PCT, MODELS, PEOPLE, PEOPLE_7, PICKS, SOURCE, frameState, type PeopleChartProps } from './PeopleChart.state.ts';
 
 export { frameState };
 export type { PeopleChartProps };
@@ -111,6 +111,18 @@ export const PeopleChart: React.FC<AnimProps & PeopleChartProps> = (p) => {
       <text x={slotX(7, g, true) + 6} y={CH.base - ai - 22} textAnchor="middle" fontSize={56} fontWeight={900} fill={C.warm} opacity={cl(s.ai.label)}>
         {AI_7}
       </text>
+      {/* the nine models beside the AI bar: Claude ×5 in one column, GPT ×4 in the next */}
+      {MODELS.map((name, i) => {
+        const col = i < 5 ? 0 : 1;
+        const row = i < 5 ? i : i - 5;
+        const x = slotX(7, g, true) + CH.barW / 2 + 18 + col * 165;
+        const y = 690 + row * 70;
+        return (
+          <g key={i} transform={`translate(${(1 - s.chips[i]) * -16} 0)`}>
+            <Chip x={x} y={y} text={name} size={30} opacity={s.chips[i]} lit={0.35 * s.chips[i]} color={col ? C.ok : C.accentText} />
+          </g>
+        );
+      })}
       <Chip x={slotX(7, g)} y={CH.base - barH(PEOPLE[6]) - 120} text="most likely" size={32} anchor="middle" color={C.ok} opacity={s.likely} lit={0.5 * s.likely} />
 
       {/* chance */}

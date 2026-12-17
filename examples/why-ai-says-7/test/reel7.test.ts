@@ -8,21 +8,21 @@ import * as next from '../src/anim/NextWord.state.ts';
 import * as every from '../src/anim/EveryAnswer.state.ts';
 
 test('SevenWall: frame 0 is the question alone and 0/900; the wall fills while line 1 is spoken', () => {
-  const s = wall.frameState({ marks: [3, 5, 7, 9] }, 0, [0.1, 4.5], 11);
+  const s = wall.frameState({ marks: [3, 5, 7] }, 0, [0.1, 4.5], 11);
   assert.equal(s.question.opacity, 1);
   assert.equal(s.wall.fill, 0);
   assert.equal(s.wall.count, 0);
   assert.equal(s.counter.opacity, 1);
   assert.equal(s.stamp.pop, 0);
-  const f = [0.5, 1, 1.5, 2, 2.5, 3].map((t) => wall.frameState({ marks: [3, 5, 7, 9] }, t, [0.1, 4.5], 11).wall.fill);
+  const f = [0.5, 1, 1.5, 2, 2.5, 3].map((t) => wall.frameState({ marks: [3, 5, 7] }, t, [0.1, 4.5], 11).wall.fill);
   for (let i = 1; i < f.length; i++) assert.ok(f[i] > f[i - 1] && f[i] < 1, `fill ${f}`);
 });
 
 test('SevenWall: the counter reaches 900/900 by the spoken "Nine hundred" and the stamp lands on "All"', () => {
-  const marks = [3, 5, 7, 9];
+  const marks = [3, 5, 7];
   assert.equal(wall.frameState({ marks }, 3.4, [0.1, 4.5], 11).wall.count, 900);
-  assert.equal(wall.frameState({ marks }, 6.9, [0.1, 4.5], 11).stamp.pop, 0);
-  assert.equal(wall.frameState({ marks }, 7.5, [0.1, 4.5], 11).stamp.pop, 1);
+  assert.equal(wall.frameState({ marks }, 4.9, [0.1, 4.5], 11).stamp.pop, 0);
+  assert.equal(wall.frameState({ marks }, 5.5, [0.1, 4.5], 11).stamp.pop, 1);
   assert.equal(wall.frameState({ marks }, 11, [0.1, 4.5], 11).stamp.pop, 1);
   assert.equal(wall.frameState({ marks }, 11, [0.1, 4.5], 11).wall.count, wall.TOTAL);
 });
@@ -66,6 +66,18 @@ test('PeopleChart: no AI bar before "AI"; it enters on "AI" and is full and labe
   const end = chart.frameState({ mode: 'ai', marks }, 7, b, 7);
   assert.equal(end.ai.grow, 1);
   assert.equal(end.ai.label, 1);
+});
+
+test('PeopleChart: the nine model chips come in on "Nine models", after the AI bar is full', () => {
+  const marks = [1.4, 3, 5, 4.7, 6.2];
+  const b = [0.2, 2, 4.5, 5.8];
+  assert.equal(chart.MODELS.length, 9);
+  assert.equal(chart.MODELS.filter((x) => x === 'Claude').length, 5);
+  const before = chart.frameState({ mode: 'ai', marks }, 6, b, 10);
+  assert.ok(before.chips.every((c) => c === 0));
+  assert.equal(before.ai.grow, 1);
+  const after = chart.frameState({ mode: 'ai', marks }, 10, b, 10);
+  assert.ok(after.chips.every((c) => c === 1));
 });
 
 test('NextWord: "mat" on "next", the 7 on "favourite"', () => {
