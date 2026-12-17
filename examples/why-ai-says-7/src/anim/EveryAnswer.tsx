@@ -1,6 +1,7 @@
 // "The same pull behind every answer" (rows 8-9): the 7 shrinks into its chat; a second question
 // gets "The usual answer", whose popularity meter climbs; then "most common ≠ best supported" over
-// two cards, the usual one and the checked one, and the friend with the magnifier.
+// two cards, the usual one and the checked one, each labelled on its word, and the friend with
+// the magnifier.
 // Icons are drawn here (no platform logos). See EveryAnswer.state.ts.
 import React from 'react';
 import { C, alpha } from '../brand.ts';
@@ -16,6 +17,7 @@ import {
   LINE_A,
   LINE_B,
   NE,
+  NEXT_Q,
   QUESTION,
   REPOSTS,
   RESULTS,
@@ -35,8 +37,10 @@ export type { EveryAnswerProps };
 const SEVEN_SIZE = 60;
 const SMALL = { x: 76, y: 410 };
 const BIG = { cx: 540, cy: 760, k: 2.8 };
-const CARD = { w: 450, h: 340 };
-const CARD_AT = { answer: { x: 315, y: 770 }, left: { x: 60, y: 560 }, right: { x: 570, y: 560 } };
+/** Card size: as wide as two side by side allow on the stage, tall enough for ~1.4x content. */
+const CARD = { w: 440, h: 500 };
+const CARD_AT = { answer: { x: 315, y: 770 }, left: { x: 60, y: 380 }, right: { x: 580, y: 380 } };
+const LABEL_Y = 340;
 
 /** Icons in a 24-unit box, drawn at (x, y) top-left with size s. */
 const Icon: React.FC<{ x: number; y: number; s: number; color: string; kind: 'heart' | 'repost' | 'search' | 'doc' }> = ({ x, y, s, color, kind }) => {
@@ -92,21 +96,24 @@ const UsualCard: React.FC<{ x: number; y: number; opacity: number; lit: number; 
       <g style={glow(C.warm, 0.8 * cl(lit))}>
         <rect x={0} y={0} width={CARD.w} height={CARD.h} rx={28} fill={C.card} stroke={alpha(C.warm, 0.35 + 0.55 * cl(lit))} strokeWidth={4} />
       </g>
-      <text x={CARD.w / 2} y={74} textAnchor="middle" fontSize={40} fontWeight={800} fill={C.text}>
+      <text x={CARD.w / 2} y={74} textAnchor="middle" fontSize={46} fontWeight={800} fill={C.text}>
         {USUAL}
       </text>
       <line x1={30} x2={CARD.w - 30} y1={110} y2={110} stroke={alpha(C.muted, 0.3)} strokeWidth={2} />
-      <Icon x={34} y={146} s={50} color={C.marker} kind="heart" />
-      <text x={94} y={188} fontSize={50} fontWeight={900} fill={C.text}>
+      <Icon x={40} y={140} s={72} color={C.marker} kind="heart" />
+      <text x={130} y={202} fontSize={72} fontWeight={900} fill={C.text}>
         {kCount(LIKES * likes)}
       </text>
-      <Icon x={238} y={146} s={50} color={C.ok} kind="repost" />
-      <text x={298} y={188} fontSize={50} fontWeight={900} fill={C.text}>
+      <Icon x={40} y={240} s={72} color={C.ok} kind="repost" />
+      <text x={130} y={302} fontSize={72} fontWeight={900} fill={C.text}>
         {kCount(REPOSTS * reposts)}
       </text>
-      <Icon x={32} y={244} s={34} color={C.muted} kind="search" />
-      <text x={76} y={272} fontSize={25} fontWeight={700} fill={C.muted}>
-        About {commas(RESULTS * results)} results
+      <Icon x={40} y={352} s={44} color={C.muted} kind="search" />
+      <text x={96} y={388} fontSize={30} fontWeight={700} fill={C.muted}>
+        About {commas(RESULTS * results)}
+      </text>
+      <text x={96} y={428} fontSize={30} fontWeight={700} fill={C.muted}>
+        results
       </text>
     </g>
   );
@@ -120,22 +127,22 @@ const CheckedCard: React.FC<{ x: number; y: number; pop: number; lit: number }> 
       <g style={glow(C.ok, 0.9 * cl(lit))}>
         <rect x={0} y={0} width={CARD.w} height={CARD.h} rx={28} fill={C.card} stroke={alpha(C.ok, 0.35 + 0.65 * cl(lit))} strokeWidth={4 + 2 * cl(lit)} />
       </g>
-      <text x={CARD.w / 2} y={74} textAnchor="middle" fontSize={38} fontWeight={800} fill={C.text}>
+      <text x={CARD.w / 2} y={74} textAnchor="middle" fontSize={40} fontWeight={800} fill={C.text}>
         {CHECKED}
       </text>
       <line x1={30} x2={CARD.w - 30} y1={110} y2={110} stroke={alpha(C.muted, 0.3)} strokeWidth={2} />
-      <Icon x={34} y={150} s={40} color={alpha(C.marker, 0.6)} kind="heart" />
-      <text x={86} y={184} fontSize={38} fontWeight={800} fill={C.muted}>
+      <Icon x={40} y={146} s={60} color={alpha(C.marker, 0.6)} kind="heart" />
+      <text x={118} y={198} fontSize={56} fontWeight={800} fill={C.muted}>
         {CHECKED_LIKES}
       </text>
       {Array.from({ length: STUDIES }, (_, i) => (
-        <Icon key={i} x={158 + i * 30} y={148} s={42} color={C.text} kind="doc" />
+        <Icon key={i} x={30 + i * 44} y={240} s={64} color={C.text} kind="doc" />
       ))}
-      <text x={270} y={184} fontSize={32} fontWeight={800} fill={C.text}>
+      <text x={196} y={294} fontSize={46} fontWeight={800} fill={C.text}>
         {STUDIES} studies
       </text>
-      <Mark x={58} y={262} r={26} kind="tick" pop={1} />
-      <text x={98} y={275} fontSize={36} fontWeight={800} fill={C.ok}>
+      <Mark x={72} y={382} r={36} kind="tick" pop={1} />
+      <text x={126} y={400} fontSize={52} fontWeight={800} fill={C.ok}>
         checked
       </text>
     </g>
@@ -163,13 +170,8 @@ export const EveryAnswer: React.FC<AnimProps & EveryAnswerProps> = (p) => {
         )}
       </g>
 
-      {/* the second question, its words blurred */}
-      <g opacity={cl(s.q2)}>
-        <rect x={364} y={580} width={640} height={134} rx={26} fill={alpha(C.accent, 0.85)} />
-        {[540, 560, 300].map((w, i) => (
-          <rect key={i} x={404} y={604 + i * 40} width={w} height={22} rx={11} fill={alpha(C.text, 0.55)} />
-        ))}
-      </g>
+      {/* the second question: any question at all */}
+      <Bubble x={1004} y={600} side="user" text={NEXT_Q} size={42} maxW={700} opacity={s.q2} />
 
       {/* the same pull: from the 7 to the usual answer */}
       <g opacity={cl(s.arrow.opacity) * (s.arrow.draw > 0 ? 1 : 0)}>
@@ -180,13 +182,15 @@ export const EveryAnswer: React.FC<AnimProps & EveryAnswerProps> = (p) => {
       <UsualCard x={cx} y={cy} opacity={s.card.opacity} lit={s.card.lit} likes={s.meter.likes} reposts={s.meter.reposts} results={s.meter.results} />
       <CheckedCard x={CARD_AT.right.x} y={CARD_AT.right.y} pop={s.right.pop} lit={s.right.lit} />
 
-      {/* the big line */}
-      <text x={540} y={350} textAnchor="middle" fontSize={88} fontWeight={900} fill={C.text} opacity={cl(s.big.a)}>
+      {/* each card's label on its word, "≠" between the cards */}
+      <text x={CARD_AT.left.x + CARD.w / 2} y={LABEL_Y} textAnchor="middle" fontSize={56} fontWeight={900} fill={C.text} opacity={cl(s.big.a)}>
         {LINE_A}
       </text>
-      <text x={540} y={466} textAnchor="middle" fontSize={88} fontWeight={900} opacity={cl(s.big.b)} style={glow(C.ok, 0.6 * s.big.b)}>
-        <tspan fill={C.warm}>{NE} </tspan>
-        <tspan fill={C.ok}>{LINE_B}</tspan>
+      <text x={CARD_AT.right.x + CARD.w / 2} y={LABEL_Y} textAnchor="middle" fontSize={54} fontWeight={900} fill={C.ok} opacity={cl(s.big.b)} style={glow(C.ok, 0.6 * s.big.b)}>
+        {LINE_B}
+      </text>
+      <text x={540} y={CARD_AT.left.y + CARD.h / 2 + 34} textAnchor="middle" fontSize={84} fontWeight={900} fill={C.warm} opacity={cl(s.big.b)}>
+        {NE}
       </text>
 
       <g transform={`translate(${(1 - s.friend) * 120} 0)`}>

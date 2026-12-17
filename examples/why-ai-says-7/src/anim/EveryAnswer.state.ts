@@ -5,9 +5,9 @@
 //   answer") with an arrow from the 7 to it; from "every" its popularity meter climbs fast: likes,
 //   reposts and a search-result count, i.e. what's written most. Marks: [harmless, every, pull].
 // - verdict (row 9): starts on the answer's end picture; the chat, the second question and the
-//   arrow fade, the card moves to the left under "most common" (on "common"); on "supported" a
+//   arrow fade, the card moves to the left and "most common" labels it (on "common"); on "supported" a
 //   second card comes in on the right ("The checked answer": few likes, 3 studies, a checked badge)
-//   under "≠ best supported" and lights up; the friend with the magnifier comes in on "Finding" and
+//   labelled "best supported", with "≠" between the cards, and lights up; the friend with the magnifier comes in on "Finding" and
 //   "up to you" on "up". Marks: [common, supported, finding, up].
 // The counts on the cards are illustrative props, not measured. Nothing moves during the
 // cross-fade between the two scenes (HOLD).
@@ -22,6 +22,8 @@ export type EveryAnswerProps = { mode?: AnswerMode; marks?: number[] };
 
 export const QUESTION = 'Pick a random number between 1 and 10.';
 export const SEVEN = '7.';
+/** The second question: any question, no specific topic. */
+export const NEXT_Q = 'Your next question…';
 export const LINE_A = 'most common';
 export const NE = '≠';
 export const LINE_B = 'best supported';
