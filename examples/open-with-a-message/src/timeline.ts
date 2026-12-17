@@ -14,7 +14,7 @@ import { FPS, SCENE_TRANSITION } from './timing.ts';
  * next scene. Extra where the last drawing lands after the voice (the tractor, the ticks, the question).
  */
 const TAIL_MIN = 1.2 + SCENE_TRANSITION / FPS;
-const TAIL_EXTRA: Record<string, number> = { open: 0.6, price: 0.6, log: 0.8, none: 0.6, question: 1.6 };
+const TAIL_EXTRA: Record<string, number> = { open: 0.6, price: 0.8, log: 0.8, none: 0.6, question: 1.6 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);

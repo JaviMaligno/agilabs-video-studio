@@ -1,7 +1,7 @@
 // The farm picture (lines 1-5). See Farm.state.ts.
 import React from 'react';
 import type { AnimProps } from './types.ts';
-import { Bubble, Chip, Cross, K, Phone, Pic, Sketch, VFrame, Wire, cl } from './kit.tsx';
+import { Bubble, Chip, Cross, K, Phone, Pic, Reveal, Sketch, VFrame, Wire, cl } from './kit.tsx';
 import { mix } from './kit.ts';
 import { frameState, type FarmProps } from './Farm.state.ts';
 
@@ -144,8 +144,11 @@ export const Farm: React.FC<AnimProps & FarmProps> = (p) => {
   return (
     <VFrame vertical={p.vertical}>
       {/* the greenhouse, its side wall and the wires */}
-      <Sketch id="gh" src="draw/greenhouse.png" x={GH.cx} y={GH.cy} w={GH.w} ar={GH.ar} draw={s.house} />
-      {s.house >= 0.999 && <SideWall wall={s.wall} />}
+      {/* the closed plastic side is part of the sketch; it only changes when it rolls up */}
+      <Reveal id="gh" x={GH_L} y={GH_T} w={GH.w} h={GH_H} draw={s.house}>
+        <Pic src="draw/greenhouse.png" x={GH.cx} y={GH.cy} w={GH.w} ar={GH.ar} />
+        <SideWall wall={s.wall} />
+      </Reveal>
       <Sketch id="thermo" src="draw/thermometer.png" x={THERMO.x} y={THERMO.y} w={THERMO.w} ar={1} draw={s.thermo} />
       <Wire d={`M ${BOARD.x + 95} ${BOARD.y + 10} C ${BOARD.x + 125} ${BOARD.y + 40}, ${MOTOR.x - 120} ${MOTOR.y + 40}, ${MOTOR.x - 85} ${MOTOR.y + 15}`} draw={cl(s.wire * 3)} />
       {/* motor -> roller, run down the right of the "motor" label */}
