@@ -19,6 +19,7 @@ Covers the narration and every number or claim on screen.
 | It goes for the most likely one; the AI picks 7 always; AI bar "100%" | ai-01, ai-03, chart | "by settling on the most probable, takes it to the extreme"; figure `aria-label`: "The AI models measured choose it 100% of the time." |
 | For a number, that's harmless; the same pull is behind every answer it gives | answer-01, answer-02 | "None of this makes it useless."; "It isn't a curious glitch. It's the simplest way to see how the thing works inside, and it explains almost everything I described in Oracle or tool: why the first answer is the conventional one" |
 | Its first answer is the most common one, not the best supported; finding it is up to you; "most common ≠ best supported", "up to you" | verdict-01, verdict-02, screen | "It means the default answer is the most probable one, not the best justified, and getting the second one is up to you." |
+| Answer cards: "The usual answer" with ❤ 48K, 🔁 12K, "About 2,340,000,000 results"; "The checked answer" with ❤ 37, "3 studies", "checked" | answer, verdict (screen) | — **Illustrative props, not claims**: they picture "most written" vs "best supported"; no figure here comes from the article or is presented as measured |
 | Don't stop at its first answer: ask what it's based on | outro-01 | "With this you can ask AI for what matters: what kind of study backs each claim" |
 
 Branding: AGILabs badge and `javieraguilar.ai` only; no personal name on screen, in captions or in file metadata.

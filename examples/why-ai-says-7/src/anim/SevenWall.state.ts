@@ -1,7 +1,7 @@
 // Pure state of the wall of 7s (rows 1-2), ported from the long video's ChatSeven (modes ask/pile)
-// and laid out for the vertical stage. Frame 0 already shows the question and a third of the wall
-// (small chats answering 7) with the counter running; the wall and the counter reach 900/900 on the
-// spoken "Nine hundred". Row 2: nine model chips (5 Claude, 4 GPT) pop in on "Nine models", in a band under the counter, the wall
+// and laid out for the vertical stage. Frame 0 is the question alone over an empty stage and the
+// counter at 0/900; from frame ~3 the small chats answering 7 fill in row by row and the counter
+// climbs with them, reaching 900/900 on the spoken "Nine hundred". Row 2: nine model chips (5 Claude, 4 GPT) pop in on "Nine models", in a band under the counter, the wall
 // lights and the stamp "900 / 900 = 7" drops on "All" (so it holds before the cut).
 // Marks: [n900 (line 0 "Nine"), models (line 1 "Nine"), all (line 1 "All"), seven (line 1 "seven")].
 // No Remotion or React here.
@@ -18,10 +18,12 @@ export const STAMP = '900 / 900 = 7';
 /** Tiles in the wall (a picture of the 900 answers, not one per answer). */
 export const COLS = 6;
 export const ROWS = 6;
-/** Share of the wall already on screen at frame 0, so the first frame is the wall of 7s. */
-export const START_FILL = 30 / (COLS * ROWS);
+/** Share of the wall on screen at frame 0: none. Frame 0 is the question alone and 0/900. */
+export const START_FILL = 0;
+/** When the first 7s start filling in (scene seconds). */
+export const FILL_FROM = 0.1;
 
-/** Fill order: row by row, as chats pile up; frame 0 shows the wall almost full (five rows). */
+/** Fill order: row by row, as chats pile up while the first line is spoken. */
 export const ORDER: number[] = Array.from({ length: COLS * ROWS }, (_, i) => i);
 
 export type SevenWallState = {
@@ -42,7 +44,8 @@ export function frameState(props: SevenWallProps, t: number, beats: number[], du
   const models = Math.max(n900 + 0.3, mark(m, 1, b1));
   const all = Math.max(models + 0.8, mark(m, 2, b1 + 2.6));
   const seven = Math.max(all + 0.3, mark(m, 3, b1 + 4));
-  const grow = progress(T, 0, n900 + 0.4);
+  // Fills steadily from frame ~3 to the spoken "Nine hundred", the counter climbing with it.
+  const grow = progress(T, FILL_FROM, Math.max(0.5, n900 + 0.15 - FILL_FROM));
   const fill = START_FILL + (1 - START_FILL) * grow;
   return {
     question: { opacity: 1 },

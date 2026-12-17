@@ -5,7 +5,7 @@
 // - survey (row 4): the crowd moves up into a row, the article's chart grows under it: the people's
 //   share for each number 1-10 (YouGov, as in the article's figure), the 7 bar with "33%" on
 //   "third", the dashed chance line "10%" on "Chance". Marks: [third, chance].
-// - ai (rows 7a-7b): starts on the survey's end picture; on "likely" a slot opens beside the 7 and
+// - ai (rows 7a-7b): redraws the survey's end picture quickly (it follows a dip); on "likely" a slot opens beside the 7 and
 //   the AI bar rises there (with its legend) to the people's 33% level, unlabelled, holds through
 //   the people's line and jumps to "100%" on "always"; "most likely" points at the 7 and the 33%
 //   pulses on "third".
@@ -76,8 +76,9 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
     const we = mark(m, 0, b0 + 1.2);
     return {
       move: 0,
-      people: PICKS.map((_, i) => ease(T, i * 0.08, 0.35)),
-      cards: ease(T, 0.3, 0.3),
+      // Drawn in one by one while the line is spoken, each holding up its card.
+      people: PICKS.map((_, i) => ease(T, b0 + (i * Math.max(0.6, we - b0)) / PICKS.length, 0.35)),
+      cards: ease(T, b0 + 0.1, 0.3),
       sevens: ease(T, we - 0.1, 0.4),
       axis: 0,
       bars: PEOPLE.map(() => 0),
@@ -115,11 +116,21 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
     };
   }
 
-  // ai: the survey's end picture from frame 0
+  // ai: comes after the NextWord scene (a dip), so the survey's picture is drawn again quickly over
+  // "And it goes for the", finished before "likely": the row of people, the axis, the bars left to
+  // right, then the 33% and the chance line.
   const likely = mark(m, 0, b0 + 1.2);
   const third = Math.max(likely + 0.5, mark(m, 1, beatOr(beats, 1, likely + 1.5) + 1.2));
   const always = Math.max(third + 0.5, mark(m, 2, beatOr(beats, 2, third + 1.5) + 0.4));
+  const k = Math.min(1, Math.max(0.3, likely - 0.2) / 1.25);
+  const at = (x: number) => x * k;
   const s = end();
+  s.people = PICKS.map((_, i) => ease(T, at(0.25 + i * 0.04), 0.3));
+  s.axis = ease(T, at(0.35), 0.3);
+  s.bars = PEOPLE.map((_, i) => ease(T, at(0.4 + i * 0.04), 0.35));
+  s.label7 = ease(T, at(1.0), 0.25);
+  s.chance = ease(T, at(1.05), 0.25);
+  s.source = ease(T, at(1.1), 0.25);
   // "most likely" leaves on "third", before the rising AI bar reaches it.
   s.likely = ease(T, likely - 0.1, 0.4) * (1 - ease(T, third - 0.3, 0.3));
   s.gap = ease(T, likely - 0.3, 0.45);

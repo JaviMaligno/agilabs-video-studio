@@ -1,13 +1,33 @@
-// "The same pull behind every answer" (rows 8-9): the 7 shrinks into a chat, a long answer under it,
-// then "most common ≠ best supported" and the friend with the magnifier. See EveryAnswer.state.ts.
+// "The same pull behind every answer" (rows 8-9): the 7 shrinks into its chat; a second question
+// gets "The usual answer", whose popularity meter climbs; then "most common ≠ best supported" over
+// two cards, the usual one and the checked one, and the friend with the magnifier.
+// Icons are drawn here (no platform logos). See EveryAnswer.state.ts.
 import React from 'react';
 import { C, alpha } from '../brand.ts';
 import type { AnimProps } from './types.ts';
 import { Canvas } from './Canvas.tsx';
 import { Bubble, bubbleSize } from './chat.tsx';
-import { Chip, Pic, cl, glow } from './draw.tsx';
+import { Chip, Mark, Pic, cl, glow } from './draw.tsx';
 import { lerp } from './usual.ts';
-import { LINE_A, LINE_B, NE, QUESTION, SEVEN, YOU, frameState, type EveryAnswerProps } from './EveryAnswer.state.ts';
+import {
+  CHECKED,
+  CHECKED_LIKES,
+  LIKES,
+  LINE_A,
+  LINE_B,
+  NE,
+  QUESTION,
+  REPOSTS,
+  RESULTS,
+  SEVEN,
+  STUDIES,
+  USUAL,
+  YOU,
+  commas,
+  frameState,
+  kCount,
+  type EveryAnswerProps,
+} from './EveryAnswer.state.ts';
 
 export { frameState };
 export type { EveryAnswerProps };
@@ -15,60 +35,150 @@ export type { EveryAnswerProps };
 const SEVEN_SIZE = 60;
 const SMALL = { x: 76, y: 410 };
 const BIG = { cx: 540, cy: 760, k: 2.8 };
-const ANS = { x: 76, y: 740, w: 724, h: 440 };
-const ANS_TO = { y: 580, k: 0.85 };
+const CARD = { w: 450, h: 340 };
+const CARD_AT = { answer: { x: 315, y: 770 }, left: { x: 60, y: 560 }, right: { x: 570, y: 560 } };
 
-/** Text blurred into bars: the shape of a message without its words. */
-const Bars: React.FC<{ x: number; y: number; widths: number[]; color: string }> = ({ x, y, widths, color }) => (
-  <g>
-    {widths.map((w, i) => (
-      <rect key={i} x={x} y={y + i * 40} width={w} height={22} rx={11} fill={color} />
-    ))}
-  </g>
-);
+/** Icons in a 24-unit box, drawn at (x, y) top-left with size s. */
+const Icon: React.FC<{ x: number; y: number; s: number; color: string; kind: 'heart' | 'repost' | 'search' | 'doc' }> = ({ x, y, s, color, kind }) => {
+  const k = s / 24;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      {kind === 'heart' && (
+        <path
+          d="M12 21.3 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.3z"
+          fill={color}
+        />
+      )}
+      {kind === 'repost' && (
+        <g fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 11V8.5A2.5 2.5 0 0 1 6.5 6H19" />
+          <path d="M16 3l3 3-3 3" />
+          <path d="M20 13v2.5a2.5 2.5 0 0 1-2.5 2.5H5" />
+          <path d="M8 21l-3-3 3-3" />
+        </g>
+      )}
+      {kind === 'search' && (
+        <g fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round">
+          <circle cx={10} cy={10} r={6.5} />
+          <path d="M15 15l6 6" />
+        </g>
+      )}
+      {kind === 'doc' && (
+        <g>
+          <path d="M5 2h10l5 5v15H5z" fill={alpha(C.text, 0.92)} />
+          <path d="M15 2v5h5" fill={alpha(C.muted, 0.6)} />
+          {[10, 13.5, 17].map((yy) => (
+            <rect key={yy} x={7.5} y={yy} width={yy === 17 ? 6 : 10} height={1.6} rx={0.8} fill={alpha(C.bg0, 0.45)} />
+          ))}
+        </g>
+      )}
+    </g>
+  );
+};
+
+/** The usual answer: headline and its popularity meter. */
+const UsualCard: React.FC<{ x: number; y: number; opacity: number; lit: number; likes: number; reposts: number; results: number }> = ({
+  x,
+  y,
+  opacity,
+  lit,
+  likes,
+  reposts,
+  results,
+}) => {
+  if (opacity <= 0.001) return null;
+  return (
+    <g opacity={cl(opacity)} transform={`translate(${x} ${y})`}>
+      <g style={glow(C.warm, 0.8 * cl(lit))}>
+        <rect x={0} y={0} width={CARD.w} height={CARD.h} rx={28} fill={C.card} stroke={alpha(C.warm, 0.35 + 0.55 * cl(lit))} strokeWidth={4} />
+      </g>
+      <text x={CARD.w / 2} y={74} textAnchor="middle" fontSize={40} fontWeight={800} fill={C.text}>
+        {USUAL}
+      </text>
+      <line x1={30} x2={CARD.w - 30} y1={110} y2={110} stroke={alpha(C.muted, 0.3)} strokeWidth={2} />
+      <Icon x={34} y={146} s={50} color={C.marker} kind="heart" />
+      <text x={94} y={188} fontSize={50} fontWeight={900} fill={C.text}>
+        {kCount(LIKES * likes)}
+      </text>
+      <Icon x={238} y={146} s={50} color={C.ok} kind="repost" />
+      <text x={298} y={188} fontSize={50} fontWeight={900} fill={C.text}>
+        {kCount(REPOSTS * reposts)}
+      </text>
+      <Icon x={32} y={244} s={34} color={C.muted} kind="search" />
+      <text x={76} y={272} fontSize={25} fontWeight={700} fill={C.muted}>
+        About {commas(RESULTS * results)} results
+      </text>
+    </g>
+  );
+};
+
+/** The checked answer: few likes, three studies, a checked badge. */
+const CheckedCard: React.FC<{ x: number; y: number; pop: number; lit: number }> = ({ x, y, pop, lit }) => {
+  if (pop <= 0.001) return null;
+  return (
+    <g opacity={cl(pop)} transform={`translate(${x} ${y + (1 - cl(pop)) * 30})`}>
+      <g style={glow(C.ok, 0.9 * cl(lit))}>
+        <rect x={0} y={0} width={CARD.w} height={CARD.h} rx={28} fill={C.card} stroke={alpha(C.ok, 0.35 + 0.65 * cl(lit))} strokeWidth={4 + 2 * cl(lit)} />
+      </g>
+      <text x={CARD.w / 2} y={74} textAnchor="middle" fontSize={38} fontWeight={800} fill={C.text}>
+        {CHECKED}
+      </text>
+      <line x1={30} x2={CARD.w - 30} y1={110} y2={110} stroke={alpha(C.muted, 0.3)} strokeWidth={2} />
+      <Icon x={34} y={150} s={40} color={alpha(C.marker, 0.6)} kind="heart" />
+      <text x={86} y={184} fontSize={38} fontWeight={800} fill={C.muted}>
+        {CHECKED_LIKES}
+      </text>
+      {Array.from({ length: STUDIES }, (_, i) => (
+        <Icon key={i} x={158 + i * 30} y={148} s={42} color={C.text} kind="doc" />
+      ))}
+      <text x={270} y={184} fontSize={32} fontWeight={800} fill={C.text}>
+        {STUDIES} studies
+      </text>
+      <Mark x={58} y={262} r={26} kind="tick" pop={1} />
+      <text x={98} y={275} fontSize={36} fontWeight={800} fill={C.ok}>
+        checked
+      </text>
+    </g>
+  );
+};
 
 export const EveryAnswer: React.FC<AnimProps & EveryAnswerProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
   const b = bubbleSize(SEVEN, SEVEN_SIZE, 300);
   // the 7 bubble: big in the middle → small under the question
-  const sx = lerp(BIG.cx - (b.w * BIG.k) / 2, SMALL.x, s.shrink);
-  const sy = lerp(BIG.cy - (b.h * BIG.k) / 2, SMALL.y, s.shrink);
-  const sk = lerp(BIG.k, 1, s.shrink);
-  const ay = lerp(ANS.y, ANS_TO.y, s.answer.move);
-  const ak = lerp(1, ANS_TO.k, s.answer.move);
+  const sh = s.seven.shrink;
+  const sx = lerp(BIG.cx - (b.w * BIG.k) / 2, SMALL.x, sh);
+  const sy = lerp(BIG.cy - (b.h * BIG.k) / 2, SMALL.y, sh);
+  const sk = lerp(BIG.k, 1, sh) * (0.7 + 0.3 * s.seven.pop);
+  const cx = lerp(CARD_AT.answer.x, CARD_AT.left.x, s.card.move);
+  const cy = lerp(CARD_AT.answer.y, CARD_AT.left.y, s.card.move);
   return (
     <Canvas vertical={p.vertical} design="vertical">
       <g opacity={cl(s.top)}>
         <Bubble x={1004} y={262} side="user" text={QUESTION} size={38} maxW={700} opacity={s.question} />
-        <g transform={`translate(${sx} ${sy}) scale(${sk})`}>
-          <Bubble x={0} y={0} side="ai" text={SEVEN} size={SEVEN_SIZE} maxW={300} lit={1 - s.shrink * 0.5} />
-        </g>
+        {s.seven.pop > 0.001 && (
+          <g transform={`translate(${sx} ${sy}) scale(${sk})`} opacity={cl(s.seven.pop)}>
+            <Bubble x={0} y={0} side="ai" text={SEVEN} size={SEVEN_SIZE} maxW={300} lit={1 - sh * 0.5} />
+          </g>
+        )}
       </g>
 
-      {/* the longer question, blurred */}
+      {/* the second question, its words blurred */}
       <g opacity={cl(s.q2)}>
         <rect x={364} y={580} width={640} height={134} rx={26} fill={alpha(C.accent, 0.85)} />
-        <Bars x={404} y={604} widths={[540, 560, 300]} color={alpha(C.text, 0.55)} />
+        {[540, 560, 300].map((w, i) => (
+          <rect key={i} x={404} y={604 + i * 40} width={w} height={22} rx={11} fill={alpha(C.text, 0.55)} />
+        ))}
       </g>
 
-      {/* the long answer, blurred */}
-      <g opacity={cl(s.answer.opacity)} transform={`translate(${ANS.x} ${ay}) scale(${ak})`} style={glow(C.warm, 0.8 * s.answer.lit)}>
-        <rect x={0} y={0} width={ANS.w} height={ANS.h} rx={28} fill={C.card} stroke={alpha(C.warm, 0.35 + 0.55 * cl(s.answer.lit))} strokeWidth={4} />
-        <Bars x={40} y={40} widths={[620, 590, 640, 520, 610, 560, 630, 420, 300]} color={alpha(C.muted, 0.45)} />
+      {/* the same pull: from the 7 to the usual answer */}
+      <g opacity={cl(s.arrow.opacity) * (s.arrow.draw > 0 ? 1 : 0)}>
+        <path d="M 150 540 C 160 650, 240 730, 318 768" fill="none" stroke={C.warm} strokeWidth={7} pathLength={1} style={{ strokeDasharray: `${s.arrow.draw} 1` }} />
+        <path d="M 290 762 L 320 770 L 308 741" fill="none" stroke={C.warm} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={s.arrow.draw > 0.95 ? 1 : 0} />
       </g>
 
-      {/* the same pull: from the 7 to the long answer */}
-      <g opacity={cl(s.arrow.opacity) * cl(s.arrow.draw > 0 ? 1 : 0)}>
-        <path
-          d="M 140 540 C 150 610, 150 660, 160 728"
-          fill="none"
-          stroke={C.warm}
-          strokeWidth={7}
-          pathLength={1}
-          style={{ strokeDasharray: `${s.arrow.draw} 1` }}
-        />
-        <path d="M 136 706 L 160 734 L 184 706" fill="none" stroke={C.warm} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={s.arrow.draw > 0.95 ? 1 : 0} />
-      </g>
+      <UsualCard x={cx} y={cy} opacity={s.card.opacity} lit={s.card.lit} likes={s.meter.likes} reposts={s.meter.reposts} results={s.meter.results} />
+      <CheckedCard x={CARD_AT.right.x} y={CARD_AT.right.y} pop={s.right.pop} lit={s.right.lit} />
 
       {/* the big line */}
       <text x={540} y={350} textAnchor="middle" fontSize={88} fontWeight={900} fill={C.text} opacity={cl(s.big.a)}>
@@ -79,8 +189,10 @@ export const EveryAnswer: React.FC<AnimProps & EveryAnswerProps> = (p) => {
         <tspan fill={C.ok}>{LINE_B}</tspan>
       </text>
 
-      <Pic src="draw/friend-magnifier.png" x={860} y={960} w={340} opacity={s.friend} />
-      <Chip x={860} y={1200} text={YOU} size={36} anchor="middle" color={C.ok} opacity={s.you} lit={0.6 * s.you} />
+      <g transform={`translate(${(1 - s.friend) * 120} 0)`}>
+        <Pic src="draw/friend-magnifier.png" x={860} y={1110} w={310} opacity={s.friend} />
+      </g>
+      <Chip x={560} y={1160} text={YOU} size={36} anchor="middle" color={C.ok} opacity={s.you} lit={0.6 * s.you} />
     </Canvas>
   );
 };

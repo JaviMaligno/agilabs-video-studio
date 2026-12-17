@@ -37,9 +37,10 @@ export function frameState(props: NextWordProps, t: number, beats: number[], dur
   const people = Math.max(0.2, mark(m, 1, b0 + 3.2));
   const fav = Math.max(b1 + 0.3, mark(m, 2, b1 + 1.4));
   return {
-    robot: ease(T, 0, 0.4),
-    pages: { flow: progress(T, Math.min(0.2, people - 1.5), 1), lit: ease(T, fav - 0.1, 0.4) },
-    words: WORDS.length * progress(T, b0 + 0.1, Math.max(0.4, next - b0 - 0.6)),
+    robot: ease(T, b0, 0.4),
+    // The pages written by people pour in on "people".
+    pages: { flow: progress(T, people - 0.3, 0.8), lit: ease(T, fav - 0.1, 0.4) },
+    words: WORDS.length * progress(T, b0 + 0.5, Math.max(0.4, next - b0 - 0.9)),
     gap1: ease(T, next - 0.6, 0.3),
     next: { pop: ease(T, next, 0.35) },
     // Sentence 2 stays hidden until its line starts.
