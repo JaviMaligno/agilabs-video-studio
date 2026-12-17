@@ -80,7 +80,7 @@ const build = (): Cuts => ({
         say(0.3, 'Its first answer is the most common one, not the best supported.', '', undefined, CONFIDENT),
         say(0, 'Finding the best supported one is up to you.', '', undefined, CONFIDENT),
       ]),
-      0.6,
+      1.2,
     ),
     // 10 · The closing advice as a quote, written as it is spoken.
     anim('advice', 'KeyQuote', { text: "Don't stop at its first answer: ask what it's based on.", emphasis: ["ask what it's based on"], follow: true }, [
