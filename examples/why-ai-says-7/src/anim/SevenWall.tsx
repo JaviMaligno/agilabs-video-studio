@@ -11,7 +11,7 @@ import { COLS, MODELS, ORDER, QUESTION, STAMP, TOTAL, frameState, type SevenWall
 export { frameState };
 export type { SevenWallProps };
 
-const WALL = { x: 73, y: 416, tw: 144, th: 94, gap: 12 };
+const WALL = { x: 73, y: 416, tw: 144, th: 90, gap: 10 };
 const tileAt = (i: number) => ({ x: WALL.x + (i % COLS) * (WALL.tw + WALL.gap), y: WALL.y + Math.floor(i / COLS) * (WALL.th + WALL.gap) });
 
 /** One small chat of the wall: a question bar and a "7" bubble (from the long video's ChatSeven). */
@@ -68,7 +68,7 @@ export const SevenWall: React.FC<AnimProps & SevenWallProps> = (p) => {
           <Chip x={row2[i]} y={1262} text={m} size={size} opacity={s.chips[5 + i].pop} lit={0.4 * s.chips[5 + i].pop} color={C.ok} />
         </g>
       ))}
-      <Stamp x={540} y={720} text={STAMP} pop={s.stamp.pop} size={66} color={C.warm} rot={-6} />
+      <Stamp x={540} y={711} text={STAMP} pop={s.stamp.pop} size={66} color={C.warm} rot={-6} opaque />
       <g opacity={cl(s.counter.opacity)} style={glow(C.accentText, done)}>
         <text x={540} y={1124} textAnchor="middle" fill={C.text}>
           <tspan fontSize={92} fontWeight={900}>

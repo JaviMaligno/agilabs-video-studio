@@ -38,7 +38,8 @@ test('PeopleChart: crowd → survey and survey → ai meet without a jump', () =
   assert.equal(surveyStart.axis, 0);
   const surveyEnd = chart.frameState({ mode: 'survey', marks: [2, 4] }, 6, [0.3, 3.5], 6);
   const aiStart = chart.frameState({ mode: 'ai', marks: [1, 3, 5] }, 0, [0.2, 2, 4.5], 7);
-  for (const k of ['move', 'axis', 'label7', 'chance', 'source'] as const) assert.equal(surveyEnd[k], aiStart[k], k);
+  for (const k of ['move', 'axis', 'label7', 'chance', 'source', 'gap'] as const) assert.equal(surveyEnd[k], aiStart[k], k);
+  assert.equal(surveyEnd.gap, 0);
   assert.deepEqual(surveyEnd.bars, aiStart.bars);
   assert.equal(aiStart.ai.grow, 0);
 });
@@ -46,7 +47,9 @@ test('PeopleChart: crowd → survey and survey → ai meet without a jump', () =
 test('PeopleChart: the AI bar starts on "likely", is unlabelled until "always", full at the end', () => {
   const marks = [1, 3, 5];
   assert.equal(chart.frameState({ mode: 'ai', marks }, 0.8, [0.2, 2, 4.5], 7).ai.grow, 0);
-  assert.equal(chart.frameState({ mode: 'ai', marks }, 4.7, [0.2, 2, 4.5], 7).ai.grow, chart.AI_START);
+  // Growing steadily between "likely" and "always", never holding at a height.
+  const g = [2, 3, 4, 4.9].map((t) => chart.frameState({ mode: 'ai', marks }, t, [0.2, 2, 4.5], 7).ai.grow);
+  for (let i = 1; i < g.length; i++) assert.ok(g[i] > g[i - 1] && g[i] < 1, `grow ${g}`);
   assert.equal(chart.frameState({ mode: 'ai', marks }, 4.7, [0.2, 2, 4.5], 7).ai.label, 0);
   assert.equal(chart.frameState({ mode: 'ai', marks }, 7, [0.2, 2, 4.5], 7).ai.grow, 1);
 });

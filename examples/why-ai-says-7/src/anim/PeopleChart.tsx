@@ -17,18 +17,22 @@ const crowdAt = (i: number) => ({ x: [215, 540, 865][i % 3], y: i < 3 ? 480 : 97
 const rowAt = (i: number) => ({ x: 540 + (i - 2.5) * 150, y: 385, w: 135 });
 
 const CH = { x0: 100, x1: 1000, base: 1196, axisH: 560, barW: 54 };
-const UNIT = (CH.x1 - CH.x0) / 11;
-/** Centre of number n's bar (1..10); the 7 takes two units: people left, AI right. */
-const slotX = (n: number, ai = false) => {
-  const before = n <= 7 ? n - 1 : n;
-  const x = CH.x0 + before * UNIT + UNIT / 2;
-  return n === 7 && ai ? x + UNIT : x;
+/** Width of one number's slot; the 7 gets a second slot (`gap` 0..1) when the AI bar comes in. */
+const unitOf = (gap: number) => (CH.x1 - CH.x0) / (10 + gap);
+/** Centre of number n's bar (1..10): people's bar, or the AI's beside the 7. */
+const slotX = (n: number, gap: number, ai = false) => {
+  const u = unitOf(gap);
+  const before = n <= 7 ? n - 1 : n - 1 + gap;
+  const x = CH.x0 + before * u + u / 2;
+  return n === 7 && ai ? x + u : x;
 };
-const numX = (n: number) => (n === 7 ? (slotX(7) + slotX(7, true)) / 2 : slotX(n));
+/** The number under the bars: under the 7's two slots once they are both open. */
+const numX = (n: number, gap: number) => (n === 7 ? slotX(7, gap) + (unitOf(gap) * gap) / 2 : slotX(n, gap));
 const barH = (pct: number) => (CH.axisH * pct) / 100;
 
 export const PeopleChart: React.FC<AnimProps & PeopleChartProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
+  const g = s.gap;
   const chanceY = CH.base - barH(CHANCE_PCT);
   const p7 = barH(PEOPLE[6]) * s.bars[6];
   const ai = barH(100) * s.ai.grow;
@@ -79,9 +83,9 @@ export const PeopleChart: React.FC<AnimProps & PeopleChartProps> = (p) => {
           return (
             <g key={n}>
               <g style={top ? glow(C.ok, 0.35 + 0.65 * s.pulse7) : undefined}>
-                {h > 0.5 && <rect x={slotX(n) - CH.barW / 2} y={CH.base - h} width={CH.barW} height={h} rx={6} fill={top ? C.ok : alpha(C.ok, 0.55)} />}
+                {h > 0.5 && <rect x={slotX(n, g) - CH.barW / 2} y={CH.base - h} width={CH.barW} height={h} rx={6} fill={top ? C.ok : alpha(C.ok, 0.55)} />}
               </g>
-              <text x={numX(n)} y={CH.base + 46} textAnchor="middle" fontSize={34} fontWeight={top ? 900 : 700} fill={top ? C.text : C.muted}>
+              <text x={numX(n, g)} y={CH.base + 46} textAnchor="middle" fontSize={34} fontWeight={top ? 900 : 700} fill={top ? C.text : C.muted}>
                 {n}
               </text>
             </g>
@@ -89,9 +93,9 @@ export const PeopleChart: React.FC<AnimProps & PeopleChartProps> = (p) => {
         })}
       </g>
       <text
-        x={slotX(7) + CH.barW / 2 + 4}
+        x={slotX(7, g) - 16 * g}
         y={CH.base - p7 - 22}
-        textAnchor="end"
+        textAnchor="middle"
         fontSize={50 + 8 * s.pulse7}
         fontWeight={900}
         fill={C.ok}
@@ -102,12 +106,12 @@ export const PeopleChart: React.FC<AnimProps & PeopleChartProps> = (p) => {
 
       {/* the AI's 7 */}
       <g opacity={cl(s.ai.legend)} style={glow(C.warm, 0.5 * s.ai.label)}>
-        {ai > 0.5 && <rect x={slotX(7, true) - CH.barW / 2} y={CH.base - ai} width={CH.barW} height={ai} rx={6} fill={C.warm} />}
+        {ai > 0.5 && <rect x={slotX(7, g, true) - CH.barW / 2} y={CH.base - ai} width={CH.barW} height={ai} rx={6} fill={C.warm} />}
       </g>
-      <text x={slotX(7, true) + 6} y={CH.base - ai - 22} textAnchor="middle" fontSize={56} fontWeight={900} fill={C.warm} opacity={cl(s.ai.label)}>
+      <text x={slotX(7, g, true) + 6} y={CH.base - ai - 22} textAnchor="middle" fontSize={56} fontWeight={900} fill={C.warm} opacity={cl(s.ai.label)}>
         {AI_7}
       </text>
-      <Chip x={slotX(7)} y={CH.base - barH(PEOPLE[6]) - 120} text="most likely" size={32} anchor="middle" color={C.ok} opacity={s.likely} lit={0.5 * s.likely} />
+      <Chip x={slotX(7, g)} y={CH.base - barH(PEOPLE[6]) - 120} text="most likely" size={32} anchor="middle" color={C.ok} opacity={s.likely} lit={0.5 * s.likely} />
 
       {/* chance */}
       <g opacity={cl(s.chance)}>

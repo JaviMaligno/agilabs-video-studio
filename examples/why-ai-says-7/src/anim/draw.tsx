@@ -118,7 +118,7 @@ export const Card: React.FC<{
 };
 
 /** A tilted rubber stamp ("seen most", "mixed up"). `pop` 0..1 drops it in. */
-export const Stamp: React.FC<{ x: number; y: number; text: string; pop: number; color?: string; size?: number; rot?: number }> = ({
+export const Stamp: React.FC<{ x: number; y: number; text: string; pop: number; color?: string; size?: number; rot?: number; opaque?: boolean }> = ({
   x,
   y,
   text,
@@ -126,6 +126,7 @@ export const Stamp: React.FC<{ x: number; y: number; text: string; pop: number; 
   color = C.marker,
   size = 40,
   rot = -8,
+  opaque = false,
 }) => {
   const p = cl(pop);
   if (p <= 0.001) return null;
@@ -134,7 +135,7 @@ export const Stamp: React.FC<{ x: number; y: number; text: string; pop: number; 
   const s = 1.6 - 0.6 * p;
   return (
     <g opacity={p} transform={`translate(${x} ${y}) rotate(${rot}) scale(${s})`}>
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={12} fill={alpha(C.bg0, 0.85)} stroke={color} strokeWidth={6} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={12} fill={opaque ? C.bg0 : alpha(C.bg0, 0.85)} stroke={color} strokeWidth={6} />
       <rect x={-w / 2 + 9} y={-h / 2 + 9} width={w - 18} height={h - 18} rx={8} fill="none" stroke={alpha(color, 0.6)} strokeWidth={2} />
       <text x={0} y={size * 0.36} textAnchor="middle" fontSize={size} fontWeight={900} fill={color} letterSpacing="0.06em">
         {text.toUpperCase()}

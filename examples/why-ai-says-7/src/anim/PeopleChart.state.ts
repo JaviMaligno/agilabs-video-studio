@@ -5,14 +5,14 @@
 // - survey (row 4): the crowd moves up into a row, the article's chart grows under it: the people's
 //   share for each number 1-10 (YouGov, as in the article's figure), the 7 bar with "33%" on
 //   "third", the dashed chance line "10%" on "Chance". Marks: [third, chance].
-// - ai (rows 7a-7b): starts on the survey's end picture; on "likely" the AI bar on 7 starts growing
-//   (with its legend) and "most likely" points at the 7; the 33% pulses on "third"; the AI bar
-//   shoots to "100%" on "always".
+// - ai (rows 7a-7b): starts on the survey's end picture; on "likely" a slot opens beside the 7 and
+//   the AI bar starts growing there (with its legend), steadily, to "100%" on "always"; "most
+//   likely" points at the 7 and the 33% pulses on "third".
 //   Marks: [likely, third, always].
 // Consecutive crowd → survey scenes share a picture: nothing moves during the cross-fade (HOLD).
 // No Remotion or React here.
 import { beatOr, bump, ease, mark, pickMode } from './usual.ts';
-import { sceneTime } from './steps.ts';
+import { progress, sceneTime } from './steps.ts';
 import { FPS, SCENE_TRANSITION } from '../timing.ts';
 
 export const CHART_MODES = ['crowd', 'survey', 'ai'] as const;
@@ -29,8 +29,6 @@ export const CHANCE_LABEL = 'chance: 10%';
 export const AI_7 = '100%';
 export const SOURCE = 'YouGov survey of 2,241 British adults';
 const HOLD = SCENE_TRANSITION / FPS;
-/** Share of the AI bar grown on "likely", before it shoots up on "always" (unlabelled). */
-export const AI_START = 0.4;
 
 export type PeopleChartState = {
   /** 0 = the crowd in two big rows, 1 = one small row above the chart. */
@@ -46,6 +44,8 @@ export type PeopleChartState = {
   chance: number;
   source: number;
   likely: number;
+  /** 0 = the 7 has one slot (people only), 1 = two slots, room for the AI bar beside it. */
+  gap: number;
   ai: { grow: number; label: number; legend: number };
 };
 
@@ -61,6 +61,7 @@ const end = (): PeopleChartState => ({
   chance: 1,
   source: 1,
   likely: 0,
+  gap: 0,
   ai: { grow: 0, label: 0, legend: 0 },
 });
 
@@ -84,6 +85,7 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
       chance: 0,
       source: 0,
       likely: 0,
+      gap: 0,
       ai: { grow: 0, label: 0, legend: 0 },
     };
   }
@@ -107,6 +109,7 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
       chance: ease(T, chance - 0.1, 0.45),
       source: ease(T, third + 0.4, 0.4),
       likely: 0,
+      gap: 0,
       ai: { grow: 0, label: 0, legend: 0 },
     };
   }
@@ -116,12 +119,14 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
   const third = Math.max(likely + 0.5, mark(m, 1, beatOr(beats, 1, likely + 1.5) + 1.2));
   const always = Math.max(third + 0.5, mark(m, 2, beatOr(beats, 2, third + 1.5) + 0.4));
   const s = end();
-  s.likely = ease(T, likely - 0.1, 0.4) * (1 - ease(T, always - 0.3, 0.3));
+  // "most likely" leaves on "third", before the rising AI bar reaches it.
+  s.likely = ease(T, likely - 0.1, 0.4) * (1 - ease(T, third - 0.3, 0.3));
+  s.gap = ease(T, likely - 0.3, 0.45);
   s.pulse7 = bump(T, third - 0.05, 1);
   s.ai = {
     legend: ease(T, likely - 0.1, 0.4),
-    // Starts on "likely" (part way, no number), rises to 100% on "always".
-    grow: AI_START * ease(T, likely - 0.1, 0.8) + (1 - AI_START) * ease(T, always - 0.15, 0.7),
+    // Grows steadily from "likely" and reaches 100% just after "always" (no plateau).
+    grow: progress(T, likely + 0.2, Math.max(0.4, always + 0.3 - (likely + 0.2))),
     label: ease(T, always + 0.25, 0.25),
   };
   return s;

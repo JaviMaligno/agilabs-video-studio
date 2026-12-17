@@ -49,7 +49,7 @@ const build = (): Cuts => ({
         say(0.2, 'An AI learns by predicting the next word of what people have written.', ''),
         say(0, 'So it learned our favourite number.', ''),
       ]),
-      0.4,
+      1.5,
     ),
     // 7a-7b · Back on the chart: the AI's 7 bar starts on "likely" and reaches 100% on "always".
     hold(
