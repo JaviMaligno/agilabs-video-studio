@@ -10,15 +10,16 @@ import * as every from '../src/anim/EveryAnswer.state.ts';
 test('SevenWall: frame 0 already shows the question and the wall of 7s', () => {
   const s = wall.frameState({ marks: [3, 5, 7, 9] }, 0, [0.1, 4.5], 11);
   assert.equal(s.question.opacity, 1);
-  assert.ok(s.wall.fill >= wall.START_FILL && s.wall.fill > 0.3);
+  assert.ok(s.wall.fill >= wall.START_FILL && s.wall.fill > 0.8);
   assert.equal(s.counter.opacity, 1);
   assert.equal(s.stamp.pop, 0);
 });
 
-test('SevenWall: the counter reaches 900/900 by the spoken "Nine hundred" and the stamp lands on "seven"', () => {
+test('SevenWall: the counter reaches 900/900 by the spoken "Nine hundred" and the stamp lands on "All"', () => {
   const marks = [3, 5, 7, 9];
   assert.equal(wall.frameState({ marks }, 3.4, [0.1, 4.5], 11).wall.count, 900);
-  assert.equal(wall.frameState({ marks }, 8.9, [0.1, 4.5], 11).stamp.pop, 0);
+  assert.equal(wall.frameState({ marks }, 6.9, [0.1, 4.5], 11).stamp.pop, 0);
+  assert.equal(wall.frameState({ marks }, 7.5, [0.1, 4.5], 11).stamp.pop, 1);
   assert.equal(wall.frameState({ marks }, 11, [0.1, 4.5], 11).stamp.pop, 1);
   assert.equal(wall.frameState({ marks }, 11, [0.1, 4.5], 11).wall.count, wall.TOTAL);
 });
@@ -42,9 +43,11 @@ test('PeopleChart: crowd → survey and survey → ai meet without a jump', () =
   assert.equal(aiStart.ai.grow, 0);
 });
 
-test('PeopleChart: the AI bar is empty until "always", full at the end', () => {
+test('PeopleChart: the AI bar starts on "likely", is unlabelled until "always", full at the end', () => {
   const marks = [1, 3, 5];
-  assert.equal(chart.frameState({ mode: 'ai', marks }, 4.7, [0.2, 2, 4.5], 7).ai.grow, 0);
+  assert.equal(chart.frameState({ mode: 'ai', marks }, 0.8, [0.2, 2, 4.5], 7).ai.grow, 0);
+  assert.equal(chart.frameState({ mode: 'ai', marks }, 4.7, [0.2, 2, 4.5], 7).ai.grow, chart.AI_START);
+  assert.equal(chart.frameState({ mode: 'ai', marks }, 4.7, [0.2, 2, 4.5], 7).ai.label, 0);
   assert.equal(chart.frameState({ mode: 'ai', marks }, 7, [0.2, 2, 4.5], 7).ai.grow, 1);
 });
 

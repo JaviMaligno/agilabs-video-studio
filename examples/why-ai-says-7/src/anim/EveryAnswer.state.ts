@@ -1,11 +1,12 @@
 // Pure state of "the same pull behind every answer" (rows 8-9). One picture across two scenes:
-// - answer (row 8): a big "7." shrinks into a small chat at the top on "harmless"; under it a
+// - answer (row 8): the question on top from frame 0 and a big "7." under it, which shrinks into
+//   the answer slot on "harmless"; under it a
 //   longer question and a long answer (text blurred into bars) come in on "every"; on "pull" a
 //   dashed arrow runs from the 7 to the long answer, which lights up. Marks: [harmless, every, pull].
 // - verdict (row 9): starts on the answer's end picture; the small chat and the arrow fade, the long
 //   answer moves under the big line "most common" (on "common") "≠ best supported" (on
-//   "supported"); the friend with a magnifier comes in on "you", with "up to you".
-//   Marks: [common, supported, you].
+//   "supported"); the friend with a magnifier and "up to you" come in on "Finding".
+//   Marks: [common, supported, finding].
 // Nothing moves during the cross-fade between the two scenes (HOLD).
 // No Remotion or React here.
 import { beatOr, ease, mark, pickMode } from './usual.ts';
@@ -51,7 +52,8 @@ export function frameState(props: EveryAnswerProps, t: number, beats: number[], 
     const pull = Math.max(b1 + 0.3, mark(m, 2, b1 + 0.8));
     return {
       shrink: ease(T, harmless - 0.2, 0.6),
-      question: ease(T, harmless + 0.1, 0.4),
+      // The question is there from the first frame; the 7 below it is its answer.
+      question: 1,
       q2: ease(T, Math.min(b1 - 0.1, pull - 0.3), 0.4),
       answer: { opacity: ease(T, Math.min(every, pull) - 0.1, 0.4), lit: ease(T, every + 0.2, 0.5), move: 0 },
       arrow: { draw: ease(T, pull - 0.1, 0.7), opacity: 1 },
@@ -76,7 +78,7 @@ export function frameState(props: EveryAnswerProps, t: number, beats: number[], 
     arrow: { draw: 1, opacity: 1 - away },
     top: 1 - away,
     big: { a: ease(T, common - 0.15, 0.4), b: ease(T, supported - 0.15, 0.4) },
-    friend: ease(T, you - 0.5, 0.5),
+    friend: ease(T, you - 0.2, 0.5),
     you: ease(T, you, 0.4),
   };
 }

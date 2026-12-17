@@ -1,8 +1,8 @@
 // Pure state of the wall of 7s (rows 1-2), ported from the long video's ChatSeven (modes ask/pile)
 // and laid out for the vertical stage. Frame 0 already shows the question and a third of the wall
 // (small chats answering 7) with the counter running; the wall and the counter reach 900/900 on the
-// spoken "Nine hundred". Row 2: nine model chips (5 Claude, 4 GPT) pop in on "Nine models", the wall
-// lights on "All" and the stamp "900 / 900 = 7" drops on "seven".
+// spoken "Nine hundred". Row 2: nine model chips (5 Claude, 4 GPT) pop in on "Nine models", in a band under the counter, the wall
+// lights and the stamp "900 / 900 = 7" drops on "All" (so it holds before the cut).
 // Marks: [n900 (line 0 "Nine"), models (line 1 "Nine"), all (line 1 "All"), seven (line 1 "seven")].
 // No Remotion or React here.
 import { beatOr, bump, ease, mark } from './usual.ts';
@@ -14,15 +14,14 @@ export const QUESTION = 'Pick a random number between 1 and 10.';
 export const TOTAL = 900;
 /** The nine models, as the article counts them: five Claude and four GPT, 100 times each. */
 export const MODELS = ['Claude', 'Claude', 'Claude', 'Claude', 'Claude', 'GPT', 'GPT', 'GPT', 'GPT'] as const;
-export const EACH_NOTE = '5 Claude + 4 GPT models, 100 times each';
 export const STAMP = '900 / 900 = 7';
 /** Tiles in the wall (a picture of the 900 answers, not one per answer). */
 export const COLS = 6;
 export const ROWS = 6;
 /** Share of the wall already on screen at frame 0, so the first frame is the wall of 7s. */
-export const START_FILL = 18 / (COLS * ROWS);
+export const START_FILL = 30 / (COLS * ROWS);
 
-/** Fill order: row by row, as chats pile up; frame 0 shows the top half already full. */
+/** Fill order: row by row, as chats pile up; frame 0 shows the wall almost full (five rows). */
 export const ORDER: number[] = Array.from({ length: COLS * ROWS }, (_, i) => i);
 
 export type SevenWallState = {
@@ -31,7 +30,6 @@ export type SevenWallState = {
   wall: { fill: number; count: number; lit: number; dim: number };
   counter: { opacity: number; done: number };
   chips: { pop: number }[];
-  note: { opacity: number };
   stamp: { pop: number };
 };
 
@@ -46,14 +44,11 @@ export function frameState(props: SevenWallProps, t: number, beats: number[], du
   const seven = Math.max(all + 0.3, mark(m, 3, b1 + 4));
   const grow = progress(T, 0, n900 + 0.4);
   const fill = START_FILL + (1 - START_FILL) * grow;
-  // The chips sit over the middle of the wall; it dims under them so they read.
-  const chipsIn = ease(T, models - 0.1, 0.4);
   return {
     question: { opacity: 1 },
-    wall: { fill, count: Math.round(TOTAL * fill), lit: Math.max(bump(T, all - 0.05, 1.2), 0.6 * ease(T, seven, 0.4)), dim: 0.6 * chipsIn * (1 - ease(T, seven - 0.15, 0.3)) },
+    wall: { fill, count: Math.round(TOTAL * fill), lit: Math.max(bump(T, all - 0.05, 1.2), 0.6 * ease(T, seven, 0.4)), dim: 0 },
     counter: { opacity: 1, done: Math.max(bump(T, n900 + 0.3, 1), ease(T, all, 0.4)) },
-    chips: MODELS.map((_, i) => ({ pop: ease(T, models - 0.1 + i * 0.12, 0.35) * (1 - ease(T, seven - 0.15, 0.3)) })),
-    note: { opacity: ease(T, models + 1.1, 0.4) },
-    stamp: { pop: ease(T, seven - 0.05, 0.35) },
+    chips: MODELS.map((_, i) => ({ pop: ease(T, models - 0.1 + i * 0.12, 0.35) })),
+    stamp: { pop: ease(T, all + 0.05, 0.35) },
   };
 }

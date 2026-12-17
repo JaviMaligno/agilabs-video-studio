@@ -20,16 +20,22 @@ const finish = (scenes: Scene[]): Scene[] => {
   });
 };
 
+/** Extra seconds after a scene's last line, so its last picture can be read before the cut. */
+const hold = (s: Scene, extra: number): Scene => ({ ...s, minSeconds: +((s.minSeconds ?? 0) + extra).toFixed(3) });
+
 const CURIOUS = { emotion: 'curious' } as const;
 const CONFIDENT = { emotion: 'confident' } as const;
 
 const build = (): Cuts => ({
   main: finish([
     // 1-2 · Frame 0: the question and a third of the wall of 7s, the counter running to 900/900.
-    anim('wall', 'SevenWall', { marks: [[0, 'Nine'], [1, 'Nine'], [1, 'All'], [1, 'seven']] }, [
-      say(0.1, 'I asked AI for a random number between 1 and 10. Nine hundred times.', ''),
-      say(0, 'Nine models, from the makers of ChatGPT and Claude. All nine hundred answers: seven.', ''),
-    ]),
+    hold(
+      anim('wall', 'SevenWall', { marks: [[0, 'Nine'], [1, 'Nine'], [1, 'All'], [1, 'seven']] }, [
+        say(0.1, 'I asked AI for a random number between 1 and 10. Nine hundred times.', ''),
+        say(0, 'Nine models, from the makers of ChatGPT and Claude. All nine hundred answers: seven.', ''),
+      ]),
+      0.5,
+    ),
     // 3 · The crowd holding their numbers; the 7s light on "we".
     anim('crowd', 'PeopleChart', { mode: 'crowd', marks: [[0, 'we']] }, [say(0.2, 'Why seven? Because we do it too.', '', undefined, CURIOUS)]),
     // 4 · The crowd moves up, the article's chart grows: 7 at 33%, chance at 10%.
@@ -38,26 +44,35 @@ const build = (): Cuts => ({
       say(0, 'Chance would give one in ten.', ''),
     ]),
     // 5-6 · Pages into the robot, the next word, then the 7.
-    anim('nextword', 'NextWord', { marks: [[0, 'next'], [0, 'people'], [1, 'favourite']] }, [
-      say(0.2, 'An AI learns by predicting the next word of what people have written.', ''),
-      say(0, 'So it learned our favourite number.', ''),
-    ]),
-    // 7a-7b · Back on the chart: "most likely" on the 7, then the AI's 7 bar to 100% on "always".
-    anim('ai', 'PeopleChart', { mode: 'ai', marks: [[0, 'likely'], [1, 'third'], [2, 'always']] }, [
-      say(0.2, 'And it goes for the most likely one.', ''),
-      say(0, 'We pick seven a third of the time.', ''),
-      say(0, 'The AI, always.', ''),
-    ]),
+    hold(
+      anim('nextword', 'NextWord', { marks: [[0, 'next'], [0, 'people'], [1, 'learned']] }, [
+        say(0.2, 'An AI learns by predicting the next word of what people have written.', ''),
+        say(0, 'So it learned our favourite number.', ''),
+      ]),
+      0.4,
+    ),
+    // 7a-7b · Back on the chart: the AI's 7 bar starts on "likely" and reaches 100% on "always".
+    hold(
+      anim('ai', 'PeopleChart', { mode: 'ai', marks: [[0, 'likely'], [1, 'third'], [2, 'always']] }, [
+        say(0.2, 'And it goes for the most likely one.', ''),
+        say(0, 'We pick seven a third of the time.', ''),
+        say(0, 'The AI, always.', ''),
+      ]),
+      1.2,
+    ),
     // 8 · The 7 shrinks into a chat; a long answer under it, pulled the same way.
     anim('answer', 'EveryAnswer', { mode: 'answer', marks: [[0, 'harmless'], [1, 'every'], [1, 'pull']] }, [
       say(0.2, "For a number, that's harmless.", ''),
       say(0, 'But that same pull is behind every answer it gives you.', ''),
     ]),
-    // 9 · "most common ≠ best supported"; the friend with the magnifier on "you".
-    anim('verdict', 'EveryAnswer', { mode: 'verdict', marks: [[0, 'common'], [0, 'supported'], [1, 'you']] }, [
-      say(0.3, 'Its first answer is the most common one, not the best supported.', '', undefined, CONFIDENT),
-      say(0, 'Finding the best supported one is up to you.', '', undefined, CONFIDENT),
-    ]),
+    // 9 · "most common ≠ best supported"; the friend with the magnifier and "up to you" on "Finding".
+    hold(
+      anim('verdict', 'EveryAnswer', { mode: 'verdict', marks: [[0, 'common'], [0, 'supported'], [1, 'Finding']] }, [
+        say(0.3, 'Its first answer is the most common one, not the best supported.', '', undefined, CONFIDENT),
+        say(0, 'Finding the best supported one is up to you.', '', undefined, CONFIDENT),
+      ]),
+      0.6,
+    ),
     // 10 · Outro.
     outro('outro', [
       say(0.3, "Don't stop at its first answer: ask what it's based on.", ''),

@@ -2,7 +2,7 @@
 // down for the reel. Illustrative, not measured: pages written by people pour into the robot; a
 // sentence is written up to a gap and the next word drops in ("mat", on "next"). Then a second
 // sentence asks for a random number and "7" drops into its gap on "favourite", while the 7s printed
-// on the pages light up. Marks: [next, people, favourite].
+// on the pages light up. Marks: [next, people, learned].
 // No Remotion or React here.
 import { beatOr, ease, mark } from './usual.ts';
 import { progress, sceneTime } from './steps.ts';
@@ -42,8 +42,9 @@ export function frameState(props: NextWordProps, t: number, beats: number[], dur
     words: WORDS.length * progress(T, b0 + 0.1, Math.max(0.4, next - b0 - 0.6)),
     gap1: ease(T, next - 0.6, 0.3),
     next: { pop: ease(T, next, 0.35) },
-    dim1: 0.6 * ease(T, b1 - 0.2, 0.4),
-    ask: ease(T, b1 - 0.2, 0.4),
+    // Sentence 2 stays hidden until its line starts.
+    dim1: 0.6 * ease(T, b1, 0.35),
+    ask: ease(T, b1, 0.35),
     seven: { pop: ease(T, fav - 0.05, 0.35), lit: ease(T, fav + 0.2, 0.5) },
   };
 }

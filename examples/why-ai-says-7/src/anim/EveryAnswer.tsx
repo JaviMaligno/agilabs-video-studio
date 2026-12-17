@@ -60,14 +60,14 @@ export const EveryAnswer: React.FC<AnimProps & EveryAnswerProps> = (p) => {
       {/* the same pull: from the 7 to the long answer */}
       <g opacity={cl(s.arrow.opacity) * cl(s.arrow.draw > 0 ? 1 : 0)}>
         <path
-          d="M 210 540 C 250 640, 330 660, 380 724"
+          d="M 140 540 C 150 610, 150 660, 160 728"
           fill="none"
           stroke={C.warm}
           strokeWidth={7}
           pathLength={1}
           style={{ strokeDasharray: `${s.arrow.draw} 1` }}
         />
-        <path d="M 360 700 L 384 730 L 396 694" fill="none" stroke={C.warm} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={s.arrow.draw > 0.95 ? 1 : 0} />
+        <path d="M 136 706 L 160 734 L 184 706" fill="none" stroke={C.warm} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" opacity={s.arrow.draw > 0.95 ? 1 : 0} />
       </g>
 
       {/* the big line */}

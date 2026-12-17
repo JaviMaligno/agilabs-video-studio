@@ -5,8 +5,9 @@
 // - survey (row 4): the crowd moves up into a row, the article's chart grows under it: the people's
 //   share for each number 1-10 (YouGov, as in the article's figure), the 7 bar with "33%" on
 //   "third", the dashed chance line "10%" on "Chance". Marks: [third, chance].
-// - ai (rows 7a-7b): starts on the survey's end picture; "most likely" points at the 7 on "likely",
-//   the 33% pulses on "third", and the AI's 7 bar shoots to "100%" on "always".
+// - ai (rows 7a-7b): starts on the survey's end picture; on "likely" the AI bar on 7 starts growing
+//   (with its legend) and "most likely" points at the 7; the 33% pulses on "third"; the AI bar
+//   shoots to "100%" on "always".
 //   Marks: [likely, third, always].
 // Consecutive crowd → survey scenes share a picture: nothing moves during the cross-fade (HOLD).
 // No Remotion or React here.
@@ -28,6 +29,8 @@ export const CHANCE_LABEL = 'chance: 10%';
 export const AI_7 = '100%';
 export const SOURCE = 'YouGov survey of 2,241 British adults';
 const HOLD = SCENE_TRANSITION / FPS;
+/** Share of the AI bar grown on "likely", before it shoots up on "always" (unlabelled). */
+export const AI_START = 0.4;
 
 export type PeopleChartState = {
   /** 0 = the crowd in two big rows, 1 = one small row above the chart. */
@@ -117,8 +120,9 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
   s.pulse7 = bump(T, third - 0.05, 1);
   s.ai = {
     legend: ease(T, likely - 0.1, 0.4),
-    grow: ease(T, always - 0.15, 0.7),
-    label: ease(T, always + 0.45, 0.3),
+    // Starts on "likely" (part way, no number), rises to 100% on "always".
+    grow: AI_START * ease(T, likely - 0.1, 0.8) + (1 - AI_START) * ease(T, always - 0.15, 0.7),
+    label: ease(T, always + 0.25, 0.25),
   };
   return s;
 }

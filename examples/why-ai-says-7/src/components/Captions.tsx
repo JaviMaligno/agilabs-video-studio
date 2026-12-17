@@ -8,6 +8,8 @@ import type { Lang, Line } from '../types.ts';
 
 /** Characters per caption row: narrow on vertical so a row stays within the rail-free width. */
 export const ROW_CHARS = { vertical: 32, landscape: 42 } as const;
+/** Average advance of a bold Inter character, in em (measured on rendered captions, with margin). */
+const CHAR_EM = 0.54;
 
 // Vertical: the box's bottom edge on the bottom safe line, no wider than the rail-free width.
 const VERTICAL_STYLE = { ...CAPTION.vertical, width: V.captionWidth, bottom: VERTICAL.h - V.captionBottom };
@@ -29,6 +31,10 @@ export const Captions: React.FC<{ lines: Line[]; lang: Lang; vertical: boolean; 
   const st = vertical ? VERTICAL_STYLE : LANDSCAPE_STYLE;
   const fadeIn = interpolate(t - cue.start, [0, 0.12], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const rows = cueRowTokens(cue, maxChars);
+  // A full row of bold Inter runs ~0.54 em per character: shrink the font so the longest row fits
+  // inside the box (a 32-character row at 48 px would overflow the 800 px vertical box).
+  const longest = Math.max(1, ...rows.map((row) => row.reduce((n, tok, i) => n + tok.text.length + (i > 0 && !tok.glued ? 1 : 0), 0)));
+  const fontSize = Math.min(st.fontSize, Math.floor((st.width - 2 * st.padX - 2) / (longest * CHAR_EM)));
   const word = (tok: Token, i: number) => {
     const active = t >= tok.start && t < tok.end;
     return (
@@ -59,7 +65,7 @@ export const Captions: React.FC<{ lines: Line[]; lang: Lang; vertical: boolean; 
           background: alpha(C.bg0, 0.72),
           border: `1px solid ${alpha('#ffffff', 0.08)}`,
           fontFamily,
-          fontSize: st.fontSize,
+          fontSize,
           fontWeight: 700,
           lineHeight: st.lineHeight,
           textAlign: 'center',

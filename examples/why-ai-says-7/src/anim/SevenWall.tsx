@@ -1,17 +1,17 @@
 // The wall of 7s (rows 1-2): the question, a wall of small chats answering 7 and the counter to
-// 900/900, then the nine model chips and the stamp. Vertical layout; see SevenWall.state.ts.
+// 900/900, then the nine model chips (under the counter) and the stamp. Vertical layout; see SevenWall.state.ts.
 import React from 'react';
 import { C, alpha } from '../brand.ts';
 import type { AnimProps } from './types.ts';
 import { Canvas } from './Canvas.tsx';
 import { Bubble } from './chat.tsx';
-import { Chip, Note, Stamp, chipW, cl, glow } from './draw.tsx';
-import { COLS, EACH_NOTE, MODELS, ORDER, QUESTION, STAMP, TOTAL, frameState, type SevenWallProps } from './SevenWall.state.ts';
+import { Chip, Stamp, chipW, cl, glow } from './draw.tsx';
+import { COLS, MODELS, ORDER, QUESTION, STAMP, TOTAL, frameState, type SevenWallProps } from './SevenWall.state.ts';
 
 export { frameState };
 export type { SevenWallProps };
 
-const WALL = { x: 73, y: 430, tw: 144, th: 104, gap: 14 };
+const WALL = { x: 73, y: 416, tw: 144, th: 94, gap: 12 };
 const tileAt = (i: number) => ({ x: WALL.x + (i % COLS) * (WALL.tw + WALL.gap), y: WALL.y + Math.floor(i / COLS) * (WALL.th + WALL.gap) });
 
 /** One small chat of the wall: a question bar and a "7" bubble (from the long video's ChatSeven). */
@@ -44,7 +44,7 @@ const chipRow = (labels: readonly string[], size: number, gap: number) => {
 export const SevenWall: React.FC<AnimProps & SevenWallProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
   const shown = Math.round(ORDER.length * s.wall.fill);
-  const size = 36;
+  const size = 30;
   const claude = MODELS.slice(0, 5);
   const gpt = MODELS.slice(5);
   const row1 = chipRow(claude, size, 14);
@@ -57,22 +57,20 @@ export const SevenWall: React.FC<AnimProps & SevenWallProps> = (p) => {
         const at = tileAt(i);
         return <Tile key={i} x={at.x} y={at.y} w={WALL.tw} h={WALL.th} lit={s.wall.lit} opacity={1 - s.wall.dim} />;
       })}
-      {/* the nine models over the middle of the wall */}
+      {/* the nine models, in the band under the counter */}
       {claude.map((m, i) => (
-        <g key={`c${i}`} transform={`translate(0 ${(1 - s.chips[i].pop) * 24})`}>
-          <rect x={row1[i]} y={700 - size * 0.85} width={chipW(m, size)} height={size * 1.7} rx={size * 0.85} fill={C.bg0} opacity={cl(s.chips[i].pop)} />
-          <Chip x={row1[i]} y={700} text={m} size={size} opacity={s.chips[i].pop} lit={0.4 * s.chips[i].pop} />
+        <g key={`c${i}`} transform={`translate(0 ${(1 - s.chips[i].pop) * 20})`}>
+          <Chip x={row1[i]} y={1186} text={m} size={size} opacity={s.chips[i].pop} lit={0.4 * s.chips[i].pop} />
         </g>
       ))}
       {gpt.map((m, i) => (
-        <g key={`g${i}`} transform={`translate(0 ${(1 - s.chips[5 + i].pop) * 24})`}>
-          <rect x={row2[i]} y={800 - size * 0.85} width={chipW(m, size)} height={size * 1.7} rx={size * 0.85} fill={C.bg0} opacity={cl(s.chips[5 + i].pop)} />
-          <Chip x={row2[i]} y={800} text={m} size={size} opacity={s.chips[5 + i].pop} lit={0.4 * s.chips[5 + i].pop} color={C.ok} />
+        <g key={`g${i}`} transform={`translate(0 ${(1 - s.chips[5 + i].pop) * 20})`}>
+          <Chip x={row2[i]} y={1262} text={m} size={size} opacity={s.chips[5 + i].pop} lit={0.4 * s.chips[5 + i].pop} color={C.ok} />
         </g>
       ))}
-      <Stamp x={540} y={770} text={STAMP} pop={s.stamp.pop} size={66} color={C.warm} rot={-6} />
+      <Stamp x={540} y={720} text={STAMP} pop={s.stamp.pop} size={66} color={C.warm} rot={-6} />
       <g opacity={cl(s.counter.opacity)} style={glow(C.accentText, done)}>
-        <text x={540} y={1222} textAnchor="middle" fill={C.text}>
+        <text x={540} y={1124} textAnchor="middle" fill={C.text}>
           <tspan fontSize={92} fontWeight={900}>
             {s.wall.count}/{TOTAL}
           </tspan>
@@ -81,7 +79,6 @@ export const SevenWall: React.FC<AnimProps & SevenWallProps> = (p) => {
           </tspan>
         </text>
       </g>
-      <Note x={540} y={1290} text={EACH_NOTE} size={30} opacity={s.note.opacity} />
     </Canvas>
   );
 };
