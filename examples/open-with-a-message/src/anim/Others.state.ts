@@ -62,7 +62,8 @@ export function frameState(props: OthersProps, t: number, beats: number[], dur: 
     ticks: [0, 0, 0],
   };
   if (mode === 'others') {
-    s.away = smooth(T, b0, 0.9);
+    // Not before 0.65 s: the scene cross-fades in from the work log over its first 0.6 s.
+    s.away = smooth(T, Math.max(b0, 0.65), 0.9);
     s.house = lin(T, b0 + 0.6, 0.7);
     s.frames = [0, 1, 2].map((i) => ease(T, b0 + 0.5 + 0.3 * i, 0.4));
   } else if (mode === 'artist') {

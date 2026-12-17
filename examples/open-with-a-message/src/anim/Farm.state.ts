@@ -37,6 +37,8 @@ export type FarmState = {
   laptop: number;
   laptopX: number;
   icons: number;
+  /** The phone: 0 = centred over the greenhouse (frame 0), 1 = in its slot on the left. */
+  slide: number;
   /** The flashback: phone dark and the "Before" chip. */
   past: number;
   /** Thermometer sketched in; the hand crank shown and how far it has turned (0..1). */
@@ -59,6 +61,12 @@ export type FarmState = {
 
 const DONE_OPEN = { typed: 1, sent: 1, house: 1, wall: 1 };
 
+/**
+ * A scene that carries on the picture cross-fades over its first SCENE_TRANSITION frames (0.6 s):
+ * nothing moves before then, or the two copies show as a double image.
+ */
+export const SETTLE = 0.65;
+
 export function frameState(props: FarmProps, t: number, beats: number[], dur: number): FarmState {
   const T = sceneT(t, dur);
   const m = props.marksAt;
@@ -80,6 +88,7 @@ export function frameState(props: FarmProps, t: number, beats: number[], dur: nu
     laptop: after('open'),
     laptopX: after('open'),
     icons: 1 - after('before'),
+    slide: after('open'),
     past: 0,
     thermo: after('before'),
     crank: 0,
@@ -102,10 +111,11 @@ export function frameState(props: FarmProps, t: number, beats: number[], dur: nu
     // Frame 0 already shows the first letter typed and the first strokes of the greenhouse.
     s.typed = 0.25 + 0.75 * lin(T, 0, Math.max(0.5, sent - 0.2));
     s.sent = ease(T, sent, 0.3);
-    s.house = 0.12 + 0.88 * lin(T, 0, Math.max(1, Math.min(2.8, opens - 0.5)));
+    s.house = 0.35 + 0.65 * lin(T, 0, Math.max(1, Math.min(2.8, opens - 0.5)));
     s.wall = ease(T, opens, 1.3);
   } else if (mode === 'farmer') {
-    s.farmer = lin(T, b0, 1.0);
+    s.slide = smooth(T, Math.max(b0, SETTLE), 0.6);
+    s.farmer = lin(T, Math.max(b0, SETTLE) + 0.3, 1.0);
     const hum = mark(m, 'humanities', b0 + 0.9);
     const eng = Math.max(hum + 0.5, mark(m, 'engineer', b0 + 2.0));
     const comp = Math.max(eng + 0.5, mark(m, 'computer', b0 + 3.6));
@@ -122,7 +132,7 @@ export function frameState(props: FarmProps, t: number, beats: number[], dur: nu
     const roll = Math.max(thermo + 0.4, mark(m, 'roll', thermo + 1.0));
     s.walk = smooth(T, walk - 0.1, 1.4);
     s.thermo = lin(T, thermo - 0.15, 0.6);
-    const down = ease(T, b0 + 0.1, 0.7);
+    const down = ease(T, Math.max(b0 + 0.1, SETTLE), 0.7);
     const up = smooth(T, roll, 1.8);
     s.wall = cl(1 - down + up);
     s.crank = ease(T, roll - 0.4, 0.3);
@@ -130,10 +140,11 @@ export function frameState(props: FarmProps, t: number, beats: number[], dur: nu
   } else if (mode === 'ask') {
     s.past = 1 - ease(T, b0, 0.4);
     s.crank = 1 - ease(T, b0, 0.4);
-    s.ai = ease(T, b0 + 0.1, 0.5);
-    const parts = Math.max(b0 + 1.2, mark(m, 'parts', b0 + 1.6));
+    s.ai = ease(T, Math.max(b0 + 0.1, SETTLE), 0.5);
+    const parts = Math.max(SETTLE + 1.0, mark(m, 'parts', b0 + 1.6));
     const buy = Math.max(parts + 0.4, mark(m, 'buy', parts + 0.6));
-    s.askTyped = lin(T, b0 + 0.5, Math.max(0.4, parts - 0.2 - (b0 + 0.5)));
+    const typeFrom = Math.max(b0 + 0.1, SETTLE) + 0.4;
+    s.askTyped = lin(T, typeFrom, Math.max(0.4, parts - 0.2 - typeFrom));
     s.askSent = ease(T, parts - 0.1, 0.3);
     s.board = lin(T, parts + 0.1, 0.6);
     s.motor = lin(T, buy, 0.6);

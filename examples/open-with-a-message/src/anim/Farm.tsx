@@ -16,6 +16,8 @@ const GH_H = GH.w * GH.ar;
 export const BAND = { x0: GH_L + 0.06 * GH.w, x1: GH_L + 0.94 * GH.w, top: GH_T + 0.593 * GH_H, bottom: GH_T + 0.9 * GH_H };
 
 export const PHONE = { x: 90, y: 296, w: 340, h: 590 };
+/** Shift that centres the phone over the greenhouse on frame 0. */
+const PHONE_CENTRED_DX = 540 - (PHONE.x + PHONE.w / 2);
 const INSET = Math.max(10, PHONE.w * 0.035);
 const SX = PHONE.x + INSET;
 const SY = PHONE.y + INSET;
@@ -23,11 +25,11 @@ const SW = PHONE.w - 2 * INSET;
 const SH = PHONE.h - 2 * INSET;
 
 const FARMER_TOP = { x: 650, y: 515, w: 250 };
-const FARMER_GH = { x: 178, y: 1075, w: 190 };
+const FARMER_GH = { x: 905, y: 1075, w: 190 };
 const ICON_X = 890;
 const BOARD = { x: 640, y: 470, w: 220 };
 const MOTOR = { x: 880, y: 470, w: 200 };
-const THERMO = { x: 330, y: 985, w: 120 };
+const THERMO = { x: 720, y: 985, w: 120 };
 
 /** The plastic side wall: film from the top pipe down to the roller, `wall` 1 = fully rolled up. */
 const SideWall: React.FC<{ wall: number }> = ({ wall }) => {
@@ -131,11 +133,14 @@ export const Farm: React.FC<AnimProps & FarmProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
   const w = s.walk;
   const bob = w > 0.001 && w < 0.999 ? -Math.abs(Math.sin(w * Math.PI * 6)) * 14 : 0;
-  const fx = mix(FARMER_TOP.x, FARMER_GH.x, w);
-  const fy = mix(FARMER_TOP.y, FARMER_GH.y, w) - Math.sin(Math.PI * w) * 60 + bob;
-  const fw = mix(FARMER_TOP.w, FARMER_GH.w, w);
+  // He walks out of the frame on the right at the top and comes back in at the greenhouse's level,
+  // so he never crosses the roof.
+  const OFF = 1200;
+  const fx = w < 0.5 ? mix(FARMER_TOP.x, OFF, w * 2) : mix(OFF, FARMER_GH.x, (w - 0.5) * 2);
+  const fy = (w < 0.5 ? FARMER_TOP.y : FARMER_GH.y) + bob;
+  const fw = w < 0.5 ? FARMER_TOP.w : FARMER_GH.w;
   const rollerY = BAND.top + (BAND.bottom - BAND.top) * (1 - cl(s.wall));
-  const wireEnd = { x: BAND.x1 - 20, y: BAND.top };
+  const wireEnd = { x: BAND.x1 + 2, y: BAND.top };
   return (
     <VFrame vertical={p.vertical}>
       {/* the greenhouse, its side wall and the wires */}
@@ -156,17 +161,19 @@ export const Farm: React.FC<AnimProps & FarmProps> = (p) => {
         <Sketch id="laptop" src="draw/laptop.png" x={ICON_X} y={715} w={150} ar={1} draw={s.laptop} />
         <Cross x={ICON_X} y={715} r={52} draw={s.laptopX} />
       </g>
-      <Crank x={BAND.x0 - 2} y={rollerY} turn={s.turn} opacity={s.crank} />
-      <Chip x={850} y={340} text="Before" size={34} color={K.warm} opacity={s.past} />
+      <Crank x={BAND.x1 + 2} y={rollerY} turn={s.turn} opacity={s.crank} />
       {/* parts */}
       <Sketch id="board" src="draw/board.png" x={BOARD.x} y={BOARD.y} w={BOARD.w} ar={1} draw={s.board} />
       <Sketch id="motor" src="draw/motor.png" x={MOTOR.x} y={MOTOR.y} w={MOTOR.w} ar={1} draw={s.motor} />
       <Chip x={BOARD.x} y={612} text="circuit board" size={26} opacity={s.labels} />
       <Chip x={MOTOR.x} y={612} text="motor" size={26} opacity={s.labels} />
-      {/* the phone */}
-      <Phone id="farm" {...PHONE} on={1 - s.past}>
-        <Screen s={s} t={p.t} />
-      </Phone>
+      {/* the phone: centred on frame 0, then in its slot on the left */}
+      <g transform={`translate(${mix(PHONE_CENTRED_DX, 0, s.slide)} 0)`}>
+        <Phone id="farm" {...PHONE} on={1 - s.past}>
+          <Screen s={s} t={p.t} />
+        </Phone>
+        <Chip x={PHONE.x + PHONE.w / 2} y={PHONE.y + PHONE.h / 2} text="Before" size={40} color={K.warm} opacity={s.past} />
+      </g>
     </VFrame>
   );
 };

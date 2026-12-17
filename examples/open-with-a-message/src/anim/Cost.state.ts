@@ -56,8 +56,9 @@ export function frameState(props: CostProps, t: number, beats: number[], dur: nu
     cal2: 1,
     days: 1,
     tag: 1,
-    shrink: smooth(T, hiring - 0.2, 0.6),
-    tech: lin(T, hiring, 0.7),
+    // Not before 0.65 s: the scene cross-fades in from "months" over its first 0.6 s.
+    shrink: smooth(T, Math.max(hiring - 0.2, 0.65), 0.6),
+    tech: lin(T, Math.max(hiring, 1.1), 0.7),
     price1: ease(T, million - 0.1, 0.45),
     usd: ease(T, dollars - 0.1, 0.4),
     farmer: lin(T, b1, 0.6),
