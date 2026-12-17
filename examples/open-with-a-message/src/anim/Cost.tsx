@@ -43,13 +43,14 @@ const Month: React.FC<{ x: number; label: string; crossed: number }> = ({ x, lab
 };
 
 /** A price tag row: label, big price, optional sub-price and a bar of `bar` (share of full width). */
-const Tag: React.FC<{ id: string; y: number; label: string; price: string; sub?: string; show: number; sub2: number; bar: number; barColor: string }> = ({
+const Tag: React.FC<{ id: string; y: number; label: string; price: string; sub?: string; show: number; num: number; sub2: number; bar: number; barColor: string }> = ({
   id,
   y,
   label,
   price,
   sub,
   show,
+  num,
   sub2,
   bar,
   barColor,
@@ -61,7 +62,7 @@ const Tag: React.FC<{ id: string; y: number; label: string; price: string; sub?:
       <text x={370} y={y + 62} fontSize={34} fontWeight={700} fill={C.muted}>
         {label}
       </text>
-      <text x={370} y={y + 148} fontSize={78} fontWeight={900} fill={C.text}>
+      <text x={370} y={y + 148} fontSize={78} fontWeight={900} fill={C.text} opacity={cl(num)}>
         {price.startsWith('under ') ? (
           <>
             <tspan fontSize={48} fontWeight={700}>
@@ -107,13 +108,14 @@ export const Cost: React.FC<AnimProps & CostProps> = (p) => {
         label="Hiring it out"
         price="~¥1,000,000"
         sub="(≈ $6,200)"
-        show={s.price1}
+        show={s.hire}
+        num={s.price1}
         sub2={s.usd}
-        bar={s.price1}
+        bar={s.bar1}
         barColor={K.no}
       />
       <Sketch id="farmer2" src="draw/farmer.png" x={170} y={1118} w={170} ar={1.6} draw={s.farmer} />
-      <Tag id="t2" y={975} label="He spent" price="under ¥200,000" show={s.price2} sub2={0} bar={0.18 * s.fifth} barColor={K.ok} />
+      <Tag id="t2" y={975} label="He spent" price="under ¥200,000" show={s.spentTag} num={s.price2} sub2={0} bar={0.18 * s.fifth} barColor={K.ok} />
       {s.fifth > 0.001 && (
         <g opacity={cl(s.fifth)}>
           <rect x={370} y={975 + 166} width={390} height={56} rx={28} fill={C.accent} />

@@ -9,13 +9,13 @@ export { frameState };
 export type { FarmProps };
 
 // Greenhouse image (1536x768): the open side band and the top pipe, as fractions of the image.
-const GH = { cx: 540, cy: 1045, w: 930, ar: 0.5 };
+const GH = { cx: 540, cy: 1110, w: 930, ar: 0.5 };
 const GH_L = GH.cx - GH.w / 2;
 const GH_T = GH.cy - (GH.w * GH.ar) / 2;
 const GH_H = GH.w * GH.ar;
 export const BAND = { x0: GH_L + 0.06 * GH.w, x1: GH_L + 0.94 * GH.w, top: GH_T + 0.593 * GH_H, bottom: GH_T + 0.9 * GH_H };
 
-export const PHONE = { x: 90, y: 296, w: 340, h: 590 };
+export const PHONE = { x: 90, y: 296, w: 340, h: 560 };
 /** Shift that centres the phone over the greenhouse on frame 0. */
 const PHONE_CENTRED_DX = 540 - (PHONE.x + PHONE.w / 2);
 const INSET = Math.max(10, PHONE.w * 0.035);
@@ -25,11 +25,11 @@ const SW = PHONE.w - 2 * INSET;
 const SH = PHONE.h - 2 * INSET;
 
 const FARMER_TOP = { x: 650, y: 515, w: 250 };
-const FARMER_GH = { x: 905, y: 1075, w: 190 };
+const FARMER_GH = { x: 905, y: 1140, w: 190 };
 const ICON_X = 890;
 const BOARD = { x: 640, y: 470, w: 220 };
 const MOTOR = { x: 880, y: 470, w: 200 };
-const THERMO = { x: 720, y: 985, w: 120 };
+const THERMO = { x: 720, y: 1050, w: 120 };
 
 /** The plastic side wall: film from the top pipe down to the roller, `wall` 1 = fully rolled up. */
 const SideWall: React.FC<{ wall: number }> = ({ wall }) => {
@@ -120,7 +120,7 @@ const Screen: React.FC<{ s: ReturnType<typeof frameState>; t: number }> = ({ s, 
             </g>
           )}
           {s.steps.map((p, i) => (
-            <Bubble key={i} x={SX + 16} y={SY + 340 + i * 54} side="other" text={`Step ${i + 1}`} size={22} maxW={200} fill="#eef2ff" pop={p} />
+            <Bubble key={i} x={SX + 16} y={SY + 326 + i * 44} side="other" text={`Step ${i + 1}`} size={22} maxW={200} fill="#eef2ff" pop={p} />
           ))}
           {composer(qTyped, s.askSent < 0.001 && s.ai > 0.5)}
         </g>
@@ -148,8 +148,9 @@ export const Farm: React.FC<AnimProps & FarmProps> = (p) => {
       {s.house >= 0.999 && <SideWall wall={s.wall} />}
       <Sketch id="thermo" src="draw/thermometer.png" x={THERMO.x} y={THERMO.y} w={THERMO.w} ar={1} draw={s.thermo} />
       <Wire d={`M ${BOARD.x + 95} ${BOARD.y + 10} C ${BOARD.x + 125} ${BOARD.y + 40}, ${MOTOR.x - 120} ${MOTOR.y + 40}, ${MOTOR.x - 85} ${MOTOR.y + 15}`} draw={cl(s.wire * 3)} />
+      {/* motor -> roller, run down the right of the "motor" label */}
       <Wire
-        d={`M ${MOTOR.x + 10} ${MOTOR.y + 70} C ${MOTOR.x + 40} ${MOTOR.y + 260}, ${wireEnd.x + 40} ${wireEnd.y - 300}, ${wireEnd.x} ${wireEnd.y}`}
+        d={`M ${MOTOR.x + 80} ${MOTOR.y + 40} C ${MOTOR.x + 125} ${MOTOR.y + 170}, ${wireEnd.x + 50} ${wireEnd.y - 380}, ${wireEnd.x} ${wireEnd.y}`}
         draw={cl(s.wire * 1.5 - 0.5)}
       />
       {/* the farmer and who he is */}

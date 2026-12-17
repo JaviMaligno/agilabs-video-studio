@@ -7,7 +7,7 @@ export const AUDIO: Partial<Record<Lang, Record<string, number>>> = {
     "farmer-01": 4.715,
     "before-01": 4.821,
     "ask-01": 2.709,
-    "build-01": 3.776,
+    "build-01": 3.584,
     "months-01": 1.387,
     "price-01": 4.544,
     "price-02": 1.664,

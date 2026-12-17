@@ -14,7 +14,7 @@ Sources (credited in the caption, not by name in the voice):
 | 2 | He studied humanities, isn't an engineer, and hardly ever sits at a computer. | The farmer (generic drawing) draws in next to the greenhouse; a laptop appears and gets dusty / crossed out. | S1: 文系学部卒; 非エンジニア; rarely in front of a PC |
 | 3 | Before, he had to walk out, check the thermometer and roll up the sides by hand. | He walks to the greenhouse, looks at a thermometer, cranks the side up by hand. | S1 |
 | 4 | So he asked ChatGPT what parts to buy. | A chat bubble "what do I need?" → a tiny circuit board and a small motor drop in, labelled. | S1 |
-| 5 | Then he sent it photos of the parts, and it walked him through building it. | A phone photo of the parts goes into the chat; step bubbles 1-2-3 come back; wires join board → motor → wall roller. | S1: 購入した部品を写真で撮りChatGPTに聞きながら、実装を進めた |
+| 5 | Then he sent it photos of the parts, and it walked him through the build. | A phone photo of the parts goes into the chat; step bubbles 1-2-3 come back; wires join board → motor → wall roller. | S1: 購入した部品を写真で撮りChatGPTに聞きながら、実装を進めた |
 | 6 | It took him about two months. | A calendar flips ~2 months. | S1: 約2カ月 |
 | 7 | Hiring someone could have cost about a million yen, around six thousand dollars. He spent less than a fifth of that. | Two price tags drawn in: "Hiring it out: ~¥1,000,000 (≈ $6,200)" and "He spent: under ¥200,000". | S1: 外注すれば100万円程度はかかるかもしれません; total 十数万円 incl. ChatGPT Pro (parts ¥60–70k). USD/JPY ≈ 162 (15/12/2026) |
 | 8 | Then, with Codex, he built a work log for his team in about a day, from his phone, on the tractor. | A tractor draws in; on the phone in his hand a simple log screen fills in; "1 day" tag. | S1: Codex; ほぼ1日, from the phone while working on the tractor |

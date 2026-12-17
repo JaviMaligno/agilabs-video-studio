@@ -190,7 +190,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const group = wanted.slice(b, b + BATCH);
     const start = Math.max(0, group[0] - 2 * fps);
     const pass = path.join(dir, 'frames', `pass-${b}-%05d.jpg`);
-    const select = group.map((f) => `eq(n,${f - start})`).join('+');
+    // By timestamp, not by n: the input seek can land a frame off, which shifted every name by one.
+    const select = group.map((f) => `lt(abs(t-${((f - start) / fps).toFixed(4)}),${(0.5 / fps).toFixed(4)})`).join('+');
     ffmpegReport(['-y', '-ss', (start / fps).toFixed(4), '-i', video, '-an', '-vf', `select='${select}'`, '-fps_mode', 'passthrough', '-q:v', '2', pass]);
     group.forEach((f, i) => {
       const got = path.join(dir, 'frames', `pass-${b}-${String(i + 1).padStart(5, '0')}.jpg`);

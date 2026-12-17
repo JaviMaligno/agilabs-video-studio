@@ -14,7 +14,7 @@ import { FPS, SCENE_TRANSITION } from './timing.ts';
  * next scene. Extra where the last drawing lands after the voice (the tractor, the ticks, the question).
  */
 const TAIL_MIN = 1.2 + SCENE_TRANSITION / FPS;
-const TAIL_EXTRA: Record<string, number> = { open: 0.6, log: 0.8, none: 0.6, question: 1.6 };
+const TAIL_EXTRA: Record<string, number> = { open: 0.6, price: 0.6, log: 0.8, none: 0.6, question: 1.6 };
 const tail = (s: Scene): Scene => {
   const last = s.lines.at(-1);
   const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
@@ -39,8 +39,8 @@ const build = (): Cuts => ({
     // 4. The ChatGPT chat: "What parts do I need?"; the board and the motor drop in.
     anim('ask', 'Farm', { mode: 'ask', marks: { parts: [0, 'parts'], buy: [0, 'buy'] } }, [say(0.2, 'So he asked ChatGPT what parts to buy.', '')]),
     // 5. A photo of the parts, steps 1-2-3 back, wires board -> motor -> the wall's roller.
-    anim('build', 'Farm', { mode: 'build', marks: { photos: [0, 'photos'], walked: [0, 'walked'], building: [0, 'building'] } }, [
-      say(0.2, 'Then he sent it photos of the parts, and it walked him through building it.', ''),
+    anim('build', 'Farm', { mode: 'build', marks: { photos: [0, 'photos'], walked: [0, 'walked'], building: [0, 'build.'] } }, [
+      say(0.2, 'Then he sent it photos of the parts, and it walked him through the build.', ''),
     ]),
     // 6. The cost (dip): two month sheets crossed off, "~2 months".
     anim('months', 'Cost', { mode: 'months', marks: { months: [0, 'months'] } }, [say(0.3, 'It took him about two months.', '')]),
@@ -48,7 +48,7 @@ const build = (): Cuts => ({
     anim(
       'price',
       'Cost',
-      { mode: 'price', marks: { hiring: [0, 'Hiring'], million: [0, 'million'], dollars: [0, 'dollars'], spent: [1, 'spent'], fifth: [1, 'fifth'] } },
+      { mode: 'price', marks: { hiring: [0, 'Hiring'], million: [0, 'million'], dollars: [0, 'dollars'], spent: [1, 'spent'], less: [1, 'less'] } },
       [say(0.2, 'Hiring someone could have cost about a million yen, around six thousand dollars.', ''), say(0, 'He spent less than a fifth of that.', '')],
     ),
     // 8. The work log (dip): the big phone, "Codex", rows filling, "1 day", the tractor.

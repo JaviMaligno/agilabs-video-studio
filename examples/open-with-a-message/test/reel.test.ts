@@ -89,6 +89,6 @@ test('Carried-over pictures do not move during the 0.6 s cross-fade', () => {
   for (const mode of farm.FARM_MODES.slice(1)) {
     assert.deepEqual(moving(farm.frameState({ mode }, 0.6, BEATS, DUR)), moving(farm.frameState({ mode }, 0, BEATS, DUR)), mode);
   }
-  assert.equal(cost.frameState({ mode: 'price', marksAt: { hiring: 0.2 } }, 0.6, BEATS, DUR).shrink, 0);
+  assert.equal(cost.frameState({ mode: 'price', marksAt: { hiring: 0.2 } }, 0.6, BEATS, DUR).shrink, 1);
   assert.equal(others.frameState({ mode: 'others' }, 0.6, BEATS, DUR).away, 0);
 });
