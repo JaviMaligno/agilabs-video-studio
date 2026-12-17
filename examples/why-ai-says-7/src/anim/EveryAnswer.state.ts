@@ -81,7 +81,7 @@ export function frameState(props: EveryAnswerProps, t: number, beats: number[], 
     // The meter climbs from "every" until the voice ends (the scene's tail and cross-fade left).
     const climb = Math.max(0.6, dur - 1.2 - every);
     return {
-      question: ease(T, b0 - 0.15, 0.3),
+      question: ease(T, b0 - 0.05, 0.3),
       seven: { pop: ease(T, b0 + 0.3, 0.3), shrink: ease(T, harmless - 0.2, 0.6) },
       q2: ease(T, b1 - 0.1, 0.35),
       card: { opacity: ease(T, pull - 0.1, 0.35), lit: ease(T, every, 0.5), move: 0 },

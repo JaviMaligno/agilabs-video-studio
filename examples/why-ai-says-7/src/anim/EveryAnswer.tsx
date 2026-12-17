@@ -193,8 +193,22 @@ export const EveryAnswer: React.FC<AnimProps & EveryAnswerProps> = (p) => {
         {NE}
       </text>
 
+      {/* the friend's cut-out ends at the waist: its bottom edge fades out instead of a hard cut */}
+      <defs>
+        <linearGradient id="friendFadeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.5" stopColor="#fff" />
+          <stop offset="0.9" stopColor="#000" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id="friendFade" maskUnits="userSpaceOnUse" x={690} y={950} width={340} height={320}>
+          <rect x={690} y={950} width={340} height={320} fill="url(#friendFadeGrad)" />
+        </mask>
+      </defs>
       <g transform={`translate(${(1 - s.friend) * 120} 0)`}>
-        <Pic src="draw/friend-magnifier.png" x={860} y={1110} w={310} opacity={s.friend} />
+        <g mask="url(#friendFade)">
+          <Pic src="draw/friend-magnifier.png" x={860} y={1110} w={310} opacity={s.friend} />
+        </g>
       </g>
       <Chip x={560} y={1160} text={YOU} size={36} anchor="middle" color={C.ok} opacity={s.you} lit={0.6 * s.you} />
     </Canvas>

@@ -51,9 +51,10 @@ const build = (): Cuts => ({
       ]),
       1.5,
     ),
-    // 7a-7b · Back on the chart: the AI's 7 bar starts on "likely" and reaches 100% on "always".
+    // 7a-7b · Back on the chart: "most likely" on the people's 7; the AI's 7 bar enters on "AI" and
+    // shoots to 100% on "always".
     hold(
-      anim('ai', 'PeopleChart', { mode: 'ai', marks: [[0, 'likely'], [1, 'third'], [2, 'always']] }, [
+      anim('ai', 'PeopleChart', { mode: 'ai', marks: [[0, 'likely'], [1, 'third'], [2, 'always'], [2, 'AI']] }, [
         say(0.2, 'And it goes for the most likely one.', ''),
         say(0, 'We pick seven a third of the time.', ''),
         say(0, 'The AI, always.', ''),
@@ -62,7 +63,8 @@ const build = (): Cuts => ({
     ),
     // 8 · The 7 shrinks into a chat; a long answer under it, pulled the same way.
     anim('answer', 'EveryAnswer', { mode: 'answer', marks: [[0, 'harmless'], [1, 'every'], [1, 'pull']] }, [
-      say(0.2, "For a number, that's harmless.", ''),
+      // starts after the dip has lifted, so the question visibly enters on "For"
+      say(0.45, "For a number, that's harmless.", ''),
       say(0, 'But that same pull is behind every answer it gives you.', ''),
     ]),
     // 9 · "most common ≠ best supported"; the friend with the magnifier on "Finding", "up to you" on "up".

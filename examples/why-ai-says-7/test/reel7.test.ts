@@ -41,23 +41,31 @@ test('PeopleChart: crowd → survey meets without a jump; ai redraws the chart b
   assert.equal(surveyStart.axis, 0);
   // ai follows a dip: it starts empty and has redrawn the survey's end picture by "likely".
   const surveyEnd = chart.frameState({ mode: 'survey', marks: [2, 4] }, 6, [0.3, 3.5], 6);
-  const aiStart = chart.frameState({ mode: 'ai', marks: [1.4, 3, 5] }, 0, [0.2, 2, 4.5], 7);
+  const aiStart = chart.frameState({ mode: 'ai', marks: [1.4, 3, 5, 4.7] }, 0.3, [0.2, 2, 4.5], 7);
   assert.equal(aiStart.axis, 0);
   assert.ok(aiStart.people.every((p) => p === 0));
   assert.equal(aiStart.ai.grow, 0);
-  const aiLikely = chart.frameState({ mode: 'ai', marks: [1.4, 3, 5] }, 1.38, [0.2, 2, 4.5], 7);
+  const aiLikely = chart.frameState({ mode: 'ai', marks: [1.4, 3, 5, 4.7] }, 1.38, [0.2, 2, 4.5], 7);
   for (const k of ['move', 'axis', 'label7', 'chance', 'source'] as const) assert.equal(surveyEnd[k], aiLikely[k], k);
   assert.deepEqual(surveyEnd.bars, aiLikely.bars);
   assert.equal(surveyEnd.gap, 0);
 });
 
-test('PeopleChart: the AI bar starts on "likely", is unlabelled until "always", full at the end', () => {
-  const marks = [1, 3, 5];
-  assert.equal(chart.frameState({ mode: 'ai', marks }, 0.8, [0.2, 2, 4.5], 7).ai.grow, 0);
-  // At the people's level (33%) from "likely" until "always".
-  for (const t of [2, 3, 4, 4.8]) assert.equal(chart.frameState({ mode: 'ai', marks }, t, [0.2, 2, 4.5], 7).ai.grow, chart.PEOPLE[6] / 100);
-  assert.equal(chart.frameState({ mode: 'ai', marks }, 4.7, [0.2, 2, 4.5], 7).ai.label, 0);
-  assert.equal(chart.frameState({ mode: 'ai', marks }, 7, [0.2, 2, 4.5], 7).ai.grow, 1);
+test('PeopleChart: no AI bar before "AI"; it enters on "AI" and is full and labelled after "always"', () => {
+  const marks = [1.4, 3, 5, 4.7];
+  const b = [0.2, 2, 4.5];
+  for (const t of [0, 1.5, 3, 4.4]) {
+    const s = chart.frameState({ mode: 'ai', marks }, t, b, 7);
+    assert.equal(s.ai.grow, 0, `grow at ${t}`);
+    assert.equal(s.ai.legend, 0, `legend at ${t}`);
+  }
+  assert.equal(chart.frameState({ mode: 'ai', marks }, 2, b, 7).likely, 1);
+  const mid = chart.frameState({ mode: 'ai', marks }, 5, b, 7);
+  assert.ok(mid.ai.grow > 0 && mid.ai.grow < 1);
+  assert.equal(mid.ai.label, 0);
+  const end = chart.frameState({ mode: 'ai', marks }, 7, b, 7);
+  assert.equal(end.ai.grow, 1);
+  assert.equal(end.ai.label, 1);
 });
 
 test('NextWord: "mat" on "next", the 7 on "favourite"', () => {

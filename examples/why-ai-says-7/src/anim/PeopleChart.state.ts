@@ -5,11 +5,10 @@
 // - survey (row 4): the crowd moves up into a row, the article's chart grows under it: the people's
 //   share for each number 1-10 (YouGov, as in the article's figure), the 7 bar with "33%" on
 //   "third", the dashed chance line "10%" on "Chance". Marks: [third, chance].
-// - ai (rows 7a-7b): redraws the survey's end picture quickly (it follows a dip); on "likely" a slot opens beside the 7 and
-//   the AI bar rises there (with its legend) to the people's 33% level, unlabelled, holds through
-//   the people's line and jumps to "100%" on "always"; "most likely" points at the 7 and the 33%
-//   pulses on "third".
-//   Marks: [likely, third, always].
+// - ai (rows 7a-7b): redraws the survey's end picture from empty (it follows a dip); "most likely"
+//   marks the people's 7 on "likely" and the 33% pulses on "third"; the AI's slot, legend and bar
+//   come in on "AI" and the bar shoots to "100%" on "always".
+//   Marks: [likely, third, always, AI].
 // Consecutive crowd → survey scenes share a picture: nothing moves during the cross-fade (HOLD).
 // No Remotion or React here.
 import { beatOr, bump, ease, mark, pickMode } from './usual.ts';
@@ -116,31 +115,32 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
     };
   }
 
-  // ai: comes after the NextWord scene (a dip), so the survey's picture is drawn again quickly over
-  // "And it goes for the", finished before "likely": the row of people, the axis, the bars left to
-  // right, then the 33% and the chance line.
+  // ai: comes after the NextWord scene (a dip), so the survey's picture is drawn again from empty
+  // over "And it goes for the", once the dip has lifted (~0.35 s), finished before "likely": the
+  // row of people, the legend and axis, the bars left to right, then the 33% and the chance line.
+  // No AI bar during 7a and the people's line: on "likely" the "most likely" pill marks the
+  // people's 7; the AI's slot, legend and bar come in on "AI" and the bar shoots to 100% on "always".
   const likely = mark(m, 0, b0 + 1.2);
   const third = Math.max(likely + 0.5, mark(m, 1, beatOr(beats, 1, likely + 1.5) + 1.2));
   const always = Math.max(third + 0.5, mark(m, 2, beatOr(beats, 2, third + 1.5) + 0.4));
-  const k = Math.min(1, Math.max(0.3, likely - 0.2) / 1.25);
-  const at = (x: number) => x * k;
+  const aiWord = Math.min(always - 0.15, Math.max(third + 0.3, mark(m, 3, always - 0.5)));
+  const from = 0.35;
+  const k = Math.min(1, Math.max(0.3, likely - 0.1 - from) / 0.95);
+  const at = (x: number) => from + (x - from) * k;
   const s = end();
-  s.people = PICKS.map((_, i) => ease(T, at(0.25 + i * 0.04), 0.3));
-  s.axis = ease(T, at(0.35), 0.3);
-  s.bars = PEOPLE.map((_, i) => ease(T, at(0.4 + i * 0.04), 0.35));
-  s.label7 = ease(T, at(1.0), 0.25);
+  s.people = PICKS.map((_, i) => ease(T, at(0.35 + i * 0.06), 0.3));
+  s.axis = ease(T, at(0.6), 0.3);
+  s.bars = PEOPLE.map((_, i) => ease(T, at(0.65 + i * 0.03), 0.3));
+  s.label7 = ease(T, at(1.05), 0.25);
   s.chance = ease(T, at(1.05), 0.25);
-  s.source = ease(T, at(1.1), 0.25);
-  // "most likely" leaves on "third", before the rising AI bar reaches it.
-  s.likely = ease(T, likely - 0.1, 0.4) * (1 - ease(T, third - 0.3, 0.3));
-  s.gap = ease(T, likely - 0.3, 0.45);
+  s.source = ease(T, at(1.05), 0.25);
+  s.likely = ease(T, likely - 0.1, 0.4) * (1 - ease(T, aiWord - 0.2, 0.3));
+  s.gap = ease(T, aiWord - 0.2, 0.3);
   s.pulse7 = bump(T, third - 0.05, 1);
   s.ai = {
-    legend: ease(T, likely - 0.1, 0.4),
-    // On "likely" it rises to the people's level (33%, unlabelled: it learned our habit), holds
-    // there through the people's line, and jumps to 100% on "always".
-    grow: (PEOPLE[6] / 100) * ease(T, likely - 0.1, 0.6) + (1 - PEOPLE[6] / 100) * ease(T, always - 0.15, 0.7),
-    label: ease(T, always + 0.25, 0.25),
+    legend: ease(T, aiWord - 0.1, 0.3),
+    grow: ease(T, aiWord, Math.max(0.3, always + 0.45 - aiWord)),
+    label: ease(T, always + 0.3, 0.25),
   };
   return s;
 }
