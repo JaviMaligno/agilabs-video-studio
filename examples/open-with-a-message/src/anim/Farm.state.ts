@@ -114,12 +114,14 @@ export function frameState(props: FarmProps, t: number, beats: number[], dur: nu
     s.house = 0.35 + 0.65 * lin(T, 0, Math.max(1, Math.min(2.8, opens - 0.5)));
     s.wall = ease(T, opens, 1.3);
   } else if (mode === 'farmer') {
-    s.slide = smooth(T, Math.max(b0, SETTLE), 0.6);
-    s.farmer = lin(T, Math.max(b0, SETTLE) + 0.3, 1.0);
+    const from = Math.max(b0, SETTLE);
+    s.slide = smooth(T, from, 0.45);
+    s.farmer = lin(T, from + 0.15, 0.8);
     const hum = mark(m, 'humanities', b0 + 0.9);
     const eng = Math.max(hum + 0.5, mark(m, 'engineer', b0 + 2.0));
     const comp = Math.max(eng + 0.5, mark(m, 'computer', b0 + 3.6));
-    s.books = lin(T, hum - 0.15, 0.6);
+    // Never before the farmer himself has started to be drawn.
+    s.books = lin(T, Math.max(hum - 0.15, from + 0.5), 0.6);
     s.hat = lin(T, eng - 0.2, 0.5);
     s.hatX = lin(T, eng + 0.3, 0.35);
     s.laptop = lin(T, comp - 0.2, 0.5);
