@@ -47,9 +47,8 @@ test('PeopleChart: crowd → survey and survey → ai meet without a jump', () =
 test('PeopleChart: the AI bar starts on "likely", is unlabelled until "always", full at the end', () => {
   const marks = [1, 3, 5];
   assert.equal(chart.frameState({ mode: 'ai', marks }, 0.8, [0.2, 2, 4.5], 7).ai.grow, 0);
-  // Growing steadily between "likely" and "always", never holding at a height.
-  const g = [2, 3, 4, 4.9].map((t) => chart.frameState({ mode: 'ai', marks }, t, [0.2, 2, 4.5], 7).ai.grow);
-  for (let i = 1; i < g.length; i++) assert.ok(g[i] > g[i - 1] && g[i] < 1, `grow ${g}`);
+  // At the people's level (33%) from "likely" until "always".
+  for (const t of [2, 3, 4, 4.8]) assert.equal(chart.frameState({ mode: 'ai', marks }, t, [0.2, 2, 4.5], 7).ai.grow, chart.PEOPLE[6] / 100);
   assert.equal(chart.frameState({ mode: 'ai', marks }, 4.7, [0.2, 2, 4.5], 7).ai.label, 0);
   assert.equal(chart.frameState({ mode: 'ai', marks }, 7, [0.2, 2, 4.5], 7).ai.grow, 1);
 });
@@ -65,12 +64,15 @@ test('NextWord: "mat" on "next", the 7 on "favourite"', () => {
 
 test('EveryAnswer: answer → verdict meet without a jump', () => {
   const a = every.frameState({ mode: 'answer', marks: [1.2, 4, 3.2] }, 6, [0.2, 2.2], 6);
-  const v = every.frameState({ mode: 'verdict', marks: [2, 3.4, 6] }, 0.3, [0.3, 4.6], 8);
+  const v = every.frameState({ mode: 'verdict', marks: [2, 3.4, 4.6, 6] }, 0.3, [0.3, 4.6], 8);
   for (const k of ['shrink', 'question', 'q2', 'top'] as const) assert.equal(a[k], v[k], k);
   assert.deepEqual(a.answer, v.answer);
   assert.deepEqual(a.arrow, v.arrow);
   assert.equal(v.big.a, 0);
-  const end = every.frameState({ mode: 'verdict', marks: [2, 3.4, 6] }, 8, [0.3, 4.6], 8);
+  const end = every.frameState({ mode: 'verdict', marks: [2, 3.4, 4.6, 6] }, 8, [0.3, 4.6], 8);
+  const mid = every.frameState({ mode: 'verdict', marks: [2, 3.4, 4.6, 6] }, 5.5, [0.3, 4.6], 8);
+  assert.equal(mid.friend, 1);
+  assert.equal(mid.you, 0);
   assert.equal(end.big.b, 1);
   assert.equal(end.you, 1);
 });

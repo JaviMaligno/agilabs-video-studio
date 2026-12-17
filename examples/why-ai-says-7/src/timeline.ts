@@ -65,9 +65,9 @@ const build = (): Cuts => ({
       say(0.2, "For a number, that's harmless.", ''),
       say(0, 'But that same pull is behind every answer it gives you.', ''),
     ]),
-    // 9 · "most common ≠ best supported"; the friend with the magnifier and "up to you" on "Finding".
+    // 9 · "most common ≠ best supported"; the friend with the magnifier on "Finding", "up to you" on "up".
     hold(
-      anim('verdict', 'EveryAnswer', { mode: 'verdict', marks: [[0, 'common'], [0, 'supported'], [1, 'Finding']] }, [
+      anim('verdict', 'EveryAnswer', { mode: 'verdict', marks: [[0, 'common'], [0, 'supported'], [1, 'Finding'], [1, 'up']] }, [
         say(0.3, 'Its first answer is the most common one, not the best supported.', '', undefined, CONFIDENT),
         say(0, 'Finding the best supported one is up to you.', '', undefined, CONFIDENT),
       ]),

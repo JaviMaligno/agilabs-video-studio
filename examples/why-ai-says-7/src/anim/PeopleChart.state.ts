@@ -6,13 +6,14 @@
 //   share for each number 1-10 (YouGov, as in the article's figure), the 7 bar with "33%" on
 //   "third", the dashed chance line "10%" on "Chance". Marks: [third, chance].
 // - ai (rows 7a-7b): starts on the survey's end picture; on "likely" a slot opens beside the 7 and
-//   the AI bar starts growing there (with its legend), steadily, to "100%" on "always"; "most
-//   likely" points at the 7 and the 33% pulses on "third".
+//   the AI bar rises there (with its legend) to the people's 33% level, unlabelled, holds through
+//   the people's line and jumps to "100%" on "always"; "most likely" points at the 7 and the 33%
+//   pulses on "third".
 //   Marks: [likely, third, always].
 // Consecutive crowd → survey scenes share a picture: nothing moves during the cross-fade (HOLD).
 // No Remotion or React here.
 import { beatOr, bump, ease, mark, pickMode } from './usual.ts';
-import { progress, sceneTime } from './steps.ts';
+import { sceneTime } from './steps.ts';
 import { FPS, SCENE_TRANSITION } from '../timing.ts';
 
 export const CHART_MODES = ['crowd', 'survey', 'ai'] as const;
@@ -125,8 +126,9 @@ export function frameState(props: PeopleChartProps, t: number, beats: number[], 
   s.pulse7 = bump(T, third - 0.05, 1);
   s.ai = {
     legend: ease(T, likely - 0.1, 0.4),
-    // Grows steadily from "likely" and reaches 100% just after "always" (no plateau).
-    grow: progress(T, likely + 0.2, Math.max(0.4, always + 0.3 - (likely + 0.2))),
+    // On "likely" it rises to the people's level (33%, unlabelled: it learned our habit), holds
+    // there through the people's line, and jumps to 100% on "always".
+    grow: (PEOPLE[6] / 100) * ease(T, likely - 0.1, 0.6) + (1 - PEOPLE[6] / 100) * ease(T, always - 0.15, 0.7),
     label: ease(T, always + 0.25, 0.25),
   };
   return s;

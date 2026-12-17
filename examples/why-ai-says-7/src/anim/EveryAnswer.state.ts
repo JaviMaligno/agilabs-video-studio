@@ -5,8 +5,8 @@
 //   dashed arrow runs from the 7 to the long answer, which lights up. Marks: [harmless, every, pull].
 // - verdict (row 9): starts on the answer's end picture; the small chat and the arrow fade, the long
 //   answer moves under the big line "most common" (on "common") "≠ best supported" (on
-//   "supported"); the friend with a magnifier and "up to you" come in on "Finding".
-//   Marks: [common, supported, finding].
+//   "supported"); the friend with a magnifier comes in on "Finding", "up to you" on "up".
+//   Marks: [common, supported, finding, up].
 // Nothing moves during the cross-fade between the two scenes (HOLD).
 // No Remotion or React here.
 import { beatOr, ease, mark, pickMode } from './usual.ts';
@@ -68,7 +68,8 @@ export function frameState(props: EveryAnswerProps, t: number, beats: number[], 
   const b1 = beatOr(beats, 1, b0 + 4);
   const common = Math.max(HOLD + 0.2, mark(m, 0, b0 + 1.8));
   const supported = Math.max(common + 0.5, mark(m, 1, b0 + 3.4));
-  const you = Math.max(b1, mark(m, 2, b1 + 2));
+  const finding = Math.max(b1, mark(m, 2, b1));
+  const up = Math.max(finding + 0.3, mark(m, 3, finding + 1.6));
   const away = ease(T, HOLD, 0.5);
   return {
     shrink: 1,
@@ -78,7 +79,7 @@ export function frameState(props: EveryAnswerProps, t: number, beats: number[], 
     arrow: { draw: 1, opacity: 1 - away },
     top: 1 - away,
     big: { a: ease(T, common - 0.15, 0.4), b: ease(T, supported - 0.15, 0.4) },
-    friend: ease(T, you - 0.2, 0.5),
-    you: ease(T, you, 0.4),
+    friend: ease(T, finding - 0.1, 0.5),
+    you: ease(T, up - 0.05, 0.35),
   };
 }
