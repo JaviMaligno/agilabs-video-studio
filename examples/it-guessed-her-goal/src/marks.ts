@@ -4,18 +4,18 @@
 // sits in the line's text. Pure (no Remotion).
 import { spokenText, type Lang, type Line, type Word } from './types.ts';
 
-export type MarkSpec = [line: number, word: string];
+export type MarkSpec = [line: number, word: string, nth?: number];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]/g, '');
 
 /** Scene seconds of the first word of line `li` that starts with `word`. */
-export function resolveMark(lines: Line[], [li, word]: MarkSpec, words: Record<string, Word[]> | undefined, lang: Lang): number {
+export function resolveMark(lines: Line[], [li, word, nth = 1]: MarkSpec, words: Record<string, Word[]> | undefined, lang: Lang): number {
   const line = lines[li];
   if (!line) return Number.NaN;
   const target = norm(word);
   const ws = words?.[line.key];
   if (ws?.length) {
-    const hit = ws.find((w) => norm(w[0]).startsWith(target));
+    const hit = ws.filter((w) => norm(w[0]).startsWith(target))[nth - 1];
     if (hit) return +(line.start + hit[1]).toFixed(3);
   }
   const text = spokenText(line, lang);

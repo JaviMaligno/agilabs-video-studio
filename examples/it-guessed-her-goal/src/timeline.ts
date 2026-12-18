@@ -70,7 +70,7 @@ const build = (): Cuts => ({
         lead: 'Next time, say what you want, and ask:',
         quote: 'What studies are behind this, and where do they disagree?',
         emphasis: ['studies', 'disagree'],
-        marks: [[0, 'Next'], [0, 'ask'], [0, 'ask'], [0, 'disagree']],
+        marks: [[0, 'Next'], [0, 'ask'], [0, 'what', 2], [0, 'disagree']],
       },
       [say(0.3, 'Next time, say what you want, and ask: "What studies are behind this, and where do they disagree?"', '')],
       { min: 11.5 },
