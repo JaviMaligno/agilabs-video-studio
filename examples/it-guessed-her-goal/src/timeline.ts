@@ -61,7 +61,7 @@ const build = (): Cuts => ({
     // 10 · the verdict, real lines lit, then "Where there is still no consensus"
     anim('verdict', 'GoalChats', { mode: 'verdict', marks: [[0, 'picked'], [0, 'claim'], [0, 'keto']] }, [
       say(0.6, "It picked paleo for her, but said plainly it would not claim it's proven better than keto.", ''),
-    ], { min: 8.6 }),
+    ], { min: 9.2 }),
     // 11 · the line to copy, built word by word
     anim(
       'copy',

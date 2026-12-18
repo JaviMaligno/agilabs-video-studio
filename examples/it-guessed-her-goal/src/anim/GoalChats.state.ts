@@ -45,6 +45,8 @@ export const KEYS = [
   // the friend and the diets (realgoal, written)
   'friendDraw', 'realLabel', 'chipFat', 'chipMuscle', 'chip3x', 'cardPaleo', 'cardKeto', 'crossP', 'crossK',
   'cardsOut', 'ghost', 'tall', 'tallLabel', 'thin', 'answer', 'arrow',
+  // the old picture leaving at the end of a scene, while the next one is drawn (assumed, written)
+  'leave', 'leaveFade',
   // the second chat alone (askagain .. verdict)
   'chat2', 'type2', 'hlGoal', 'hlDiets', 'hlStudies', 'hlAgree', 'shrink', 'shot2', 'hlThought', 'src0', 'src1', 'src2', 'src3',
   'swap', 'hlChoice', 'hlClaim', 'hlNo',
@@ -148,16 +150,24 @@ export function frameState(props: GoalChatsProps, time: number, beats: number[],
     s.lunch = e(T, chicken, 0.4);
     s.ringRice = e(T, rice - 0.05, 0.4);
     s.ringOats = e(T, oats - 0.05, 0.4);
+    // after the last ring, the chat shrinks away to the top right and the friend is drawn in the
+    // free space on the left, so the next row starts on her (no empty stage in the cut)
+    const go = Math.max(oats + 0.45, dur - 1.3);
+    // shrink (still opaque) into the top right, draw the friend beside it, then fade the chat
+    const g = fitIn(go, 0.9, dur);
+    s.leave = e(T, g, 0.3);
+    s.friendDraw = lin(T, g + 0.2, 0.45);
+    s.leaveFade = e(T, g + 0.45, 0.35);
     return s;
   }
 
   if (mode === 'realgoal') {
-    const real = Math.max(HOLD + 0.3, at(0, 0.6));
+    const real = at(0, 0.6);
     const lose = Math.max(real + 0.3, at(1, 1.4));
     const muscle = Math.max(lose + 0.3, at(2, 2.4));
     const paleo = Math.max(muscle + 0.4, at(3, 4.2));
     const keto = Math.max(paleo + 0.3, at(4, 4.8));
-    s.friendDraw = lin(T, HOLD, 0.8);
+    s.friendDraw = 1;
     s.realLabel = e(T, real - 0.05, 0.4);
     s.chipFat = e(T, lose - 0.05, 0.35);
     s.chipMuscle = e(T, muscle - 0.05, 0.35);
@@ -181,16 +191,24 @@ export function frameState(props: GoalChatsProps, time: number, beats: number[],
     s.thin = e(T, written + 0.6, 0.4);
     s.answer = e(T, standard - 0.1, 0.4);
     s.arrow = e(T, standard + 0.15, 0.4);
+    // at the end, the friend and the books shrink away to the bottom left; the second chat's
+    // outline is drawn over them, and its inside fills once they are gone
+    const go = Math.max(standard + 0.6, dur - 1.3);
+    // shrink (still opaque) into the empty middle left, draw the chat round it, then fade them
+    const g = fitIn(go, 0.9, dur);
+    s.leave = e(T, g, 0.3);
+    s.chat2 = lin(T, g + 0.15, 0.45);
+    s.leaveFade = e(T, g + 0.5, 0.35);
     return s;
   }
 
   // askagain .. verdict: the second chat alone
-  s.chat2 = mode === 'askagain' ? e(T, HOLD, 0.7) : 1;
+  s.chat2 = 1;
   if (mode === 'askagain') {
     const asked = at(0, 0.4);
     const goal = Math.max(asked + 0.4, at(1, 1.6));
     const diets = Math.max(goal + 0.3, at(2, 2.4));
-    const t0 = Math.max(HOLD + 0.5, asked - 0.2);
+    const t0 = Math.max(HOLD, asked - 0.2);
     s.type2 = lin(T, t0, fitIn(3, 0, dur - 0.3) - t0);
     s.hlGoal = e(T, goal - 0.05, 0.35);
     s.hlDiets = e(T, diets - 0.05, 0.35);

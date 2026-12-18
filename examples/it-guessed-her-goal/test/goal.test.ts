@@ -73,6 +73,8 @@ test('GoalChats: a scene starts on the picture the previous one ended on', () =>
     ['hook', 'differ', ['phoneDraw', 'ansL', 'ansR', 'hlGuess', 'crossL', 'hlPick', 'hlProven']],
     ['differ', 'herask', ['phoneDraw', 'ansL', 'ansR', 'dim', 'eqAI', 'neq']],
     ['herask', 'assumed', ['solo', 'rightOut', 'clearL', 'friend', 'sent']],
+    ['assumed', 'realgoal', ['friendDraw']],
+    ['written', 'askagain', ['chat2']],
     ['realgoal', 'written', ['friendDraw', 'chipFat', 'chipMuscle', 'chip3x', 'cardPaleo', 'cardKeto', 'crossP', 'crossK']],
     ['askagain', 'studies', ['chat2', 'type2', 'hlGoal', 'hlDiets']],
     ['studies', 'thought', ['type2', 'hlStudies', 'hlAgree']],

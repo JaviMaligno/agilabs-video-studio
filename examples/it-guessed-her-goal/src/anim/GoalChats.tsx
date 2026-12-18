@@ -463,7 +463,7 @@ const LeftAndRight: React.FC<{ s: GoalState }> = ({ s }) => {
         {s.lunch > 0.001 && (
           <div style={{ position: 'absolute', left: 36, top: 614, fontSize: 32, fontWeight: 700, color: C.text, opacity: s.lunch, whiteSpace: 'nowrap' }}>
             {LUNCH[0]}
-            <Ringed on={s.ringRice}>{LUNCH[1]}</Ringed>
+            <span style={{ marginLeft: 8 }}><Ringed on={s.ringRice} pad={10}>{LUNCH[1]}</Ringed></span>
           </div>
         )}
       </Chat>
@@ -747,8 +747,20 @@ export const GoalChats: React.FC<AnimProps & GoalChatsProps> = (p) => {
   const pic = ['hook', 'differ', 'herask', 'assumed'].includes(s.mode) ? 'phones' : ['realgoal', 'written'].includes(s.mode) ? 'friend' : 'second';
   return (
     <VFrame vertical={p.vertical}>
-      {pic === 'phones' && <LeftAndRight s={s} />}
-      {pic === 'friend' && <Friend s={s} />}
+      {pic === 'phones' && (
+        // assumed: the chat shrinks into the top right as the friend is drawn on the left, then fades
+        <div style={{ position: 'absolute', inset: 0, transformOrigin: '1008px 256px', transform: `scale(${1 - 0.6 * s.leave})`, opacity: 1 - s.leaveFade }}>
+          <LeftAndRight s={s} />
+        </div>
+      )}
+      {s.mode === 'assumed' && <Friend s={s} />}
+      {s.mode === 'written' && <Second s={s} />}
+      {pic === 'friend' && (
+        // written: the friend and the books shrink into the empty middle left as the chat is drawn round them
+        <div style={{ position: 'absolute', inset: 0, transformOrigin: '72px 790px', transform: `scale(${1 - 0.6 * s.leave})`, opacity: 1 - s.leaveFade }}>
+          <Friend s={s} />
+        </div>
+      )}
       {pic === 'second' && <Second s={s} />}
     </VFrame>
   );
