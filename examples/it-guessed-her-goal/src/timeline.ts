@@ -46,7 +46,7 @@ const build = (): Cuts => ({
     // 6 · what is written most
     anim('written', 'GoalChats', { mode: 'written', marks: [[0, 'never'], [0, 'written'], [0, 'standard']] }, [
       say(0.6, "She never said it, so it gave what's written most: the standard gym advice.", ''),
-    ], { min: 6 }),
+    ], { min: 7 }),
     // 7-8 · the second chat: the long request
     anim('askagain', 'GoalChats', { mode: 'askagain', marks: [[0, 'asked'], [0, 'goal'], [0, 'diets']] }, [
       say(0.4, 'So I asked again: her goal, both diets,', ''),
@@ -73,7 +73,7 @@ const build = (): Cuts => ({
         marks: [[0, 'Next'], [0, 'ask'], [0, 'ask'], [0, 'disagree']],
       },
       [say(0.3, 'Next time, say what you want, and ask: "What studies are behind this, and where do they disagree?"', '')],
-      { min: 10.5 },
+      { min: 11.5 },
     ),
     // 12
     outro('outro', [say(0.4, 'More at javieraguilar.ai', '')]),

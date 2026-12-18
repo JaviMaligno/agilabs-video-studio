@@ -130,15 +130,16 @@ export function frameState(props: GoalChatsProps, time: number, beats: number[],
     const her = Math.max(HOLD + 0.5, at(0, 0.8));
     const make = Math.max(her + 0.3, at(1, 2));
     const gym = Math.max(make + 0.6, at(2, 4));
-    s.friend = e(T, her - 0.1, 0.45);
+    // she is seen while she types, and is gone before the answer is written in the chat (row 4)
+    s.friend = e(T, her - 0.1, 0.45) * (1 - e(T, fitIn(gym + 0.4, 0.35, dur), 0.35));
     s.typeAsk = lin(T, make - 0.05, gym + 0.35 - make);
-    s.sent = e(T, fitIn(gym + 0.45, 0.35, dur), 0.35);
+    // sent and settled before the cross-fade into row 4, so the bubble is never seen twice
+    s.sent = e(T, fitIn(gym + 0.3, 0.3 + HOLD, dur), 0.3);
     return s;
   }
 
   if (mode === 'assumed') {
-    Object.assign(s, { solo: 1, rightOut: 1, clearL: 1, friend: 1, typeAsk: 1, sent: 1, phoneDraw: 1, head: 1 });
-    s.friend = 1 - e(T, HOLD, 0.4);
+    Object.assign(s, { solo: 1, rightOut: 1, clearL: 1, friend: 0, typeAsk: 1, sent: 1, phoneDraw: 1, head: 1 });
     s.para = lin(T, HOLD - 0.2, 0.7);
     const assumed = Math.max(HOLD + 0.5, at(0, 1));
     const chicken = Math.max(assumed + 1, at(1, 2.6));
