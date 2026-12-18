@@ -73,7 +73,7 @@ const build = (): Cuts => ({
         marks: [[0, 'Next'], [0, 'ask'], [0, 'ask'], [0, 'disagree']],
       },
       [say(0.3, 'Next time, say what you want, and ask: "What studies are behind this, and where do they disagree?"', '')],
-      { min: 8 },
+      { min: 10.5 },
     ),
     // 12
     outro('outro', [say(0.4, 'More at javieraguilar.ai', '')]),

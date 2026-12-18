@@ -45,6 +45,11 @@ test('GoalChats: each highlight lands on its word, not before', () => {
   // the answers are fully in before their phrase lights
   assert.equal(at(2.85).ansL, 1);
   assert.equal(at(5.6).ansR, 1);
+  // the right chat writes "My choice" only from line 3, and the claim only on "isn't"
+  assert.equal(at(5.1).choiceT, 0);
+  assert.ok(at(6.2).choiceT > 0);
+  assert.equal(at(7.3).claimT, 0);
+  assert.equal(at(8.2).claimT, 1);
 });
 
 test('GoalChats: every mode reaches its end state by the scene end', () => {

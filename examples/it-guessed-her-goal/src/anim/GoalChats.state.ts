@@ -39,7 +39,7 @@ export const HOLD = SCENE_TRANSITION / FPS;
 
 export const KEYS = [
   // the two phones side by side (hook, differ, start of herask)
-  'phoneDraw', 'head', 'ansL', 'ansR', 'hlGuess', 'crossL', 'hlPick', 'hlProven', 'dim', 'eqAI', 'neq',
+  'phoneDraw', 'head', 'ansL', 'ansR', 'choiceT', 'claimT', 'hlGuess', 'crossL', 'hlPick', 'hlProven', 'dim', 'eqAI', 'neq',
   // the left chat alone (herask, assumed)
   'solo', 'rightOut', 'clearL', 'friend', 'typeAsk', 'sent', 'para', 'hlAssume', 'crop1', 'plate', 'lunch', 'ringRice', 'ringOats',
   // the friend and the diets (realgoal, written)
@@ -51,6 +51,9 @@ export const KEYS = [
 ] as const;
 export type GoalKey = (typeof KEYS)[number];
 export type GoalState = { mode: GoalMode } & Record<GoalKey, number>;
+
+/** Share of 'My choice for you: ... paleo.' in the run typed from line 3 (CHOICE + CHOICE_MID). */
+export const CHOICE_SHARE = 61 / 174;
 
 const e = (T: number, start: number, len = 0.4) => easeOutCubic(progress(T, start, len));
 const lin = (T: number, start: number, len: number) => clamp01(progress(T, start, Math.max(0.05, len)));
@@ -72,7 +75,7 @@ const blank = (mode: GoalMode): GoalState => {
 };
 
 /** The end state of each mode, as the next mode starts from it. */
-const hookEnd = (s: GoalState) => Object.assign(s, { phoneDraw: 1, head: 1, ansL: 1, ansR: 1, hlGuess: 1, crossL: 1, hlPick: 1, hlProven: 1 });
+const hookEnd = (s: GoalState) => Object.assign(s, { phoneDraw: 1, head: 1, ansL: 1, ansR: 1, choiceT: 1, claimT: 1, hlGuess: 1, crossL: 1, hlPick: 1, hlProven: 1 });
 
 export function frameState(props: GoalChatsProps, time: number, beats: number[], dur: number): GoalState {
   const mode: GoalMode = GOAL_MODES.includes(props.mode as GoalMode) ? (props.mode as GoalMode) : 'hook';
@@ -92,11 +95,17 @@ export function frameState(props: GoalChatsProps, time: number, beats: number[],
     s.phoneDraw = e(T, -0.25, 0.8);
     s.head = e(T, 0.15, 0.4);
     s.ansL = lin(T, 0.35, Math.max(0.8, Math.min(b1, guessed - 0.1) - 0.35));
-    s.ansR = lin(T, 0.7, Math.max(0.8, Math.min(b2, picked - 0.15) - 0.7));
+    // the right chat shows only its header and title until line 3 starts; "My choice for you" is
+    // written from line 3, "I would not claim ..." on "isn't", lit as it is written
+    s.ansR = lin(T, 0.7, Math.max(0.8, b1 - 0.7));
+    const choiceEnd = Math.max(b2 + 0.6, isnt - 0.15);
+    s.choiceT = lin(T, b2, choiceEnd - b2);
+    s.claimT = lin(T, isnt - 0.05, 0.6);
     s.hlGuess = e(T, guessed - 0.05, 0.35);
     s.crossL = e(T, wrong - 0.05, 0.3);
-    s.hlPick = e(T, picked - 0.05, 0.35);
-    s.hlProven = e(T, isnt - 0.05, 0.35);
+    // "My choice ..." is the first CHOICE_SHARE of the run typed from line 3: lit once written
+    s.hlPick = e(T, Math.max(picked, b2 + CHOICE_SHARE * (choiceEnd - b2)) - 0.05, 0.35);
+    s.hlProven = e(T, isnt - 0.05, 0.6);
     return s;
   }
 
@@ -143,12 +152,12 @@ export function frameState(props: GoalChatsProps, time: number, beats: number[],
   }
 
   if (mode === 'realgoal') {
-    const real = at(0, 0.6);
+    const real = Math.max(HOLD + 0.3, at(0, 0.6));
     const lose = Math.max(real + 0.3, at(1, 1.4));
     const muscle = Math.max(lose + 0.3, at(2, 2.4));
     const paleo = Math.max(muscle + 0.4, at(3, 4.2));
     const keto = Math.max(paleo + 0.3, at(4, 4.8));
-    s.friendDraw = lin(T, 0.05, 0.8);
+    s.friendDraw = lin(T, HOLD, 0.8);
     s.realLabel = e(T, real - 0.05, 0.4);
     s.chipFat = e(T, lose - 0.05, 0.35);
     s.chipMuscle = e(T, muscle - 0.05, 0.35);
@@ -176,12 +185,13 @@ export function frameState(props: GoalChatsProps, time: number, beats: number[],
   }
 
   // askagain .. verdict: the second chat alone
-  s.chat2 = e(T, -0.1, 0.8);
+  s.chat2 = mode === 'askagain' ? e(T, HOLD, 0.7) : 1;
   if (mode === 'askagain') {
     const asked = at(0, 0.4);
     const goal = Math.max(asked + 0.4, at(1, 1.6));
     const diets = Math.max(goal + 0.3, at(2, 2.4));
-    s.type2 = lin(T, Math.max(0.3, asked - 0.2), fitIn(3, 0, dur - 0.3) - Math.max(0.3, asked - 0.2));
+    const t0 = Math.max(HOLD + 0.5, asked - 0.2);
+    s.type2 = lin(T, t0, fitIn(3, 0, dur - 0.3) - t0);
     s.hlGoal = e(T, goal - 0.05, 0.35);
     s.hlDiets = e(T, diets - 0.05, 0.35);
     return s;
@@ -213,6 +223,6 @@ export function frameState(props: GoalChatsProps, time: number, beats: number[],
   s.swap = e(T, HOLD, 0.5);
   s.hlChoice = e(T, picked - 0.05, 0.4);
   s.hlClaim = e(T, claim - 0.05, 0.4);
-  s.hlNo = e(T, fitIn(keto + 0.4, 0.4, dur), 0.4);
+  s.hlNo = e(T, fitIn(Math.max(claim + 0.6, keto - 0.6), 0.4, dur), 0.4);
   return s;
 }

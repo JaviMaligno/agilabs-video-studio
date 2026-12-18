@@ -18,8 +18,8 @@ const cl = (x: number) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0)
 const lerp = (a: number, b: number, p: number) => a + (b - a) * cl(p);
 
 type Box = { x: number; y: number; w: number; h: number };
-const LBOX: Box = { x: 84, y: 256, w: 444, h: 1060 };
-const RBOX: Box = { x: 552, y: 256, w: 444, h: 1060 };
+const LBOX: Box = { x: 80, y: 256, w: 420, h: 1060 };
+const RBOX: Box = { x: 580, y: 256, w: 420, h: 1060 };
 const SOLO: Box = { x: 72, y: 256, w: 936, h: 1060 };
 const HEAD = 84;
 const lerpBox = (a: Box, b: Box, p: number): Box => ({ x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p), w: lerp(a.w, b.w, p), h: lerp(a.h, b.h, p) });
@@ -391,8 +391,9 @@ const LeftAndRight: React.FC<{ s: GoalState }> = ({ s }) => {
     { runs: [{ text: 'Thought for 50s  ›', color: C.muted }], style: { fontSize: 24, opacity: dimText } },
     { runs: [{ text: 'Keto vs paleo: which is better for losing fat and keeping muscle?', weight: 800 }], style: { opacity: dimText } },
     { runs: [{ text: '···', color: C.muted }], style: { opacity: dimText } },
-    { runs: [{ text: CHOICE, weight: 800, hl: s.hlPick }, { text: CHOICE_MID }, { text: CLAIM, hl: s.hlProven }] },
   ];
+  const choiceN = Math.round((CHOICE.length + CHOICE_MID.length) * cl(s.choiceT));
+  const claimN = Math.round(CLAIM.length * cl(s.claimT));
   const draft = SHORT_ASK.slice(0, Math.round(SHORT_ASK.length * cl(s.typeAsk)));
   const sending = s.sent > 0.01;
   return (
@@ -478,6 +479,13 @@ const LeftAndRight: React.FC<{ s: GoalState }> = ({ s }) => {
         >
           <div style={{ position: 'absolute', left: 26, right: 22, top: 22 }}>
             <Stream blocks={rightHook} typed={s.ansR} size={27} />
+            {choiceN > 0 && (
+              <div style={{ fontSize: 27, lineHeight: 1.32, fontWeight: 500, color: C.text }}>
+                <span style={{ fontWeight: 800, ...hlStyle(s.hlPick) }}>{CHOICE.slice(0, choiceN)}</span>
+                {CHOICE_MID.slice(0, Math.max(0, choiceN - CHOICE.length))}
+                {claimN > 0 && <span style={hlStyle(s.hlProven)}>{CLAIM.slice(0, claimN)}</span>}
+              </div>
+            )}
           </div>
         </Chat>
       </div>
@@ -486,17 +494,18 @@ const LeftAndRight: React.FC<{ s: GoalState }> = ({ s }) => {
         <div
           style={{
             position: 'absolute',
-            left: 540 - 56,
-            top: LBOX.y + HEAD / 2 - 56,
-            width: 112,
-            height: 112,
-            borderRadius: 56,
+            left: 540 - 34,
+            top: LBOX.y + HEAD / 2 - 34,
+            width: 68,
+            height: 68,
+            borderRadius: 34,
             background: C.bg0,
             border: `5px solid ${C.ok}`,
+            boxSizing: "border-box",
             boxShadow: `0 0 ${30 * s.eqAI}px ${alpha(C.ok, 0.7)}`,
             textAlign: 'center',
-            fontSize: 90,
-            lineHeight: '98px',
+            fontSize: 54,
+            lineHeight: '60px',
             fontWeight: 900,
             color: C.ok,
             opacity: s.eqAI,
@@ -510,17 +519,18 @@ const LeftAndRight: React.FC<{ s: GoalState }> = ({ s }) => {
         <div
           style={{
             position: 'absolute',
-            left: 540 - 70,
-            top: LBOX.y + LBOX.h - 150,
-            width: 140,
-            height: 140,
-            borderRadius: 70,
+            left: 540 - 36,
+            top: LBOX.y + LBOX.h - 20 - 38 - 36,
+            width: 72,
+            height: 72,
+            borderRadius: 36,
             background: C.bg0,
             border: `5px solid ${C.marker}`,
+            boxSizing: "border-box",
             boxShadow: `0 0 ${30 * s.neq}px ${alpha(C.marker, 0.7)}`,
             textAlign: 'center',
-            fontSize: 110,
-            lineHeight: '124px',
+            fontSize: 58,
+            lineHeight: '64px',
             fontWeight: 900,
             color: C.marker,
             opacity: s.neq,
@@ -639,7 +649,7 @@ const Second: React.FC<{ s: GoalState }> = ({ s }) => {
       {/* row 9: thought for 50 s, and the sources it searched */}
       <Shot
         src={SHOT[1]}
-        crop={{ x: 0, y: 264, w: 810, h: 148 }}
+        crop={{ x: 0, y: 264, w: 810, h: 82 }}
         x={14}
         y={356}
         scale={1.12}
