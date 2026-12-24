@@ -5,6 +5,9 @@ description: Write the script for a short narrated explainer video of a blog art
 
 # Explainer script
 
+Work in the role set out in `article-video` (*The role: a pen and a napkin*): the friend with the
+phone in their hand, the pen that keeps moving while you talk.
+
 A script is a short list of scenes. Each scene has one or more narration lines and one visual.
 It is written for a viewer scrolling with the sound off, so every line must also work as a
 caption.
@@ -33,18 +36,39 @@ In a batch, show the cards of every reel at once.
 - Set `targetSeconds` in `src/settings.ts` to the length the script actually needs; lint only
   warns when the cut drifts ±20 % from it.
 - The cloned voice reads about 2.5 EN words per second plus pauses: count the words to
-  estimate. Spanish runs about 15-20 % longer for the same content.
+  estimate.
 
-## Two formats
+## Pick the kind of reel first
 
-`article-video` picks the format first. **Experiment** videos follow "Structure" below.
-**Concept** videos follow "Concept videos" further down and share everything else (voice,
-captions, visuals, cold read, script format).
+There is no single mould. Before writing a line, decide what this reel is, from what made the
+article worth writing:
+
+- **Experiment**, told as research: "I tried it, here is what happened". Fine when the setup can be
+  shown as something that happens (a cart that crashes, a note that gets passed on). It follows
+  "Structure" below.
+- **Concept**: a question or a phenomenon, explained without the experiment. Often the best fit
+  when the article's experiment tests something next to the question that hooks people: then the
+  experiment lives in the caption and the article, never shoehorned into the narration. It follows
+  "Concept videos" further down and shares everything else (voice, captions, visuals, cold read,
+  script format).
+- **Everyday**, **curiosity**, **history**, **what's coming**: the same toolkit, a different promise.
+
+`article-video` makes this choice first. The test is not "is it understood?" but "would I want to
+watch it?". Rules taken from one reel (add a story, remove the numbers, open with a question) are
+checked against the reels that did well before they are applied to the next; none applies
+everywhere.
 
 ## Structure (experiment video)
 
 1. **Hook, within the first 3 s.** The surprising finding or a concrete question. Never "In
    this video...", "Today I want to talk about...", or a greeting. Intro card.
+   - **An opening only opens.** The first line raises the question and stops there; if the second
+     line already gives the answer away, the opening has closed itself. Curious phrasing ("What
+     happens when…?", "Can an AI…?") over sweeping claims ("Everyone worries that…").
+   - **Keep the hook's promise.** The rest of the video answers the question the hook asked. A hook
+     about one problem and a body about another is bait-and-switch, however well each half is made.
+   - **When the idea comes from someone else** (a post, a tweet, a talk), show their post on screen
+     and credit them in the caption; the voice says "a post on LinkedIn asked…", not their name.
 2. **The story, right after the hook (~10 s, two or three lines).** The viewer's story, told in
    plain words: a situation they recognise from their own work or life, what goes wrong in it,
    and why it matters to them. The author's own case enters when it is the example that makes
@@ -60,7 +84,7 @@ captions, visuals, cold read, script format).
    article writes it.
 6. **So what.** What the finding means for someone building with it, no stronger than the
    article claims.
-7. **Outro card line:** "More at javieraguilar.ai" (ES: "Más en javieraguilar.ai").
+7. **Outro card line:** "More at javieraguilar.ai".
 
 ## Concept videos
 
@@ -122,16 +146,62 @@ inspiration, not a template. Same premise card and cold reads, plus:
 - **Length from the voice.** The cloned voice reads about 2.9 EN words per second at speed 1
   (house standard, never slowed): ~1000 words is about 5.5 min with chapter cards. Set
   `targetSeconds` from the first TTS pass.
+- **The title is designed with the thumbnail, as a pair.** On YouTube the title and the
+  thumbnail decide the click together, so they are written together, never the article's title
+  pasted in. Offer three candidates next to the chosen thumbnail and let the author pick:
+  - **Complement, don't repeat.** The thumbnail asks the question in 3-5 words; the title adds
+    what it leaves out (who, the stakes, the twist). The same words twice waste the pair.
+  - **The searched name first.** Put the term people type (Navier–Stokes, Riemann hypothesis,
+    the model's name) in the first half; YouTube search and suggestions read it from there.
+  - **Short enough to survive.** At most ~60 characters, so the end is not cut in the feed.
+  - **Honest curiosity.** Point at the video's real surprise ("Here's what actually broke");
+    never a claim the video itself takes back (if the video says "not in real water", the title
+    cannot say water went infinitely fast).
+  - Write the chosen title on the first line of `out/youtube-description-<voice>.txt` (the
+    author pastes title and description together). A title can be changed after upload; the
+    thumbnail and title are the first things to revisit when a video's click-through is low.
 - **The thumbnail sells the concept, not the example.** 1280x720, a full-bleed Codex
   illustration with one focal point and a 3-5 word headline set in code (honest clickbait: "Your
   AI has 5 memories."), saved as `cover/thumbnail-<voice>.png`; `npm run deliver` uses it
   instead of a frame. Offer two or three finished candidates, opened side by side.
+- **The description links everything the narration names.** Every person, concept, paper,
+  repo or news item the voice mentions gets a link, grouped by chapter in the order it comes up,
+  after a two-or-three-sentence hook, the article link (`SETTINGS.articleUrl`) and the chapter
+  list. `npm run deliver` writes the skeleton to `out/youtube-description-<voice>.draft.txt` with
+  the names it hears per chapter; that list is a hint, so read each chapter's narration for the
+  concepts too (a "zeta function", a "finite field"). Start from the article's own links; add
+  Wikipedia or the official page for what only the video says. Check every URL answers (a 403
+  from a news site is usually a bot block, not a dead link). What the video does not name goes in
+  a last "More context" block, if anywhere. Save the result as
+  `out/youtube-description-<voice>.txt`; deliver warns when its chapters no longer match the render.
+  **YouTube caps the description at 5,000 characters** and rejects `<` and `>` in it. Its count
+  runs above a local one (a description of ~4,160 characters by a local count was refused as over
+  5,000), so deliver warns from 4,000 and on any angle bracket. A long video with a link per concept gets there fast: keep every distinct link and cut
+  the prose instead (a two-sentence hook, short link labels, a one-line closing note), and never
+  list a source twice (the same statement under two chapters, the announcement in "Sources" and
+  again later). Aim for about 3,500 characters so later additions still fit.
+
+- **Leave room for the end screen.** YouTube's end screen (a next-video box and a subscribe
+  circle the author places in Studio) covers the last 5-20 s, so the long cut ends with a silent
+  tail of 15-20 s after the last line's ending, designed for it instead of a centred credits card
+  the boxes would hide. While the channel has few videos: the last story picture stays, dimmed,
+  the author's avatar points at the free side, and the site and credits move to a low band; the
+  upper right (about 720x400 px) and a circle under it stay free of text and key drawing. Once
+  there are three or more videos: a dark card with the avatar and "Keep watching" on the left and
+  two video boxes plus the subscribe circle on the right ("next video" and YouTube's "best for
+  viewer"). No spoken line in the tail. Check the last frame with the boxes drawn on top before
+  the final render; YouTube does not let you swap the file of an uploaded video, so this cannot be
+  fixed after upload.
 
 ## Voice
 
 - First person, as the article is written: "I gave the planner...", "What I found...".
 - Claims as nuanced as the article. Keep its hedges ("on these runs", "in this setup").
 - Short spoken sentences. One idea per line. No jargon the article does not explain.
+- **Real terms, explained once.** The real name of a concept ("few-shot", "KV cache") stays in
+  the narration and on screen when a sentence explains it the first time ("few-shot: solved
+  examples you give it so it copies the format"): it anchors what a curious viewer can look up.
+  What goes is the unexplained term, not the term.
 - **Numbers in the voice.** Say them the way you would explaining the result to a colleague:
   naturally, as part of the sentence. The only thing to avoid is reading a table aloud.
 - **Clarity beats brevity.** The viewer must understand what was tested before hearing the
@@ -141,6 +211,12 @@ inspiration, not a template. Same premise card and cold reads, plus:
   different, the verdict) gets its own spoken sentence and its own unmistakable on-screen
   moment: a card, a stamp, a big line. The closing must say plainly what the result means
   (good, bad, or "only sometimes"), as the article concludes it.
+- **His experience counts.** His years of using consumer AI apps are experience: never put "I
+  didn't test the apps" in his mouth; say what the measured experiments do not cover (2026-11-19).
+- **Narrative frames are not factual claims.** A Christmas wrapper or a metaphor is not "corrected"
+  with the real date; reviewer fixes apply to figures and causes (2026-11-30).
+- **Re-theming a video changes the script and the drawings only**: no new experiment, and no need
+  for perfect consistency across channels and dates (2026-12-01).
 
 ## What each line carries
 
@@ -156,8 +232,15 @@ line moves the viewer one step toward the verdict:
 - **A bridge before an everyday example.** A short line announces the switch ("Think of a
   delivery."), so the example arrives as a step of the argument.
 - **A closing that lands.** The last line before the outro states the verdict in a full sentence
-  that sounds like an ending.
+  that sounds like an ending. The video is not a paraphrase of the article: the closing can turn
+  the conclusion into the video's own metaphor or application even if that sentence is not in the
+  article. Check only that it does not contradict the article and does not bring in a concrete
+  example the video never showed. Do not close by repeating the hook.
 - **Lists said the way a person speaks.** Items in an enumeration open with different words.
+- **A theme is a costume, not data.** When the author asks for a different theme (seasonal
+  examples instead of the ones the experiment used), change it everywhere (examples, icons,
+  cards, caption) and keep the numbers. Do not raise the data-versus-theme mismatch or propose a
+  hybrid; the fidelity check still looks at the figures and the conclusion.
 
 Text drawn on the stage needs time to be read: about 3.5 words per second plus a second to take in
 the stage. `npm run lint` checks it for the library components; for a bespoke component with its
@@ -172,13 +255,11 @@ own text, check it in the stills.
   give the line a spoken form (see the `narration` skill); never change the caption for it.
 - Avoid long URLs and code identifiers in narration; they wrap badly and read worse.
 
-## EN and ES
+## Language
 
-- AGILabs videos are in English by default; don't ask the language again unless the request
-  or an existing cut calls for another.
-- Write the EN/ES pair together, line by line, so both cuts stay in step. ES is optional: leave
-  the ES text empty while a video is EN-only.
-- The ES line says the same thing, not a word-for-word translation; keep it as short as EN.
+AGILabs videos are in English. Write only the English lines and leave the `es` text of `say()`
+empty. A Spanish cut is not part of the current workflow: it is a possible future option, made
+only when the author asks for one; do not offer it, plan it or list it as pending.
 
 ## Visual per scene
 
@@ -234,11 +315,17 @@ shown to the author, and the author sees the script already fixed, with a one-pa
 what they said:
 
 - `reel-viewer`: a generic Reels viewer. Give it **only** the numbered narration with the visuals
-  in brackets. It returns its retelling, the lines it lost, the obvious questions, the line where
+  in brackets: not the topic, and not an audience profile that already knows the concept ("you
+  use the API and know prompt caching"). The target audience decides the script's tone, not what
+  the viewer is told; a hook understood only with that context fails a real first-time viewer.
+  Run it again after every change to the narration, small ones included, and always on a new
+  hook. It returns its retelling, the lines it lost, the obvious questions, the line where
   it would scroll away, whether anything surprised it, and its best line.
-- `reel-expert`: an expert in the field. Give it the script **and** a factual summary of the
-  experiment (setup, numbers, what was and was not measured). It flags only errors that change the
-  conclusion; narrative rounding is fine.
+- `reel-expert`: an expert in the field. Give it the script **and the path to the source** (the
+  article, plus the paper or result files when there are any). It reads the source itself: a summary
+  written by the script's author can carry the same mistake as the script. If it cannot open the
+  source, fix that (or use a general agent with read access in the same role) rather than reviewing
+  in its place. It flags only errors that change the conclusion; narrative rounding is fine.
 
 Read them as signals, not votes: one viewer run varies. Iterate until the viewer stays to the end
 (or close) and names something non-obvious as its takeaway. Lessons that came out of these reads:
@@ -248,6 +335,7 @@ Read them as signals, not votes: one viewer run varies. Iterate until the viewer
 - **Do not simplify the finding away.** If the plain version becomes obvious ("the map had no
   fence, so the robot hit the fence"), the script has lost what was surprising. Keep the
   non-obvious part and put it early.
+- **A term the viewer flags gets its explaining sentence**, not deleted (see *Voice*).
 - **Words that draw a picture beat software words**: "the rules of a game", "played games",
   "every move matched" rather than "checks", "tests", "spec", "world model", "planner".
 - **Pace is fixed.** Voice speed is a house standard; when a script runs fast, cut words, never
@@ -267,6 +355,23 @@ Read them as signals, not votes: one viewer run varies. Iterate until the viewer
 - **One example, start to finish.** A second example that appears out of nowhere ("the key under
   the flowerpot" in a video about a dinner message) loses the viewer. Totals go on screen, not in
   the voice ("18 chains per AI" as a caption, "I ran it many times" spoken).
+- **Real examples or none.** When the script shows examples of something (invented words, wrong
+  answers), they come from a real source: the cited post, the experiment's outputs, the author's own
+  material. If the source is not public, draw the slot empty (blank chips, grey bars) rather than
+  writing plausible fakes. Small counts found on the way are reported as they are, even when they
+  cut against the story; they go in the caption or nowhere, not inflated in the voice.
+- **Show one of everything you name.** Every test, task or failure the script names ("a general
+  knowledge quiz", "following instructions", "commands it had never seen") gets one concrete,
+  real instance on screen or in the voice: a question from the benchmark, an instruction from the
+  test set, the command and what it prints. Gather two or three per item from the data (the
+  experiment's repo, the public benchmark files) before the v1, and pick the ones that read without
+  context. A cold reader asking "like what?" or "give me an example" means one is missing; answer
+  it with the instance, not with new wording. An illustrative example that was not in the test
+  (a made-up instruction) is not shown as if it were.
+- **The viewer can try it.** A concept reel can close by telling the viewer how to test the idea
+  themselves today, as long as the test is one they can actually run.
+- **Agreed wording stays.** Once the author has agreed a line, it is not rephrased in passing; a
+  change is proposed explicitly, with its reason.
 - **When an AI's "fix" is factually right** (red wine has sulphites too), the script says what it
   broke ("nobody asked it to decide, and the instruction was gone"), or viewers side with the AI.
 
@@ -274,8 +379,8 @@ Read them as signals, not votes: one viewer run varies. Iterate until the viewer
 
 Write `script.md` as a table, one row per narration line:
 
-| Scene | Component | EN line | ES line | Visual | Source sentence |
-|---|---|---|---|---|---|
+| Scene | Component | Line | Visual | Source sentence |
+|---|---|---|---|---|
 
 - "Source sentence" quotes the article for every number and every claim in the line.
 - Under the table, a **Must show** list: each thing the author asked to see, in their words. The

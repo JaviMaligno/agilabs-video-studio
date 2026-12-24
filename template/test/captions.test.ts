@@ -97,7 +97,8 @@ test('splits long lines into ≤ 2-line cues', () => {
         rows.forEach((r) => assert.ok(r.length <= maxChars, `row too long: ${r}`));
         assert.equal(squash(rows.join('')), squash(c.text));
         if (i < cues.length - 1) {
-          assert.ok(!GLUE.has(bare(c.tokens.at(-1)!.text)), `cue ends on a glue word: ${c.text}`);
+          const last = c.tokens.at(-1)!.text;
+          assert.ok(!GLUE.has(bare(last)) || /[.!?…:;]$/.test(last), `cue ends on a glue word: ${c.text}`);
           near(c.end, cues[i + 1].start);
         }
         assert.ok(c.end > c.start);
@@ -105,6 +106,17 @@ test('splits long lines into ≤ 2-line cues', () => {
       near(cues[0].start, l.start);
       near(cues.at(-1)!.end, l.start + l.dur);
     }
+  }
+});
+
+test('a sentence ending on a glue word keeps it ("with it?" is not carried to the next cue)', () => {
+  const words: Word[] = [['Would', 0.12, 0.28], ['you', 0.36, 0.36], ['pay', 0.36, 0.52], ['with', 0.52, 0.68], ['it?', 0.68, 1], ['No.', 1.28, 1.64]];
+  WORDS.en = { 'pay-01': words };
+  try {
+    const cues = cuesOf(line('pay-01', 'Would you pay with it? No.', 0, 1.8), 'en');
+    assert.deepEqual(cues.map((c) => c.text), ['Would you pay with it?', 'No.']);
+  } finally {
+    WORDS.en = {};
   }
 });
 

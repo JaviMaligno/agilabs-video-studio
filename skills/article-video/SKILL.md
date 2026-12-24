@@ -1,6 +1,6 @@
 ---
 name: article-video
-description: Turn a published blog article into a short narrated, animated vertical explainer video (usually 45-90 s, 1080x1920) in the AGILabs brand, rendered locally with Remotion. Use when asked to make a video, reel, short or explainer from an article or blog post, or to re-render one made with this plugin (a folder with video.config.mjs and src/timeline.ts).
+description: Turn a published blog article into a narrated, animated explainer video in the AGILabs brand, rendered locally with Remotion - a short vertical reel (usually 45-90 s, 1080x1920) or a long landscape YouTube video (~5-10 min, 1920x1080, chapters, thumbnail, description with links). Use when asked to make a video, reel, short, explainer or YouTube video from an article, blog post or topic the author has written about, from any repo, or to re-render one made with this plugin (a folder with video.config.mjs and src/timeline.ts).
 ---
 
 # Article video
@@ -10,10 +10,32 @@ detail; load them at the step that needs them:
 
 - `explainer-script`: writing the script and picking a visual per scene.
 - `explainer-animation`: the component catalogue, the timeline, bespoke components, stills.
-- `narration`: TTS (Cartesia, Kokoro fallback), pronunciation, audio QA.
+- `narration`: TTS (Kokoro until the author approves, then Cartesia with local changes only), pronunciation, audio QA.
 
 The Remotion project lives in the plugin's `template/` folder (`${CLAUDE_PLUGIN_ROOT}/template`
 when installed as a plugin; next to `skills/` in the plugin repo).
+
+## The role: a pen and a napkin
+
+You are explaining something you found to a friend over coffee, with a pen and a napkin. They
+have their phone in their hand and can look away at any moment. Every choice in these skills
+comes from that picture; the rules below are earlier answers to it.
+
+- **The pen moves while you talk.** You never hold up a finished drawing and talk over it: you
+  draw what you are telling, as you tell it. If the story is "it was building and got stuck",
+  the napkin shows something being built and getting stuck. That is not a drawing per word: you
+  draw the situation, and a word earns its own stroke only when it changes what is going on.
+- **The first stroke is the problem.** No title, no scenery to warm up: the friend sees what is
+  at stake before they decide to stay.
+- **Draw, don't write.** Things, people, the real example from the work. Words go on the napkin
+  only where the exact words are the point (a quote, a real error message, a number).
+- **You don't oversell to a friend.** A hint is called a hint; a number that would need a
+  footnote stays out of the story and goes in the post.
+- **They can retell it.** At the end the friend can tell someone else what happened and what to
+  do about it. If they can't, the napkin had too much on it.
+
+When a case is not covered, ask: what would I draw next on the napkin so they keep watching? If
+a rule and the role pull apart, the role wins and the rule gets rewritten.
 
 ## Non-negotiables
 
@@ -56,15 +78,20 @@ when installed as a plugin; next to `skills/` in the plugin repo).
    propose 2-3 candidates, each with its title, a hook line, the visual idea and the key number
    (quoted). Favour articles whose story can be drawn: people, objects, a mechanism, a scene that
    moves. Let the person choose.
-2. **Write the script** with `explainer-script`: the narration lines (EN, ES optional), a visual
+2. **Write the script** with `explainer-script`: the narration lines (English), a visual
    idea per scene mapped to a library component or flagged "bespoke", and the source sentence
    for every number. Run the cold read (`reel-viewer` + `reel-expert`, see `explainer-script`)
    and fix the script before showing it.
 3. **Overview of the route.** Show the overview (see above) and continue. When the author answers
    with changes, apply them and keep building.
 4. **Create the video folder.** Copy the template without its generated files:
-   - inside the plugin repo: `examples/<article-slug>/`;
-   - from any other repo: `./video/<article-slug>/`.
+   - where the author keeps his videos, when his instructions or memory name a place (a folder,
+     a repo with one branch per video): use it from whatever repo the session is in, so the
+     videos do not end up inside an unrelated project. In a repo with one branch per video, work
+     in a worktree of your own on a `video/<slug>` branch cut from `origin/main`: the main
+     checkout is often on another session's branch;
+   - otherwise, inside the plugin repo: `examples/<article-slug>/`;
+   - otherwise, from any other repo: `./video/<article-slug>/`.
 
    ```bash
    rsync -a --exclude node_modules --exclude out --exclude public/audio --exclude public/music \
@@ -81,34 +108,73 @@ when installed as a plugin; next to `skills/` in the plugin repo).
 6. **Lint:** `npm run lint`. Fix every finding (length, caption speed, unknown component).
    Run `npm test` too when a component was added or changed.
 7. **Fact-check** against the article and write `factcheck.md` (see above).
-8. **Narrate:** `npm run tts`, then `npm run audio-qa` (see `narration`). Listen to anything
-   it flags. Run `npm run lint` again: real line lengths replace the estimates.
+8. **Narrate with Kokoro:** `npm run tts` with `tts.engine: 'kokoro'` (the default), then
+   `npm run audio-qa` (see `narration`). Listen to anything it flags. Run `npm run lint` again:
+   real line lengths replace the estimates. Every revision before the author's approval stays on
+   Kokoro; the cloned voice comes after (step 10b).
 9. **Stills, and look at them.** Render one still per scene plus one every ~3 s and Read every
    PNG. Check the brand, the safe areas, nothing overflowing, numbers equal to the article, and
    captions matching the beat on screen. A clean build is not proof that a frame looks right.
-10. **Render:** `npm run render` (vertical EN). `-- --es` for the Spanish cut, `-- --landscape`
+10. **Render:** `npm run render` (vertical EN). `-- --landscape`
     for 1920x1080 (the long format renders only this one). Then `npm run audio-qa` again to
-    measure the mix (-16 LUFS integrated). Videos over 3 min render in chunks joined without
-    re-encoding (`CHUNK_SECONDS` to tune); an interrupted chunked render resumes from the
-    finished chunks. The music bed is made as long as the video.
+    measure the mix (-16 LUFS integrated). Videos over 3 min render in chunks of whole scenes,
+    about 30 s each (`CHUNK_SECONDS` to tune), joined without re-encoding. Each chunk is kept in
+    `out/_parts/` under a key of what it shows from its own first frame: its scenes (props,
+    lines, lengths, voice takes, code, images) and the scene that cross-fades out over its start.
+    No absolute time goes in the key, so editing one line renders again only the chunk holding
+    that scene (and the next one when the scene ends its chunk), and a scene that gets longer or
+    shorter leaves later chunks cached. For that, chunks carry no music (the bed is mixed after the
+    join with the same ducking) and their background glow runs on the scene clock, not the
+    video's. An interrupted render resumes the same way; `-- --fresh` renders all.
+    **Plan before every render of a long video:** `npm run render -- [flags] --plan` lists each
+    chunk with its time range, its scenes and `reuse` or `RENDER`, with the time it would take,
+    and renders nothing. Read it before launching and before telling the author an ETA. A chunk
+    you expect to reuse that says `RENDER` is a bug to find first (which of its scenes, or the one
+    fading out at its start, changed props, code, assets or takes?), never something to discover
+    once the render is running. **Several cuts of one video** (a chapter in or out) share
+    `out/_parts/main-<voice>-<format>/`, where a part is named by its key alone: keep the cut's
+    name out of the chunk key and the parts folder (only output names carry it), and keep scene
+    props free of whole-video data such as a shared clock (see *Scene props are per scene* in
+    `explainer-animation`); the second cut then renders only the chunks that differ.
+    The music bed is made as long as the video. One Chrome tab by default (`CONCURRENCY`):
+    with several, frames under the chalk filter come out half painted and flicker.
+    **Flicker check:** every render ends with one (`npm run flicker` on its own). A run of
+    suspect frames is a glitch, not the animation: render again with one tab. Look at a lone
+    hit; on a fade it is fine.
     **Before anyone sees it:** `npm run review-frames` and the `reel-watcher` agent (see *After
     every render* in `explainer-animation`). Fix what it flags, re-render and run it again until
     nothing fails; only then open the video for the author, with one line on what the watcher
     caught. This holds for every re-render too. The author still watches and approves the video.
+10b. **Switch to the author's voice** once they approve the Kokoro video: `tts.engine:
+    'cartesia'`, `npm run tts -- --dry-run` (check the count), `npm run tts`, `audio-qa`, `lint`
+    (fix a too-fast caption by trimming that line only), render, watcher, and open it for the
+    author. From here on, changes are local (see `narration`, cost rule).
 11. **Deliver:** `npm run deliver` writes the poster PNG, the SRT and `out/manifest.json`. Look
     at the poster. The cover the platform shows is designed separately (see *The cover is a designed
     image* in `explainer-animation`) and checked inside the profile grid. Offer two or three cover
     candidates on one sheet, opened for the author, and install the chosen one as `out/cover.png`.
+    Open that sheet the moment it exists, in its own call, and check its window is in front; do
+    not hold it back for a later step (a render, the video review) or only announce it. A cover
+    sheet that was described but never opened has cost the author repeated reminders.
     Hand over the MP4 path and the cover; publishing is a separate step.
     When the landscape cut exists it also writes `out/youtube-chapters-<voice>.txt` (paste into
     the description; fix any warning: YouTube needs at least 3 chapters of 10 s or more) and
     `out/thumbnail-<voice>.png` (1280x720): the designed `cover/thumbnail-<voice>.png` when it
-    exists (see "Long format" in `explainer-script`), else a frame at `SETTINGS.thumbnail`.
+    exists (see "Long format" in `explainer-script`), else a frame at `SETTINGS.thumbnail`,
+    and `out/youtube-description-<voice>.draft.txt`: finish it into
+    `out/youtube-description-<voice>.txt` (YouTube's limit is 5,000 characters by its own count,
+    which runs higher than a local one: keep it under 4,000; deliver warns) with a link for everything the narration names (see
+    "Long format" in `explainer-script`) before handing the video over.
+    The long-format hand-off is one package: the mp4, the thumbnail and the `.srt` as attached
+    files (not paths), the title, the full description, the Studio tags (comma-separated, under
+    500 characters; write `out/youtube-tags-<voice>.txt` if it is missing), the date and time,
+    and the end screen and cards.
 
 ## Re-rendering an existing video
 
 Open its folder, run `npm ci` if `node_modules` is missing, change `src/timeline.ts` or the
-settings, then repeat from step 6. TTS only re-voices lines whose text changed.
+settings, then repeat from step 6. TTS only re-voices lines whose text changed; on a Cartesia-voiced
+video, run `npm run tts -- --dry-run` first and check it lists only the lines you edited.
 
 **Changing what the author pointed at.** The approved version is the one in git. Start from it, write
 the list of lines that change (before → after) and change exactly those; when you hand the change
@@ -124,6 +190,12 @@ be restored by copying its WAV and `.words.json` back.
 template fixes reach it only when applied. The plugin's `scripts/migrate/` holds the migrations
 (`apply_avatar.py` for cameos and the outro avatar, `apply_tone.py` for per-line tones and the
 `excited` default); each is idempotent and fails loudly when an anchor is missing.
+An older copy of `scripts/tts.ts` may not know `--dry-run` and voice every line instead: check
+with `grep -n dry-run scripts/tts.ts` before relying on it. For a change that touches only the
+picture on such a video, render and put back the soundtrack of the approved mp4
+(`ffmpeg -i new.mp4 -i approved.mp4 -map 0:v -map 1:a -c copy out.mp4`), without moving any
+scene before the last line; a change that moves timings needs a re-voice, which the author
+approves first.
 
 ## Trying a new idea
 

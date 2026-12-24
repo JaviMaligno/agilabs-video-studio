@@ -1,0 +1,66 @@
+A Minus Sign Broke a 27-Year Bet in Computer Science
+
+Four friends, three conditions for a dinner: is there one guest list that works? That little puzzle is the reference hard problem of computer science, and for 27 years a famous bet said that, however clever you got, its cost would always explode exponentially. On 26 October, OpenAI and Anthropic each published a proof that the bet is wrong. I read both papers: here is the wall they hit, and the minus sign that got them through it.
+
+Full article, with every source: https://javieraguilar.ai/en/blog/exponential-time-hypothesis-falls
+
+0:00 Intro
+0:43 The dinner party
+1:55 The bet
+3:15 The wall
+4:17 Counting with minus signs
+5:55 An identity from 1818
+11:36 Deform, then read back
+13:31 Same wall, same minus sign
+13:52 What changes, and what doesn't
+15:20 A proof that fits in a prompt
+
+Links, in the order they come up
+
+Intro
+OpenAI, "The Exponential Time Hypothesis is False" (Lean scope note): https://github.com/openai/math/blob/main/lean/docs/378.md
+OpenAI's paper (PDF): https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf
+Anthropic (Claude), "A 2^o(n) Time Algorithm for 3-SAT", paper and Lean proof: https://github.com/anthropics/formal-math/tree/main/eth
+
+The dinner party
+Boolean satisfiability (SAT, 3-SAT): https://en.wikipedia.org/wiki/Boolean_satisfiability_problem
+Stephen Cook and the Cook–Levin theorem (1971): https://en.wikipedia.org/wiki/Cook%E2%80%93Levin_theorem
+
+The bet
+Exponential Time Hypothesis (Impagliazzo and Paturi, 1999): https://en.wikipedia.org/wiki/Exponential_time_hypothesis
+Russell Impagliazzo: https://en.wikipedia.org/wiki/Russell_Impagliazzo
+Ramamohan Paturi: https://cseweb.ucsd.edu/~paturi/
+Schöning's algorithm: https://en.wikipedia.org/wiki/WalkSAT
+Ryan Williams: https://en.wikipedia.org/wiki/Ryan_Williams_(computer_scientist)
+
+The wall
+Expander graphs: https://en.wikipedia.org/wiki/Expander_graph
+Divide and conquer: https://en.wikipedia.org/wiki/Divide-and-conquer_algorithm
+
+Counting with minus signs
+Counting solutions (#SAT): https://en.wikipedia.org/wiki/Sharp-SAT
+Inclusion–exclusion principle: https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle
+
+An identity from 1818
+Ferdinand Degen: https://en.wikipedia.org/wiki/Carl_Ferdinand_Degen
+Degen's eight-square identity: https://en.wikipedia.org/wiki/Degen%27s_eight-square_identity
+Quaternions: https://en.wikipedia.org/wiki/Quaternion
+Octonions (John Graves, 1843): https://en.wikipedia.org/wiki/Octonion
+The Fano plane, the octonions' rulebook: https://en.wikipedia.org/wiki/Fano_plane
+John Baez, "The Octonions": https://arxiv.org/abs/math/0105155
+Hurwitz's theorem (1, 2, 4 and 8): https://en.wikipedia.org/wiki/Hurwitz%27s_theorem_(composition_algebras)
+
+Deform, then read back
+Polynomial interpolation: https://en.wikipedia.org/wiki/Polynomial_interpolation
+Binomial distribution (the bell curve): https://en.wikipedia.org/wiki/Binomial_distribution
+
+What changes, and what doesn't
+Atoms in the observable universe (about 10^80): https://en.wikipedia.org/wiki/Observable_universe#Matter_content%E2%80%94number_of_atoms
+P versus NP: https://en.wikipedia.org/wiki/P_versus_NP_problem
+Circuit complexity and lower bounds: https://en.wikipedia.org/wiki/Circuit_complexity
+
+A proof that fits in a prompt
+Lean, the proof assistant: https://lean-lang.org/
+My article on what a machine check does and doesn't prove: https://javieraguilar.ai/en/blog/proved-certified-swept-sampled
+
+#Mathematics #ComputerScience #AI

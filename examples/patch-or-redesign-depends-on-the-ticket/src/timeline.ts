@@ -1,0 +1,136 @@
+// Coding Agents Do Rethink the Design Unasked — reel (EN). Narration from script v8 (script.md),
+// split only at sentence boundaries so every sentence starts on its own beat. Word-tied events are
+// marks in the scene props ({ name: [line index, word] }), resolved by Video.tsx (from the TTS word
+// timestamps when there are any, else from where the word sits in the line).
+// Fixed vocabulary, drawn the same in every scene (src/anim/napkin.tsx): the box, the list (a
+// taped row = a patch), the yellow complaint note, the teal rule note, the machine (number → unit
+// → again), the green ✓ column, the two agents (Claude orange, Codex green).
+// Joins: scenes 3-4 and 6-9 continue one picture (same component or `blend: true`); 1 → 2 (the
+// post to the roof), 2 → 3 (the world to the box, `dip: true`), 5 → 6 (into the lab), 9 → 10
+// ("again from the start"), 10 → 11 (into the verdict, `dip: true`) and the outro dip on purpose.
+import type { Cuts, Scene } from './types.ts';
+import { anim, outro, say, videos } from './narrate.ts';
+import { FPS, SCENE_TRANSITION } from './timing.ts';
+
+/**
+ * Every scene keeps at least 1.6 s of untouched picture after its last word. The next scene
+ * overlaps this one by SCENE_TRANSITION frames, so the tail counts that overlap on top.
+ */
+const TAIL_MIN = 1.6 + SCENE_TRANSITION / FPS;
+/**
+ * Extra tail where the last on-screen action lands after the voice: the machine reading the input
+ * through (twist, rule), Claude's machine after "from the start" (case), the closing card's eight
+ * words (verdict). None for the rebuild: with Cartesia its ✓ lands inside "Then any mix works."
+ */
+const TAIL_EXTRA: Record<string, number> = { case: 0.5, twist: 1.2, rule: 1.6, verdict: 2.7 };
+const tail = (s: Scene): Scene => {
+  const last = s.lines.at(-1);
+  const min = TAIL_MIN + (TAIL_EXTRA[s.id] ?? 0);
+  return last ? { ...s, minSeconds: +Math.max(s.minSeconds ?? 0, last.start + last.dur + min).toFixed(3) } : s;
+};
+
+const build = (): Cuts => ({
+  main: [
+    // 1. Cold open on the post (v6): the captured LinkedIn post fills the stage from frame 0, the
+    //    marker already sweeping over "...very poor at taking a step back"; then "Agents patch the
+    //    single case instead." No cameo on the opening.
+    anim('post', 'ListGrows', { mode: 'post', marks: { patching: [0, 'patching'] } }, [
+      say(0.2, 'A post on LinkedIn said AI coding agents keep patching, and never step back to fix the cause.', ''),
+    ]),
+    // 2. The wider world, then the question (v8, dip from the post): a leaking ceiling, a drip
+    //    already falling; a bucket lands under every new drip, multiplying, the cracks still there
+    //    above; on "instead" the cracks light up and a faint ghost of the mended ceiling shows what
+    //    was not done; on "But" a big "?" rises between the ceiling and the buckets.
+    anim('world', 'World', { marks: { bucket: [0, 'bucket'], instead: [0, 'instead'], ask: [1, 'But'] } }, [
+      say(0.3, 'We all do it: a bucket under every leak, instead of fixing the roof.', ''),
+      say(0, 'But do AIs really never step back?', ''),
+    ]),
+    // 3. The story (a new picture, dip from the world): the empty box and its list; the camera moves
+    //    to the box; "2h 30m" typed and accepted; "1.5h" typed and refused, the complaint lands, big.
+    anim('story', 'ListGrows', { mode: 'story', dip: true, marks: { box: [0, 'box'], type: [0, 'type'], complains: [1, 'complains'] } }, [
+      say(0.4, 'Take a box in a task app where you type how long something takes.', ''),
+      say(0, 'Someone complains: "1.5h doesn\'t work."', '', { en: 'Someone complains: "one point five H doesn\'t work."' }),
+    ]),
+    // 4. The patch: a taped row "1.5h"; the next complaint, the next taped row.
+    anim('patch', 'TapeVsRebuild', { mode: 'patch', blend: true, marks: { add: [0, 'add'], complaint: [1, 'complaint'], row: [1, 'row'] } }, [
+      say(0.3, 'The patch: add "1.5h" to a list of accepted answers.', '', { en: 'The patch: add "one point five H" to a list of accepted answers.' }),
+      say(0, 'Next complaint, next row.', ''),
+    ]),
+    // 5. The rebuild: the machine on the right, "number", "unit", the loop arrow as they are named;
+    //    "an hour and 15 minutes" bounces off the list and runs through the machine.
+    anim(
+      'rebuild',
+      'TapeVsRebuild',
+      { mode: 'rebuild', marks: { fix: [0, 'fix'], number: [0, 'number'], unit: [0, 'unit'], again: [0, 'again'], any: [1, 'any'] } },
+      [say(0.2, 'The real fix: teach the box to read a number, then a unit, again and again.', ''), say(0, 'Then any mix works.', '')],
+    ),
+    // 6. The lab: laptop cameo during "I tried it" (gone before the names); two dim silhouettes, and
+    //    Claude and Codex light up as they are named, each with the list.
+    anim(
+      'setup',
+      'Lab',
+      {
+        mode: 'setup',
+        marks: { claude: [0, 'claude'], codex: [0, 'codex'] },
+        cameos: [{ pose: 'laptop', at: [0, 'tried'], dur: 1.5 }],
+      },
+      [say(0.3, 'I tried it with two coding AIs: Claude Code with Sonnet 5.5, and Codex with GPT-6 Luna, from OpenAI.', '', { en: 'I tried it with two coding AIs: Claude Code with Sonnet five point five, and Codex with G P T six Luna, from OpenAI.' }, { emotion: 'contemplative' })],
+    ),
+    // 7. The case: "1.5h should work" on both lists; Codex tapes a row; Claude's list crumples and the
+    //    machine takes its place, already reading "1.5h".
+    anim('case', 'Lab', { mode: 'case', marks: { complaints: [0, 'complaints'], patched: [0, 'patched'], rebuilt: [2, 'rebuilt'] } }, [
+      say(0.2, 'With complaints like that, one example at a time, Codex did what the post said: it patched.', ''),
+      say(0, "Claude didn't.", ''),
+      say(0, 'It rebuilt the box from the start.', ''),
+    ]),
+    // 8. Green but broken (same picture, the camera on Codex): a ✓ beside every row of its taped
+    //    list, "tests: all pass"; "1 hour 30m" still bounces off with a ✗.
+    anim(
+      'green',
+      'Lab',
+      { mode: 'green', marks: { checks: [0, 'checks'], fine: [0, 'fine'], rejected: [0, 'rejected'], like: [0, 'like'] } },
+      [
+        say(0.3, 'And while it patched, its checks said everything was fine, but the box still rejected easy ones like "1 hour 30m".', '', {
+          en: 'And while it patched, its checks said everything was fine, but the box still rejected easy ones like "1 hour 30 m".',
+        }),
+      ],
+    ),
+    // 9. The twist: two more notes, two more taped rows on Codex's list; then it crumples and the
+    //    machine takes its place, reading "1 hour 30m". Amazed cameo.
+    anim(
+      'twist',
+      'Lab',
+      {
+        mode: 'twist',
+        marks: { complaints: [1, 'complaints'], rebuilt: [1, 'rebuilt'] },
+        cameos: [{ pose: 'amazed', at: [1, 'rebuilt'], dur: 2.4 }],
+      },
+      [
+        say(0.3, 'And yet nobody asked it to rebuild.', ''),
+        say(0, 'A few rounds of complaints later, Codex rebuilt the box on its own.', '', undefined, { emotion: 'amazed' }),
+      ],
+    ),
+    // 10. The rule, in a new run from the start: a fresh box and list; the yellow case note and the
+    //     teal rule note pinned together, handed to Codex; the list gives way to the machine at once.
+    anim(
+      'rule',
+      'CaseVsRule',
+      { mode: 'rule', marks: { complaint: [0, 'complaint'], rule: [0, 'rule'], decimal: [0, 'decimal'], rebuilt: [1, 'rebuilt'] } },
+      [
+        say(0.3, 'So I tried again from the start, and this time the complaint also stated the rule: "any part can be a decimal".', ''),
+        say(0, 'Codex rebuilt right away.', ''),
+      ],
+    ),
+    // 11. The verdict: both agents with their machines; two lanes (the case alone reaches the machine
+    //     after two taped rows, with the rule straight away); the closing card with the teal note.
+    anim('verdict', 'CaseVsRule', { mode: 'verdict', dip: true, marks: { how: [1, 'how'], write: [2, 'write'] } }, [
+      say(0.2, 'So in my test, both AIs usually went back and fixed the cause on their own.', '', undefined, { emotion: 'confident' }),
+      say(0, 'How you wrote the bug decided how soon.', '', undefined, { emotion: 'confident' }),
+      say(0, 'Write the rule, not just the case.', '', undefined, { emotion: 'confident' }),
+    ]),
+    outro('outro', [say(0.4, 'More at javieraguilar.ai', '')], 4.6),
+  ].map(tail),
+});
+
+export const VIDEOS = videos(build);
+export const TIMELINE = VIDEOS.en.main;

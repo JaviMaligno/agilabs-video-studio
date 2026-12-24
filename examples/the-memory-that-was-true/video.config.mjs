@@ -8,7 +8,7 @@ export default {
   tts: {
     // 'auto': Cartesia when a key is available and the service answers, else the local Kokoro
     // voice for the whole language. 'cartesia' fails instead of switching; 'kokoro' stays offline.
-    engine: 'auto',
+    engine: 'kokoro', // PRELIMINAR hasta la renovación de Cartesia (19/11); volver a 'auto'
     model: 'sonic-3.6-2026-08-27',
     speed: 1,
     // Each voice may carry `post`: an ffmpeg -af chain applied to every line right after synthesis

@@ -5,6 +5,9 @@ description: Build the scenes of an article explainer video in Remotion - write 
 
 # Explainer animation
 
+Work in the role set out in `article-video` (*The role: a pen and a napkin*): the friend with the
+phone in their hand, the pen that keeps moving while you talk.
+
 A video is an ordered list of scenes in `src/timeline.ts`. Three kinds:
 
 - `intro`: the hook card. Its first line is the hook, shown big, its words lighting up as they
@@ -40,7 +43,9 @@ export const TIMELINE = VIDEOS.en.main;
 
 - `say(at, en, es, spoken?)`: one narration line. `at` is the earliest scene second it may
   start; lines never overlap (0.35 s gap), and the scene lasts until its last line ends plus
-  0.8 s, or `min`. `spoken` (`{ en?, es? }`) is what the TTS reads when it differs from the
+  1.6 s (`TAIL`; the crossfade eats about 0.6 s of it), or `min`. A short punchline ("Said the
+  AI.") gets a `min` of 3-4 s, and a scene whose last element appears as the line ends gets a
+  `min` that leaves it complete on screen for at least 1.5 s. `spoken` (`{ en?, es? }`) is what the TTS reads when it differs from the
   caption text (see `narration`).
 - **Beats.** The start time of each line in a scene is a beat. Components play step *i* on beat
   *i* (bar *i* grows, node *i* appears, tile *i* pops), so write one line per step you want to
@@ -139,6 +144,18 @@ author's avatar, the palette family) and let the video share the cover's look, s
 taps the cover lands in the same world. Save the assets under `public/`, load them with
 `staticFile()`, and check the still.
 
+**Real images first.** When the video names something that exists (a historical event, a
+machine, a public person, a paper, a product, a chatbot getting something wrong), show the real
+image rather than a drawing: a photo, a screenshot, the paper's page. Animation is for the
+mechanism, the metaphor and what has no picture. Mark in the script which real image each scene
+uses and its source; prefer public-domain or Creative Commons images (Wikimedia Commons) with a
+small credit on screen and in the description, your own screen captures and arXiv pages; avoid
+agency photos. A public person appears as their public photo, never as a cast drawing.
+
+**Company logos** come from a logo API (logo.dev): the image endpoint takes only the publishable
+key, never the secret one. Keys live outside the repo. The PNG arrives in RGB on white, so place
+it on a white card; save it under `public/logos/`.
+
 **Illustrated stories** (a map, a character, a room) are built in layers: background,
 transparent character atlas, foreground, and any replay or dream layer, with the motion driven
 by the tested frame state, not baked into the art. A frozen illustration behind changing
@@ -203,6 +220,22 @@ the before/after decision.
   Check at review: with the sound off, does frame 0 already show what the first line claims?
   Does the picture fill the stage rather than sit in a small box between dark bands? Does the
   conflict appear within the first 2 s, not after a calm establishing shot?
+- **Check every action at full size, not on a contact sheet.** A thumbnail grid shows that
+  something moves, not that it happens: a hand that waves near a button reads as a press in a
+  thumbnail and as nothing at full size. For each action the story depends on (a press, a hit, a
+  piece that won't fit), pull the frames around it at full resolution and check contact, cause and
+  effect: the hand touches the button, the button sinks, the thing it triggers starts after.
+- **Give every text room.** No label touches a drawing or another label, none sits in the caption
+  band at the bottom of the stage, and a scene uses the whole stage instead of crowding one corner.
+  Check the last frame of every scene (when all its texts are on screen) at full size.
+- **Frame 0 asks; it never answers.** Show the tension, not the result: no measured numbers, no
+  verdict cards, no "before → after" on frame 0. Whatever the narration is about to tell has not
+  happened yet (the note is still in the hand, not on the alarm), and what triggers it is drawn
+  (the line written twice that sets the alarm off). Make it eye-catching: one big subject that
+  fills the stage, in motion, with one strong contrast or mystery (pages slipping out of a proud
+  robot's head under a "?"). Two text cards and a small character next to them is a report, not a
+  hook. Check at review: could a viewer guess the ending from frame 0? Then it gives the answer
+  away.
 - **Draw the example's parts and light them as they are named.** A long spoken example is hard to
   hold by ear: put each element on screen as a drawing (the person, the day, the reason, the
   object) and light it on the word that names it. Generate them with Codex in the cast style
@@ -216,6 +249,24 @@ the before/after decision.
   script, not by slowing the voice.
 - **Fill the screen with meaning, not decoration.** Half an empty screen is a place to draw the
   example, not to repeat the opening.
+
+- **Show what happens, not the code that describes it.** A rule an AI wrote, a program, a
+  physics model: draw its behaviour (the path, the stop, the region) rather than typing its code on
+  screen. Code appears only when the code itself is the point, and then briefly.
+- **People are the cast.** Never draw a generic person in SVG: the author's and the recurring
+  characters' cut-outs (`public/avatar/`, and any other cast folder) cover "you", the narrator and
+  the bystander. A real third party the video is about (the author of a cited post) is not given a
+  cast face: use their own public photo from the cited material, small and round, as the post shows it.
+- **A cited post is shown, not retyped.** Capture the public page with a headless browser, remove
+  the sign-in modal and the cookie banner in the DOM, crop to the header and the lines that matter,
+  and zoom into the lines as the voice names them. Third-party captures stay out of git (ignore
+  their folder under `public/`, like the avatar).
+- **One picture across lines, no cut.** When several lines describe the same moment (the same
+  chat, the same table, the same bridge), keep one picture and advance it: `blend: true` on the
+  following scenes, so it carries on without a dip to black. A dip says "new place"; between two
+  lines about the same picture it reads as a glitch. Before rendering, walk the timeline pair by
+  pair and ask of each join whether the picture changes, and test that the state at the end of one
+  scene equals the state at the start of the next.
 
 ## Cover (poster)
 
@@ -250,6 +301,16 @@ picture, so the cover and the first second promise the same thing.
 - Animations draw only inside the stage: from y = 280 (below the AGILabs badge) to y = 1280
   (above the two caption rows), 936 px wide. `Stage` / `stageOf()` give you that box.
 - Captions sit below the stage, at most two rows of ~32 characters, within ~900 px.
+
+## Scene props are per scene
+
+Long videos render in chunks cached under a key of the scenes they show, props included. Give a
+scene only the data it draws: a shared keyframe list goes to each scene as the slice it can reach
+(every keyframe up to its last frame when a value integrates from the start, such as a spin angle,
+plus the first one after it), never as the whole video's list. Otherwise any change near the end,
+or a chapter inserted in a second cut, changes every scene's props and every chunk renders again.
+`npm run render -- --plan` shows it before it costs anything. Values that depend on the video's
+length (a cap at 600 s, a total) must not freeze or shift what an earlier scene draws.
 
 ## Landscape and both formats
 
@@ -312,7 +373,7 @@ sees it, every time (first render and every re-render). Frame 0, a dip between t
 same picture, an invented person, a press that never lands: these are the things the author has
 pointed at over and over, and a still or a contact sheet did not show them.
 
-1. `npm run review-frames` (add `-- --es` / `-- --landscape` for those cuts). It writes
+1. `npm run review-frames` (add `-- --landscape` for that cut). It writes
    `out/review/main-<voice>-<format>/`: frame 0 and a strip from 0 to 8 s every 0.5 s; for each
    scene change the last frame before it, the middle of the transition and the first frame after
    it, with a measure of whether the picture is the same on both sides and whether it dips; for

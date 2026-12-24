@@ -10,6 +10,7 @@ import { StatGrid } from './StatGrid.tsx';
 import { PinnedNote } from './PinnedNote.tsx';
 import { MemoryWall } from './MemoryWall.tsx';
 import { MemoryStory } from './MemoryStory.tsx';
+import { NoteTrue } from './NoteTrue.tsx';
 
 export type { AnimProps };
 
@@ -23,4 +24,5 @@ export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
   PinnedNote,
   MemoryWall,
   MemoryStory,
+  NoteTrue,
 };

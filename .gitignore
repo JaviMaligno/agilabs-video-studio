@@ -11,6 +11,11 @@ examples/*/public/audio/
 template/public/music/
 # Author avatar cut-outs: personal, copied in per video (see explainer-animation), not committed
 **/public/avatar/
+**/public/nadia/
+# Third-party captures (cited posts): not ours to redistribute
+**/public/post/
+# Verbatim excerpts of third-party pages kept for the fact-check: local only, same reason
+**/source-*-site.md
 
 # Secrets
 .env

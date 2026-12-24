@@ -1,0 +1,51 @@
+A machine-checked proof shows the 3D Navier–Stokes equations can blow up: a fluid pushed just right reaches infinite speed in finite time. What broke, why the shape is familiar, why wings and weather don't care, who opened the route, and who gets the million.
+
+📝 Article: https://javieraguilar.ai/en/blog/navier-stokes-blows-up
+🎬 The same Alpöge, Riemann hypothesis: https://youtu.be/tkiM-0nqFKY
+
+Chapters
+{{CHAPTERS}}
+
+Sources
+• OpenAI's announcement: https://openai.com/index/navier-stokes-solution/
+• Paper: https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf
+• Lean formalization: https://github.com/openai/NavierStokesAndEuler
+
+1 · The million-dollar question
+• Navier–Stokes: https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations
+• Newton's laws: https://en.wikipedia.org/wiki/Newton%27s_laws_of_motion
+• Jean Leray: https://en.wikipedia.org/wiki/Jean_Leray
+• Millennium Prize: https://en.wikipedia.org/wiki/Millennium_Prize_Problems
+• Clay Institute: https://en.wikipedia.org/wiki/Clay_Mathematics_Institute
+• Official problem: https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf
+• Existence and smoothness: https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_existence_and_smoothness
+
+2 · Ten thousand AIs
+• Viscosity: https://en.wikipedia.org/wiki/Viscosity
+• Euler equations: https://en.wikipedia.org/wiki/Euler_equations_(fluid_dynamics)
+• Lean: https://en.wikipedia.org/wiki/Lean_(proof_assistant)
+
+3 · The skater in the drain
+• Vortex: https://en.wikipedia.org/wiki/Vortex
+• Angular momentum: https://en.wikipedia.org/wiki/Angular_momentum
+• Incompressible flow: https://en.wikipedia.org/wiki/Incompressible_flow
+• Vortex stretching: https://en.wikipedia.org/wiki/Vortex_stretching
+
+5 · Where the fluid stops being a fluid
+• Mean free path: https://en.wikipedia.org/wiki/Mean_free_path
+
+7 · The route was opened in Madrid
+• Córdoba, Martínez-Zoroa, Zheng (2024): https://arxiv.org/abs/2407.06776
+• Tao on Alpöge–Buckmaster: https://terrytao.wordpress.com/2026/09/07/finite-time-blowup-with-smooth-forcing-term-for-the-incompressible-porous-medium-boussinesq-and-incompressible-euler-equations/
+• Porous medium equation: https://en.wikipedia.org/wiki/Porous_medium_equation
+• Alpöge's Riemann note: https://alpo.ge/remark.pdf
+• Buckmaster's statement: https://cims.nyu.edu/~tristanb/statement.pdf
+• Charles Fefferman: https://en.wikipedia.org/wiki/Charles_Fefferman
+• Quanta: https://www.quantamagazine.org/ai-has-solved-one-of-maths-1-million-millennium-prize-problems-20260908/
+
+Two accounts
+• Prediction market: https://en.wikipedia.org/wiki/Prediction_market
+
+The vortex follows the paper's leading-order flow, stretching exaggerated. People and swarm are illustrations.
+
+#NavierStokes #Mathematics #AI #MillenniumPrize #FluidDynamics

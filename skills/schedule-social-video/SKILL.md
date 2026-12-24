@@ -12,7 +12,7 @@ scheduled entries is always the person's step (it is permanent).
 
 ## 0. Gate: only approved, final videos
 
-Nothing is uploaded or scheduled, not even as a draft in the composer, unless both hold:
+Nothing is uploaded or scheduled, not even as a draft in the composer, unless all three hold:
 
 - **The author approved this video**, the rendered mp4 itself, in so many words, after watching
   it. An approved script is not an approved video, and "yes" to a plan that ends in "and I'll
@@ -21,8 +21,13 @@ Nothing is uploaded or scheduled, not even as a draft in the composer, unless bo
 - **It has the final voice.** A video voiced with the Kokoro fallback, or with any voice marked
   preliminary, is a draft for review only (see `narration`). It is re-voiced and re-rendered
   before scheduling, and the author sees that version too if anything changed beyond the voice.
+- **It has an approved cover.** The cover can only be set while creating the reel (see step 4),
+  so a reel scheduled without its cover, or with a placeholder, has to be uploaded again. The
+  author approved this cover image, the file itself (`out/cover.png` or its copy in the hand-off
+  folder), and it matches the current cut: a cover made for an earlier version is not approved
+  for a remake. Open the file before uploading it, since a frame with the same name is not the cover.
 
-If either is missing, stop at handing the video over and say what is still pending.
+If any is missing, stop at handing the video over and say what is still pending.
 
 ## 1. Prepare the hand-off folder
 
@@ -41,6 +46,14 @@ temp or scratch path:
 
 Captions: hook line first (it is what shows before "more"), numbers exactly as the
 narration says them, 4-5 hashtags, no claims stronger than the article.
+
+- **Links go to the site's articles only.** No code-repository URLs in the Instagram or Facebook
+  text or in the story link (LinkedIn may link a repo). A reel with no article of its own goes
+  without a link; the author's own papers (arXiv) can go in the story link.
+- **The destination is recognisably about the reel.** Open the target article and check its
+  title and topic are the reel's, not only that the number is in it: picture the person who taps
+  the link. When the figure comes from one section of an article about something else, link to
+  that section's anchor (`.../<slug>/#<h2-id>`) or wait for the article that is about the topic.
 
 ## 2. Calendar
 
@@ -78,8 +91,10 @@ Per video:
 4. Thumbnail: upload the designed cover (`out/cover.png`) through **Subir imagen**, the same
    captured-input upload as the video, and look at it in the preview. Open the file before
    uploading: a frame with the same name is not the cover. The cover can only be set while
-   creating the reel; a scheduled reel lets you edit the text and the date, and a published one
-   nothing, so a wrong cover means creating the reel again.
+   creating the reel; a scheduled reel lets you edit the text and the date, so a wrong cover
+   means creating the reel again. Once published, the Facebook text can still be edited
+   (Published → "…" → Manage post, open the submenu with the right arrow → Edit post; paste the
+   text as below and publish); the Instagram text only from the Instagram app.
 5. Auto-captions: with both platforms selected the Share step has **Subtitles ticked by default**;
    untick it (the videos have burned-in captions) and confirm it reads "Aplica subtítulos a tu vídeo".
    With both platforms there is also an Edit step (music library): skip it without adding audio.
@@ -89,6 +104,12 @@ Per video:
    a missed click silently keeps today's date, so zoom on both rows. Time: click the hour segment
    and type `18`, then the minutes and type `00`. Re-check Subtitles is unticked, press
    **Programar**, and check the confirmation dialog shows the same date for Facebook and Instagram.
+   Then open Programadas and look at the thumbnail of both new entries next to the approved cover:
+   twice a reel believed to carry its cover was scheduled with a frame Meta picked (the upload had
+   gone to the wrong input, or never happened). The cover can no longer be changed there, so a
+   mismatch means creating the reel again while it is still scheduled. In **Subir imagen** the
+   upload goes through the row's "Subir imagen" link, not the tab of the same name; check the
+   captured input accepts `image/*` before handing it the file.
 7. Reopen the composer for the next video and ask for the next file.
 
 ### Uploading without the file dialog
@@ -111,13 +132,21 @@ Then locate that `input[type=file]` (e.g. `find` "file input") and upload to its
 
 - **Size and location:** upload tools are capped (Claude in Chrome: 10 MB, only files in the
   session's scratch/shared folders). Re-encode a copy there first:
-  `ffmpeg -i in.mp4 -c:v libx264 -crf 26 -preset slow -c:a copy -movflags +faststart out.mp4`
+  `ffmpeg -i in.mp4 -c:v libx264 -crf 26 -preset slow -maxrate 1300k -bufsize 2600k -pix_fmt yuv420p -c:a copy -movflags +faststart out.mp4`
   (crf 28 if still over ~9.8 MB). Reels look the same at this size.
 - The composer loads blank for a few seconds; wait until **Add video** exists before running the
   snippet. Reload the composer for each reel (the override lives in the page).
 - **Captions:** after the customise switch, the Facebook and Instagram text boxes are the same
-  element under two tabs. Type the Facebook text, click a neutral area to close the hashtag
-  suggestions, select the Instagram tab, click the box again and check it is empty before typing.
+  element under two tabs. Do not type the text: typing character by character triggers the
+  hashtag suggestions, which rewrite it ("o#AIResearch"), and a synthetic `paste` event shows the
+  text in the box but is not saved (the reel goes out with no text). Put the text on the real
+  clipboard (`pbcopy` from the shell), click the box and press the real ⌘V, then read the box's
+  `innerText` back. `navigator.clipboard.writeText` hangs the page. Click a neutral area to close
+  any hashtag suggestion (Enter would replace the last hashtag), select the Instagram tab, click
+  the box again and check it is empty before pasting the Instagram text.
+- **Entries with no text:** after scheduling, look in Scheduled for an Instagram entry titled only
+  "Tu reel" (your reel): it has no caption. Fix it in "…" → Manage post → Edit reel (paste,
+  Next, Schedule keeps the date).
 - **Subtitles** sometimes come back ticked after the steps: untick by script (the checkbox whose
   `closest('[role]')` text starts with "Subtítulos") and check it again right before scheduling.
 - **Time:** type the hour and the minutes into their own segments ("18", then "00"); typing
@@ -193,6 +222,20 @@ re-rendered videos replace that file before the post date.
 
 Verify in the Planner month view that each day shows both the Instagram and the Facebook
 item, then record the calendar (date, slug, platforms) where the project keeps it.
+
+Then close the video's branch in the same turn, without asking: a video that is approved and
+scheduled is finished work, and a branch left open has been found unmerged weeks later.
+
+1. Commit what is still pending in the video folder, following what the branch already
+   versions (drawing sources and generation logs if earlier ones are committed). Delete
+   session leftovers instead: PID files, scripts copied in only to review a render, scratch
+   stills.
+2. Push, open a PR against the default branch and merge it the way the repo merges (look at
+   its last merged PRs: squash for this plugin's examples) once its checks pass. If the
+   branch it was cut from was never merged either, the PR carries it too: say so in the
+   description, with the approval date of each part.
+3. A video that lives outside git (a plain folder in another repo) gets no PR: say so in one
+   line, with where its approved version is kept.
 
 ## 6. Metrics, about 72 h after each reel
 
