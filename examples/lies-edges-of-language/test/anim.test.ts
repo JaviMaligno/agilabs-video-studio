@@ -226,6 +226,12 @@ test('ChatVsForm: hook is a live chat (claim typed, sent, reply), box empty; sto
   assert.deepEqual(sStart.bubbles, hEnd.bubbles);
   assert.equal(sStart.draft, hEnd.draft);
   assert.equal(sStart.draftId, hEnd.draftId);
+  // The card with what the AI did shows on the second line and is gone before the hand-over.
+  const acts = (t: number) => chat.frameState({ mode: 'hook', sendAt: 1.2, replyAt: 2.0, acts: true }, t, [0.1, 4.2], 7.2);
+  assert.equal(acts(4).act, 0);
+  assert.equal(acts(5.2).act, 1);
+  assert.equal(acts(6.6).act, 0);
+  assert.equal(hEnd.act, 0);
   // No form until the trip is asked for (story beat 2), after the repetitions.
   assert.equal(h2.form, 0);
   assert.equal(chat.frameState({ mode: 'story' }, 8, [0.3, 4, 9, 15, 19], 30).form, 0);

@@ -17,6 +17,8 @@ export type ChatVsFormProps = {
   /** hook: scene seconds at which the claim is sent and the reply starts (live chat). */
   sendAt?: number;
   replyAt?: number;
+  /** hook: the second line tells what the AI did next; a card with it shows in the chat from that line on. */
+  acts?: boolean;
   /** story: seconds after the second line starts at which "Ottawa" is said (the answer bubble). */
   ottawaAt?: number;
   /** story: seconds after the last line starts at which "empty" is said (the clean run's tick). */
@@ -66,6 +68,8 @@ export type ChatVsFormState = {
   /** The clean run's green tick, 0..1 (story). */
   cleanCheck: number;
   cross: number;
+  /** hook: the card with what the AI did, 0..1; gone before the hand-over to the story. */
+  act: number;
   chip: number;
   strike: number;
 };
@@ -85,7 +89,7 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
   const pop = (s: number, len = 0.35) => easeOutCubic(progress(t, fit(s, len, dur), len));
   const end: ChatVsFormState = {
     mode: p.mode, bubbles: ALL, typed: 1, count: 1, form: 1, settle: 1, draft: 0, draftId: 'claim', composer: 0, dots: 0, pulse: 0, tick: 1, ghost: 0,
-    check: 0, cleanCheck: 1, cross: 0, chip: 0, strike: 0,
+    check: 0, cleanCheck: 1, cross: 0, act: 0, chip: 0, strike: 0,
   };
   const b0 = beat(beats, 0, 0);
   switch (p.mode) {
@@ -108,6 +112,7 @@ export function frameState(p: ChatVsFormProps, t0: number, beats: number[], dur:
         composer: 1,
         // The dots hand over to the reply: they fade as the reply bubble opens.
         dots: pop(sendAt + 0.25, 0.2) * (1 - pop(replyAt, 0.25)),
+        act: p.acts ? pop(beat(beats, 1, b0 + 4) + 0.3) * (1 - pop(dur - HANDOVER - 0.35, 0.3)) : 0,
         count: 0,
         tick: 0,
         form: 0,

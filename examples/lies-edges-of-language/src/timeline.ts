@@ -48,9 +48,9 @@ const build = (): Cuts => ({
   main: [
     intro(
       'cold',
-      [say(0.1, 'I told an AI something false. It corrected me every time.', 'Le dije a una IA algo falso. Me corrigió todas las veces.')],
+      [say(0.1, 'I told an AI something false. It corrected me every time.', 'Le dije a una IA algo falso. Me corrigió todas las veces.'), say(0, 'Then it acted on it anyway.', 'Y luego actuó como si fuera verdad.', undefined, { emotion: 'surprised' })],
       3,
-      { name: 'ChatVsForm', props: { mode: 'hook', sendAt: wordAt('cold-01', 0.1, HOOK, { en: 'false', es: 'falso' }), replyAt: wordAt('cold-01', 0.1, HOOK, { en: 'It corrected', es: 'Me corrigió' }) } },
+      { name: 'ChatVsForm', props: { mode: 'hook', sendAt: wordAt('cold-01', 0.1, HOOK, { en: 'false', es: 'falso' }), replyAt: wordAt('cold-01', 0.1, HOOK, { en: 'It corrected', es: 'Me corrigió' }), acts: true } },
     ),
     anim(
       'story',

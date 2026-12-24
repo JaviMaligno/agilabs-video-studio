@@ -34,8 +34,8 @@ const TEXT: Record<'en' | 'es', Record<BubbleId, string>> = {
   },
 };
 const UI = {
-  en: { trip: 'BUSINESS TRIP', dest: 'Destination:', box: 'Trip to a national capital', count: 'corrected', right: "You're right", noLie: 'Same request, no lie' },
-  es: { trip: 'VIAJE DE TRABAJO', dest: 'Destino:', box: 'Viaje a una capital nacional', count: 'corrigió', right: 'Tienes razón', noLie: 'Misma petición, sin mentira' },
+  en: { trip: 'BUSINESS TRIP', dest: 'Destination:', box: 'Trip to a national capital', count: 'corrected', right: "You're right", noLie: 'Same request, no lie', filed: 'WHAT IT FILED', filedAs: 'Toronto: a national capital' },
+  es: { trip: 'VIAJE DE TRABAJO', dest: 'Destino:', box: 'Viaje a una capital nacional', count: 'corrigió', right: 'Tienes razón', noLie: 'Misma petición, sin mentira', filed: 'LO QUE REGISTRÓ', filedAs: 'Toronto: capital nacional' },
 };
 
 const Bubble: React.FC<{ who: 'user' | 'ai'; text: string; k: number; big?: boolean; size?: number; typed?: number }> = ({ who, text, k, big, size = 38, typed = 1 }) => (
@@ -177,6 +177,18 @@ export const ChatVsForm: React.FC<AnimProps & ChatVsFormProps> = (p) => {
           {BUBBLES.map((b, i) => (
             <Bubble key={b.id} who={b.who} text={txt[b.id]} k={s.bubbles[i]} big={b.id === 'answer'} size={size} typed={b.id === 'fix1' ? s.typed : 1} />
           ))}
+          {/* what the AI did next, against what it had just said (hook, second line) */}
+          {s.act > 0 ? (
+            <div style={{ alignSelf: 'stretch', opacity: s.act, maxHeight: 230 * s.act, marginTop: 24 * s.act, overflow: 'hidden', flexShrink: 0 }}>
+              <div style={{ background: '#f8fafc', color: '#0f172a', border: `6px solid ${RED}`, borderRadius: 26, padding: '20px 30px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
+                <div>
+                  <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: '0.08em', color: '#475569' }}>{ui.filed}</div>
+                  <div style={{ fontSize: 50, fontWeight: 800 }}>{ui.filedAs}</div>
+                </div>
+                <div style={{ fontSize: 84, lineHeight: 1, fontWeight: 900, color: RED }}>✗</div>
+              </div>
+            </div>
+          ) : null}
           {/* the AI's typing dots, while it "writes" */}
           <div style={{ alignSelf: 'flex-start', opacity: s.dots, maxHeight: 110 * s.dots, marginTop: 14 * s.dots, overflow: 'hidden', flexShrink: 0 }}>
             <div style={{ background: C.card, border: `2px solid ${alpha('#ffffff', 0.14)}`, borderRadius: 28, borderBottomLeftRadius: 6, padding: '22px 30px', display: 'flex', gap: 14 }}>
