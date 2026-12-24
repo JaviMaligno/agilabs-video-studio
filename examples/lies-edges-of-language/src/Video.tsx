@@ -92,7 +92,12 @@ const SceneView: React.FC<{ scene: Scene; p: ArticleVideoProps; chapterNo?: numb
             <Badge size={p.vertical ? 1.1 : 0.9} />
           </div>
           {/* noSubs is the poster render (deliver.mjs): the short title instead of the spoken hook */}
-          {p.noSubs ? <PosterTitle lang={p.subs} vertical={p.vertical} /> : <HookOverlay hook={scene.lines[0]} lang={p.subs} vertical={p.vertical} />}
+          {p.noSubs ? <PosterTitle lang={p.subs} vertical={p.vertical} /> : (
+            // The big hook leaves when a second line starts: from there the captions take over.
+            <Sequence layout="none" durationInFrames={scene.lines[1] ? Math.round(scene.lines[1].start * FPS) : undefined}>
+              <HookOverlay hook={scene.lines[0]} lang={p.subs} vertical={p.vertical} />
+            </Sequence>
+          )}
         </>
       )}
       {scene.kind === 'outro' && <Outro lang={p.subs} vertical={p.vertical} />}
