@@ -396,6 +396,15 @@ const CoinView: React.FC<{ s: S<'coin'> }> = ({ s }) => {
   );
 };
 
+/** The 10 a robot gives its own cake, held up over its hat, then struck out. */
+const OwnTen: React.FC<{ k: number; strike: number; color: string }> = ({ k, strike, color }) => (
+  <g transform={`scale(${ease(k)})`}>
+    <rect x="-80" y="-170" width="160" height="150" rx="18" fill="#f8fafc" stroke={color} strokeWidth="9" />
+    <Txt x={0} y={-59} size={100} color={INK}>10</Txt>
+    {strike > 0 && <path d={`M -98 -14 L ${lerp(-98, 98, strike)} ${lerp(-14, -176, strike)}`} stroke={RED} strokeWidth="16" strokeLinecap="round" />}
+  </g>
+);
+
 const DinersView: React.FC<{ s: S<'diners'> }> = ({ s }) => (
   <>
     <Room />
@@ -408,16 +417,18 @@ const DinersView: React.FC<{ s: S<'diners'> }> = ({ s }) => (
     <g transform={`translate(${-1200 * ease(s.aside)} 0)`}>
       {SEATS.map((x, i) => (
         <g key={i}>
-          <Robot x={x} y={1150} s={0.7} f={s.bots[i]} l={{ a: 20 }} r={{ a: 30 }} />
+          <Robot x={x} y={1150} s={0.7} f={s.bots[i]} l={{ a: 20 }} r={{ a: lerp(30, 160, s.own) }} />
           <ChefHat x={x} y={1150} s={0.7} color={JUDGES[i].hat} />
+          {s.own > 0 && <g transform={`translate(${x} 850)`}><OwnTen k={s.own} strike={s.strike} color={JUDGES[i].hat} /></g>}
         </g>
       ))}
     </g>
     <g opacity={c01(s.diners * 2)} transform={`translate(${300 * (1 - ease(s.diners))} 0)`}>
       <Cut src="avatar/avatar-laughing.png" x={380} y={1160} h={460} />
       <Cut src="nadia/nadia-thumbs.png" x={760} y={1160} h={460} />
-      <Txt x={540} y={620} size={44} color={GREEN}>do they come back for seconds?</Txt>
     </g>
+    {/* The people pick the cake they like. */}
+    {s.likes > 0 && [SEATS[0], SEATS[2]].map((x) => <path key={x} transform={`translate(${x} ${350 - 20 * ease(s.likes)}) scale(${1.9 * ease(s.likes)})`} d="M 0 12 C -30 -10 -14 -30 0 -14 C 14 -30 30 -10 0 12 Z" fill="#f43f5e" opacity={c01(s.likes * 2)} />)}
   </>
 );
 

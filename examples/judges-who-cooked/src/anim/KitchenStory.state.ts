@@ -96,8 +96,8 @@ export function frameState(p: KitchenStoryProps, time: number, beats: number[], 
       // Three judges raise cards that don't match; a coin flips; on "coin" it lands.
       return { ...base, view: 'coin' as const, cards: E(b0 + 0.3, 0.6), flip: tc, land: E(cue(0, b0 + 3) - 0.1, 0.4), bots: faces('puzzled') };
     default:
-      // The robots step aside; diners taste the cakes and smile on "eat".
-      return { ...base, view: 'diners' as const, aside: E(cue(0, b0 + 3) - 0.3, 0.8), diners: E(cue(0, b0 + 3) + 0.4, 0.8), bots: faces('smile') };
+      // Each robot gives its own cake a 10 on "judge" (cue 0) and it is struck out; they leave on "ask" (1); the people come in on "people" (2).
+      return { ...base, view: 'diners' as const, own: E(cue(0, b0 + 3) - 0.2, 0.5), strike: E(cue(0, b0 + 3) + 0.7, 0.4), aside: E(cue(1, b0 + 5) - 0.2, 0.7), diners: E(cue(2, b0 + 6) - 0.2, 0.6), likes: E(cue(2, b0 + 6) + 0.5, 0.5), bots: faces('proud') };
   }
 }
 

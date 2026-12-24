@@ -38,7 +38,7 @@ const build = (): Cuts => ({
     cued(anim('cake', 'KitchenStory', { mode: 'cake' }, [say(0.15, "When it's taste, like 'which cake is nicer?', it jumped: up to half the votes.", '')], { min: 4.6 }), (s) => [at(s, 0, 'jumped')]),
     cued(anim('order', 'KitchenStory', { mode: 'order' }, [say(0.15, 'One judge even picked whichever dish it tasted first. Swap them, and on taste it changed its verdict half the time.', '')], { min: 5.5 }), (s) => [at(s, 0, 'half')]),
     cued(anim('coin', 'KitchenStory', { mode: 'coin' }, [say(0.15, "Worse: on taste, the three judges agreed with each other about as often as a coin toss. So adding judges won't fix it.", '')], { min: 5.5 }), (s) => [at(s, 0, 'coin')]),
-    cued(anim('diners', 'KitchenStory', { mode: 'diners' }, [say(0.15, "My takeaway: if there's a right answer, any good judge will do. If it's taste, never let a contestant judge. Watch whether people come back for seconds.", '')], { min: 5.5 }), (s) => [at(s, 0, 'contestant'), at(s, 0, 'seconds')]),
+    cued(anim('diners', 'KitchenStory', { mode: 'diners' }, [say(0.15, "My takeaway: if there's a right answer, any good judge will do. If it's taste, don't let an AI judge its own answer. Ask the people it's for.", '', { en: "My takeaway: if there's a right answer, any good judge will do. If it's taste, don't let an A I judge its own answer. Ask the people it's for." })], { min: 5.5 }), (s) => [at(s, 0, 'judge', 1), at(s, 0, 'ask'), at(s, 0, 'people')]),
     outro('outro', [say(0.15, 'More at javieraguilar.ai', '', { en: 'More at javier aguilar dot A I.' })]),
   ],
 });
