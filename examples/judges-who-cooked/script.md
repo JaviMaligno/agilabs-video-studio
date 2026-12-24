@@ -6,4 +6,4 @@
 6. "When it's taste, like 'which cake is nicer?', it jumped: up to half the votes."
 7. "One judge even picked whichever dish it tasted first. Swap them, and on taste it changed its verdict half the time."
 8. "Worse: on taste, the three judges agreed with each other about as often as a coin toss. So adding judges won't fix it."
-9. "My takeaway: if there's a right answer, any good judge will do. If it's taste, never let a contestant judge. Watch whether people come back for seconds."
+9. "My takeaway: if there's a right answer, any good judge will do. If it's taste, don't let an AI judge its own answer. Ask the people it's for."
