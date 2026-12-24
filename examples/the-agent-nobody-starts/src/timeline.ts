@@ -10,13 +10,16 @@ const build = (): Cuts => ({
     // 1. Cold open: the friend far away, the house with the neighbour behind.
     intro(
       'hook',
-      [say(0.1, 'A friend left her house with a neighbour at Christmas, and never once had to check her phone.', 'Una amiga dejó su casa a una vecina en Navidad, y ni una vez tuvo que mirar el móvil.', undefined, { speed: 0.86 })],
+      [say(0.1, 'A friend left her house with a neighbour at Christmas, and never once had to check her phone.', 'Una amiga dejó su casa a una vecina en Navidad, y ni una vez tuvo que mirar el móvil.', undefined, { speed: 0.86 }),
+       // the idea right after the anecdote: the AI takes the neighbour's place
+       say(0, "That's how an AI should work for you.", 'Así debería trabajar para ti una IA.', undefined, { emotion: 'confident' })],
       5,
       {
         name: 'Tableau',
         props: {
           items: [
-            { src: 'draw/house-neighbour-xmas.png', x: 0.73, y: 0.3, w: 0.5, kind: 'static' },
+            { src: 'draw/house-neighbour-xmas.png', x: 0.73, y: 0.3, w: 0.5, kind: 'static', out: 1 },
+            { src: 'draw/robot-cloud-desk.png', x: 0.7, y: 0.25, w: 0.62, at: 1, delay: 0.3, kind: 'pop' },
             { src: 'draw/friend-relax-xmas.png', x: 0.38, y: 0.62, w: 0.74, kind: 'static' },
           ],
         },
@@ -38,7 +41,7 @@ const build = (): Cuts => ({
           { text: L('not this one', 'este no'), x: 0.7, y: 0.95, at: 1, delay: 2.9, size: 44, tone: 'bad', kind: 'stamp', rot: -6 },
         ],
       },
-      [say(0.2, 'She gave her three things.', 'Le dio tres cosas.'), say(0, 'Keys: the front door and the boiler room, not the drawer with the papers.', 'Llaves: la de la puerta y la de la caldera, no la del cajón de los papeles.')],
+      [say(0.2, 'She gave the neighbour three things.', 'Le dio a la vecina tres cosas.'), say(0, 'Keys: the front door and the boiler room, not the drawer with the papers.', 'Llaves: la de la puerta y la de la caldera, no la del cajón de los papeles.')],
       { min: 4 },
     ),
     // 3. The note on the fridge.
@@ -72,8 +75,8 @@ const build = (): Cuts => ({
     anim(
       'turn',
       'KeyQuote',
-      { text: L("That's what automating with AI should look like. Most of the time, it isn't.", 'Así debería ser automatizar con IA. Casi nunca lo es.'), emphasis: ["isn't", 'nunca'] },
-      [say(0.2, "That's what automating with AI should look like. Most of the time, it isn't.", 'Así debería ser automatizar con IA. Casi nunca lo es.', undefined, { emotion: 'confident', speed: 0.93 })],
+      { text: L("Most of the time, AI doesn't work like that.", 'Casi nunca la IA trabaja así.'), emphasis: ["doesn't", 'nunca'] },
+      [say(0.2, "Most of the time, AI doesn't work like that.", 'Casi nunca la IA trabaja así.', undefined, { emotion: 'confident', speed: 0.93 })],
       { min: 4 },
     ),
     // 6-8. How we use AI today: the loop goes through you, even on the bus.
