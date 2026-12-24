@@ -136,7 +136,7 @@ const Pill: React.FC<{ x: number; y: number; w: number; k: number; color?: strin
 
 const Speech: React.FC<{ x: number; y: number; w: number; k: number; tail: number; dim?: number; strike?: number; children: React.ReactNode }> = ({ x, y, w, k, tail, dim = 0, strike = 0, children }) => (
   <div style={{ ...at(x, y, w), opacity: k * (1 - 0.55 * dim), transform: `scale(${interpolate(k, [0, 1], [0.7, 1])})`, transformOrigin: `${tail}px 100%` }}>
-    <div style={{ background: C.text, color: INK, borderRadius: 30, padding: '20px 26px', fontSize: 46, fontWeight: 800, lineHeight: 1.18, textAlign: 'center' }}>
+    <div style={{ background: C.text, color: INK, borderRadius: 30, padding: '20px 26px', fontSize: 46, fontWeight: 800, lineHeight: 1.18, textAlign: 'center', textWrap: 'balance' }}>
       <span style={{ backgroundImage: `linear-gradient(${RED},${RED})`, backgroundSize: `${strike * 100}% 7px`, backgroundPosition: '0 55%', backgroundRepeat: 'no-repeat' }}>{children}</span>
     </div>
     <svg width={50} height={34} style={{ position: 'absolute', left: tail - 25, bottom: -30 }}><path d="M4 0 L46 0 L22 32 Z" fill={C.text} /></svg>
@@ -260,6 +260,8 @@ export const Bill: React.FC<AnimProps & BillProps> = (p) => {
           )}
         </Sheet>
         </div>
+        {/* The AI that found it: in on "AI", out before the people who had checked the paper. */}
+        {cut('cast/checker', interpolate(s.on('ai', starts[0] + 0.1, 0.5) - s.on('leave', starts[1] - 0.45, 0.4), [0, 1], [-400, 20]), 740, 340, { transform: `rotate(${drift * 1.5}deg)` })}
         {who.map(([label, mark, d], i) => {
           const k = s.on(mark, d, 0.4);
           const w = [190, 350, 410][i];
@@ -395,7 +397,7 @@ export const Bill: React.FC<AnimProps & BillProps> = (p) => {
           <div style={{ ...at(0, 45, 124, 34), background: RED }} />
         </div>
         <Speech x={60} y={240} w={720} k={ask} tail={420} dim={strike} strike={strike}>What do you think of it?</Speech>
-        <Speech x={240} y={390} w={780} k={show} tail={300}>Show me the line that breaks.</Speech>
+        <Speech x={240} y={390} w={780} k={show} tail={300}>Show me the exact line that's wrong.</Speech>
       </>
     );
   }

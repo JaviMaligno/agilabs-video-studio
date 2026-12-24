@@ -79,7 +79,7 @@ test('settings and scene order of this video', () => {
   assert.equal(SETTINGS.targetSeconds, 72);
   assert.deepEqual(SETTINGS.music, { src: 'music/bed.wav', volume: 0.2, duck: 0.3 });
   assert.equal(SETTINGS.poster, null);
-  assert.deepEqual(TIMELINE.map((s) => s.kind), [...Array(8).fill('anim'), 'outro']);
+  assert.deepEqual(TIMELINE.map((s) => s.kind), [...Array(7).fill('anim'), 'outro']);
   assert.equal(TIMELINE[0].anim?.name, 'Bill');
   assert.equal(VIDEOS.en.main, TIMELINE);
 });

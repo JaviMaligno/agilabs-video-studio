@@ -14,8 +14,8 @@ const build = (): Cuts => ({
     anim('bill', 'Bill', { mode: 'bill', blend: true, marks: { twenty: [0, 'twenty'], off: [0, 'taken'] } }, [
       say(0.4, 'And look: the twenty off was added, not taken off.', ''),
     ]),
-    anim('paper', 'Bill', { mode: 'paper', blend: true, marks: { paper: [0, 'paper'], 'I’d': [1, "I'd"], sup: [1, 'supervisor'], out: [1, 'outside'], plus: [2, 'plus'] } }, [
-      say(0.3, 'My PhD paper was like that bill.', '', undefined, { emotion: 'confident' }),
+    anim('paper', 'Bill', { mode: 'paper', blend: true, marks: { ai: [0, 'AI'], paper: [0, 'paper'], 'I’d': [1, "I'd"], sup: [1, 'supervisor'], out: [1, 'outside'], plus: [2, 'plus'] } }, [
+      say(0.3, 'An AI just found a mistake like that in my PhD paper.', '', undefined, { emotion: 'confident' }),
       say(0, "I'd checked it many times. So had my supervisor, and then outside reviewers.", ''),
       say(0, "But checking every plus and minus is dull. People assume it's done.", ''),
     ]),
@@ -33,15 +33,11 @@ const build = (): Cuts => ({
       say(0, 'So a second program checked its proofs, step by step.', ''),
       say(0, 'That confirmed 46 of the 98. The rest were worked out on paper.', ''),
     ]),
-    anim('advice', 'Bill', { mode: 'advice', blend: true, marks: { opinion: [1, 'ask'], strike: [1, 'thinks'], show: [2, 'show'], breaks: [2, 'breaks'] } }, [
+    anim('advice', 'Bill', { mode: 'advice', blend: true, marks: { opinion: [1, 'ask'], strike: [1, 'thinks'], show: [2, 'show'], breaks: [2, 'wrong'] } }, [
       say(0.3, 'So if everyone assumes someone checked it,', ''),
       say(0, "don't ask an AI what it thinks.", ''),
-      say(0, 'Ask it to show you the line that breaks.', '', undefined, { emotion: 'confident' }),
+      say(0, "Ask it to show you the exact line that's wrong.", '', undefined, { emotion: 'confident' }),
     ], { min: 9 }),
-    anim('street', 'Bill', { mode: 'street', marks: { good: [0, 'good'], where: [1, 'where'] } }, [
-      say(0.3, 'AI is getting good at checking the bill.', ''),
-      say(0, "It hasn't suggested where to eat next.", '', undefined, { emotion: 'confident' }),
-    ]),
     outro('outro', [say(0.15, 'More at javieraguilar.ai.', '', { en: 'More at javier aguilar dot A I.' })], 5),
   ],
 });
