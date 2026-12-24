@@ -86,7 +86,10 @@ const SceneView: React.FC<{ scene: Scene; p: ArticleVideoProps }> = ({ scene, p 
           <div style={{ position: 'absolute', top: p.vertical ? V.badgeTop : 48, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
             <Badge size={p.vertical ? 1.1 : 0.9} />
           </div>
-          <HookOverlay hook={scene.lines[0]} lang={p.subs} vertical={p.vertical} />
+          {/* The hook panel leaves when a second line starts; that line gets ordinary captions. */}
+          <Sequence durationInFrames={scene.lines[1] ? Math.round(scene.lines[1].start * FPS) : undefined}>
+            <HookOverlay hook={scene.lines[0]} lang={p.subs} vertical={p.vertical} />
+          </Sequence>
         </>
       )}
       {scene.kind === 'outro' && <Outro lang={p.subs} vertical={p.vertical} />}

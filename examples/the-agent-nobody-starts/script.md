@@ -52,3 +52,11 @@ Only changes: line 1 "for a few weeks" → "at Christmas" (re-voiced with Cartes
 caption stays under 17 chars/s); Christmas versions of the house, the friend, the keys, the fridge
 note and the evening phone (`draw/*-xmas.png`, prompts in `_gen/xmas.tsv`); soft snowfall in the
 background. Everything else, including the real Monday case, is the approved 2026-11-23 cut.
+
+## Christmas cut v2 (24 Dec 2026, approved by Javier)
+
+Viewers of another reel only got the point at the end, so the idea now comes right after the anecdote:
+
+- After the hook: "That's how an AI should work for you." (same scene: the house leaves, the AI takes its place)
+- "She gave her three things." -> "She gave the neighbour three things." (with an AI in between, "her" was unclear)
+- "That's what automating with AI should look like. Most of the time, it isn't." -> "Most of the time, AI doesn't work like that." (it repeated the new line)
