@@ -12,11 +12,11 @@ export type Settings = {
   /** Intended length of the main cut, in seconds: whatever the story needs (usually 45–90). Lint warns at ±20 %. */
   targetSeconds: number;
   /** Thumbnail frame: scene id + seconds into it. null = a frame from the intro. */
-  poster: { scene: 'opening', second: 0 },
+  poster: null | { scene: string; second: number };
   /** YouTube thumbnail (1280x720, from the landscape cut): scene id + seconds. Unset = the poster frame. */
   thumbnail?: null | { scene: string; second: number };
   /** Title of the source article, shown in muted text on the outro card. */
-  articleTitle: { en: 'The Frontier Is Pulling Away. Your Task May Not Need It.', es: 'La frontera se aleja, pero quizá tu tarea ya no la necesite' },
+  articleTitle: Label;
   /** URL of the source article, for the YouTube description draft (`npm run deliver`). */
   articleUrl?: Label;
   /**

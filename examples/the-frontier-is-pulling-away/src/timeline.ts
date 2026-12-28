@@ -34,7 +34,7 @@ const build = (): Cuts => ({
       say(0.2, 'If it works, you keep it, and your papers stay with you.', ''),
       say(0, "If it doesn't, paying may be worth it.", ''),
     ]),
-    anim('more', 'Steps', { mode: 'more', marks: { jobs: [0, 'jobs'], laptop: [0, 'laptop'], less: [0, 'less'] } }, [
+    anim('more', 'Steps', { mode: 'more', marks: { jobs: [0, 'jobs'], less: [0, 'less'] } }, [
       say(0.2, 'The more jobs a laptop can do, the less the best AI is worth to you.', '', undefined, { emotion: 'confident' }),
     ]),
     anim('ask', 'Steps', { mode: 'ask' }, [say(0.2, 'So, which of your jobs still needs the best AI?', '', undefined, { emotion: 'curious' })], { min: 4 }),

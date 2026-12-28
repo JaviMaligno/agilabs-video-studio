@@ -77,6 +77,7 @@ test('settings and scene order of this video', () => {
   assert.deepEqual(SETTINGS.voices, ['en']);
   assert.deepEqual(SETTINGS.subtitles, ['en']);
   assert.equal(SETTINGS.targetSeconds, 78);
+  assert.deepEqual(SETTINGS.poster, { scene: 'opening', second: 0 });
   assert.deepEqual(SETTINGS.music, { src: 'music/bed.wav', volume: 0.2, duck: 0.3 });
   assert.deepEqual(TIMELINE.map((s) => s.kind), ['intro', ...Array(9).fill('anim'), 'outro']);
   assert.equal(TIMELINE[1].anim?.name, 'Steps');

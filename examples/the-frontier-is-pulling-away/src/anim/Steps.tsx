@@ -55,7 +55,7 @@ export const Steps: React.FC<AnimProps & StepsProps & { clock?: number }> = ({ m
   const gone = s.hand; // once the receipts leave the shelf, only the level stays
   const world = 1 - s.veil;
   // a name only while that model is the best of its kind (Kimi K3 until K3.1 Pro, 23 Oct 2026)
-  const named = [false, s.reached[1] === 1 && s.day < 306 && mode === 'race', s.reached[2] === 1 && (mode === 'race' || mode === 'moral')];
+  const named = [false, s.reached[0] === 1 && s.day < 306 && mode === 'race', s.reached[1] === 1 && (mode === 'race' || mode === 'moral')];
   // the second, untidy heap: from the shelf to the laptop, then (if it doesn't work) up to the paid AI
   const hx = s.back > 0 ? mix(lap.x, paid.x, s.back) : mix(shelfX, lap.x, s.hand);
   const hy = s.back > 0 ? mix(lap.y + 6, paid.y - 20, s.back) : mix(lineY - 10, lap.y + 6, s.hand) - Math.sin(s.hand * Math.PI) * 170;

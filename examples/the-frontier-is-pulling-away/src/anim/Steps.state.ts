@@ -105,7 +105,8 @@ export const frameState = (p: StepsProps, tRaw: number, beats: number[], dur: nu
     /** The receipts: drop on the shelf untidy, go to the paid AI, come back in piles. */
     drop: step('job', at('receipts', 1.5) - 0.4, 0.5),
     trip: p.mode === 'job' ? progress(t, at('top', 4), 1.5) : k > ORDER.indexOf('job') ? 1 : 0,
-    reached: [k >= ORDER.indexOf('race') || (p.mode === 'job' && t > at('top', 4) + 1.5) ? 1 : 0, raceOn && day >= JULY ? 1 : 0, raceOn && day >= 372 ? 1 : 0],
+    /** [downloadable, laptop]: has it reached the line? */
+    reached: [raceOn && day >= JULY ? 1 : 0, raceOn && day >= 372 ? 1 : 0],
     up: during('moral', at('smarter', 1), 0.4, b(1, 5)),
     still: during('moral', at('harder', 3), 0.4, b(1, 5)),
     tag: step('moral', b(1, 5) + 0.4, 0.4),

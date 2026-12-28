@@ -23,7 +23,7 @@ import type { Lang, Scene } from './types.ts';
  * noSubs: no captions (poster frames and thumbnails).
  * chunked: a long render in cached chunks (render.mjs) leaves out what runs on the whole video's
  * clock, so a chunk shows the same wherever it falls: no music bed (render.mjs mixes it after the
- * join, same ducking) and the background glow on the scene clock instead of the video's.
+ * join, same ducking) and the background glow and the `clock` of the animations on the scene clock instead of the video's.
  */
 export type ArticleVideoProps = { voice: Lang; subs: Lang; vertical: boolean; noSubs?: boolean; chunked?: boolean };
 
@@ -55,7 +55,7 @@ const AnimView: React.FC<{ scene: Scene; p: ArticleVideoProps; startsAt?: number
       {...(scene.anim?.props ?? {})}
       {...(m ? { m } : {})}
       t={frame / fps}
-      clock={(startsAt + frame) / fps}
+      clock={((p.chunked ? 0 : startsAt) + frame) / fps}
       beats={scene.beats}
       dur={sceneFrames(scene) / FPS}
       lang={p.voice}
