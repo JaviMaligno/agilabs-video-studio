@@ -61,7 +61,7 @@ export function frameState(p: FenceProps, time: number, beats: number[], dur: nu
   const on = (name: string, d: number, len = 0.35) => easeOutCubic(progress(clock, m(name, d), len));
 
   // Close on the three boards, then the whole fence.
-  const near = 1 - easeInOutCubic(progress(clock, starts[1] - 0.1, 1.7));
+  const near = 1 - easeInOutCubic(progress(clock, starts[1] - 0.1, Math.max(1.7, starts[2] - starts[1] - 0.9)));
   // The wave of paint: from the fourth board to the horizon, between "asked" and "hours".
   const from = m('asked', starts[3] + 1.8);
   const wave = easeInOutCubic(progress(clock, from, Math.max(1, m('hours', from + 2.6) - from)));
