@@ -73,14 +73,14 @@ test('sceneStarts overlaps scenes by the transition', () => {
   assert.equal(total, sceneFrames(a) + sceneFrames(b) - SCENE_TRANSITION);
 });
 
-test('settings defaults and placeholder timeline', () => {
+test('settings and scene order of this video', () => {
   assert.deepEqual(SETTINGS.voices, ['en']);
   assert.deepEqual(SETTINGS.subtitles, ['en']);
-  assert.equal(SETTINGS.targetSeconds, 45);
+  assert.equal(SETTINGS.targetSeconds, 32);
   assert.deepEqual(SETTINGS.music, { src: 'music/bed.wav', volume: 0.2, duck: 0.3 });
   assert.equal(SETTINGS.poster, null);
-  assert.deepEqual(TIMELINE.map((s) => s.kind), ['intro', 'anim', 'outro']);
-  assert.equal(TIMELINE[1].anim?.name, 'KeyQuote');
+  assert.deepEqual(TIMELINE.map((s) => s.kind), ['anim', 'outro']);
+  assert.equal(TIMELINE[0].anim?.name, 'Fence');
   assert.equal(VIDEOS.en.main, TIMELINE);
 });
 
