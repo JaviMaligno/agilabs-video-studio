@@ -18,7 +18,7 @@ export const Badge: React.FC<{ size?: number; style?: React.CSSProperties }> = (
       padding: `${10 * size}px ${20 * size}px`,
       border: `${Math.max(1, 2 * size)}px solid rgba(255,255,255,0.16)`,
       borderRadius: 10 * size,
-      background: 'rgba(255,255,255,0.03)',
+      background: 'rgba(11,18,32,0.72)',
       lineHeight: 1,
       whiteSpace: 'nowrap',
       ...style,

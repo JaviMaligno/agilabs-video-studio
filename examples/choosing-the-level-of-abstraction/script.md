@@ -12,6 +12,6 @@ same day, asking for wording closer to the way he tells it.
 |---|---|---|
 | 1 | My AI painted three boards of this fence, and told me it was a good place to stop. | Close on three boards, the second half painted at frame 0; the robot boasts |
 | 2 | Except the fence goes on forever. | The camera pulls back slowly: the fence winds to the horizon. Then 0.8 s of silence on it |
-| 3 | This actually happened to me. I gave an AI my PhD paper, it did the first three cases, and said that was a reasonable place to stop. | The author, the paper, numbers on the boards |
+| 3 | This actually happened to me. I gave an AI my PhD paper, it did the first three cases, and said that was a reasonable place to stop. | The author hands his paper to the robot; numbers on the boards |
 | 4 | There are infinitely many. So I asked for all of them, and it took less than two hours. | ∞, then the paint runs to the horizon while a clock reaches 1 h 51 min |
 | 5 | It could have done it from the start. So when your AI says it's finished, ask what it left out. | "What did you leave out?" |

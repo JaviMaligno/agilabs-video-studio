@@ -12,14 +12,14 @@ const story = () => turn() + lineSeconds('fence-02', FOREVER) + 0.8;
 
 const build = (): Cuts => ({
   main: [
-    anim('fence', 'Fence', { marks: { told: [0, 'told'], paper: [2, 'paper'], three: [2, 'three'], reasonable: [2, 'reasonable'], infinitely: [3, 'infinitely'], asked: [3, 'asked'], hours: [3, 'hours'], ask: [4, 'ask'] } }, [
+    anim('fence', 'Fence', { marks: { told: [0, 'told'], paper: [2, 'paper'], three: [2, 'three'], gave: [2, 'gave'], said: [2, 'said'], infinitely: [3, 'infinitely'], asked: [3, 'asked'], hours: [3, 'hours'], ask: [4, 'ask'] } }, [
       say(0.1, BOAST, '', undefined, { emotion: 'curious' }),
       say(turn(), FOREVER, '', undefined, { emotion: 'amazed' }),
       say(story(), 'This actually happened to me. I gave an AI my PhD paper, it did the first three cases, and said that was a reasonable place to stop.', ''),
       say(0, 'There are infinitely many. So I asked for all of them, and it took less than two hours.', '', undefined, { emotion: 'surprised' }),
       say(0, "It could have done it from the start. So when your AI says it's finished, ask what it left out.", '', undefined, { emotion: 'confident' }),
     ]),
-    outro('outro', [], 2.2),
+    outro('outro', [], 3.2),
   ],
 });
 

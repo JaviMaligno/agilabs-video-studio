@@ -45,10 +45,10 @@ export const Fence: React.FC<AnimProps & FenceProps> = (p) => {
   const { clock, starts, near, wave, on, m } = s;
   const bob = Math.sin(clock * 3.2) * 4;
   const push = 1 + 0.05 * easeInOutCubic(progress(clock, starts[3], p.dur - starts[3]));
-  const cam = `translate(${near * (540 - 345 * Z)}px, ${near * (1290 - 1226 * Z)}px) scale(${1 + near * (Z - 1)})`;
+  const cam = `translate(${near * (540 - 345 * Z)}px, ${near * (1262 - 1226 * Z)}px) scale(${1 + near * (Z - 1)})`;
 
   // The robot paints, stops to boast, and later runs along the fence with the paint.
-  const boast = on('told', 1.6, 0.1);
+  const boast = clock > 1.85 ? 1 : 0;
   const running = wave > 0 && wave < 1;
   const f = Math.min(BOARDS - 1, s.front);
   const i0 = Math.floor(f);
@@ -57,23 +57,27 @@ export const Fence: React.FC<AnimProps & FenceProps> = (p) => {
   const rx = post.x + (next.x - post.x) * (f - i0);
   const ry = post.y + (next.y - post.y) * (f - i0);
   const rs = (post.k + (next.k - post.k) * (f - i0)) / POSTS[3].k;
-  const step = 0.5 * (s.painted(1) - 0.5) * 2 * 44 + s.painted(2) * 37;
+  // The brush over the board it paints, then a step aside.
+  const step = 71 * easeInOutCubic(progress(clock, 0.35, 0.3)) + 40 * easeInOutCubic(progress(clock, 1.35, 0.45));
   const w = 219 * rs;
   const painting = boast < 0.5 || wave > 0;
   const hopY = running ? Math.abs(Math.sin(clock * 16)) * 26 * rs : 0;
-  const robotX = wave > 0 ? rx - 0.1 * w : 281 + step;
+  const robotX = wave > 0 ? rx - 0.1 * w : 229 + step;
   const robotY = wave > 0 ? ry : POSTS[3].y;
 
   const stop1 = easeOutCubic(progress(clock, m('told', 1.6) + 0.25, 0.25)) * (1 - easeOutCubic(progress(clock, starts[1] + 0.5, 0.3)));
-  const me = easeOutCubic(progress(clock, starts[2] - 0.1, 0.45));
-  const paper = on('paper', starts[2] + 2.2) * (1 - easeOutCubic(progress(clock, starts[3] - 0.2, 0.3)));
+  // The author steps out while the paint runs.
+  const from = m('asked', starts[3] + 1.8);
+  const me = easeOutCubic(progress(clock, starts[2] - 0.1, 0.45)) * (1 - easeInOutCubic(progress(clock, from - 0.35, 0.4)) + easeInOutCubic(progress(clock, starts[4] - 0.15, 0.45)));
+  const paper = on('gave', starts[2] + 1.6) * (1 - easeOutCubic(progress(clock, starts[3], 0.3)));
+  const hand = easeInOutCubic(progress(clock, m('paper', starts[2] + 2.6) + 0.15, 0.55));
   const nums = on('three', starts[2] + 3.4);
-  const stop2 = on('reasonable', starts[2] + 5.4, 0.25) * (1 - easeOutCubic(progress(clock, starts[3] - 0.2, 0.3)));
+  const stop2 = on('said', starts[2] + 5, 0.25) * (1 - easeOutCubic(progress(clock, starts[3], 0.3)));
   const inf = on('infinitely', starts[3] + 0.6);
-  const clockK = on('asked', starts[3] + 1.8) * (1 - easeOutCubic(progress(clock, starts[4] + 0.2, 0.3)));
+  const clockK = on('asked', starts[3] + 1.8) * (1 - easeOutCubic(progress(clock, starts[4] + 1, 0.3)));
   const mins = Math.round(111 * wave);
   const back = easeOutCubic(progress(clock, starts[4] + 0.1, 0.35));
-  const ask = on('ask', starts[4] + 3.4, 0.3);
+  const ask = easeOutCubic(progress(clock, m('ask', starts[4] + 3.4) - 0.25, 0.3));
 
   return (
     <div style={{ ...at(0, 0, 1080, 1920), overflow: 'hidden', fontFamily, background: '#0b1220' }}>
@@ -97,12 +101,12 @@ export const Fence: React.FC<AnimProps & FenceProps> = (p) => {
           </svg>
           {wave < 0.97 && <Img src={staticFile(painting ? 'cast/robot-paint.png' : 'cast/robot-done.png')} style={{ ...at(robotX, robotY - w * 0.94 + 19 * rs, w), transform: `translateY(${-hopY + (painting ? 0 : bob * 0.5)}px) rotate(${painting ? Math.sin(clock * 9) * 3 : 0}deg)`, transformOrigin: '50% 100%' }} />}
           {back > 0 && <Img src={staticFile('cast/robot-done.png')} style={{ ...at(362, POSTS[3].y - 219 * 0.94 + 19, 219), transform: `translateY(${bob * 0.5}px) scale(${back})`, transformOrigin: '50% 100%' }} />}
-          <Bubble x={318} y={916} w={190} k={stop1} tail={0.4} size={23}>Good place to stop!</Bubble>
+          <Bubble x={340} y={916} w={190} k={stop1} tail={0.64} size={23}>Good place to stop!</Bubble>
         </div>
-        <Bubble x={300} y={842} w={390} k={stop2} tail={0.4} size={46}>A reasonable<br />place to stop.</Bubble>
+        <Bubble x={300} y={766} w={390} k={stop2} tail={0.4} size={46}>A reasonable<br />place to stop.</Bubble>
       </div>
 
-      <div style={{ ...at(0, 300, 1080), textAlign: 'center', fontSize: 280, fontWeight: 900, lineHeight: 1, color: C.text, opacity: inf * (1 - clockK) * (wave > 0 ? 0 : 1), transform: `scale(${interpolate(inf, [0, 1], [0.5, 1])})`, textShadow: '0 8px 30px rgba(0,0,0,.5)' }}>∞</div>
+      <div style={{ ...at(0, 300, 1080), textAlign: 'center', fontSize: 280, fontWeight: 900, lineHeight: 1, color: C.text, opacity: inf * (1 - clockK), transform: `scale(${interpolate(inf, [0, 1], [0.5, 1])})`, textShadow: '0 8px 30px rgba(0,0,0,.5)' }}>∞</div>
 
       <div style={{ ...at(265, 270, 550), opacity: clockK, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, background: alpha('#0b1220', 0.82), borderRadius: 34, padding: '20px 0', color: C.text }}>
         <svg width={130} height={130} viewBox="0 0 100 100">
@@ -113,13 +117,13 @@ export const Fence: React.FC<AnimProps & FenceProps> = (p) => {
         <div style={{ fontSize: 62, fontWeight: 900, whiteSpace: 'nowrap' }}>{Math.floor(mins / 60)} h {String(mins % 60).padStart(2, '0')} min</div>
       </div>
 
-      <div style={{ ...at(690, 350, 330, 210), opacity: paper, transform: `translateY(${(1 - paper) * 60}px) rotate(3deg)`, background: PAPER, color: INK, borderRadius: 14, boxShadow: '0 18px 40px rgba(0,0,0,.5)', textAlign: 'center', fontSize: 42, fontWeight: 900, paddingTop: 22 }}>
+      <div style={{ ...at(690 - 265 * hand, 690 + 325 * hand, 330, 210), opacity: paper, transform: `translateY(${(1 - paper) * 160 - Math.sin(hand * Math.PI) * 60}px) scale(${1 - 0.42 * hand}) rotate(3deg)`, background: PAPER, color: INK, borderRadius: 14, boxShadow: '0 18px 40px rgba(0,0,0,.5)', textAlign: 'center', fontSize: 42, fontWeight: 900, paddingTop: 22 }}>
         My PhD paper
         {[0, 1, 2].map((j) => <div key={j} style={{ ...at(36, 98 + j * 32, [228, 190, 214][j], 12), background: '#94a3b8', borderRadius: 6 }} />)}
       </div>
 
       <div style={{ ...at(700, 950, 330, 330), borderRadius: 165, overflow: 'hidden', border: `10px solid ${TEAL}`, background: '#16233f', opacity: me, transform: `translateX(${(1 - me) * 420}px)`, boxSizing: 'border-box' }}>
-        <Img src={staticFile(ask > 0.5 ? 'avatar/avatar-pointing.png' : 'avatar/avatar-neutral.png')} style={{ ...at(ask > 0.5 ? -14 : -2, 12 + bob * 0.6, ask > 0.5 ? 340 : 314) }} />
+        <Img src={staticFile(ask > 0.5 ? 'avatar/avatar-pointing.png' : 'avatar/avatar-neutral.png')} style={{ ...at(ask > 0.5 ? -14 : -2, 12 + bob * 0.6, ask > 0.5 ? 340 : 314), transform: ask > 0.5 ? 'scaleX(-1)' : undefined }} />
       </div>
       <Bubble x={90} y={300} w={900} k={ask} tail={0.8} size={100} bg={PAPER}>What did you<br /><span style={{ color: '#0f766e' }}>leave out?</span></Bubble>
     </div>
