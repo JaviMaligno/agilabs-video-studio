@@ -76,7 +76,7 @@ test('components are total over [0, sceneEnd]', () => {
 });
 
 test('Spy: something is already looking out on frame 0, and four slips come out one by one', () => {
-  const st = (t: number) => spy.frameState({ marksAt: { four: 20 } }, t, [0.1, 3, 9, 17, 22, 30, 38, 44, 52], 58);
+  const st = (t: number) => spy.frameState({ marksAt: { four: 20 } }, t, [0.1, 3, 9, 17, 22, 30, 38, 44, 52, 58, 61, 67, 73], 78);
   assert.ok(st(0).door > 0 && st(0).out > 0);
   assert.deepEqual(st(19.9).slips, [0, 0, 0, 0]);
   assert.ok(st(20.3).slips[0] > st(20.3).slips[2]);

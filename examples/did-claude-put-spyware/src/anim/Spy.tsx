@@ -13,6 +13,13 @@ const INK = '#1e293b';
 const HOT = '#f97316';
 const YELLOW = '#fde68a';
 
+/** Keys of the drawn laptop (art/laptop.png): x, y, width, height. */
+const KEYS = [
+  ...[200, 262, 323, 383, 443, 502, 561, 621, 680, 740, 802, 861].map((x) => [x, 1042, 52, 20]),
+  ...[229, 290, 351, 411, 472, 533, 593, 654, 715, 777, 837].map((x) => [x, 1069, 53, 21]),
+  ...[144, 206, 271, 710, 804].map((x) => [x, 1098, 57, 23]),
+];
+
 const at = (x: number, y: number, w?: number, h?: number): React.CSSProperties => ({ position: 'absolute', left: x, top: y, width: w, height: h, boxSizing: 'border-box' });
 const pop = (k: number, from = 0.6): React.CSSProperties => ({ opacity: Math.min(1, k * 1.5), transform: `scale(${interpolate(k, [0, 1], [from, 1])})` });
 
@@ -68,9 +75,17 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
   const mine = during(3, 3);
   const detail = during(4, 4);
   const firm = during(5, 5);
-  const verdict = during(6, 6);
-  const blame = during(7, 7);
-  const last = during(8, 8);
+  const verdict = during(10, 10);
+  const blame = during(11, 11);
+  const last = during(12, 12);
+  const hidden = during(6, 6);
+  const could = during(7, 7);
+  const says = during(8, 8);
+  const caught = during(9, 9);
+  const flip = on('switch', 6, 4.4, 0.3);
+  const keysAt = on('count', 7, 3, 0.2);
+  const typed = Math.floor(s.typing * 7);
+  const roam = Math.min(1, Math.max(0, (clock - starts[11]) / 4.2));
 
   const lensT = clock - starts[1];
   const lx = 420 + Math.sin(lensT * 1.7) * 230;
@@ -80,9 +95,9 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
   const send = on('sift', 5, 0.8, 0.9);
   const list = on('makers', 5, 3);
   const blank = on('find', 5, 5.5);
-  const proven = on('proven', 6, 1.8, 0.22);
-  const msgs = on('messages', 6, 4.5);
-  const trust = on('enough', 7, 5);
+  const proven = on('proven', 10, 1.8, 0.22);
+  const msgs = on('messages', 10, 4.5);
+  const trust = on('enough', 11, 3);
 
   return (
     <div style={{ ...at(0, 0, 1080, 1920), overflow: 'hidden', fontFamily, background: '#0b1220', color: INK }}>
@@ -107,17 +122,13 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
 
       {/* 2-3 · the files on his Mac, and the slip with the chat title */}
       {files + found > 0 && (
-        <div style={{ ...at(0, 0, 1080, 1920), opacity: Math.max(files, found) }}>
+        <div style={{ ...at(0, 0, 1080, 1920), opacity: Math.min(1, files + found) }}>
           {[0, 1, 2, 3, 4, 5].map((i) => {
             const x = 160 + (i % 3) * 275;
             const y = 420 + Math.floor(i / 3) * 230;
             return <Folder key={i} x={x} y={y} k={Math.min(1, Math.max(0, (clock - s.who) * 4 - i * 0.6))} lit={i === 4 ? found : 0} />;
           })}
           <Lens x={lx} y={ly} k={files * (1 - found) * Math.min(1, Math.max(0, (clock - s.who) * 3))} />
-          <div style={{ ...at(170, 390, 740, 480), background: '#1b2340', borderRadius: 30, border: `4px solid ${C.accentText}`, padding: 34, opacity: files * (1 - Math.min(1, Math.max(0, (clock - s.who) * 3 + 0.6))), transform: `scale(${0.85 + 0.15 * files})` }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}><Img src={staticFile('cast/claude-icon.png')} style={{ width: 120 }} /><span style={{ fontSize: 76, fontWeight: 900, color: C.text }}>Claude</span></div>
-            {[[250, 420, 0.4], [0, 560, 1.1], [0, 380, 1.5]].map(([x, w, d], i) => <div key={i} style={{ height: 58, width: w * Math.min(1, Math.max(0, (clock - starts[1] - d) * 2.4)), marginLeft: x, marginTop: 26, borderRadius: 29, background: i === 0 ? C.accent : '#475569' }} />)}
-          </div>
           <div style={{ ...at(130, 360, 820, 540), background: PAPER, borderRadius: 26, boxShadow: '0 30px 70px rgba(0,0,0,.65)', padding: '34px 40px', opacity: found, transform: `translateY(${(1 - on('report', 2, 0.5, 0.6)) * -40}px) scale(${0.16 + 0.84 * on('report', 2, 0.5, 0.6)})`, transformOrigin: '50% 80%' }}>
             <div style={{ fontSize: 56, fontWeight: 900 }}>Report</div>
             <div style={{ fontSize: 40, fontWeight: 800, color: HOT, opacity: on('another', 2, 1.6), marginTop: 4 }}>sent to another company →</div>
@@ -175,7 +186,70 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
         </div>
       )}
 
-      {/* 7 · the answer */}
+      {/* 7 · the hidden code, switched on from far away */}
+      {hidden > 0 && (
+        <div style={{ ...at(0, 0, 1080, 1920), opacity: hidden }}>
+          <svg width={1080} height={1920} style={at(0, 0)}>
+            <path d="M 700 1085 C 900 1010, 900 760, 660 690" fill="none" stroke={flip > 0 ? YELLOW : '#64748b'} strokeWidth={9} strokeDasharray="4 24" strokeLinecap="round" strokeDashoffset={-clock * 60} opacity={on('company', 6, 3)} />
+          </svg>
+          <Img src={staticFile('cast/claude-icon.png')} style={{ ...at(305, 370, 470), opacity: 0.95 }} />
+          <Lens x={400 + Math.sin((clock - starts[6]) * 1.8) * 170} y={470 + Math.sin((clock - starts[6]) * 2.7) * 70} k={hidden * (1 - on('hidden', 6, 2))} />
+          <div style={{ ...at(378, 545, 324, 250), borderRadius: 30, background: flip > 0.5 ? '#3a1d05' : '#0a0a14', border: `10px solid ${flip > 0.5 ? YELLOW : INK}`, boxShadow: `0 0 ${90 * flip}px ${alpha(YELLOW, flip)}`, overflow: 'hidden', ...pop(on('hidden', 6, 2)) }}>
+            <Img src={staticFile('cast/robot-search.png')} style={{ ...at(46, 8 + 230 * (1 - flip) + bob * 0.5, 212) }} />
+            <svg width={260} height={230} viewBox="0 0 260 230" style={{ ...at(22, 0), opacity: 1 - flip }}>
+              <path d="M95 105 V78 a35 35 0 0 1 70 0 V105" fill="none" stroke="#94a3b8" strokeWidth={16} /><rect x={74} y={102} width={112} height={88} rx={14} fill="#94a3b8" /><circle cx={130} cy={146} r={12} fill="#0a0a14" />
+            </svg>
+          </div>
+          <div style={{ ...at(290, 1000, 500, 190), background: PAPER, borderRadius: 30, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 34px', ...pop(on('company', 6, 3), 0.8) }}>
+            <span style={{ fontSize: 48, fontWeight: 900 }}>Anthropic</span>
+            <div style={{ position: 'relative', width: 150, height: 84, borderRadius: 42, background: flip > 0.5 ? HOT : '#94a3b8' }}><div style={{ ...at(8 + 66 * flip, 8, 68, 68), borderRadius: 34, background: '#fff' }} /></div>
+          </div>
+        </div>
+      )}
+
+      {/* 8 · what it could look at; the keys of the laptop are counted */}
+      {could > 0 && (
+        <div style={{ ...at(0, 0, 1080, 1920), opacity: could }}>
+          {[['Programs installed', on('could', 7, 0)], ['Network settings', on('network', 7, 2)]].map(([name, k], i) => (
+            <div key={i} style={{ ...at(130, 350 + i * 130, 820, 110), background: PAPER, borderRadius: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 36px', fontSize: 54, fontWeight: 900, ...pop(k as number, 0.8) }}><span>{name}</span><span style={{ color: HOT }}>✓</span></div>
+          ))}
+          <div style={{ ...at(130, 620, 820, 290), background: '#0a0a14', border: `6px solid ${YELLOW}`, borderRadius: 28, textAlign: 'center', color: C.text, ...pop(keysAt, 0.8) }}>
+            <div style={{ fontSize: 44, fontWeight: 800, marginTop: 18 }}>Keys pressed in 5 seconds</div>
+            <div style={{ fontSize: 140, fontWeight: 900, lineHeight: 1, color: YELLOW, fontVariantNumeric: 'tabular-nums' }}>{typed}</div>
+            <div style={{ fontSize: 36, fontWeight: 800, color: '#cbd5e1', opacity: on('ones', 7, 4) }}>not which ones</div>
+          </div>
+          <div style={{ ...at(0, 0, 1080, 1920), transform: `scale(${push})`, transformOrigin: '540px 640px' }}>
+            {keysAt > 0 && s.typing < 5 && [0, 1, 2].map((i) => {
+              const [x, y, w, h] = KEYS[((typed - i + KEYS.length) * 11) % KEYS.length];
+              return <div key={i} style={{ ...at(x, y, w, h), borderRadius: 6, background: YELLOW, opacity: 1 - i * 0.35, boxShadow: `0 0 20px ${YELLOW}` }} />;
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 9 · what Anthropic says */}
+      {says > 0 && (
+        <div style={{ ...at(130, 350, 820, 580), background: PAPER, borderRadius: 26, boxShadow: '0 30px 70px rgba(0,0,0,.65)', padding: '34px 42px', opacity: says, transform: `scale(${0.8 + 0.2 * says})` }}>
+          <div style={{ fontSize: 60, fontWeight: 900 }}>Anthropic says:</div>
+          <div style={{ height: 4, background: '#cbd5e1', margin: '20px 0 14px' }} />
+          {[['A short test to catch fraud', on('test', 8, 1.2)], ['It didn’t read chats', on('never', 8, 3)], ['Updating the app removes it', on('updating', 8, 4.6)]].map(([txt, k], i) => (
+            <div key={i} style={{ fontSize: 48, fontWeight: 900, marginTop: 22, whiteSpace: 'nowrap', opacity: k as number, transform: `translateX(${(1 - (k as number)) * -40}px)` }}><span style={{ color: C.accent }}>•</span> {txt}</div>
+          ))}
+          <div style={{ ...at(42, 505, 760), whiteSpace: 'nowrap', fontSize: 28, fontWeight: 800, color: '#64748b', opacity: on('test', 8, 1.2) }}>15–27 December · under 10% of personal accounts</div>
+          <div style={{ ...at(0, 610, 820), textAlign: 'center', background: HOT, color: '#fff', borderRadius: 28, padding: '18px 0', fontSize: 50, fontWeight: 900, ...pop(on('separate', 8, 7)) }}>…but not the Sift reports</div>
+        </div>
+      )}
+
+      {/* 10 · only after it was found */}
+      {caught > 0 && (
+        <div style={{ ...at(0, 0, 1080, 1920), opacity: caught }}>
+          <div style={{ ...at(215, 330, 650, 650), borderRadius: 325, background: `radial-gradient(circle, ${alpha(YELLOW, 0.75)} 0%, ${alpha(YELLOW, 0.25)} 60%, ${alpha(YELLOW, 0)} 72%)`, transform: `scale(${0.4 + 0.6 * on('told', 9, 0.4)})` }} />
+          <Img src={staticFile('cast/robot-caught.png')} style={{ ...at(290, 400, 500), transform: `rotate(${Math.sin(clock * 9) * 1.5}deg)`, transformOrigin: '50% 100%' }} />
+          <div style={{ ...at(140, 985, 800), textAlign: 'center', background: PAPER, borderRadius: 28, fontSize: 60, fontWeight: 900, padding: '20px 0', ...pop(on('after', 9, 1)) }}>Told us <span style={{ color: HOT }}>after</span> it was found</div>
+        </div>
+      )}
+
+      {/* 11 · the answer */}
       {verdict > 0 && (
         <div style={{ ...at(0, 0, 1080, 1920), opacity: verdict }}>
           <div style={{ ...at(0, 370, 1080), textAlign: 'center', fontSize: 170, fontWeight: 900, color: C.text, letterSpacing: -4 }}>Spyware?</div>
@@ -183,28 +257,40 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
           <div style={{ ...at(150, 850, 780, 330), background: '#1b2340', borderRadius: 30, border: `4px solid ${C.accentText}`, padding: 30, ...pop(msgs, 0.8) }}>
             <div style={{ fontSize: 42, fontWeight: 900, color: C.text }}>Your messages</div>
             {[[0, 430], [240, 480], [0, 350]].map(([x, w], i) => <div key={i} style={{ height: 46, width: w, marginLeft: x, marginTop: 18, borderRadius: 23, background: i === 1 ? C.accent : '#475569' }} />)}
-            <div style={{ ...at(445, 26, 305), textAlign: 'right', fontSize: 30, fontWeight: 800, color: YELLOW }}>no evidence<br />they were sent</div>
+            <div style={{ ...at(405, 26, 345), textAlign: 'right', fontSize: 32, fontWeight: 800, color: YELLOW, lineHeight: 1.15 }}>no proof<br />they were sent</div>
           </div>
         </div>
       )}
 
-      {/* 8 · but it reports on your computer */}
+      {/* 12 · my answer */}
       {blame > 0 && (
         <div style={{ ...at(0, 0, 1080, 1920), opacity: blame }}>
-          <div style={{ ...at(215, 330, 650, 650), borderRadius: 325, background: `radial-gradient(circle, ${alpha(YELLOW, 0.75)} 0%, ${alpha(YELLOW, 0.25)} 60%, ${alpha(YELLOW, 0)} 72%)`, transform: `scale(${0.4 + 0.6 * on('reports', 7, 0.5)})` }} />
-          <Img src={staticFile('cast/robot-caught.png')} style={{ ...at(290, 400, 500), transform: `rotate(${Math.sin(clock * 9) * 1.5}deg)`, transformOrigin: '50% 100%' }} />
+          {[0, 1, 2].map((i) => {
+            const lit = roam > [0.12, 0.45, 0.78][i];
+            return (
+              <svg key={i} width={230} height={175} viewBox="0 0 250 190" style={at(730, 345 + i * 178)}>
+                <rect x={35} y={8} width={180} height={125} rx={12} fill={lit ? YELLOW : '#1b2340'} stroke="#94a3b8" strokeWidth={9} />
+                <path d="M20 140 H230 L246 172 H4 Z" fill="#94a3b8" />
+                {lit && <g><circle cx={120} cy={62} r={26} fill="none" stroke={INK} strokeWidth={9} /><path d="M139 82 L160 104" stroke={INK} strokeWidth={11} strokeLinecap="round" /></g>}
+              </svg>
+            );
+          })}
+          <div style={{ ...at(110, 480 + bob * 0.5, 400, 400), transform: `rotate(${interpolate(roam, [0, 0.12, 0.33, 0.45, 0.66, 0.78, 1], [-27, -27, -27, -12, -12, 2, 2])}deg)`, transformOrigin: '45% 60%' }}>
+            <svg width={800} height={400} style={at(0, 0)}><polygon points="350,214 700,140 700,330 350,256" fill="url(#ray)" /><defs><linearGradient id="ray" x1="0" x2="1"><stop offset="0" stopColor={YELLOW} stopOpacity={0.9} /><stop offset="1" stopColor={YELLOW} stopOpacity={0} /></linearGradient></defs></svg>
+            <Img src={staticFile('cast/robot-search.png')} style={at(0, 0, 400)} />
+          </div>
           <div style={{ ...at(660, 850, 360, 360), borderRadius: 190, overflow: 'hidden', border: `10px solid ${C.accentText}`, background: '#16233f', opacity: trust, transform: `translateX(${(1 - trust) * 300}px)` }}><Img src={staticFile('avatar/avatar-sceptical.png')} style={at(-15, 8 + bob, 375)} /></div>
           <div style={{ ...at(80, 940, 560), background: PAPER, borderRadius: 28, padding: '24px 26px', textAlign: 'center', fontSize: 66, fontWeight: 900, lineHeight: 1.08, ...pop(trust) }}>I stopped<br />trusting it</div>
         </div>
       )}
 
-      {/* 9 · your turn */}
+      {/* 13 · your turn */}
       {last > 0 && (
         <div style={{ ...at(0, 0, 1080, 1920), opacity: last }}>
-          <div style={{ ...at(0, 350, 1080), textAlign: 'center', fontSize: 104, fontWeight: 900, color: C.text }}>Check your Mac</div>
-          {[0, 1, 2].map((i) => <Folder key={i} x={160 + i * 275} y={600} k={last} lit={i === 1 && clock > starts[8] + 1.2 ? 1 : 0} />)}
-          <Lens x={180 + 260 * Math.min(1, Math.max(0, (clock - starts[8]) / 1.2))} y={560 + bob} s={1.15} k={last} />
-          <div style={{ ...at(130, 1010, 820), textAlign: 'center', background: HOT, color: '#fff', borderRadius: 50, fontSize: 58, fontWeight: 900, padding: '18px 0', ...pop(on('caption', 8, 1.8)) }}>How-to in the caption ↓</div>
+          <div style={{ ...at(0, 350, 1080), textAlign: 'center', fontSize: 84, fontWeight: 900, color: C.text }}>Look for the reports</div>
+          {[0, 1, 2].map((i) => <Folder key={i} x={160 + i * 275} y={600} k={last} lit={i === 1 && clock > starts[12] + 1.2 ? 1 : 0} />)}
+          <Lens x={180 + 260 * Math.min(1, Math.max(0, (clock - starts[12]) / 1.2))} y={560 + bob} s={1.15} k={last} />
+          <div style={{ ...at(130, 1010, 820), textAlign: 'center', background: HOT, color: '#fff', borderRadius: 50, fontSize: 58, fontWeight: 900, padding: '18px 0', ...pop(on('caption', 12, 1.8)) }}>How-to in the caption ↓</div>
         </div>
       )}
     </div>

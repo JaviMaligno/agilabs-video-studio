@@ -1,7 +1,7 @@
 import { easeInOutCubic, easeOutCubic, progress } from './steps.ts';
 
 export type SpyProps = { marksAt?: Record<string, number> };
-export const LINES = 9;
+export const LINES = 13;
 
 /** Everything that moves, from the scene time and the spoken marks: plain numbers only. */
 export function frameState(p: SpyProps, time: number, beats: number[], dur: number) {
@@ -28,6 +28,8 @@ export function frameState(p: SpyProps, time: number, beats: number[], dur: numb
   const four = mark('four', starts[3] + 1.6);
   const slips = [0, 1, 2, 3].map((i) => easeOutCubic(progress(clock, four + i * 0.22, 0.35)));
   /** When the researcher comes in: the app gives way to its files. */
-  const who = mark('researcher', starts[1] + 2.4);
-  return { who, clock, starts, on, during, door, out, slips };
+  const who = mark('researcher', starts[1] - 0.1);
+  // The module counted keys for five seconds: the counter stops there.
+  const typing = Math.min(5, Math.max(0, clock - mark('count', starts[7] + 3)));
+  return { who, typing, clock, starts, on, during, door, out, slips };
 }
