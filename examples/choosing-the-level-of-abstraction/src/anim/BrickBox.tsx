@@ -4,7 +4,7 @@ import { C, alpha } from '../brand.ts';
 import { fontFamily } from '../theme.ts';
 import type { AnimProps } from './types.ts';
 import { easeInOutCubic, easeOutCubic, progress } from './steps.ts';
-import { SEQUENCE, frameState, type BrickBoxProps } from './BrickBox.state.ts';
+import { END, frameState, type BrickBoxProps } from './BrickBox.state.ts';
 
 export { frameState };
 export type { BrickBoxProps };
@@ -133,29 +133,35 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
   const s = frameState(p, p.t, p.beats, p.dur);
   const { clock, starts, m, on } = s;
   const bob = Math.sin(clock * 3.2) * 5;
-  const robot = (pose: string, o = 1, extra: { rot?: number; dy?: number } = {}) => o > 0 && <Pic src={`cast/robot-${pose}.png`} {...ROBOT} o={o} dy={bob * 0.6 + (extra.dy ?? 0)} rot={extra.rot} />;
+  const robot = (pose: string, o = 1, extra: { rot?: number; dy?: number; dx?: number } = {}) => o > 0 && <Pic src={`cast/robot-${pose}.png`} {...ROBOT} x={ROBOT.x + (extra.dx ?? 0)} o={o} dy={bob * 0.6 + (extra.dy ?? 0)} rot={extra.rot} />;
   let body: React.ReactNode = null;
 
   // Bricks 4 to 8 resting on the closed lid, each wider than the one below.
   const tower = (from: number, shift: number, ks: (n: number) => number) =>
     [4, 5, 6, 7, 8].filter((n) => n >= from).map((n) => {
       const k = ks(n);
-      return k > 0 ? <Brick key={n} n={n} x={CX} y={BOX.lid - 14 - (n - 4 - shift) * PITCH - (1 - k) * 520} o={Math.min(1, k * 3)} /> : null;
+      return k > 0 ? <Brick key={n} n={n} x={CX} y={BOX.lid - 14 - (n - 4 - shift) * PITCH - (1 - k) * (420 - (n - 4) * 80)} o={Math.min(1, k * 2)} /> : null;
     });
 
   if (p.mode === 'stop') {
-    const hit = m('place', 3.6) - 0.15;
+    const hit = m('three', 1.7) + 0.7;
     const tip = progress(clock, hit, 0.7);
     const wob = Math.sin(tip * Math.PI * 3) * (1 - tip);
     const said = on('good', 3.2, 0.3) * (1 - on('but', starts[1] + 0.1, 0.3));
-    const zoom = interpolate(easeInOutCubic(progress(clock, 0.2, 2.6)), [0, 1], [1.12, 1]);
+    // Close on the box first; pulling back lets the robot in, in time for its line.
+    const near = 1 - easeInOutCubic(progress(clock, 0.7, 1.2));
+    const Z = 1.22;
+    const cam = `translate(${near * (540 - CX * Z)}px, ${near * (1320 - BOX.foot * Z)}px) scale(${1 + near * (Z - 1)})`;
+    // It insists when the voice names it.
+    const again = progress(clock, m('but', starts[1] + 0.1) + 0.3, 0.6);
+    const hop = Math.abs(Math.sin(again * Math.PI * 2)) * 70 * (1 - again);
     // The 4 waits above the bricks, then comes down and knocks on the lid.
     const four = progress(clock, hit - 0.35, 0.35) ** 2;
     const fourWait = Math.min(BOX.lid - 190, BOX.lid - 64 - (3 - s.queue) * 108);
-    const fourY = interpolate(four, [0, 1], [fourWait, BOX.lid - 14]) - Math.abs(wob) * 46;
+    const fourY = interpolate(four, [0, 1], [fourWait, BOX.lid - 14]) - Math.abs(wob) * 46 - hop;
     const done = on('said', 2.2, 0.3);
     body = (
-      <div style={{ ...at(0, 0, 1080, 1920), transform: `scale(${zoom})`, transformOrigin: '440px 1000px' }}>
+      <div style={{ ...at(0, 0, 1080, 1920), transform: cam, transformOrigin: '0 0' }}>
         <Svg>
           <Box open={3 * U + 22} plate="up to 3" plateK={done}>
             {s.fall.map((f, i) => {
@@ -166,9 +172,9 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
           <Brick n={4} x={CX} y={fourY} rot={wob * 7} />
           {tower(5, 0, (n) => easeOutCubic(progress(clock, (n === 5 ? m('five', starts[1] + 1.4) : m('never', starts[1] + 2.4) + (n - 6) * 0.35) - 0.2, 0.4)))}
         </Svg>
-        {robot('proud', 1 - on('but', starts[1] + 0.2, 0.25), { rot: Math.sin(clock * 5) * 2 })}
-        {robot('oops', on('but', starts[1] + 0.2, 0.25))}
-        <Bubble x={782} y={742} w={284} k={said} tail={0.5}>Good place to stop!</Bubble>
+        {robot('proud', 1 - on('but', starts[1] + 0.2, 0.12), { rot: Math.sin(clock * 5) * 2, dx: near * 320 })}
+        {robot('oops', on('but', starts[1] + 0.2, 0.12))}
+        <Bubble x={802} y={742} w={264} size={42} k={said} tail={0.5}>Good place to stop!</Bubble>
       </div>
     );
   }
@@ -216,14 +222,15 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
     const run = easeInOutCubic(progress(clock, two, Math.max(0.6, m('done', two + 1.6) - two)));
     const mins = Math.round(111 * run);
     const clockK = on('two', starts[0] + 2);
-    const think = on('just', starts[1] + 1.8, 0.3);
+    const think = on('just', starts[1] + 1.8, 0.12);
+    const glad = on('all', starts[0] + 0.8, 0.12);
     body = (
       <>
         <Svg>
           <Box open={s.opening * U + 22} plate={run < 1 ? 'up to 3' : 'any number'}>
             {s.fall.map((f, i) => {
               if (rowY(i + 1, s.landed) > BOX.floor + 200) return null;
-              const n = SEQUENCE[i];
+              const n = s.seq[i];
               const wait = BOX.lid - 14 - (i - s.queue) * PITCH;
               if (f <= 0 && wait < 150) return null;
               // Queued bricks hang over the opening; the ones past the 8 drift in from above.
@@ -231,7 +238,8 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
             })}
           </Box>
         </Svg>
-        {robot('proud', 1 - think)}
+        {robot('oops', 1 - glad)}
+        {robot('proud', glad * (1 - think))}
         {robot('think', think)}
         <div style={{ ...at(786, 330, 270), opacity: clockK, textAlign: 'center', color: C.text }}>
           <svg width={210} height={210} viewBox="0 0 100 100">
@@ -242,7 +250,7 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
           </svg>
           <div style={{ fontSize: 50, fontWeight: 900, marginTop: 6, background: alpha(C.bg0, 0.8), borderRadius: 16, padding: '8px 0' }}>{Math.floor(mins / 60)} h {String(mins % 60).padStart(2, '0')} min</div>
         </div>
-        <Bubble x={782} y={742} w={284} k={on('three', starts[1] + 3, 0.3)}>3 wasn’t enough?</Bubble>
+        <Bubble x={802} y={742} w={264} size={42} k={on('three', starts[1] + 3, 0.3)}>3 wasn’t enough?</Bubble>
       </>
     );
   }
@@ -255,24 +263,31 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
     const after = Math.max(0, clock - land);
     const flash = clock > land ? Math.max(0, Math.cos(after * 9)) * Math.max(0, 1 - after / 1.6) + 0.35 * Math.min(1, after * 3) : 0;
     const second = on('second', starts[2] + 0.2, 0.45);
-    const top = rowY(3, 3) - H - 20;
-    const y = interpolate(f, [0, 1], [500 - (1 - enter) * 420, top - 84]);
+    const top = rowY(2, 2) - H - 15;
+    // Another time: the old bricks sink out of the box and two new ones drop in.
+    const reset = m('bigger', starts[0] + 1.2) + 1.4;
+    const sink = easeInOutCubic(progress(clock, Math.max(reset, starts[1] - 0.2), 0.5));
+    const fresh = [4, 2].map((n, i) => ({ n, f: progress(clock, Math.max(reset, starts[1] - 0.2) + 0.35 + i * 0.3, 0.4) ** 2 }));
+    const size = interpolate(f, [0, 1], [1, 0.7]);
+    const y = interpolate(f, [0, 1], [500 - (1 - enter) * 420, top - 74]);
     const shake = after > 0 && after < 0.5 ? Math.sin(after * 60) * 10 * (1 - after / 0.5) : 0;
     const card = on('catch', starts[2] + 0.9);
     const ok = on('right', starts[1] + 3, 0.3) * (1 - progress(clock, land - 0.55, 0.15));
     body = (
       <>
         <Svg style={{ transform: `translateX(${shake}px)` }}>
-          <Box open={interpolate(wide, [0, 1], [3 * U + 22, 676])} flash={flash} plate="too loose" plateK={on('loose', starts[1] + 1.5, 0.3)}>
-            <Stack list={[4, 2, 3]} />
-            {enter > 0 && f > 0 && <Spiky x={CX} y={y} rot={land * 70 * (1 - easeOutCubic(Math.min(1, after * 2)))} />}
+          <Box open={interpolate(wide, [0, 1], [END[2] * U + 22, 690])} flash={flash} plate={sink < 0.5 ? 'any number' : 'too loose'} plateK={sink < 0.5 ? 1 - sink * 2 : on('loose', starts[1] + 1.5, 0.3)}>
+            {sink < 1 && <g transform={`translate(0 ${sink * 420})`}><Stack list={END} /></g>}
+            {fresh.map((q, i) => q.f > 0 && <Brick key={i} n={q.n} x={CX} y={interpolate(q.f, [0, 1], [BOX.lid - 60, rowY(i + 1, 2)])} o={Math.min(1, q.f * 8)} />)}
+            {enter > 0 && f > 0 && <Spiky x={CX} y={y} rot={land * 70 * (1 - easeOutCubic(Math.min(1, after * 2)))} s={size} />}
           </Box>
           {enter > 0 && f <= 0 && <Spiky x={CX + Math.sin(clock * 5) * 26} y={y} rot={clock * 70} />}
-          {second > 0 && <circle cx={CX} cy={y} r={142} fill="none" stroke={TEAL_L} strokeWidth={12} strokeDasharray="26 16" opacity={second} transform={`rotate(${clock * 30} ${CX} ${y})`} />}
+          {second > 0 && <circle cx={CX} cy={y} r={102} fill="none" stroke={TEAL_L} strokeWidth={12} strokeDasharray="26 16" opacity={second} transform={`rotate(${clock * 30} ${CX} ${y})`} />}
         </Svg>
         <div style={{ ...at(560, 400, 330), opacity: ok, background: PAPER, color: INK, borderRadius: 22, padding: '14px 0', fontSize: 46, fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>formulas <Tick k={ok} size={56} /></div>
-        {robot('proud', 1 - progress(clock, land, 0.2))}
-        {robot('oops', progress(clock, land, 0.2) * (1 - second))}
+        {robot('think', 1 - on('careful', starts[0] + 2.4, 0.12))}
+        {robot('proud', on('careful', starts[0] + 2.4, 0.12) * (1 - progress(clock, land, 0.12)))}
+        {robot('oops', progress(clock, land, 0.12) * (1 - second))}
         <Pic src="cast/checker.png" x={770 + (1 - second) * 320} y={936} w={300} flip dy={bob * 0.6} />
         <div style={{ ...at(90, 310, 900), opacity: card, transform: `translateY(${(1 - card) * 40}px)`, background: PAPER, color: INK, borderRadius: 24, padding: '22px 0', textAlign: 'center', fontWeight: 900, fontSize: 58, lineHeight: 1.3 }}>
           <div style={{ fontSize: 44, color: '#475569' }}>These two should match</div>
@@ -294,24 +309,29 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
     );
     const leave = m('leave', 1.6);
     const knock = Math.abs(Math.sin(progress(clock, leave, 0.8) * Math.PI * 2)) * 60 * (1 - progress(clock, leave, 0.8));
+    const seven = progress(clock, m('depends', starts[1] + 1.2), 0.45) ** 2;
     const inn = progress(clock, m('gets', starts[0] + 3.6) - 0.1, 0.45) ** 2;
     body = (
       <>
         <Svg>
           <g transform="translate(0 -80)">
+            {[[30, a], [389, mid], [748, b]].map(([x, k]) => k < 1 && <g key={x} opacity={0.4 * (1 - k)}><Mini x={x} k={1}><Box open={3 * U + 22} /></Mini></g>)}
             <Mini x={30} k={a}>
               <Box open={3 * U + 22}><Stack /></Box>
               <Brick n={4} x={CX} y={BOX.lid - 14 - knock} />
               <Brick n={5} x={CX} y={BOX.lid - 14 - PITCH - knock * 1.4} />
             </Mini>
             <Mini x={389} k={mid}>
-              <Box open={7 * U + 22} glow={mid}><Stack list={[4, 5, 6]} /></Box>
-              <Brick n={7} x={CX} y={BOX.lid - 70 - Math.abs(Math.sin(clock * 2.4)) * 60} />
+              <Box open={7 * U + 22} glow={mid}>
+                <Brick n={5} x={CX} y={rowY(1, 3)} />
+                <Brick n={6} x={CX} y={rowY(2, 3)} />
+                <Brick n={7} x={CX} y={interpolate(seven, [0, 1], [BOX.lid - 60, rowY(3, 3)])} />
+              </Box>
             </Mini>
             <Mini x={748} k={b}>
               <Box open={690} flash={inn * 0.5}>
                 <Stack list={[4, 2]} />
-                {inn > 0 && <Spiky x={CX} y={interpolate(inn, [0, 1], [560, 850])} rot={inn * 40} s={0.95} />}
+                {inn > 0 && <Spiky x={CX} y={interpolate(inn, [0, 1], [560, 867])} rot={inn * 40} s={0.72} />}
               </Box>
               {inn <= 0 && <Spiky x={CX} y={560} rot={clock * 60} s={0.95} />}
             </Mini>
@@ -341,8 +361,10 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
         <svg width={926} height={280} viewBox="0 0 926 280" style={at(0, 150)}>{pic}</svg>
       </div>
     );
-    const q1 = on('what', starts[1]);
-    const q2 = on('got', starts[2] + 0.4);
+    const out = 1 - easeOutCubic(progress(clock, p.dur - 0.95, 0.3));
+    const q1 = on('what', starts[1]) * out;
+    const q2 = on('what2', starts[2]) * out;
+    const glad = on('list', starts[0] + 1.4, 0.12);
     body = (
       <>
         <div style={{ opacity: 1 - swap }}>
@@ -356,8 +378,9 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
               </div>
             );
           })}
-          <Pic src="cast/robot-proud.png" x={340} y={860} w={400} dy={bob} rot={done * Math.sin(clock * 6) * 2} />
-          <Bubble x={700} y={850} w={280} k={done} tail={0.12} size={60}>Done!</Bubble>
+          <Pic src="cast/robot-think.png" x={400} y={946} w={290} o={1 - glad} dy={bob * 0.6} />
+          <Pic src="cast/robot-proud.png" x={400} y={946} w={290} o={glad} dy={bob * 0.6} rot={done * Math.sin(clock * 6) * 2} />
+          <Bubble x={660} y={880} w={280} k={done} tail={0.12} size={60}>Done!</Bubble>
         </div>
         {cardOf(q1 * swap, 296, '1', 'What did you leave out?', <><rect x={150} y={176} width={626} height={34} rx={9} fill={WOOD_L} stroke={WOOD_D} strokeWidth={5} /><Brick n={4} x={463} y={174 - Math.abs(Math.sin(clock * 4)) * 24} /></>)}
         {cardOf(q2, 780, '2', 'What got in that shouldn’t?', <><Brick n={2} x={250} y={232} /><Brick n={3} x={690} y={232} /><Spiky x={446} y={140 + Math.sin(clock * 4) * 8} rot={clock * 40} s={0.95} /></>)}
@@ -366,12 +389,12 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
   }
 
   if (p.mode === 'close') {
-    const give = easeInOutCubic(progress(clock, m('what', starts[0] + 2.3) - 0.25, 0.6));
+    const give = easeInOutCubic(progress(clock, m('what', starts[0] + 2.3), 0.6));
     const fall = [2, 5, 3, 7, 4, 6, 1, 5].map((n, i) => ({ n, f: progress(clock, 0.1 + i * 0.7, 0.42) ** 2 }));
     const landed = fall.reduce((k, q) => k + q.f, 0);
     // The author hands over the label: it flies from his finger to the plate of the box.
     const lx = interpolate(give, [0, 1], [420, 487]);
-    const ly = interpolate(give, [0, 1], [560, 1121]) - Math.sin(give * Math.PI) * 90;
+    const ly = interpolate(give, [0, 1], [560, 1151]) - Math.sin(give * Math.PI) * 90;
     body = (
       <>
         <Svg>
@@ -383,7 +406,7 @@ export const BrickBox: React.FC<AnimProps & BrickBoxProps> = (p) => {
         </Svg>
         <Pic src="avatar/avatar-pointing.png" x={-70} y={560} w={690} dy={bob * 0.5} />
         <Pic src="cast/robot-proud.png" x={830} y={662} w={250} dy={bob} />
-        <div style={{ ...at(lx, ly, 426, 96), background: PAPER, color: INK, border: `6px solid ${TEAL}`, borderRadius: 18, textAlign: 'center', fontSize: 54, fontWeight: 900, lineHeight: '84px', boxShadow: '0 14px 30px rgba(0,0,0,.5)' }}>what it’s for</div>
+        <div style={{ ...at(lx, ly, 426, 96), background: PAPER, color: INK, border: `6px solid ${TEAL}`, borderRadius: 18, opacity: on('know', starts[0] + 1.4, 0.3), transform: `scale(${1 - 0.28 * give})`, textAlign: 'center', fontSize: 54, fontWeight: 900, lineHeight: '84px', boxShadow: '0 14px 30px rgba(0,0,0,.5)' }}>what it’s for</div>
       </>
     );
   }

@@ -10,6 +10,8 @@ export const SEQUENCE = [1, 2, 3, 4, 5, 6, 7, 8, 3, 6, 2, 7, 4, 8, 5, 1, 6, 3, 7
 /** Bricks already inside when the opening starts to adjust. */
 export const FIRST = 3;
 const EVERY = 0.62;
+/** The last three bricks of the climb, whatever the voice's length: the next scene opens on them. */
+export const END = [6, 3, 5];
 
 /** Marks on spoken words and the falling bricks: plain numbers only. */
 export function frameState(p: BrickBoxProps, time: number, beats: number[], dur: number) {
@@ -29,10 +31,15 @@ export function frameState(p: BrickBoxProps, time: number, beats: number[], dur:
 
   // When each brick of SEQUENCE lets go. Frame 0 finds the first one already falling.
   let drops: number[];
+  let seq = SEQUENCE;
   if (p.mode === 'stop') drops = [-0.22, m('two', 1.3) - 0.2, m('three', 1.7) - 0.05];
   else if (p.mode === 'climb') {
     const go = m('all', starts[0] + 0.8);
-    drops = SEQUENCE.map((_, i) => (i < FIRST ? -9 : go + 0.35 + (i - FIRST) * EVERY));
+    // Only the bricks that land before the hand-over: then the queue is empty and the job is done.
+    const last = (Number.isFinite(dur) ? dur : 0) - 1.4 - FALL;
+    const count = Math.min(SEQUENCE.length, Math.max(FIRST + END.length, FIRST + 1 + Math.floor((last - go - 0.35) / EVERY)));
+    seq = SEQUENCE.slice(0, count - END.length).concat(END);
+    drops = seq.map((_, i) => (i < FIRST ? -9 : go + 0.35 + (i - FIRST) * EVERY));
   } else drops = SEQUENCE.slice(0, FIRST).map(() => -9);
 
   // Fall of each brick, 0 = still queued, 1 = resting inside; it speeds up on the way down.
@@ -44,10 +51,10 @@ export function frameState(p: BrickBoxProps, time: number, beats: number[], dur:
   let opening = 3;
   if (p.mode === 'climb') {
     for (let i = FIRST; i < drops.length; i++) {
-      const prev = i === FIRST ? 3 : SEQUENCE[i - 1];
+      const prev = i === FIRST ? 3 : seq[i - 1];
       const k = easeInOutCubic(progress(clock, drops[i] - 0.22, 0.24));
-      if (k > 0) opening = prev + (SEQUENCE[i] - prev) * k;
+      if (k > 0) opening = prev + (seq[i] - prev) * k;
     }
   }
-  return { mode: p.mode, clock, starts, fall: fall.map(clamp01), landed, queue, opening, m, on };
+  return { mode: p.mode, clock, starts, fall: fall.map(clamp01), landed, queue, opening, seq, m, on };
 }

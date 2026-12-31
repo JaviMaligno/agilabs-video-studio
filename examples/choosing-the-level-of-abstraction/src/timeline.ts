@@ -22,18 +22,18 @@ const build = (): Cuts => ({
       say(0.3, 'So, should it always let more in? Careful.', '', undefined, { emotion: 'skeptical' }),
       say(0, 'Another time, its rule was too loose. The formulas were right, but the wrong kind of maths got in.', ''),
       say(0, 'A second AI had to catch it.', ''),
-    ], { min: 14 }),
+    ], { min: 15 }),
     anim('level', 'BrickBox', { mode: 'level', blend: true, marks: { small: [0, 'small'], leave: [0, 'leave'], big: [0, 'big'], gets: [0, 'gets'], right: [1, 'right'], depends: [1, 'depends'], nobody: [2, 'nobody'] } }, [
       say(0.3, 'Too small, and you leave things out. Too big, and anything gets in.', ''),
       say(0, 'The right size depends on what the box is for.', '', undefined, { emotion: 'confident' }),
       say(0, 'And often, nobody tells the AI.', ''),
     ]),
-    anim('ask', 'BrickBox', { mode: 'ask', blend: true, marks: { list: [0, 'list'], plan: [0, 'plan'], summary: [0, 'summary'], done: [0, 'done'], what: [1, 'What'], got: [2, 'got'] } }, [
+    anim('ask', 'BrickBox', { mode: 'ask', blend: true, marks: { list: [0, 'list'], plan: [0, 'plan'], summary: [0, 'summary'], done: [0, 'done'], what: [1, 'What'], what2: [2, 'what'] } }, [
       say(0.3, 'So when an AI says your list, your plan or your summary is done, ask two things.', ''),
       say(0, 'What did you leave out?', '', undefined, { emotion: 'curious' }),
       say(0, "And what got in that shouldn't?", '', undefined, { emotion: 'curious' }),
-    ]),
-    anim('close', 'BrickBox', { mode: 'close', blend: true, marks: { what: [0, 'what'] } }, [
+    ], { min: 11.4 }),
+    anim('close', 'BrickBox', { mode: 'close', blend: true, marks: { know: [0, 'You'], what: [0, 'what'] } }, [
       say(0.3, "It can build the box. You know what it's for.", '', undefined, { emotion: 'confident' }),
     ], { min: 5 }),
     outro('outro', [say(0.15, 'More at javieraguilar.ai.', '', { en: 'More at javier aguilar dot A I.' })], 5),
