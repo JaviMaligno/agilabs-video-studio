@@ -1,4 +1,4 @@
-# Did Claude put spyware on your computer? (reel, about 94 s)
+# Did Claude put spyware on your computer? (reel, about 93 s)
 
 Hook and cover chosen by Javier (31 Dec 2026). Longer second cut the same day, at his request: no
 line explaining what Claude is, and the hidden module added after the Sift reports.

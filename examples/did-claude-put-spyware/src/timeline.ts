@@ -4,7 +4,7 @@ import type { Cuts } from './types.ts';
 import { GAP, anim, lineSeconds, outro, say, videos, type Spec } from './narrate.ts';
 
 /** Extra silence before a line (index: seconds), so the last thing drawn for the one before can be read. */
-const PAUSE: Record<number, number> = { 8: 0.8, 9: 0.6, 10: 1.7, 11: 0.8 };
+const PAUSE: Record<number, number> = { 6: 0.5, 8: 0.8, 9: 0.8, 10: 1.7, 11: 0.8, 12: 0.7 };
 const paced = (specs: Spec[]): Spec[] => {
   let end = 0;
   return specs.map((s, i) => {
@@ -17,11 +17,11 @@ const paced = (specs: Spec[]): Spec[] => {
 const build = (): Cuts => ({
   main: [
     anim('spy', 'Spy', { marks: {
-      researcher: [1, 'researcher'], fraud: [5, 'fraud'], report: [2, 'report'], another: [2, 'another'], title: [2, 'title'], health: [2, 'health'], four: [3, 'four'],
+      fraud: [5, 'fraud'], report: [2, 'report'], another: [2, 'another'], title: [2, 'title'], health: [2, 'health'], four: [3, 'four'],
       titles: [4, 'titles'], account: [4, 'account'], list: [4, 'list'], works: [4, 'works'], sift: [5, 'sift'], find: [5, "couldn't"],
-      hidden: [6, 'hidden'], company: [6, 'anthropic'], switch: [6, 'switch'], could: [7, 'it could'], network: [7, 'network'], count: [7, 'count'], ones: [7, 'ones'],
+      hidden: [6, 'hidden'], company: [6, 'anthropic'], switch: [6, 'switch'], could: [7, 'it'], network: [7, 'network'], count: [7, 'count'], ones: [7, 'ones'],
       test: [8, 'test'], never: [8, 'never'], updating: [8, 'updating'], told: [9, 'told'], separate: [8, 'but'], after: [9, 'after'],
-      proven: [10, 'proven'], messages: [10, 'but'], enough: [11, 'for me'], caption: [12, 'the how'],
+      proven: [10, 'proven'], messages: [10, 'but'], stop: [11, 'stop'], enough: [11, 'for'], caption: [12, 'how-to'],
     } }, paced([
       say(0.1, 'Did Claude put spyware on your computer?', '', undefined, { emotion: 'curious' }),
       say(0, 'A researcher went through the files the app keeps on his Mac.', ''),

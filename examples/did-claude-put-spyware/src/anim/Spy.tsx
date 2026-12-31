@@ -274,8 +274,8 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
             <svg width={800} height={400} style={at(0, 0)}><polygon points="350,214 700,140 700,330 350,256" fill="url(#ray)" /><defs><linearGradient id="ray" x1="0" x2="1"><stop offset="0" stopColor={YELLOW} stopOpacity={0.9} /><stop offset="1" stopColor={YELLOW} stopOpacity={0} /></linearGradient></defs></svg>
             <Img src={staticFile('cast/robot-search.png')} style={at(0, 0, 400)} />
           </div>
-          <div style={{ ...at(660, 850, 360, 360), borderRadius: 190, overflow: 'hidden', border: `10px solid ${C.accentText}`, background: '#16233f', opacity: trust, transform: `translateX(${(1 - trust) * 300}px)` }}><Img src={staticFile('avatar/avatar-sceptical.png')} style={at(-15, 8 + bob, 375)} /></div>
-          <div style={{ ...at(80, 940, 560), background: PAPER, borderRadius: 28, padding: '24px 26px', textAlign: 'center', fontSize: 66, fontWeight: 900, lineHeight: 1.08, ...pop(trust) }}>I stopped<br />trusting it</div>
+          <div style={{ ...at(660, 885, 360, 360), borderRadius: 190, overflow: 'hidden', border: `10px solid ${C.accentText}`, background: '#16233f', opacity: trust, transform: `translateX(${(1 - trust) * 300}px)` }}><Img src={staticFile('avatar/avatar-sceptical.png')} style={at(-15, 8 + bob, 375)} /></div>
+          <div style={{ ...at(80, 940, 560), background: PAPER, borderRadius: 28, padding: '24px 26px', textAlign: 'center', fontSize: 66, fontWeight: 900, lineHeight: 1.08, ...pop(on('stop', 11, 5.6)) }}>I stopped<br />trusting it</div>
         </div>
       )}
 
