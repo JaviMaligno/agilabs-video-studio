@@ -93,7 +93,6 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
   const health = on('health', 2, 5);
   const print = on('works', 4, 4.4, 0.8);
   const send = on('sift', 5, 0.8, 0.9);
-  const list = on('makers', 5, 3);
   const blank = on('find', 5, 5.5);
   const proven = on('proven', 10, 1.8, 0.22);
   const msgs = on('messages', 10, 4.5);
@@ -175,11 +174,7 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
             const k = Math.min(1, Math.max(0, send * 1.6 - i * 0.2));
             return <SmallSlip key={i} style={{ ...at(130 + 555 * k, 440 + i * 26 + (85 - i * 26) * k - Math.sin(k * Math.PI) * 120), opacity: k >= 1 ? 0 : 1, transform: `scale(${0.9 - 0.68 * k}) rotate(${k * 30}deg)`, transformOrigin: '50% 50%' }} />;
           })}
-          <div style={{ ...at(90, 850, 900, 170), background: PAPER, borderRadius: 24, padding: '22px 34px', ...pop(list, 0.8) }}>
-            <div style={{ fontSize: 34, fontWeight: 800, color: '#64748b' }}>Anthropic’s supplier list</div>
-            <div style={{ fontSize: 50, fontWeight: 900, marginTop: 8 }}>Sift · fraud detection <span style={{ color: '#16a34a' }}>✓</span></div>
-          </div>
-          <div style={{ ...at(90, 1045, 900, 170), background: PAPER, borderRadius: 24, padding: '22px 34px', border: `7px solid ${HOT}`, ...pop(blank, 0.8) }}>
+          <div style={{ ...at(90, 900, 900, 170), background: PAPER, borderRadius: 24, padding: '22px 34px', border: `7px solid ${HOT}`, ...pop(blank, 0.8) }}>
             <div style={{ fontSize: 34, fontWeight: 800, color: '#64748b' }}>What the app sends them</div>
             <div style={{ fontSize: 56, fontWeight: 900, color: HOT, marginTop: 6 }}>{Math.floor(clock * 2) % 2 ? '|' : ' '}</div>
           </div>

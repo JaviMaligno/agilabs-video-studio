@@ -18,7 +18,7 @@ const build = (): Cuts => ({
   main: [
     anim('spy', 'Spy', { marks: {
       researcher: [1, 'researcher'], fraud: [5, 'fraud'], report: [2, 'report'], another: [2, 'another'], title: [2, 'title'], health: [2, 'health'], four: [3, 'four'],
-      titles: [4, 'titles'], account: [4, 'account'], list: [4, 'list'], works: [4, 'works'], sift: [5, 'sift'], makers: [5, 'anthropic'], find: [5, "couldn't"],
+      titles: [4, 'titles'], account: [4, 'account'], list: [4, 'list'], works: [4, 'works'], sift: [5, 'sift'], find: [5, "couldn't"],
       hidden: [6, 'hidden'], company: [6, 'anthropic'], switch: [6, 'switch'], could: [7, 'it could'], network: [7, 'network'], count: [7, 'count'], ones: [7, 'ones'],
       test: [8, 'test'], never: [8, 'never'], updating: [8, 'updating'], told: [9, 'told'], separate: [8, 'but'], after: [9, 'after'],
       proven: [10, 'proven'], messages: [10, 'but'], enough: [11, 'for me'], caption: [12, 'the how'],

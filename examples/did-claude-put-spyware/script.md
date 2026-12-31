@@ -11,7 +11,7 @@ Source: `leaving-claude-code` (section "Why now").
 | 3 | One was a report, sent to another company. Inside was the title of one of his private chats. About a health question. | The report; its title line lights up: "B12 and pins and needles relief" |
 | 4 | So I checked my own Mac. I found four of those reports. | The author; four slips pop out one by one |
 | 5 | No chat titles in mine. But they had my account ID, and a list of details that works like a fingerprint of my computer. | One slip fills in; the details become a fingerprint |
-| 6 | They went to Sift, a company that looks for fraud. Anthropic, who make Claude, say they use it. But I couldn't find where they say what they send. | The slips fly to Sift; supplier list; "What the app sends them" stays empty |
+| 6 | They went to Sift, a company that looks for fraud. Anthropic, who make Claude, say they use it. But I couldn't find where they say what they send. | The slips fly to Sift; "What the app sends them" stays empty |
 | 7 | But those reports weren't the only thing. In December, researchers found hidden code in the same app. Anthropic could switch it on from far away. | A locked box in the icon; a switch labelled Anthropic flips and wakes the robot |
 | 8 | It could check which programs you had, your network, and even count the keys you pressed for a few seconds. Not which ones, just how many. | Programs, network; the laptop's keys light up and a counter runs for 5 seconds |
 | 9 | Anthropic says that code was a short test to catch fraud, and never read your chats. Updating the app removes it, but not the reports to Sift. | A note: "Anthropic says"; "...but not the Sift reports" |
