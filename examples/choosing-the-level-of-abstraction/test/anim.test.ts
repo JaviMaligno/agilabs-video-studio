@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as box from '../src/anim/BrickBox.state.ts';
+import * as fence from '../src/anim/Fence.state.ts';
 import * as counter from '../src/anim/Counter.state.ts';
 import * as bars from '../src/anim/BarCompare.state.ts';
 import * as flow from '../src/anim/FlowDiagram.state.ts';
@@ -26,8 +26,7 @@ const check = (value: unknown, path: string) => {
 type Case = { name: string; state: (t: number, beats: number[], dur: number) => unknown };
 
 const CASES: Case[] = [
-  { name: 'BrickBox (stop)', state: (t, b, d) => box.frameState({ mode: 'stop', marksAt: { two: 1.2 } }, t, b, d) },
-  { name: 'BrickBox (climb)', state: (t, b, d) => box.frameState({ mode: 'climb' }, t, b, d) },
+  { name: 'Fence', state: (t, b, d) => fence.frameState({ marksAt: { asked: 1.2 } }, t, b, d) },
   { name: 'Counter', state: (t, b, d) => counter.frameState({ value: 70, suffix: '%', label: 'pass rate', decimals: 1, beat: 1 }, t, b, d) },
   { name: 'Counter (beat out of range)', state: (t, b, d) => counter.frameState({ value: 3, label: 'x', beat: 9 }, t, b, d) },
   {
@@ -76,18 +75,15 @@ test('components are total over [0, sceneEnd]', () => {
   }
 });
 
-test('BrickBox: frame 0 finds a brick falling; the three fit and the opening follows the wide ones', () => {
-  const s0 = box.frameState({ mode: 'stop' }, 0, [0.1, 6], 11);
-  assert.ok(s0.fall[0] > 0 && s0.fall[0] < 1);
-  const s1 = box.frameState({ mode: 'stop' }, 11, [0.1, 6], 11);
-  assert.deepEqual(s1.fall, [1, 1, 1]);
-  assert.equal(s1.opening, 3);
-  const c = (t: number) => box.frameState({ mode: 'climb', marksAt: { all: 1 } }, t, [0.3, 5], 11);
-  assert.equal(c(0.5).opening, 3);
-  for (let i = box.FIRST; i < 12; i++) {
-    const drop = 1.35 + (i - box.FIRST) * 0.62;
-    assert.ok(Math.abs(c(drop + 0.1).opening - box.SEQUENCE[i]) < 0.01, `brick ${i} finds its own opening`);
-  }
+test('Fence: three boards at first, all of them by "hours", and it reaches the horizon', () => {
+  const st = (t: number) => fence.frameState({ marksAt: { asked: 20, hours: 23 } }, t, [0.1, 5, 7, 16, 24], 32);
+  const done = (t: number) => Array.from({ length: fence.BOARDS }, (_, i) => st(t).painted(i)).filter((v) => v === 1).length;
+  assert.ok(st(0).painted(1) > 0 && st(0).painted(1) < 1, 'frame 0 is mid-stroke');
+  assert.equal(done(3), 3);
+  assert.equal(done(19.9), 3);
+  assert.equal(done(23.1), fence.BOARDS);
+  const last = fence.POSTS.at(-1)!;
+  assert.ok(last.y - fence.HORIZON < 15 && fence.BOARDS < 900, `${last.y} ${fence.BOARDS}`);
 });
 
 test('components reach their end state by the end of the scene', () => {

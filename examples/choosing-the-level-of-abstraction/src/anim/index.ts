@@ -2,7 +2,7 @@
 // Keep ANIMS a plain object literal of names: `npm run lint` reads the names from this source.
 import type React from 'react';
 import type { AnimProps } from './types.ts';
-import { BrickBox } from './BrickBox.tsx';
+import { Fence } from './Fence.tsx';
 import { BarCompare } from './BarCompare.tsx';
 import { Counter } from './Counter.tsx';
 import { FlowDiagram } from './FlowDiagram.tsx';
@@ -13,7 +13,7 @@ export type { AnimProps };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ANIMS: Record<string, React.FC<AnimProps & any>> = {
-  BrickBox,
+  Fence,
   Counter,
   BarCompare,
   FlowDiagram,
