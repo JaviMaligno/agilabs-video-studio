@@ -106,7 +106,7 @@ export const Fence: React.FC<AnimProps & FenceProps> = (p) => {
         <Bubble x={300} y={766} w={390} k={stop2} tail={0.4} size={46}>A reasonable<br />place to stop.</Bubble>
       </div>
 
-      <div style={{ ...at(0, 300, 1080), textAlign: 'center', fontSize: 280, fontWeight: 900, lineHeight: 1, color: C.text, opacity: inf * (1 - clockK), transform: `scale(${interpolate(inf, [0, 1], [0.5, 1])})`, textShadow: '0 8px 30px rgba(0,0,0,.5)' }}>∞</div>
+      <div style={{ ...at(0, 300, 1080), textAlign: 'center', fontSize: 280, fontWeight: 900, lineHeight: 1, color: C.text, opacity: inf * (1 - on('asked', starts[3] + 1.8)), transform: `scale(${interpolate(inf, [0, 1], [0.5, 1])})`, textShadow: '0 8px 30px rgba(0,0,0,.5)' }}>∞</div>
 
       <div style={{ ...at(265, 270, 550), opacity: clockK, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, background: alpha('#0b1220', 0.82), borderRadius: 34, padding: '20px 0', color: C.text }}>
         <svg width={130} height={130} viewBox="0 0 100 100">
