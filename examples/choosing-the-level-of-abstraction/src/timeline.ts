@@ -6,9 +6,9 @@ import { anim, lineSeconds, outro, say, videos } from './narrate.ts';
 
 const BOAST = 'My AI painted three boards of this fence, and told me it was a good place to stop.';
 const FOREVER = 'Except the fence goes on forever.';
-// The joke needs air: a beat before the turn, and a silence on the whole fence after it.
+// The joke needs air: a beat before the turn, and a short silence on the whole fence after it.
 const turn = () => 0.1 + lineSeconds('fence-01', BOAST) + 0.6;
-const story = () => turn() + lineSeconds('fence-02', FOREVER) + 1.4;
+const story = () => turn() + lineSeconds('fence-02', FOREVER) + 0.8;
 
 const build = (): Cuts => ({
   main: [
