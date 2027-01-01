@@ -13,6 +13,15 @@ export const ROW_CHARS = { vertical: 32, landscape: 42 } as const;
 const VERTICAL_STYLE = { ...CAPTION.vertical, width: V.captionWidth, bottom: VERTICAL.h - V.captionBottom };
 const LANDSCAPE_STYLE = { ...CAPTION.landscape, width: 1500, bottom: LANDSCAPE_CAPTION_BOTTOM };
 
+/** Width of a row in px at `size`, measured with the caption font. */
+let ctx: CanvasRenderingContext2D | null = null;
+const rowWidth = (row: Token[], size: number): number => {
+  ctx ??= document.createElement('canvas').getContext('2d');
+  if (!ctx) return 0;
+  ctx.font = `700 ${size}px ${fontFamily}`;
+  return ctx.measureText(row.map((tok, i) => (i > 0 && !tok.glued ? ' ' : '') + tok.text).join('')).width;
+};
+
 /**
  * Karaoke captions: the current cue in one or two rows, the word being spoken in the accent text
  * colour. Times are scene seconds, so this must sit inside the scene's Sequence.
@@ -29,6 +38,9 @@ export const Captions: React.FC<{ lines: Line[]; lang: Lang; vertical: boolean; 
   const st = vertical ? VERTICAL_STYLE : LANDSCAPE_STYLE;
   const fadeIn = interpolate(t - cue.start, [0, 0.12], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const rows = cueRowTokens(cue, maxChars);
+  // A row within the character limit can still be wider than the box (many m/w/A): shrink only that cue.
+  const room = st.width - 2 * st.padX - 4;
+  const fontSize = st.fontSize * Math.min(1, room / Math.max(1, ...rows.map((r) => rowWidth(r, st.fontSize))));
   const word = (tok: Token, i: number) => {
     const active = t >= tok.start && t < tok.end;
     return (
@@ -59,7 +71,7 @@ export const Captions: React.FC<{ lines: Line[]; lang: Lang; vertical: boolean; 
           background: alpha(C.bg0, 0.72),
           border: `1px solid ${alpha('#ffffff', 0.08)}`,
           fontFamily,
-          fontSize: st.fontSize,
+          fontSize,
           fontWeight: 700,
           lineHeight: st.lineHeight,
           textAlign: 'center',

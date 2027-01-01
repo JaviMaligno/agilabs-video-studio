@@ -93,9 +93,12 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
   const health = on('health', 2, 5);
   const print = on('works', 4, 4.4, 0.8);
   const send = on('sift', 5, 0.8, 0.9);
-  const blank = on('find', 5, 5.5);
+  const admit = on('admit', 5, 4.6);
+  const dates = on('years', 5, 7.4);
+  const mistake = on('mistake', 5, 8.5, 0.22);
   const proven = on('proven', 10, 1.8, 0.22);
   const msgs = on('messages', 10, 4.5);
+  const quote = on('quote', 10, 6.6, 0.7);
   const trust = on('enough', 11, 3);
 
   return (
@@ -174,9 +177,11 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
             const k = Math.min(1, Math.max(0, send * 1.6 - i * 0.2));
             return <SmallSlip key={i} style={{ ...at(130 + 555 * k, 440 + i * 26 + (85 - i * 26) * k - Math.sin(k * Math.PI) * 120), opacity: k >= 1 ? 0 : 1, transform: `scale(${0.9 - 0.68 * k}) rotate(${k * 30}deg)`, transformOrigin: '50% 50%' }} />;
           })}
-          <div style={{ ...at(90, 900, 900, 170), background: PAPER, borderRadius: 24, padding: '22px 34px', border: `7px solid ${HOT}`, ...pop(blank, 0.8) }}>
-            <div style={{ fontSize: 34, fontWeight: 800, color: '#64748b' }}>What the app sends them</div>
-            <div style={{ fontSize: 56, fontWeight: 900, color: HOT, marginTop: 6 }}>{Math.floor(clock * 2) % 2 ? '|' : ' '}</div>
+          <div style={{ ...at(90, 880, 900, 200), background: PAPER, borderRadius: 24, padding: '20px 34px', border: `7px solid ${HOT}`, ...pop(admit, 0.8) }}>
+            <div style={{ fontSize: 34, fontWeight: 800, color: '#64748b' }}>Anthropic admits it sent</div>
+            <div style={{ fontSize: 60, fontWeight: 900, color: HOT, lineHeight: 1.1 }}>Chat titles</div>
+            <div style={{ fontSize: 36, fontWeight: 800, color: INK, opacity: dates }}>June 2024 – December 2026</div>
+            <div style={{ ...at(560, 34, 290), textAlign: 'center', border: '7px solid #b91c1c', color: '#b91c1c', borderRadius: 16, fontSize: 40, fontWeight: 900, lineHeight: 1.05, padding: '8px 0', background: PAPER, opacity: mistake, transform: `rotate(-7deg) scale(${interpolate(mistake, [0, 1], [1.8, 1])})` }}>by mistake,<br />they say</div>
           </div>
         </div>
       )}
@@ -231,7 +236,6 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
             <div key={i} style={{ fontSize: 48, fontWeight: 900, marginTop: 22, whiteSpace: 'nowrap', opacity: k as number, transform: `translateX(${(1 - (k as number)) * -40}px)` }}><span style={{ color: C.accent }}>•</span> {txt}</div>
           ))}
           <div style={{ ...at(42, 505, 760), whiteSpace: 'nowrap', fontSize: 28, fontWeight: 800, color: '#64748b', opacity: on('test', 8, 1.2) }}>15–27 December · under 10% of personal accounts</div>
-          <div style={{ ...at(0, 610, 820), textAlign: 'center', background: HOT, color: '#fff', borderRadius: 28, padding: '18px 0', fontSize: 50, fontWeight: 900, ...pop(on('separate', 8, 7)) }}>…but not the Sift reports</div>
         </div>
       )}
 
@@ -249,11 +253,14 @@ export const Spy: React.FC<AnimProps & SpyProps> = (p) => {
         <div style={{ ...at(0, 0, 1080, 1920), opacity: verdict }}>
           <div style={{ ...at(0, 370, 1080), textAlign: 'center', fontSize: 170, fontWeight: 900, color: C.text, letterSpacing: -4 }}>Spyware?</div>
           <div style={{ ...at(190, 580, 700), textAlign: 'center', border: `12px solid ${YELLOW}`, color: YELLOW, borderRadius: 24, fontSize: 98, fontWeight: 900, padding: '8px 0', background: alpha('#0b1220', 0.88), opacity: proven, transform: `rotate(-6deg) scale(${interpolate(proven, [0, 1], [1.9, 1])})` }}>NOT PROVEN</div>
-          <div style={{ ...at(150, 850, 780, 330), background: '#1b2340', borderRadius: 30, border: `4px solid ${C.accentText}`, padding: 30, ...pop(msgs, 0.8) }}>
-            <div style={{ fontSize: 42, fontWeight: 900, color: C.text }}>Your messages</div>
+          <div style={{ ...at(150, 895, 780, 330), background: '#1b2340', borderRadius: 30, border: `4px solid ${C.accentText}`, padding: 30, ...pop(msgs, 0.8) }}>
+            <div style={{ fontSize: 42, fontWeight: 900, color: C.text }}>Your conversation</div>
             {[[0, 430], [240, 480], [0, 350]].map(([x, w], i) => <div key={i} style={{ height: 46, width: w, marginLeft: x, marginTop: 18, borderRadius: 23, background: i === 1 ? C.accent : '#475569' }} />)}
-            <div style={{ ...at(405, 26, 345), textAlign: 'right', fontSize: 32, fontWeight: 800, color: YELLOW, lineHeight: 1.15 }}>no proof<br />they were sent</div>
           </div>
+          {/* the title takes a piece of what you typed with it */}
+          <div style={{ ...at(150, 792, 780, 90), background: PAPER, borderRadius: 20, border: `6px solid ${HOT}`, padding: '14px 28px', fontSize: 42, fontWeight: 900, ...pop(quote, 0.8) }}>Title:</div>
+          <div style={{ ...at(420, interpolate(quote, [0, 1], [1062, 820]), 480, 46), borderRadius: 23, background: C.accent, opacity: quote > 0 ? 1 : 0 }} />
+          <div style={{ ...at(0, 0, 1080, 0), ...pop(msgs, 0.8) }}><div style={{ ...at(584, 925, 320), textAlign: 'right', fontSize: 32, fontWeight: 800, color: YELLOW, lineHeight: 1.15 }}>not shared,<br />says Anthropic</div></div>
         </div>
       )}
 
